@@ -1,0 +1,30 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node (if tooling is added later)
+node_modules/
+
+# Local secrets and env files
+.env
+.env.*
+
+# Logs and temp files
+*.log
+*.tmp
+tools/tiles_atlas_raw.png
+
+# Sync marker
+SYNC_DONE

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>A Knight's Survival</title>
+<meta name="description" content="A Knight's Survival — descend the cursed Spire, defend the Heartstone, and return to Thornwick. A local pixel art action RPG.">
+<link rel="icon" type="image/png" href="assets/title/title-crest.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/title.css">
+
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="touch" hidden>
+  <button class="tb" id="bAct" hidden><span>Talk</span></button>
+  <button class="tb" id="bAtk"><span>Strike</span></button>
+  <button class="tb" id="bDodge"><div class="cd"></div><span>Roll</span></button>
+  <button class="tb" id="bSkill"><div class="cd"></div><span>Spin</span></button>
+  <button class="tb" id="bPot"><span id="potN">2</span></button>
+</div>
+<button id="pauseBtn" aria-label="Pause" hidden>II</button>
+
+<div id="title" class="overlay title-screen" role="region" aria-labelledby="gameTitle">
+  <img class="title-scene" src="assets/title/title-scene.png" alt="" fetchpriority="high" decoding="async">
+  <canvas class="title-scene" id="titleMotion" width="1672" height="941" aria-hidden="true" hidden></canvas>
+  <div class="title-shade" aria-hidden="true"></div>
+  <div class="title-layout">
+    <div class="title-copy">
+      <img class="title-crest" src="assets/title/title-crest.png" width="80" height="96" alt="">
+      <h1 id="gameTitle"><span class="title-first-line">A Knight's</span> <span>Survival</span></h1>
+      <p class="title-tag">Descend the cursed Spire.<br>Keep the last light burning.</p>
+      <p class="title-intro">Defend the Heartstone. Return to Thornwick<br class="wide-break"> with the spoils of the dark.</p>
+      <button class="big title-start" id="startBtn">Enter Thornwick</button>
+      <details class="title-controls" id="titleControls">
+        <summary>How to play</summary>
+        <div class="title-control-panel">
+          <dl id="helpKeys">
+            <div><dt><kbd>WASD</kbd></dt><dd>Move</dd></div>
+            <div><dt><kbd>J</kbd> / click</dt><dd>Strike</dd></div>
+            <div><dt><kbd>Space</kbd></dt><dd>Roll</dd></div>
+            <div><dt><kbd>R</kbd> / right-click</dt><dd>Spin</dd></div>
+            <div><dt><kbd>Q</kbd></dt><dd>Drink a draught</dd></div>
+            <div><dt><kbd>E</kbd></dt><dd>Talk or interact</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Pause</dd></div>
+          </dl>
+          <p class="touch-guide"><strong>On touch screens</strong><br>Drag the left side to move. Use the buttons on the right to fight.</p>
+        </div>
+      </details>
+      <p class="title-progress" id="titleStats"></p>
+    </div>
+  </div>
+  <button type="button" class="title-motion-toggle" id="titleMotionToggle" aria-pressed="false" hidden>Pause animation</button>
+</div>
+
+<div id="dlg" class="plaque" hidden>
+  <div class="name" id="dlgName"></div>
+  <div class="sub" id="dlgSub"></div>
+  <div class="txt" id="dlgTxt"></div>
+  <div class="opts" id="dlgOpts"></div>
+</div>
+
+<div id="pick" class="overlay" hidden>
+  <div class="inner">
+    <h2 id="pickTitle">Choose a blessing</h2>
+    <div class="sub" id="pickSub"></div>
+    <div class="cards" id="pickCards"></div>
+  </div>
+</div>
+
+<div id="summary" class="overlay" hidden>
+  <div class="box plaque">
+    <h2 id="sumTitle">You fell</h2>
+    <div class="why" id="sumWhy"></div>
+    <table id="sumTable"></table>
+    <div class="col"><button class="big" id="sumBtn">Return to Thornwick</button></div>
+  </div>
+</div>
+
+<div id="pause" class="overlay" hidden>
+  <div class="box plaque">
+    <h2>Paused</h2>
+    <div class="why" id="pauseWhere"></div>
+    <div class="col">
+      <button class="big" id="resumeBtn">Resume</button>
+      <button class="ghost" id="soundBtn">Sound: on</button>
+      <button class="ghost" id="abandonBtn">Retreat to Thornwick</button>
+    </div>
+    <div class="keys">WASD or arrows: move. Click or J: strike (three-hit combo). Space or Shift: roll. Right-click or R: spin. Q: drink a draught. E: talk, enter, open. Esc: pause.</div>
+  </div>
+</div>
+
+<script src="js/combat_geometry.js"></script>
+<script src="js/game.js"></script>
+<script src="js/npc_data.js"></script>
+<script src="js/chat_data.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/relics.js"></script>
+<script src="js/expansion_art.js"></script>
+<script src="js/title.js"></script>
+<script src="js/title_motion.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/village.js"></script>
+</body>
+</html>

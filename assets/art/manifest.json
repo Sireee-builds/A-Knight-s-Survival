@@ -1,0 +1,1049 @@
+{
+  "bld_store": {
+    "file": "bld_store.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\bld_store.png",
+    "cell": [
+      256,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "scale": 0.2023681377825619,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/bld_store.png"
+  },
+  "bld_chapel": {
+    "file": "bld_chapel.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\bld_chapel.png",
+    "cell": [
+      224,
+      256
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "scale": 0.1976470588235294,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/bld_chapel.png"
+  },
+  "gate": {
+    "file": "gate.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Documents\\Codex\\2026-11-26\\can\\outputs\\ai-assets\\gate-v2.png",
+    "cell": [
+      320,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "scale": 0.18192285549798504,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/gate.png",
+    "recommended_world_width": 300,
+    "wall_join_overlap_world": 24,
+    "foundation_y_world": 112
+  },
+  "maud": {
+    "file": "maud.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\maud.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.25,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/maud.png"
+  },
+  "hale": {
+    "file": "hale.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\hale.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.30564784053156147,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/hale.png"
+  },
+  "pell": {
+    "file": "pell.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\pell.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.26062322946175637,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/pell.png"
+  },
+  "wren": {
+    "file": "wren.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\wren.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.22727272727272727,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/wren.png"
+  },
+  "brannoc": {
+    "file": "brannoc.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\brannoc.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.2713864306784661,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/brannoc.png"
+  },
+  "mira": {
+    "file": "mira.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\mira.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.24731182795698925,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/mira.png"
+  },
+  "tobin": {
+    "file": "tobin.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\tobin.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.2636103151862464,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/tobin.png"
+  },
+  "gorm": {
+    "file": "gorm.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\gorm.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "scale": 0.12534059945504086,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/gorm.png"
+  },
+  "ilse": {
+    "file": "ilse.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\ilse.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.2506811989100817,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/ilse.png"
+  },
+  "chicken": {
+    "file": "chicken.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\chicken.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      2,
+      2
+    ],
+    "scale": 0.06306306306306306,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/chicken.png"
+  },
+  "ghoul": {
+    "file": "ghoul.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\ghoul.png",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.2112676056338028,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/ghoul.png"
+  },
+  "wisp": {
+    "file": "wisp.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\wisp.png",
+    "cell": [
+      24,
+      24
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "scale": 0.0488997555012225,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/wisp.png"
+  },
+  "skeleton_archer": {
+    "file": "skeleton_archer.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\skeleton_archer.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.242914979757085,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/skeleton_archer.png"
+  },
+  "brute": {
+    "file": "brute.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\brute.png",
+    "cell": [
+      128,
+      160
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.36904761904761907,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/brute.png"
+  },
+  "hexer": {
+    "file": "hexer.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\hexer.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.23346303501945526,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/hexer.png"
+  },
+  "boss_warden": {
+    "file": "boss_warden.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\boss_warden.png",
+    "cell": [
+      96,
+      128
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.4246575342465753,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/boss_warden.png"
+  },
+  "boss_hexmother": {
+    "file": "boss_hexmother.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\boss_hexmother.png",
+    "cell": [
+      96,
+      128
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.42758620689655175,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/boss_hexmother.png"
+  },
+  "boss_king": {
+    "file": "boss_king.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\boss_king.png",
+    "cell": [
+      96,
+      128
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.37462235649546827,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/boss_king.png"
+  },
+  "props_dungeon": {
+    "file": "props_dungeon.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\props_dungeon.png",
+    "cell": [
+      64,
+      80
+    ],
+    "grid": [
+      3,
+      2
+    ],
+    "scale": 0.14814814814814814,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/props_dungeon.png"
+  },
+  "torch": {
+    "file": "torch.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\torch.png",
+    "cell": [
+      32,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "scale": 0.1,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/torch.png",
+    "wall_bracket_anchor": [
+      25,
+      48
+    ],
+    "normalization": "stationary hardware registered to the generated first frame; active flame or glass retained"
+  },
+  "heartstone": {
+    "file": "heartstone.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\heartstone.png",
+    "cell": [
+      96,
+      112
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "scale": 0.12661195779601406,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/heartstone.png"
+  },
+  "ballista": {
+    "file": "ballista.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\ballista.png",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "scale": 0.10309278350515463,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/ballista.png",
+    "components": [
+      "loaded upper crossbow",
+      "fired upper crossbow",
+      "stationary timber mount"
+    ],
+    "weapon_pivot": [
+      32,
+      32
+    ]
+  },
+  "furniture": {
+    "file": "furniture.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\furniture.png",
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "scale": 0.323943661971831,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/furniture.png"
+  },
+  "pickups": {
+    "file": "pickups.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\pickups.png",
+    "cell": [
+      16,
+      16
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "scale": 0.027777777777777776,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/pickups.png"
+  },
+  "projectiles": {
+    "file": "projectiles.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\projectiles.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      5,
+      1
+    ],
+    "scale": 0.07387862796833773,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/projectiles.png"
+  },
+  "effects": {
+    "file": "effects.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\effects.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "scale": 0.10408921933085502,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/effects.png"
+  },
+  "icons_blessings": {
+    "file": "icons_blessings.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\icons_blessings.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      5,
+      3
+    ],
+    "scale": 0.09395973154362416,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/icons_blessings.png"
+  },
+  "icons_items": {
+    "file": "icons_items.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\icons_items.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      3,
+      3
+    ],
+    "scale": 0.07466666666666667,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/icons_items.png"
+  },
+  "hero": {
+    "file": "hero.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      224,
+      192
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "source_file": "assets/hero_atlas.png",
+    "status": "existing finished art retained"
+  },
+  "hero_attack": {
+    "file": "hero_attack.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      224,
+      192
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "source_file": "assets/hero_atlas.png",
+    "status": "existing finished art retained"
+  },
+  "hero_roll": {
+    "file": "hero_roll.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      224,
+      192
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "source_file": "assets/hero_atlas.png",
+    "status": "existing finished art retained"
+  },
+  "tiles_village": {
+    "file": "tiles_village.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "source_file": "assets/tiles_atlas.png",
+    "status": "existing finished art retained"
+  },
+  "tiles_interior": {
+    "file": "tiles_interior.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "source_file": "assets/tiles_atlas.png",
+    "status": "existing finished art retained"
+  },
+  "tiles_gloomhalls": {
+    "file": "tiles_gloomhalls.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "source_file": "assets/tiles_atlas.png",
+    "status": "existing finished art retained"
+  },
+  "tiles_crypts": {
+    "file": "tiles_crypts.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "source_file": "assets/tiles_atlas.png",
+    "status": "existing finished art retained"
+  },
+  "tiles_throne": {
+    "file": "tiles_throne.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "source_file": "assets/tiles_atlas.png",
+    "status": "existing finished art retained"
+  },
+  "bld_cottage": {
+    "file": "bld_cottage.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Documents\\Codex\\2026-11-26\\can\\outputs\\ai-assets\\bld_cottage.png",
+    "cell": [
+      160,
+      144
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "scale": 0.1407942238267148,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/bld_cottage.png",
+    "recommended_world_width": 142,
+    "door_x_fraction": 0.65
+  },
+  "bld_forge": {
+    "file": "bld_forge.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Documents\\Codex\\2026-11-26\\can\\outputs\\ai-assets\\bld_forge.png",
+    "cell": [
+      192,
+      144
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "scale": 0.15824915824915825,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/bld_forge.png",
+    "recommended_world_width": 160,
+    "door_x_fraction": 0.26
+  },
+  "bld_tavern": {
+    "file": "bld_tavern.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Documents\\Codex\\2026-11-26\\can\\outputs\\ai-assets\\bld_tavern.png",
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "scale": 0.15891800507185122,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/bld_tavern.png",
+    "recommended_world_width": 172,
+    "door_x_fraction": 0.475
+  },
+  "well": {
+    "file": "well.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      80,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "source_file": "assets/village/well.png",
+    "status": "existing finished art retained"
+  },
+  "props_village": {
+    "file": "props_village.png",
+    "generator": "retained finished artwork",
+    "cell": [
+      64,
+      80
+    ],
+    "grid": [
+      3,
+      2
+    ],
+    "source_file": "assets/source/village_assets.png",
+    "status": "existing finished art retained"
+  },
+  "dungeon_gate": {
+    "file": "dungeon_gate.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\dungeon_gate.png",
+    "cell": [
+      96,
+      112
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "scale": 0.2169811320754717,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/dungeon_gate.png"
+  },
+  "relics": {
+    "file": "relics.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\relics.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      7,
+      2
+    ],
+    "scale": 0.08888888888888889,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/relics.png",
+    "checklist": "ASSETS-NEEDED.pdf"
+  },
+  "relic_table": {
+    "file": "relic_table.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\relic_table.png",
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "scale": 0.11543287327478043,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/relic_table.png",
+    "checklist": "ASSETS-NEEDED.pdf"
+  },
+  "quest_marks": {
+    "file": "quest_marks.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\quest_marks.png",
+    "cell": [
+      16,
+      24
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "scale": 0.031331592689295036,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/quest_marks.png",
+    "checklist": "ASSETS-NEEDED.pdf"
+  },
+  "portraits": {
+    "file": "portraits.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\portraits.png",
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      9,
+      1
+    ],
+    "scale": 0.31833910034602075,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/portraits.png",
+    "checklist": "ASSETS-NEEDED.pdf"
+  },
+  "shieldbearer": {
+    "file": "shieldbearer.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\shieldbearer.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.28169014084507044,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/shieldbearer.png",
+    "checklist": "ASSETS-NEEDED.pdf",
+    "column_order": [
+      "neutral",
+      "left step",
+      "right step"
+    ],
+    "direction_rows": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "recommended_world_scale": 0.625
+  },
+  "bloater": {
+    "file": "bloater.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\bloater.png",
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.3524904214559387,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/bloater.png",
+    "checklist": "ASSETS-NEEDED.pdf",
+    "column_order": [
+      "neutral",
+      "left step",
+      "right step"
+    ],
+    "direction_rows": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "recommended_world_scale": 0.8
+  },
+  "shade": {
+    "file": "shade.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\shade.png",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "scale": 0.23255813953488372,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/shade.png",
+    "checklist": "ASSETS-NEEDED.pdf",
+    "column_order": [
+      "neutral",
+      "left step",
+      "right step"
+    ],
+    "direction_rows": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "recommended_world_scale": 0.625
+  },
+  "gargoyle": {
+    "file": "gargoyle.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\gargoyle.png",
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "scale": 0.22330097087378642,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/gargoyle.png",
+    "checklist": "ASSETS-NEEDED.pdf",
+    "row_order": [
+      "statue and wake-up",
+      "four-frame flight"
+    ],
+    "recommended_world_scale": 0.8,
+    "flight_height_pixels": 20
+  },
+  "fx_new": {
+    "file": "fx_new.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\fx_new.png",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "scale": 0.234375,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/fx_new.png",
+    "checklist": "ASSETS-NEEDED.pdf",
+    "row_order": [
+      "plague burst",
+      "shade blink",
+      "shield spark",
+      "war cry"
+    ],
+    "anchor": "center"
+  },
+  "ability_icons": {
+    "file": "ability_icons.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\ability_icons.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "scale": 0.054901960784313725,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/ability_icons.png",
+    "checklist": "ASSETS-NEEDED.pdf"
+  },
+  "axe": {
+    "file": "axe.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\axe.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "scale": 0.07526881720430108,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/axe.png",
+    "checklist": "ASSETS-NEEDED.pdf",
+    "normalization": "rigid 90-degree rotations of the first generated pose; shared center pivot"
+  },
+  "window_glow": {
+    "file": "window_glow.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\window_glow.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "scale": 0.0472972972972973,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/window_glow.png",
+    "checklist": "ASSETS-NEEDED.pdf"
+  },
+  "lamppost": {
+    "file": "lamppost.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\lamppost.png",
+    "cell": [
+      48,
+      112
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "scale": 0.10093457943925234,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/lamppost.png",
+    "checklist": "ASSETS-NEEDED.pdf",
+    "normalization": "stationary hardware registered to the generated first frame; active flame or glass retained"
+  },
+  "campfire": {
+    "file": "campfire.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\campfire.png",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "scale": 0.13100436681222707,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/campfire.png",
+    "checklist": "ASSETS-NEEDED.pdf",
+    "normalization": "stationary hardware registered to the generated first frame; active flame or glass retained"
+  },
+  "sleep_bubble": {
+    "file": "sleep_bubble.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\sleep_bubble.png",
+    "cell": [
+      24,
+      24
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "scale": 0.04219409282700422,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/sleep_bubble.png",
+    "checklist": "ASSETS-NEEDED.pdf"
+  },
+  "gifts": {
+    "file": "gifts.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\gifts.png",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      8,
+      1
+    ],
+    "scale": 0.09302325581395349,
+    "status": "AI generated; visual review complete; normalized for game",
+    "source_file": "assets/source/generated/gifts.png",
+    "checklist": "ASSETS-NEEDED.pdf"
+  }
+}

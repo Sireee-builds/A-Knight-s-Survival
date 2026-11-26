@@ -1,0 +1,178 @@
+/* Ravenmoor village life: a day and night clock, villagers' daily routines, and friendship rewards.
+   Time passes only in Thornwick (a full day is about ten minutes). You come home from the Spire at dusk, and the bed in
+   your cottage lets you sleep until morning. Like the other add-on files, this wraps game.js and does not edit it. */
+const VILLAGE_LIFE=(()=>{
+const HOUR_SECONDS=25;               // real seconds per in-game hour
+function clock(){if(typeof SAVE.clock!=='number')SAVE.clock=8;if(!SAVE.day)SAVE.day=1;return SAVE.clock}
+function hour(){return clock()}
+function phase(h=hour()){return h<5?'night':h<7?'dawn':h<17?'day':h<20?'dusk':'night'}
+function isNight(){const p=phase();return p==='night'}
+// darkness 0 (noon) .. 1 (midnight), smooth through dawn and dusk
+function dark(h=hour()){if(h>=7&&h<17)return 0;if(h>=20||h<5)return 1;if(h>=17)return (h-17)/3;return 1-(h-5)/2}
+function hhmm(h){const H=Math.floor(h),m=Math.floor((h-H)*60/15)*15;return `${H}:${String(m).padStart(2,'0')}`}
+
+/* ---------- the clock runs in town ---------- */
+let saveT=0;
+const _upd=update;
+update=function(dt){_upd.apply(this,arguments);
+  const sc=G.scene;if(!G.started||!sc||sc.combat||G.modal||RUN)return;
+  const before=clock();SAVE.clock+=dt/HOUR_SECONDS;
+  if(SAVE.clock>=24){SAVE.clock-=24;SAVE.day++;banner(`Day ${SAVE.day}`,'Midnight in Thornwick',1.6)}
+  if(phase(before)!==phase(SAVE.clock))onPhase(phase(SAVE.clock));
+  routines(dt);
+  saveT+=dt;if(saveT>10){saveT=0;save()}};
+function onPhase(p){
+  if(G.scene&&G.scene.type==='village'){const t={dawn:['Dawn','The rooster is late again'],day:['Morning','Thornwick wakes up'],dusk:['Dusk','Lamps are being lit'],night:['Night','Most of Thornwick is asleep']}[p];if(t)banner(t[0],t[1],1.8)}
+  if(p==='dusk'||p==='night'||p==='dawn')arrange()}
+
+/* home at dusk after an expedition */
+const _end=endRun;endRun=function(){const r=_end.apply(this,arguments);clock();if(SAVE.clock<18){SAVE.clock=18.5;}else{SAVE.clock=Math.min(23.5,SAVE.clock+1)}save();return r};
+
+/* sleeping in your bed */
+const _rest=restBed;
+restBed=function(){const h=hour(),night=h>=19||h<6;
+  dialog('Your bed',night?'The fire is low and the bed is warm. Your progress is saved.':'You could rest a while. Your progress is saved.',[
+    night?{label:'Sleep until morning',fn:()=>sleep(7,true)}:{label:'Nap until evening',fn:()=>sleep(18.5,false)},
+    {label:'Get up'},
+    {label:'More…',fn:()=>_rest()}])};
+function sleep(to,nextDay){transition(()=>{if(nextDay&&SAVE.clock>to)SAVE.day++;SAVE.clock=to;save();arrange();banner(nextDay?`Day ${SAVE.day}`:'Evening',nextDay?'You wake rested in Thornwick':'You wake as the lamps are lit',2);sfx('bless')})}
+
+/* ---------- villagers' routines ----------
+   Day: everyone at their work. Dusk: Wren heads home, Pell brings the flock in, Maud sits by the well.
+   Night: they're asleep indoors. Captain Hale keeps the night watch at the gate, and Gorm snores by the well. */
+const NIGHT_GONE={maud:true,pell:true,wren:true};
+let away=[],gormOut=null;
+function vnpc(id){return VILLAGE&&VILLAGE.npcs.find(n=>n.id===id)}
+function arrange(){
+  if(!VILLAGE)return;const sc=VILLAGE,p=phase(),gone=p==='night';
+  // bring back anyone who went home, then send home who should be
+  for(const n of away){sc.npcs.push(n);sc.inter.push({npc:n,label:'Talk',name:n.name,fn:n.talk})}away=[];
+  if(gone)for(const id in NIGHT_GONE){const n=vnpc(id);if(!n)continue;sc.npcs=sc.npcs.filter(o=>o!==n);sc.inter=sc.inter.filter(i=>i.npc!==n);away.push(n)}
+  const wren=vnpc('wren'),pell=vnpc('pell'),maud=vnpc('maud');
+  if(wren){wren.wander=p==='dusk'?{x:300,y:1060,w:160,h:80}:{x:620,y:720,w:360,h:300}}
+  if(pell){pell.wander=p==='dusk'?{x:1180,y:820,w:120,h:60}:{x:1000,y:730,w:380,h:110}}
+  if(maud){if(!maud.home)maud.home={x:maud.x,y:maud.y};if(p==='dusk'){maud.wander={x:760,y:900,w:60,h:30}}else{maud.wander=null;maud.x=maud.home.x;maud.y=maud.home.y}}
+  // Gorm
+  if(gormOut){sc.npcs=sc.npcs.filter(o=>o!==gormOut);sc.inter=sc.inter.filter(i=>i.npc!==gormOut);gormOut=null}
+  if(gone){const ex=INTERIORS.tavern.extra;gormOut=mkNpc({id:'gorm',name:ex.name,x:940,y:990,look:ex.look,talk:()=>INTERIORS.tavern.extra.talk(),sleeping:true});sc.npcs.push(gormOut);sc.inter.push({npc:gormOut,label:'Wake',name:ex.name,fn:gormOut.talk})}}
+function routines(dt){}
+const _ev=enterVillage;enterVillage=function(){const r=_ev.apply(this,arguments);arrange();return r};
+// Gorm isn't in the tavern at night
+const _bi=buildInterior;buildInterior=function(id){const sc=_bi.apply(this,arguments);
+  if(id==='tavern'&&isNight()){const g=sc.npcs.find(n=>n.name==='Gorm the Drunk');if(g){sc.npcs=sc.npcs.filter(n=>n!==g);sc.inter=sc.inter.filter(i=>i.npc!==g)}}
+  return sc};
+
+/* ---------- night lighting ---------- */
+const WGLOW=new Image();WGLOW.src='assets/art/window_glow.png';
+// lit windows on each building sprite, as fractions of its width and height (measured from the art)
+const WINDOWS={chapel:[[0.495,0.37,0.12],[0.28,0.84,0.06],[0.71,0.84,0.06]],forge:[[0.694,0.74,0.14]],shop:[[0.228,0.72,0.11],[0.70,0.72,0.11]],cottage:[[0.29,0.74,0.1]],inn:[[0.32,0.33,0.09],[0.617,0.33,0.09],[0.25,0.72,0.09],[0.665,0.72,0.09]]};
+function windowsOf(b){const h=vh(b.spr,b.bw);return(b.windows||WINDOWS[b.spr]||[]).map(([fx,fy,fw])=>({x:b.cx+(b.flip?0.5-fx:fx-0.5)*b.bw,y:b.by+3-(1-fy)*h,w:fw*b.bw}))}
+const CAMP=new Image();CAMP.src='assets/art/campfire.png';const ZZZ=new Image();ZZZ.src='assets/art/sleep_bubble.png';
+const NC=document.createElement('canvas'),ng=NC.getContext('2d');
+const flies=[];for(let i=0;i<26;i++)flies.push({x:rnd(200,1400),y:rnd(250,1250),a:rnd(TAU),s:rnd(0.5,1.5)});
+function lightAt(wx,wy,r,a=1){const q=w2s(wx,wy),R=r*S;const g=ng.createRadialGradient(q.x,q.y,0,q.x,q.y,R);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');ng.fillStyle=g;ng.fillRect(q.x-R,q.y-R,R*2,R*2)}
+function warm(wx,wy,r,a){const q=w2s(wx,wy),R=r*S;const g=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,R);g.addColorStop(0,`rgba(255,170,80,${a})`);g.addColorStop(1,'rgba(255,170,80,0)');cx.fillStyle=g;cx.fillRect(q.x-R,q.y-R,R*2,R*2)}
+function nightLayer(){
+  const sc=G.scene;if(!sc||sc.type!=='village')return;const d=dark();if(d<=0.01)return;const h=hour();
+  if(NC.width!==Math.ceil(W)||NC.height!==Math.ceil(H)){NC.width=Math.ceil(W);NC.height=Math.ceil(H)}
+  // dusk and dawn colour
+  const dusk=h>=16&&h<21?1-Math.abs(h-18.5)/2.5:h>=4&&h<8?1-Math.abs(h-6)/2:0;
+  if(dusk>0){cx.fillStyle=`rgba(255,110,40,${0.13*dusk})`;cx.fillRect(0,0,W,H)}
+  ng.globalCompositeOperation='source-over';ng.clearRect(0,0,NC.width,NC.height);ng.fillStyle=`rgba(8,10,34,${0.66*d})`;ng.fillRect(0,0,NC.width,NC.height);
+  ng.globalCompositeOperation='destination-out';
+  const flick=1+Math.sin(G.time*7)*0.03;
+  for(const[lx,ly]of sc.lamps||[])lightAt(lx,ly-40,130*flick,0.95);
+  for(const b of BUILD){if(b.dx==null)continue;lightAt(b.dx,b.by-20,95*flick,0.85)}            // light spilling from the doors
+  for(const b of BUILD)for(const w of windowsOf(b))lightAt(w.x,w.y,w.w*1.4,0.9);
+  lightAt(P.x,P.y-16,95,0.7);                                            // you carry a little light
+  if(gormOut||isNight())lightAt(880,975,150*flick,0.95);                   // the square's bonfire
+  const hale=vnpc('hale');if(hale)lightAt(hale.x,hale.y-20,110*flick,0.9);
+  ng.globalCompositeOperation='source-over';
+  cx.drawImage(NC,0,0,W,H);
+  // warm glow on top of the dark, and fireflies
+  cx.globalCompositeOperation='lighter';
+  for(const[lx,ly]of sc.lamps||[])warm(lx,ly-40,90,0.18*d);
+  for(const b of BUILD)if(b.dx!=null)warm(b.dx,b.by-24,60,0.16*d);
+  if(WGLOW.complete&&WGLOW.naturalWidth){cx.globalAlpha=0.55*d*(0.92+Math.sin(G.time*3)*0.08);for(const b of BUILD)for(const w of windowsOf(b)){const q=w2s(w.x,w.y),z=w.w*2.2*S;cx.drawImage(WGLOW,q.x-z/2,q.y-z/2,z,z)}cx.globalAlpha=1}
+  else for(const b of BUILD)for(const w of windowsOf(b))warm(w.x,w.y,w.w*1.5,0.3*d);
+  if(isNight())warm(880,975,120,0.22*d);
+  if(d>0.5){for(const f of flies){f.a+=0.02*f.s;f.x+=Math.cos(f.a)*0.4;f.y+=Math.sin(f.a*1.3)*0.3;const q=w2s(f.x,f.y);const on=0.5+0.5*Math.sin(G.time*3*f.s+f.a*5);
+    cx.fillStyle=`rgba(200,255,120,${0.7*on*(d-0.5)*2})`;cx.beginPath();cx.arc(q.x,q.y,2.2*S/2,0,TAU);cx.fill()}}
+  cx.globalCompositeOperation='source-over';
+  // sleeping Gorm
+  if(gormOut&&ZZZ.complete&&ZZZ.naturalWidth){const q=w2s(gormOut.x+14,gormOut.y-60),fr=Math.floor(G.time*2)%3,z=24*S*0.8;cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(ZZZ,fr*24,0,24,24,q.x-z/2,q.y-z/2,z,z);cx.restore()}
+  else if(gormOut){const q=w2s(gormOut.x+10,gormOut.y-58);const k=(G.time*0.7)%1;cx.font=`700 ${Math.round(12+k*6)}px ${FONT_P}`;cx.textAlign='center';cx.globalAlpha=1-k;cx.fillStyle='#cfe0ff';cx.fillText('z',q.x+k*10,q.y-k*18);cx.globalAlpha=1}}
+
+/* the bonfire in the square at night (drawn in the world, behind people) */
+function addFire(){if(!VILLAGE||VILLAGE.fire)return;VILLAGE.fire=true;
+  VILLAGE.props.push({y:975,draw:()=>{if(!isNight()&&dark()<0.6)return;const x=880,y=975;shadow(x,y,26,8,0.4);
+    if(CAMP.complete&&CAMP.naturalWidth){artCell(CAMP,Math.floor(G.time*8)%4,0,64,64,x,y+6,0.9);glow(x,y-14,40,'#ffb050',0.45);if(Math.random()<0.3)part(x+rnd(-6,6),y-26,{vy:-rnd(40,90),vx:rnd(-10,10),col:'#ffb050',size:2,life:0.7});return}
+    cx.fillStyle='#4a4038';for(let i=0;i<8;i++){const a=i/8*TAU;cx.fillRect(Math.round(x+Math.cos(a)*18)-4,Math.round(y+Math.sin(a)*8)-3,8,6)}
+    cx.fillStyle='#5a3a22';cx.fillRect(x-14,y-4,28,5);cx.fillRect(x-4,y-10,8,12);
+    for(let i=0;i<3;i++){const f=Math.sin(G.time*(9+i*3)+i)*3,hh=18+i*-4+f;cx.fillStyle=['#ff6a2a','#ffa03a','#ffe080'][i];cx.beginPath();cx.moveTo(x-10+i*3,y-2);cx.quadraticCurveTo(x-2+f*0.5,y-hh-14,x,y-hh-18+i*6);cx.quadraticCurveTo(x+2-f*0.5,y-hh-8,x+10-i*3,y-2);cx.fill()}
+    glow(x,y-14,40,'#ffb050',0.5);if(Math.random()<0.3)part(x+rnd(-6,6),y-20,{vy:-rnd(40,90),vx:rnd(-10,10),col:'#ffb050',size:2,life:0.7})}})}
+const _ev2=enterVillage;enterVillage=function(){const r=_ev2.apply(this,arguments);addFire();return r};
+
+/* ---------- friendship ---------- */
+// reached at 6 hearts (a gift) and 12 hearts (a lasting favour). Talking each day, asking about things and quests all raise it.
+const FRIEND={
+  maud:   {gift:'a bundle of healing herbs (+2 draughts)',      give:S=>{S.potions=Math.min(S.potCap,S.potions+2)},  perk:'+10 max health',                fx:s=>{s.maxHp+=10}},
+  hale:   {gift:'his old guard badge, with a purse tucked behind it (+60 crowns)',              give:S=>{S.gold+=60},                                 perk:'take 3% less damage',           fx:s=>{s.def=Math.min(0.6,s.def+0.03)}},
+  pell:   {gift:'a carved shepherd’s whistle (+1 iron shard)',   give:S=>{S.shards+=1},                                perk:'move 5% faster',                fx:s=>{s.move*=1.05}},
+  wren:   {gift:'her lucky river pebble (+40 crowns)',           give:S=>{S.gold+=40},                                 perk:'foes drop 5% more crowns',      fx:s=>{s.goldMult*=1.05}},
+  brannoc:{gift:'a horseshoe charm (+3 iron shards)',            give:S=>{S.shards+=3},                                perk:'strike 5% harder',              fx:s=>{s.dmg*=1.05}},
+  mira:   {gift:'an embroidered purse (+1 draught you can carry)',give:S=>{S.potCap+=1;S.potions+=1},                  perk:'heal 5% after each hall',       fx:s=>{s.roomHeal+=0.05}},
+  tobin:  {gift:'a jar of honey mead (a free stew for your next trip)',give:S=>{S.stew=true},                         perk:'+15 max health',                fx:s=>{s.maxHp+=15}},
+  gorm:   {gift:'his “lucky” flask (+20 crowns)',                give:S=>{S.gold+=20},                                 perk:'+3% critical chance',           fx:s=>{s.crit=Math.min(0.75,s.crit+0.03)}},
+  ilse:   {gift:'a silver sun pendant, blessed as a Ward Charm',                          give:S=>{S.ward=1},                                   perk:'your spin recharges 10% faster',fx:s=>{s.skillCD*=0.9}},
+};
+const GIFT_AT=6,FAVOUR_AT=12;
+function fr(id){SAVE.friend=SAVE.friend||{};return SAVE.friend[id]=SAVE.friend[id]||{gift:false,favour:false,day:0}}
+function rapport(id){return (SAVE.npc&&SAVE.npc[id]&&SAVE.npc[id].rapport)||0}
+function hearts(id){const r=Math.min(20,rapport(id)),full=Math.floor(r/4);return '♥'.repeat(full)+'♡'.repeat(5-full)}
+function levelName(id){const r=rapport(id);return r>=FAVOUR_AT?'Close friend':r>=GIFT_AT?'Friend':r>=2?'Acquaintance':'Stranger'}
+
+const _cs=computeStats;computeStats=function(){const hp=P?P.hp:0,mh=P?P.maxHp:0;const st=_cs.apply(this,arguments);let any=false;
+  for(const id in FRIEND)if(SAVE.friend&&SAVE.friend[id]&&SAVE.friend[id].favour){FRIEND[id].fx(st);any=true}
+  if(any&&P){P.hp=hp||st.maxHp;P.maxHp=mh||st.maxHp;P.st=st;const old=P.maxHp;P.maxHp=st.maxHp;if(st.maxHp>old)P.hp+=st.maxHp-old;P.hp=Math.min(P.hp,P.maxHp)}
+  return st};
+
+// every villager dialogue shows the friendship level, counts a daily chat, and offers any reward that's due
+const _dlg=dialog;
+dialog=function(name,text,opts,sub){const id=typeof NPC_IDS!=='undefined'&&NPC_IDS[name];
+  if(id&&FRIEND[id]){clock();const f=fr(id);
+    if(f.day!==SAVE.day&&typeof NPCX!=='undefined'){f.day=SAVE.day;SAVE.npc=SAVE.npc||{};SAVE.npc[id]=SAVE.npc[id]||{talks:0,seenRun:-1,rapport:0,topics:{}};SAVE.npc[id].rapport=Math.min(20,SAVE.npc[id].rapport+1);save()}
+    sub=(sub?sub+' · ':'')+hearts(id)+' '+levelName(id);
+    const r=rapport(id),F=FRIEND[id];opts=(opts&&opts.length?opts:[{label:'Farewell'}]).slice();
+    if(r>=GIFT_AT&&!f.gift)opts.unshift({label:'🎁 “I have something for you.”',fn:()=>{f.gift=true;F.give(SAVE);save();sfx('relic');_dlg(name,`“For all you’ve done. Take it.”\n\nYou receive ${F.gift}.`,[{label:'Thank you'}],hearts(id)+' Friend');giftIcon(id)}});
+    else if(r>=FAVOUR_AT&&!f.favour)opts.unshift({label:'🎁 “You’ve become a true friend.”',fn:()=>{f.favour=true;save();if(RUN&&P)computeStats();sfx('relic');_dlg(name,`“Thornwick looks after its own. From now on, I’ll look after you.”\n\nA lasting favour: ${F.perk}.`,[{label:'Thank you'}],hearts(id)+' Close friend')}});
+    if(isNight()&&id==='gorm'&&text&&G.scene&&G.scene.type==='village')text='Mmf... wha... is it morning? No? Then let a man sleep under his stars.\n\n'+text;
+  }
+  return _dlg.call(this,name,text,opts,sub)};
+
+const GIFT_ORDER=['maud','hale','pell','wren','brannoc','mira','tobin','ilse'];const GIFTS=new Image();GIFTS.src='assets/art/gifts.png';
+function giftIcon(id){const i=GIFT_ORDER.indexOf(id);if(i<0||!GIFTS.complete||!GIFTS.naturalWidth)return;const el=document.createElement('div');el.className='giftIcon';el.style.cssText=`width:64px;height:64px;margin:6px auto 0;background:url(assets/art/gifts.png) ${i*100/7}% 0/800% 100%;image-rendering:pixelated`;const t=$('dlgTxt');t.after(el);
+  const obs=()=>{if($('dlg').hidden){el.remove()}else setTimeout(obs,200)};setTimeout(obs,200)}
+function friends(){const lines=Object.keys(FRIEND).map(id=>{const k=NPC_KB[id],f=fr(id),r=rapport(id);
+    const next=r<GIFT_AT?`gift at ${GIFT_AT}`:r<FAVOUR_AT?`favour at ${FAVOUR_AT}`:'';
+    return `${k?k.name:id}  ${hearts(id)}  ${levelName(id)}${f.favour?` · favour: ${FRIEND[id].perk}`:''}${next?` (${r}/${next})`:''}`});
+  dialog('Friends in Thornwick',lines.join('\n')+'\n\nTalk to people each day, ask them about things and help with their quests to grow closer.',[{label:'Close'}])}
+{const col=document.querySelector('#pause .col');if(col){const b=document.createElement('button');b.className='ghost';b.id='friendsBtn';b.textContent='Friends';
+  b.addEventListener('click',()=>{$('pause').hidden=true;G.modal=false;friends()});col.insertBefore(b,col.children[3]||null)}}
+
+/* ---------- the clock on screen, and night drawn under the HUD ---------- */
+const _hud=drawHUD;
+drawHUD=function(){nightLayer();_hud.apply(this,arguments);
+  const sc=G.scene;if(!G.started||!sc||sc.combat)return;const h=hour(),ic={night:'☾',dawn:'☀',day:'☀',dusk:'☀'}[phase()];
+  cx.font=`500 14px ${FONT_P}`;cx.textAlign='center';const t=`${ic} Day ${SAVE.day}  ${hhmm(h)}`;const w=cx.measureText(t).width+16;
+  cx.fillStyle='rgba(22,18,28,0.7)';cx.fillRect(Math.round(W/2-w/2),8,Math.round(w),22);cx.fillStyle=isNight()?'#b8c8ff':'#f0d890';cx.fillText(t,W/2,24)};
+
+/* villagers know about the night */
+if(typeof NPC_KB!=='undefined'){
+  NPC_KB.hale&&NPC_KB.hale.facts.push({keys:['night','watch','sleep','dark'],text:'Somebody has to keep the night watch. The Spire is quietest after midnight, which is exactly when I trust it least.'});
+  NPC_KB.maud&&NPC_KB.maud.facts.push({keys:['night','evening','dusk','sleep'],text:'At dusk I sit by the well and count the lamps. When they are all lit, Thornwick is safe for one more night. Sleep in your own bed, child. It does you good.'});
+  NPC_KB.wren&&NPC_KB.wren.facts.push({keys:['night','home','sleep','bed'],text:'Maud makes me go in when the lamps are lit. I watch the fireflies from the window though. Don’t tell her.'});
+  NPC_KB.gorm&&NPC_KB.gorm.facts.push({keys:['night','stars','sleep','well'],text:'Tobin throws me out at closing. So I sleep by the well. Best bed in Thornwick. Free, and it comes with a fire.'});
+  NPC_KB.tobin&&NPC_KB.tobin.facts.push({keys:['friend','friends','gift','gifts','favour'],text:'Folk here remember kindness. Stop by and chat every day, help with their troubles, and they’ll start leaving gifts for you. Even Gorm, if you can believe it.'});
+}
+return{hour,phase,isNight,dark,arrange,friends,sleep,FRIEND,rapport}})();
