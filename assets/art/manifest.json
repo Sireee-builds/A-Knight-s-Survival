@@ -47,8 +47,28 @@
     "status": "AI generated; visual review complete; normalized for game",
     "source_file": "assets/source/generated/gate.png",
     "recommended_world_width": 300,
-    "wall_join_overlap_world": 24,
-    "foundation_y_world": 112
+    "foundation_y_world": 112,
+    "wall_wing_source_rects": [
+      [
+        6,
+        79,
+        52,
+        79
+      ],
+      [
+        264,
+        79,
+        50,
+        79
+      ]
+    ],
+    "gatehouse_source_rect": [
+      50,
+      0,
+      220,
+      160
+    ],
+    "wall_rendering": "gate wing pixels continued at identical native scale and tile phase"
   },
   "maud": {
     "file": "maud.png",
@@ -759,18 +779,28 @@
   "quest_marks": {
     "file": "quest_marks.png",
     "generator": "image_gen",
-    "raw_source": "C:\\Users\\ai box\\Downloads\\New folder\\ravenmoor\\assets\\source\\generated\\quest_marks.png",
+    "raw_source": "C:\\Users\\ai box\\Documents\\Codex\\2026-11-26\\can\\outputs\\ai-assets\\quest_marks-v2.png",
     "cell": [
-      16,
-      24
+      48,
+      64
     ],
     "grid": [
       3,
       1
     ],
-    "scale": 0.031331592689295036,
+    "scale": 0.09950248756218906,
     "status": "AI generated; visual review complete; normalized for game",
     "source_file": "assets/source/generated/quest_marks.png",
+    "column_order": [
+      "available",
+      "in progress",
+      "ready to turn in"
+    ],
+    "recommended_world_scale": 0.375,
+    "recommended_world_size": [
+      18,
+      24
+    ],
     "checklist": "ASSETS-NEEDED.pdf"
   },
   "portraits": {

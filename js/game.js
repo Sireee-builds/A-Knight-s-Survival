@@ -311,7 +311,7 @@ function tree(x,y,s,hue){
 
 /* ============================== scenes: village ============================== */
 const VW=1600,VH=1300;
-const NORTH_GATE={cx:800,base:112,width:300,wallHeight:74,join:24,entryWidth:140};
+const NORTH_GATE={cx:800,base:112,width:300,wallHeight:74,entryWidth:140};
 /* Sire's village sheet, cut by tools/make_village.py into assets/village/<name>.png */
 const VNAMES=['cottage','inn','forge','shop','chapel','stall','well','shed','fence','fence_side','fence_corner','gate','stone_wall','bridge','cart','crates','barrels','woodpile','trough','bench','tree','pine','bush','stump','crop_bed','flower_box','roof','timber_wall','door','window','chimney','lamp_post','ground_grass','ground_dirt','ground_cobble','decal_flowers'];
 const VIMG={};let VIL_LEFT=VNAMES.length;
@@ -578,21 +578,22 @@ function drawBuilding(b){
   if(P&&Math.hypot(P.x-b.dx,P.y-b.by)<170)label(b.name,b.cx,b.by-H-12)}
 function drawWell(){shadow(808,878,40,12);cx.fillStyle='#6d6a66';cx.beginPath();cx.ellipse(800,865,32,16,0,0,TAU);cx.fill();cx.fillStyle='#55524e';cx.fillRect(-32+800,850,64,16);
   cx.fillStyle='#1b2a3a';cx.beginPath();cx.ellipse(800,851,24,10,0,0,TAU);cx.fill();cx.fillStyle='#4a3424';cx.fillRect(772,810,5,42);cx.fillRect(823,810,5,42);cx.fillStyle='#6a3b2c';cx.beginPath();cx.moveTo(764,814);cx.lineTo(800,792);cx.lineTo(836,814);cx.fill()}
-function villageWall(left,right){const im=VIMG.stone_wall,g=NORTH_GATE,top=g.base-g.wallHeight;if(right<=left)return;
-  cx.save();cx.imageSmoothingEnabled=false;cx.beginPath();cx.rect(left,top-2,right-left,g.wallHeight+3);cx.clip();
-  // The inner stone crop is fully opaque. Repeat it continuously beneath the
-  // generated mossy cap, with the same block scale as the gate's wall wings.
-  for(let y=top+11;y<g.base;y+=32)for(let x=Math.floor(left/62)*62;x<right;x+=62)cx.drawImage(im,36,24,124,64,x,y,62,32);
-  for(let x=Math.floor(left/78)*78;x<right;x+=78)cx.drawImage(im,20,0,157,25,x,top,78.5,12.5);
-  for(let x=Math.floor(left/62)*62;x<right;x+=62)cx.drawImage(im,36,96,124,3,x,g.base-2,62,2);
+function villageWall(left,right){const im=VIMG.gate,g=NORTH_GATE;if(right<=left)return;
+  const scale=g.width/VDIM.gate[0],sheetLeft=g.cx-g.width/2,sheetTop=g.base-(VDIM.gate[1]-2)*scale;
+  const sx=right<=g.cx?6:264,sw=right<=g.cx?52:50,sy=79,sh=79,step=sw*scale,top=sheetTop+sy*scale,origin=sheetLeft+sx*scale;
+  cx.save();cx.imageSmoothingEnabled=false;cx.beginPath();cx.rect(left,top,right-left,g.base-top);cx.clip();
+  // Continue each actual gate wing at its original pixel scale and tile phase.
+  // This shares the blocks, moss, mortar and foundation with the gatehouse.
+  cx.fillStyle='#140f16';cx.fillRect(left,top+12*scale,right-left,g.base-top-12*scale);
+  for(let x=origin+Math.floor((left-origin)/step)*step;x<right;x+=step)cx.drawImage(im,sx,sy,sw,sh,x,top,step,sh*scale);
   cx.restore();
 }
-function drawGate(){if(!VIL_OK()||!VIMG.gate?.naturalWidth||!VIMG.stone_wall?.naturalWidth)return drawGateOld();
+function drawGate(){if(!VIL_OK()||!VIMG.gate?.naturalWidth)return drawGateOld();
   const g=NORTH_GATE;
-  // One uninterrupted wall behind the closed gatehouse also seals tiny alpha
-  // notches in the wall wings. The arch and doors cover its central section.
-  villageWall(0,VW);
-  vspr('gate',g.cx,g.base+2*g.width/VDIM.gate[0],g.width);
+  villageWall(0,g.cx);villageWall(g.cx,VW);
+  // Omit the wings' outer cutout outlines; their stonework is continued above.
+  const scale=g.width/VDIM.gate[0];cx.save();cx.imageSmoothingEnabled=false;
+  cx.drawImage(VIMG.gate,50,0,220,160,g.cx-g.width/2+50*scale,g.base-158*scale,220*scale,160*scale);cx.restore();
   if(P&&P.y>210&&P.y<300)label('North Gate',g.cx,g.base+22)}
 function drawGateOld(){const x=800;cx.fillStyle='#4a4542';cx.fillRect(x-90,0,40,80);cx.fillRect(x+50,0,40,80);cx.fillStyle='#6a645e';cx.fillRect(x-94,-6,48,14);cx.fillRect(x+46,-6,48,14);
   cx.fillStyle='#2a1e18';cx.fillRect(x-50,0,100,62);cx.strokeStyle='#5a4a3a';cx.lineWidth=4;for(let i=-40;i<=40;i+=16){cx.beginPath();cx.moveTo(x+i,0);cx.lineTo(x+i,60);cx.stroke()}
@@ -1344,8 +1345,6 @@ let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;try{update(dt);render();syncTouch()}catch(err){console.error(err)}requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.started&&!G.modal&&RUN)togglePause()});
 
-function titleStats(){$('titleStats').textContent=SAVE.runs?`${SAVE.runs} expedition${SAVE.runs>1?'s':''} so far · ${SAVE.gold} crowns · ${SAVE.wins} victor${SAVE.wins===1?'y':'ies'}`:''}
-titleStats();
 $('startBtn').addEventListener('click',()=>{auInit();$('title').hidden=true;G.started=true;$('pauseBtn').hidden=false;newPlayer(285,1140);enterVillage('home');sfx('bless');
   if(!SAVE.metMaud){setTimeout(()=>{if(!G.modal)dialog('Elder Maud','Over here, by the well! Come and talk to me before you go anywhere.',[{label:'Coming.'}])},700)}});
 requestAnimationFrame(frame);

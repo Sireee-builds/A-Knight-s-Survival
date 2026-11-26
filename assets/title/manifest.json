@@ -1,4 +1,15 @@
 {
+  "knights-survival-logo": {
+    "file": "knights-survival-logo-cutout.png",
+    "previous_file": "knights-survival-logo.png",
+    "generator": "image_gen",
+    "size": [1816, 866],
+    "text": "A KNIGHT'S SURVIVAL",
+    "background": "transparent",
+    "reference": "user-supplied game-logo.png and existing game knight art",
+    "usage": "responsive title screen wordmark and browser tab logo",
+    "revision": "original weathered design retained; violet backing removed from letter openings and gaps"
+  },
   "title-scene": {
     "file": "title-scene.png",
     "generator": "image_gen",

@@ -1,0 +1,23 @@
+/* One local settings surface, accessible from the title and the pause menu. */
+#settings{z-index:40;touch-action:pan-y;background:#100d18e8}
+#settings .box{box-sizing:border-box;width:min(520px,100%);max-height:calc(100svh - 40px);overflow-y:auto;overscroll-behavior:contain;text-align:left;padding:24px}
+#settings .settings-header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+#settings .settings-header h2{font-size:34px}
+#settings button{min-height:44px;font-size:17px}
+#settings h3{margin:24px 0 10px;font:600 18px var(--body);color:var(--dim)}
+#settings .settings-audio{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#settings .settings-controls{margin-top:24px;border-top:1px solid #6b5a3e66;padding-top:12px}
+#settings summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;list-style:none;cursor:pointer;font-size:20px;color:var(--vellum);touch-action:manipulation}
+#settings summary::-webkit-details-marker{display:none}
+#settings summary::after{content:'+';color:var(--lantern);font:500 23px 'Pixelify Sans',monospace}
+#settings details[open] summary::after{content:'−'}
+#settings summary:focus-visible{outline:2px solid var(--lantern);outline-offset:3px}
+#settings .title-control-panel{margin-top:12px;padding:16px;background:#121019;border:1px solid #645239}
+#settings dl{display:grid;grid-template-columns:1fr 1fr;gap:17px 20px;margin:0}
+#settings dl>div{min-width:0}
+#settings dt{margin:0 0 4px;color:#dfcfb0;font-size:14px}
+#settings kbd{font:500 15px 'Pixelify Sans',monospace;color:#f1dcaf}
+#settings dd{margin:0;font-size:17px;line-height:1.2}
+#settings .touch-guide{padding-top:14px;margin:18px 0 0;border-top:1px solid #463d31;color:var(--dim);font-size:16px;line-height:1.4}
+#settings .touch-guide strong{font-weight:600;color:#dfcfb0}
+@media(max-width:560px){#settings .box{padding:20px;max-height:calc(100svh - 32px)}#settings .settings-header h2{font-size:30px}}

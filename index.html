@@ -6,10 +6,11 @@
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>A Knight's Survival</title>
 <meta name="description" content="A Knight's Survival — descend the cursed Spire, defend the Heartstone, and return to Thornwick. A local pixel art action RPG.">
-<link rel="icon" type="image/png" href="assets/title/title-crest.png">
+<link rel="icon" type="image/png" href="assets/title/knights-survival-logo-cutout.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/title.css">
+<link rel="stylesheet" href="css/settings.css">
 
 </head>
 <body>
@@ -30,12 +31,22 @@
   <div class="title-shade" aria-hidden="true"></div>
   <div class="title-layout">
     <div class="title-copy">
-      <img class="title-crest" src="assets/title/title-crest.png" width="80" height="96" alt="">
-      <h1 id="gameTitle"><span class="title-first-line">A Knight's</span> <span>Survival</span></h1>
+      <h1 id="gameTitle"><img class="title-logo" src="assets/title/knights-survival-logo-cutout.png" width="1816" height="866" alt="A Knight's Survival" fetchpriority="high"></h1>
       <p class="title-tag">Descend the cursed Spire.<br>Keep the last light burning.</p>
       <p class="title-intro">Defend the Heartstone. Return to Thornwick<br class="wide-break"> with the spoils of the dark.</p>
       <button class="big title-start" id="startBtn">Enter Thornwick</button>
-      <details class="title-controls" id="titleControls">
+      <button type="button" class="title-settings" id="titleSettingsBtn" aria-haspopup="dialog" aria-controls="settings">Settings</button>
+    </div>
+  </div>
+  <button type="button" class="title-motion-toggle" id="titleMotionToggle" aria-pressed="false" hidden>Pause animation</button>
+</div>
+
+<div id="settings" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="box plaque">
+    <div class="settings-header"><h2 id="settingsTitle">Settings</h2><button type="button" class="ghost" id="settingsCloseBtn" aria-label="Close settings">Back</button></div>
+    <h3>Audio</h3>
+    <div class="settings-audio"><button type="button" class="ghost" id="soundBtn">Sound: on</button></div>
+      <details class="settings-controls" id="titleControls">
         <summary>How to play</summary>
         <div class="title-control-panel">
           <dl id="helpKeys">
@@ -50,10 +61,7 @@
           <p class="touch-guide"><strong>On touch screens</strong><br>Drag the left side to move. Use the buttons on the right to fight.</p>
         </div>
       </details>
-      <p class="title-progress" id="titleStats"></p>
-    </div>
   </div>
-  <button type="button" class="title-motion-toggle" id="titleMotionToggle" aria-pressed="false" hidden>Pause animation</button>
 </div>
 
 <div id="dlg" class="plaque" hidden>
@@ -86,10 +94,9 @@
     <div class="why" id="pauseWhere"></div>
     <div class="col">
       <button class="big" id="resumeBtn">Resume</button>
-      <button class="ghost" id="soundBtn">Sound: on</button>
+      <button class="ghost" id="pauseSettingsBtn" aria-haspopup="dialog" aria-controls="settings">Settings</button>
       <button class="ghost" id="abandonBtn">Retreat to Thornwick</button>
     </div>
-    <div class="keys">WASD or arrows: move. Click or J: strike (three-hit combo). Space or Shift: roll. Right-click or R: spin. Q: drink a draught. E: talk, enter, open. Esc: pause.</div>
   </div>
 </div>
 

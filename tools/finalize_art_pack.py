@@ -63,10 +63,14 @@ for name,m in records.items():
     if name in ai_names:m['source_file']=f'assets/source/generated/{name}.png'
     if name=='ballista':m['components']=['loaded upper crossbow','fired upper crossbow','stationary timber mount'];m['weapon_pivot']=[32,32]
     if name=='torch':m['wall_bracket_anchor']=[25,48]
+    if name=='quest_marks':m['column_order']=['available','in progress','ready to turn in'];m['recommended_world_scale']=.375;m['recommended_world_size']=[18,24]
     if name in ('bld_cottage','bld_forge','bld_tavern','gate'):
         m['recommended_world_width']={'bld_cottage':142,'bld_forge':160,'bld_tavern':172,'gate':300}[name]
         if name!='gate':m['door_x_fraction']={'bld_cottage':.65,'bld_forge':.26,'bld_tavern':.475}[name]
-        else:m['wall_join_overlap_world']=24;m['foundation_y_world']=112
+        else:
+            m.pop('wall_join_overlap_world',None);m['foundation_y_world']=112
+            m['wall_wing_source_rects']=[[6,79,52,79],[264,79,50,79]];m['gatehouse_source_rect']=[50,0,220,160]
+            m['wall_rendering']='gate wing pixels continued at identical native scale and tile phase'
     if name in new_set:m['checklist']='ASSETS-NEEDED.pdf'
     if name in ('shieldbearer','bloater','shade'):m['column_order']=['neutral','left step','right step'];m['direction_rows']=['down','left','right','up'];m['recommended_world_scale']={'shieldbearer':.625,'bloater':.8,'shade':.625}[name]
     if name=='gargoyle':m['row_order']=['statue and wake-up','four-frame flight'];m['recommended_world_scale']=.8;m['flight_height_pixels']=20
@@ -99,7 +103,7 @@ prompts/: individual generation prompts. Artwork generation used the cloud image
 Hero sheets preserve the existing 224x192 frames and feet anchor (112,176). Terrain sheets preserve 128x128 source tiles. The game still uses its existing packed hero/terrain atlases. props_village retains the finished original village objects, including grouped barrel/crate sprites.
 Most NPC and small enemy frames are packed at twice the checklist's nominal resolution to retain the generated detail; the renderer halves the draw scale so their world size remains correct. Wren is deliberately shorter than adults. The manifest records every actual frame size.
 The revised ballista sheet has three component cells: loaded upper crossbow, fired upper crossbow, and a stationary timber mount. The game rotates only the upper mechanism in a foreshortened horizontal plane; bolts leave the rail tip. Torch frames use wall-bracket anchor (25,48) in a 32x64 cell.
-The cottage, forge and tavern are individually generated replacements with smaller silhouettes. Runtime widths are 142, 160 and 172 world pixels, respectively. Their entrance paths, nearby props, collisions, chimney smoke and window lights follow the replacement artwork. The north gate is 300 world pixels wide, with 24-pixel overlaps onto a continuous stone wall and a shared foundation at world y=112. Native PNG dimensions and placement metadata are recorded in the manifest.
+The cottage, forge and tavern are individually generated replacements with smaller silhouettes. Runtime widths are 142, 160 and 172 world pixels, respectively. Their entrance paths, nearby props, collisions, chimney smoke and window lights follow the replacement artwork. The north gate is 300 world pixels wide, with adjoining walls continued directly from its own stone wings at the same scale and tile phase. The gatehouse crop omits the wing cutout borders; the foundation is shared at world y=112. Native PNG dimensions and placement metadata are recorded in the manifest. Quest markers have three 48x64 frames, drawn at 18x24 world pixels with restrained motion.
 Stationary lower hardware is locked to the generated first pose for the torch and campfire. Lamppost ironwork is locked while lantern glass changes. Gargoyle flight frames sit 20 native pixels above the statue's ground baseline, with all wing tips inside the cells.
 
 The game includes separate integration modules for enemies, village life, dialogue, abilities and audio. This archive exports the artwork and placement metadata; gameplay code remains in the local project. Optional recorded audio from the PDF was not downloaded.
@@ -111,7 +115,7 @@ with zipfile.ZipFile(DELIVERY/'ravenmoor-art-pack.zip','w',zipfile.ZIP_DEFLATED)
     for name in names:z.write(ART/f'{name}.png',f'game/{name}.png')
     for name in ai_names:
         z.write(GEN/f'{name}.png',f'source/{name}.png')
-        for rev in ('','-v2') if name in ('boss_warden','boss_hexmother','portraits','ballista','gate') else ('',):
+        for rev in ('','-v2') if name in ('boss_warden','boss_hexmother','portraits','ballista','gate','quest_marks') else ('',):
             prompt=DELIVERY/'ai-assets'/f'{name}{rev}-prompt.txt'
             if prompt.exists():z.write(prompt,f'prompts/{name}{rev}.txt')
 print(json.dumps({k:v for k,v in report.items() if k!='frame_bounds'}))
@@ -120,6 +124,6 @@ with zipfile.ZipFile(DELIVERY/'ravenmoor-new-assets.zip','w',zipfile.ZIP_DEFLATE
     z.writestr('game/manifest.json',json.dumps({name:clean_manifest[name] for name in sorted(new_set)},indent=2))
     for name in sorted(new_set):
         z.write(ART/f'{name}.png',f'game/{name}.png');z.write(GEN/f'{name}.png',f'source/{name}.png')
-        for rev in ('','-v2') if name=='portraits' else ('',):
+        for rev in ('','-v2') if name in ('portraits','quest_marks') else ('',):
             prompt=DELIVERY/'ai-assets'/f'{name}{rev}-prompt.txt'
             if prompt.exists():z.write(prompt,f'prompts/{name}{rev}.txt')
