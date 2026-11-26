@@ -86,7 +86,9 @@ document.body.appendChild(ov);
 /* ---------- helpers ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const icon=i=>`<span class="eq-ico" style="background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%"></span>`;
-const relicIcon=idx=>`<span class="eq-ico eq-relic" style="background-position:${(idx%7)*100/6}% ${Math.floor(idx/7)*100}%"></span>`;
+// the relic sheet holds 14; later relics (the Wolf-Fang Charm) show a gem in their own colour
+const relicIcon=idx=>idx<14?`<span class="eq-ico eq-relic" style="background-position:${(idx%7)*100/6}% ${Math.floor(idx/7)*100}%"></span>`
+  :`<span class="eq-ico eq-relic eq-relic-gem" style="--gem:${(RL()&&RL().LIST[idx]&&RL().LIST[idx].col)||'#c9a25a'}"></span>`;
 function card(ico,name,lines,cls='',extra=''){return `<div class="eq-card ${cls}">${ico}<div class="eq-text"><div class="eq-name">${esc(name)}</div>${lines.map(l=>`<div class="eq-line">${esc(l)}</div>`).join('')}${extra}</div></div>`}
 function pips(n,max){let s='';for(let i=0;i<max;i++)s+=`<i class="${i<n?'on':''}"></i>`;return `<span class="eq-pips" aria-label="${n} of ${max}">${s}</span>`}
 const RL=()=>typeof RELICS!=='undefined'?RELICS:null;

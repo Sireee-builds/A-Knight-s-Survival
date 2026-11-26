@@ -92,6 +92,9 @@ const TRACKS={
     pad:{inst:'pad',v:0.02,fifth:true},bass:{p:[0,0,7,0,0,0,6,4],v:0.1},drums:{k:[1,0,0,0,1,0,0,0],t:[0,0,0,1,0,0,1,0],h:[0,1,0,1,0,1,0,1],v:0.25},lead:{inst:'brass',chance:0.14,v:0.03,oct:7,len:2}},
   siege:{bpm:124,root:40,mode:M.aeolian,prog:[0,0,5,6,0,0,3,4],vol:0.9,
     bass:{p:[0,0,7,0,0,0,7,0],v:0.1},arp:{inst:'brass',p:[7,null,null,7,null,null,9,null],v:0.03},drums:{k:[1,0,0,1,1,0,0,0],s:[0,0,1,0,0,0,1,0],h:[1,1,1,1,1,1,1,1],v:0.28}},
+  // the Thornwood: an uneasy woodland folk tune, flute over a slow drone and soft hand drum
+  forest:{bpm:80,root:45,mode:M.dorian,prog:[0,0,6,5,0,3,6,4],vol:0.8,
+    pad:{inst:'pad',v:0.02,fifth:true},bass:{p:[0,null,null,0,null,null,4,null],v:0.08},arp:{inst:'pluck',p:[7,null,9,null,7,null,11,null],v:0.028},drums:{t:[1,0,0,0,0,0,1,0],v:0.16},lead:{inst:'flute',chance:0.22,v:0.04,oct:14,len:3}},
   boss:{bpm:138,root:38,mode:M.harm,prog:[0,0,1,0,0,0,4,6],vol:1,
     pad:{inst:'pad',v:0.018,fifth:true},bass:{p:[0,0,0,1,0,0,7,6],v:0.11},arp:{inst:'brass',p:[7,null,7,null,8,null,7,null],v:0.035},drums:{k:[1,0,1,0,1,0,1,1],s:[0,0,1,0,0,0,1,0],h:[1,1,1,1,1,1,1,1],v:0.3}},
 };
@@ -136,7 +139,7 @@ function ambience(dt,sc){ambT-=dt;if(ambT>0||!bus)return;const out=bus.amb,night
 
 /* ---------- which music plays where ---------- */
 function wanted(){const sc=G.scene;if(!G.started||!sc)return null;
-  if(sc.combat){if(enemies.some(e=>e.boss&&!e.dead))return'boss';if(sc.type==='siege')return'siege';return'act'+Math.min(3,(RUN&&RUN.act)||1)}
+  if(sc.combat){if(enemies.some(e=>e.boss&&!e.dead))return'boss';if(sc.type==='siege')return'siege';if(sc.type==='wild')return'forest';return'act'+Math.min(3,(RUN&&RUN.act)||1)}
   if(sc.type==='interior')return'interior';
   return typeof VILLAGE_LIFE!=='undefined'&&VILLAGE_LIFE.isNight()?'village_night':'village_day'}
 let lastStep=null,lastBoss=false;

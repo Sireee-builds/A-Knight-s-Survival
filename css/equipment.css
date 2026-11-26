@@ -185,6 +185,8 @@
 #equip .eq-ico{flex:none;display:inline-block;width:44px;height:44px;background:url(../assets/art/icons_items.png) 0 0/300% 300% no-repeat;image-rendering:pixelated}
 #equip .eq-relic{background-image:url(../assets/art/relics.png);background-size:700% 200%}
 #equip .eq-card .eq-relic{border-radius:50%;box-shadow:0 0 0 2px #3b2e22,0 0 14px #e8a33d33}
+#equip .eq-relic-gem{background-image:none !important;background:radial-gradient(circle at 50% 50%,var(--gem) 0 26%,transparent 27%),#1b1522 !important;position:relative}
+#equip .eq-relic-gem::after{content:"";position:absolute;left:50%;top:50%;width:36%;height:36%;transform:translate(-50%,-50%) rotate(45deg);background:var(--gem);box-shadow:0 0 0 2px #140f16,0 0 10px var(--gem)}
 #equip .eq-draught{background-image:url(../assets/art/pickups.png);background-size:400% 100%;background-position:100% 0}
 #equip .eq-coin{background-image:url(../assets/art/pickups.png);background-size:400% 100%;background-position:0 0}
 #equip .eq-shard{background-image:url(../assets/art/pickups.png);background-size:400% 100%;background-position:33.333% 0}

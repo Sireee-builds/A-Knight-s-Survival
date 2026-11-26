@@ -35,7 +35,8 @@ restBed=function(){const h=hour(),night=h>=19||h<6;
     night?{label:'Sleep until morning',fn:()=>sleep(7,true)}:{label:'Nap until evening',fn:()=>sleep(18.5,false)},
     {label:'Get up'},
     {label:'More…',fn:()=>_rest()}])};
-function sleep(to,nextDay){transition(()=>{if(nextDay&&SAVE.clock>to)SAVE.day++;SAVE.clock=to;save();arrange();banner(nextDay?`Day ${SAVE.day}`:'Evening',nextDay?'You wake rested in Thornwick':'You wake as the lamps are lit',2);sfx('bless')})}
+function sleep(to,nextDay){transition(()=>{if(nextDay&&SAVE.clock>to)SAVE.day++;SAVE.clock=to;save();arrange();banner(nextDay?`Day ${SAVE.day}`:'Evening',nextDay?'You wake rested in Thornwick':'You wake as the lamps are lit',2);sfx('bless');
+  if(typeof window.ON_SLEEP==='function')window.ON_SLEEP(to,nextDay)})}   // other files react to a night's sleep (home.js: the Feather Bed)
 
 /* ---------- villagers' routines ----------
    Day: everyone at their work. Dusk: Wren heads home, Pell brings the flock in, Maud sits by the well.

@@ -47,6 +47,7 @@ function items(k){return D().items.filter(i=>i.k===k)}
 function base(it){return it.k==='w'?WEAPONS[it.b]:ARMORS_T[it.b]}
 function name(it){const tier=it.k==='w'?SAVE.sword|0:SAVE.armor|0;
   let n=it.k==='w'?(it.b==='sword'?SWORDS[tier]:`${TIER[tier]} ${WEAPONS[it.b].noun}`):(it.b==='plate'?ARMORS[tier]:`${TIER[tier]} ${ARMORS_T[it.b].noun}`);
+  if(it.title)return it.title;   // named pieces, such as the Briarheart Mail
   if(it.r>=2&&it.t[0])n+=' '+TRAITS[it.t[0]].suf;return n}
 
 /* ---------- stats: weapon and armor type, then traits ---------- */
@@ -67,7 +68,8 @@ function preview(k,uid){const g=D(),was=g[k],p=P;g[k]=uid;P=null;try{return comp
 function roll(k,minR=0){const r0=Math.random(),r=Math.max(minR,r0<0.5?0:r0<0.8?1:r0<0.95?2:3);
   const types=k==='w'?['spear','daggers','hammer','axe','sword']:['leather','heavy','thorn','robe','plate'];
   const b=types[Math.floor(Math.random()*(types.length-(r>=2?0:1)))];   // plain blades and plate only as rare finds
-  const pool=Object.keys(TRAITS).filter(t=>!TRAITS[t].only||TRAITS[t].only===k),t=[];
+  // traits marked with a zone only roll there (the Thornwood's traits only drop in the Thornwood)
+  const pool=Object.keys(TRAITS).filter(t=>(!TRAITS[t].only||TRAITS[t].only===k)&&(!TRAITS[t].zone||(RUN&&RUN.zone===TRAITS[t].zone))),t=[];
   while(t.length<r&&pool.length)t.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   const g=D();return{uid:'g'+(g.n++),k,b,r,t}}
 function add(it,quiet){const g=D();

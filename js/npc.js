@@ -56,7 +56,9 @@ function questOption(id){const def=KB(id).quest;if(!def)return null;M();const st
   return null}
 function goalText(g,p){if(g.type==='reach')return p?'reached':'reach '+ACTS[g.id].name;if(g.type==='boss')return p>=g.n?'defeated':'defeat '+EDEF[g.id].name;return `${p} of ${g.n} ${g.id}${g.n>1?'s':''}`}
 function journal(){const qs=activeQuests(),done=Object.values(M().quests).filter(s=>s.state==='done').length;
-  const lines=qs.length?qs.map(q=>`• ${q.def.title} for ${KB(q.id).name}: ${goalText(q.def.goal,progress(q))}${progress(q)>=q.def.goal.n?' (return to them)':''}`).join('\n'):'No open quests. Villagers sometimes need a hand; talk to them.';
+  const story=typeof window.STORY_JOURNAL==='function'?window.STORY_JOURNAL():[];   // the Thornwood story (thornwood.js)
+  const all=qs.map(q=>`• ${q.def.title} for ${KB(q.id).name}: ${goalText(q.def.goal,progress(q))}${progress(q)>=q.def.goal.n?' (return to them)':''}`).concat(story);
+  const lines=all.length?all.join('\n'):'No open quests. Villagers sometimes need a hand; talk to them.';
   dialog('Quest journal',lines+`\n\nQuests finished: ${done}.`,[{label:'Close'}])}
 
 /* ---------- understanding a question ---------- */
@@ -77,7 +79,7 @@ function answer(id,q){const k=KB(id),n=norm(q),m=mem(id);
   if(/ (quest|job|task|help you|need) /.test(n)){const d=k.quest;return d?(M().quests[d.id]?'You already know what I need.':d.ask):'I need nothing but quiet. And ale.'}
   // asking about another villager: give their opinion, unless the question is clearly about a topic they know better
   for(const o in ALIAS){if(o===id)continue;if(ALIAS[o].some(a=>has(n,a))){const f=best(id,n);if(f&&!factKeys(f).some(x=>ALIAS[o].includes(x))&&scoreFact(n,f)>2){remember(id,f);return val(f.text)}return k.opinions[o]||`${KB(o).name}? We don’t talk much.`}}
-  if(ALIAS[id].some(a=>has(n,a))||/ (who are you|about you|yourself|your name) /.test(n)){const f=best(id,' who are you ');if(f)return val(f.text)}
+  if((ALIAS[id]||[]).some(a=>has(n,a))||/ (who are you|about you|yourself|your name) /.test(n)){const f=best(id,' who are you ');if(f)return val(f.text)}
   const f=best(id,n);if(f){remember(id,f);return val(f.text)}
   // they don't know: point to someone who does
   for(const o in NPC_KB){if(o===id)continue;const g=best(o,n);if(g)return `${choice(k.voice.unknown)} ${KB(o).name} would know. You’ll find them ${KB(o).where}.`}
@@ -140,6 +142,7 @@ function chats(id,n){if(n<=0)return[];const m=mem(id);m.heard=m.heard||{};
 // the menu is short: their service (shop, gate…), their quest, one conversation, goodbye
 function menu(id,text){const k=KB(id);cur=id;
   const opts=[];(TRADE[id]||[]).forEach(o=>opts.push(o));
+  if(typeof window.NPC_EXTRA==='function')for(const o of window.NPC_EXTRA(id)||[])opts.push(o);   // story options (thornwood.js)
   const q=questOption(id);if(q)opts.push(q);
   for(const p of chats(id,q?1:2))opts.push(p);
   opts.push({label:choice(k.voice.bye)});

@@ -1109,7 +1109,7 @@ function update(dt){
       if(d>4&&!near){const ox=n.x,oy=n.y;n.x+=dx/d*n.speed*dt;n.y+=dy/d*n.speed*dt;n.face=Math.atan2(dy,dx);collideRects(n,sc.walls);const moved=Math.hypot(n.x-ox,n.y-oy);n.moving=moved>dt*2;n.walk+=moved*Math.PI/12}else n.moving=false}
     if(Math.hypot(P.x-n.x,P.y-n.y)<110&&!n.moving)n.face=Math.atan2(P.y-n.y,P.x-n.x)}
   // interactables
-  G.prompt=null;if(!sc.combat||sc.chest){let best=null,bd=1e9;
+  G.prompt=null;if(!sc.combat||sc.chest||sc.talk){let best=null,bd=1e9;   // sc.talk: a combat area where you can still talk and interact (the Thornwood)
     for(const it of sc.inter){const x=it.npc?it.npc.x:it.x,y=it.npc?it.npc.y:it.y;const d=Math.hypot(P.x-x,P.y-y);if(d<(it.range||70)&&d<bd){bd=d;best=it}}
     if(best){G.prompt=best;if(IN.press.act){best.fn&&best.fn()}}}
   // zones
@@ -1133,6 +1133,7 @@ function update(dt){
 }
 function advance(){if(G.scene.type==='room'){RUN.room++;if(RUN.room>=3)enterSiege();else enterRoom()}else if(G.scene.type==='siege'){RUN.act++;RUN.room=0;enterRoom()}}
 function updateCombat(dt){
+  if(!RUN)return;   // the expedition has ended (retreat, fall, or walking home); the old hall only fades out
   const sc=G.scene;
   // spawning
   if(sc.type==='room'&&!sc.cleared){sc.spawnT-=dt;const alive=enemies.filter(e=>!e.dead).length;

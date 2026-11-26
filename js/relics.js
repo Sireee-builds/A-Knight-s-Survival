@@ -57,7 +57,8 @@ function drawRelic(r,prop){
   prop.y=r.y;const b=Math.sin(G.time*3+r.sx)*4,c=BY[r.id].col,x=r.x,y=r.y-22+b;
   shadow(r.x,r.y,10,4,0.35);glow(x,y,46,c,0.55+Math.sin(G.time*5)*0.12);
   cx.save();cx.translate(x,y);cx.rotate(Math.sin(G.time*2)*0.25);
-  if(GAME_ART.relics?.naturalWidth){const i=LIST.findIndex(v=>v.id===r.id);cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,i%7*32,Math.floor(i/7)*32,32,32,-13,-13,26,26)}else{
+  const ri=LIST.findIndex(v=>v.id===r.id);   // the art sheet holds 14 relics; later ones are drawn as a gem
+  if(GAME_ART.relics?.naturalWidth&&ri<14){cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,ri%7*32,Math.floor(ri/7)*32,32,32,-13,-13,26,26)}else{
   cx.fillStyle='#1a1418';cx.beginPath();cx.moveTo(0,-13);cx.lineTo(10,0);cx.lineTo(0,13);cx.lineTo(-10,0);cx.closePath();cx.fill();
   cx.fillStyle=c;cx.beginPath();cx.moveTo(0,-10);cx.lineTo(7,0);cx.lineTo(0,10);cx.lineTo(-7,0);cx.closePath();cx.fill();
   cx.fillStyle='rgba(255,255,255,0.75)';cx.fillRect(-3,-6,3,4)}cx.restore();
@@ -95,7 +96,7 @@ buildInterior=function(id){const sc=_bi.apply(this,arguments);
   return sc};
 function drawShelfGlow(){const n=data().relics.length;if(!n)return;
   // sized to the large relic table (drawn at 1.25x in game.js)
-  for(let i=0;i<Math.min(n,3);i++){const r=BY[SAVE.relics[i]],x=532+i*28,y=290;glow(x,y,20,r.col,0.4);const index=LIST.findIndex(v=>v.id===r.id);if(GAME_ART.relics?.naturalWidth){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,index%7*32,Math.floor(index/7)*32,32,32,x-10,y-10,20,20);cx.restore()}else{cx.fillStyle=r.col;cx.fillRect(x-3,y-4,6,9)}}}
+  for(let i=0;i<Math.min(n,3);i++){const r=BY[SAVE.relics[i]],x=532+i*28,y=290;glow(x,y,20,r.col,0.4);const index=LIST.findIndex(v=>v.id===r.id);if(GAME_ART.relics?.naturalWidth&&index<14){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,index%7*32,Math.floor(index/7)*32,32,32,x-10,y-10,20,20);cx.restore()}else{cx.fillStyle=r.col;cx.fillRect(x-3,y-4,6,9)}}}
 function summary(){const S=data();
   return `Slots: ${S.equipped.length} of ${slots()} worn.${slots()<3?' A third slot opens after your first victory.':''} Relics found: ${S.relics.length} of ${LIST.length}.`+
     (S.equipped.length?'\n\nWearing: '+S.equipped.map(id=>BY[id].name).join(', ')+'.':'')}

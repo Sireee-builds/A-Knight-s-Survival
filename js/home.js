@@ -23,7 +23,7 @@ const packBonus=()=>lvl('rack')?20:0;
 const allMaxed=()=>UP.every(u=>lvl(u.id)>=u.max);
 const costTxt=c=>`${c.g} crowns${c.s?`, ${c.s} shard${c.s>1?'s':''}`:''}`;
 function ledger(){H();
-  const opts=UP.map(u=>{const l=lvl(u.id);
+  const opts=UP.filter(u=>!u.req||u.req()).map(u=>{const l=lvl(u.id);   // u.req: an upgrade that unlocks later (the Wolf Pelt Rug, thornwood.js)
     if(l>=u.max)return{label:`${u.name}${u.max>1?' '+ROMAN[l]:''}: built. ${u.desc(l)}`,disabled:true};
     const c=u.cost[l];return{label:`${l?'Improve':'Build'} ${u.name}${u.max>1?' '+ROMAN[l+1]:''}. ${u.desc(l+1)}`,cost:costTxt(c),disabled:!canPay(c.g,c.s||0),
       fn:()=>{pay(c.g,c.s||0);H().home[u.id]=l+1;save();if(P)computeStats();sfx('anvil');
@@ -38,8 +38,8 @@ computeStats=function(){const hp=P?P.hp:0,mh=P?P.maxHp:0;const st=_cs.apply(this
   if(P){P.hp=hp||st.maxHp;P.maxHp=mh||st.maxHp;P.st=st;const old=P.maxHp;P.maxHp=st.maxHp;if(st.maxHp>old)P.hp+=st.maxHp-old;P.hp=Math.min(P.hp,P.maxHp)}
   return st};
 // sleeping in the feather bed leaves you Well Rested
-const _sleep=sleep;
-sleep=function(){const r=_sleep.apply(this,arguments);if(lvl('bed')){H().rested=lvl('bed');save();setTimeout(()=>ftext(P.x,P.y-50,'Well Rested','#ffe08a',16),900)}return r};
+// (village.js keeps sleep() private, so it calls this hook after you sleep)
+window.ON_SLEEP=function(){if(lvl('bed')){H().rested=lvl('bed');save();setTimeout(()=>{if(P)ftext(P.x,P.y-50,'Well Rested','#ffe08a',16)},400)}};
 // at the start of an expedition: rest and herbs take effect
 const _enterRoom=enterRoom;
 enterRoom=function(){const r=_enterRoom.apply(this,arguments);
@@ -130,7 +130,7 @@ buildInterior=function(id){const sc=_bi.apply(this,arguments);if(id!=='home')ret
   if(lvl('hearth'))sc.props.push({y:97,draw:()=>{cx.globalCompositeOperation='lighter';glow(560,70,70,'#7ab8ff',0.22+Math.sin(G.time*2)*0.05);cx.globalCompositeOperation='source-over'}});
   if(lvl('bed'))sc.props.push({y:151,draw:()=>quilt(120,150,lvl('bed'))});
   return sc};
-function drawWall(){const S=H();TR.forEach((t,i)=>{const x=172+(i%8)*34,y=26+Math.floor(i/8)*30,on=!!S.troph[t.id];
+function drawWall(){const S=H(),per=TR.length>16?11:8,gap=per>8?26:34;TR.forEach((t,i)=>{const x=172+(i%per)*gap,y=26+Math.floor(i/per)*30,on=!!S.troph[t.id];
   cx.fillStyle='#1a1214';cx.fillRect(x-1,y-12,2,4);   // the peg
   cx.beginPath();cx.moveTo(x-10,y-8);cx.lineTo(x+10,y-8);cx.lineTo(x+10,y+2);cx.quadraticCurveTo(x+10,y+10,x,y+14);cx.quadraticCurveTo(x-10,y+10,x-10,y+2);cx.closePath();
   cx.fillStyle=on?'#6e4c22':'rgba(20,14,16,0.55)';cx.fill();cx.lineWidth=1.5;cx.strokeStyle=on?'#e8c88a':'rgba(120,96,64,0.5)';cx.stroke();
@@ -147,4 +147,7 @@ function dummy(x,y,l){shadow(x,y+1,12,4,0.3);cx.fillStyle='#5a3a22';cx.fillRect(
 function quilt(x,y,l){const col=['','#7a5a8a','#3a6a8a','#a8423a'][l];cx.globalAlpha=0.55;cx.fillStyle=col;cx.fillRect(x-26,y-10,52,22);cx.globalAlpha=1;
   cx.fillStyle='rgba(255,230,160,0.5)';for(let i=0;i<3;i++)cx.fillRect(x-24+i*18,y-10,2,22)}
 
-return{UP,TR,lvl,xpMult,packBonus,ledger,openHall,check,unlock}})();
+// other files add trophies and upgrades (thornwood.js)
+function addTrophy(t){if(BY[t.id])return;TR.push(t);BY[t.id]=t}
+function addUpgrade(u){if(!UP.some(x=>x.id===u.id))UP.push(u);H().home[u.id]=H().home[u.id]|0}
+return{UP,TR,lvl,xpMult,packBonus,ledger,openHall,check,unlock,addTrophy,addUpgrade,rebuildHome}})();
