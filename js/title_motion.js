@@ -43,16 +43,16 @@
  function tick(now){raf=0;if(!allowed()){stop();return}if(last!==null)time+=Math.min(.1,(now-last)/1000);last=now;
   if(now-lastPaint>=1000/24){render(time);lastPaint=now}raf=requestAnimationFrame(tick);
  }
- function sync(){toggle.hidden=!ready||failed;toggle.textContent=wantsMotion()?'Pause animation':'Play animation';toggle.setAttribute('aria-pressed',String(!wantsMotion()));
+ function sync(){if(toggle){toggle.hidden=!ready||failed;toggle.textContent=wantsMotion()?'Pause animation':'Play animation';toggle.setAttribute('aria-pressed',String(!wantsMotion()))}
   if(!allowed()){stop();return}canvas.hidden=false;if(!raf)raf=requestAnimationFrame(tick);
  }
- toggle.addEventListener('click',()=>{choice=!wantsMotion();sync()});
+ if(toggle)toggle.addEventListener('click',()=>{choice=!wantsMotion();sync()});
  reduce.addEventListener('change',()=>{choice=null;sync()});document.addEventListener('visibilitychange',sync);
  new MutationObserver(sync).observe(title,{attributes:true,attributeFilter:['hidden']});
  document.getElementById('startBtn').addEventListener('click',stop);
  Promise.all([load('base','title-motion-base.png'),load('cape','title-cape.png'),load('clouds','title-clouds.png')]).then(()=>{
   for(const l of lamps){const c=document.createElement('canvas');c.width=l.w;c.height=l.h;c.getContext('2d').drawImage(images.base,l.x,l.y,l.w,l.h,0,0,l.w,l.h);l.tile=c}
   ready=true;render(0);canvas.hidden=false;sync();
- }).catch(()=>{failed=true;canvas.hidden=true;toggle.hidden=true;stop()});
+ }).catch(()=>{failed=true;canvas.hidden=true;if(toggle)toggle.hidden=true;stop()});
  window.RavenTitleMotion={get state(){return{ready,failed,running:!!raf,elapsed:time,frames,peakDrawMs,reduced:reduce.matches,paused:!wantsMotion(),width:canvas.width,height:canvas.height,...samples}},renderAt:seconds=>render(Math.max(0,seconds))};
 })();

@@ -425,7 +425,47 @@ function renderVillageBgT(){const k=2,c=mk(VW*k,VH*k),g=c.getContext('2d');g.sca
   tileRect(g,0,()=>5,520,1000,204,112,51);
   tileRect(g,0,()=>7,0,0,VW,62,62);g.fillStyle='rgba(0,0,0,0.3)';g.fillRect(0,58,VW,6);
   return c}
-function renderInteriorBgT(d){const k=2,c=mk(IW*k,IH*k),g=c.getContext('2d');g.scale(k,k);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+/* ---- seamless interior set, built by tools/make_interior.py: one row of 160 px cells.
+   0 wood floor, 1 stone floor, 2 chequered floor, 3 carpet runner, 4/5/6 back-wall faces, 7 rim stone, 8 exit mat ---- */
+const INTIMG=new Image();let INT_OK=false;
+const INTERIOR_META=[[93,102],[85,91],[128,128],[128,128],[112,128],[82,128],[94,128],[82,59],[128,128]];
+INTIMG.onload=()=>{INT_OK=true;const sc=G.scene;if(sc&&sc.type==='interior')sc.bg=renderInteriorBg(sc.data)};
+INTIMG.src='assets/interior_atlas.png';
+// repeat one cell over a rect; 1 source px = u world units; anchored to (ax,ay) so separate fills line up
+function fillInt(g,cell,x,y,w,h,u,ax=0,ay=0){const[sw,sh]=INTERIOR_META[cell],tw=sw*u,th=sh*u;
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+  for(let yy=ay+Math.floor((y-ay)/th)*th;yy<y+h;yy+=th)for(let xx=ax+Math.floor((x-ax)/tw)*tw;xx<x+w;xx+=tw)g.drawImage(INTIMG,cell*160,0,sw,sh,xx,yy,tw+0.25,th+0.25);   // slight overlap: no hairline gaps between repeats
+  g.restore()}
+const IWALL=36,IBACK=90,IDOOR=[320,400];
+function renderInteriorSeamless(d){const k=2,c=mk(IW*k,IH*k),g=c.getContext('2d');g.scale(k,k);g.imageSmoothingEnabled=false;
+  const L=IWALL,R=IW-IWALL,T=IBACK,B=IH-IWALL,[d0,d1]=IDOOR,uW=IBACK/128;
+  const face={"Brannoc's Forge":5,"Mira's Sundries":6,"The Drowsy Wyvern":4,"Chapel of First Light":5,"Your Cottage":4}[d.name]??5;
+  // floor
+  fillInt(g,d.floor==='wood'?0:d.floor==='tile'?2:1,L,T,R-L,IH-T,0.5,L,T);
+  if(d.floor==='tile')fillInt(g,3,330,190,60,IH-190,60/128,330,190);
+  // soft shadow where the floor meets the walls
+  const shade=(x0,y0,x1,y1,x,y,w,h)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(8,6,10,0.55)');gr.addColorStop(1,'rgba(8,6,10,0)');g.fillStyle=gr;g.fillRect(x,y,w,h)};
+  shade(0,T,0,T+26,L,T,R-L,26);shade(L,0,L+22,0,L,T,22,B-T);shade(R,0,R-22,0,R-22,T,22,B-T);shade(0,B,0,B-18,L,B-18,R-L,18);
+  // outer walls: one continuous texture over the sides, the bottom and the corners, in shadow.
+  // timber rooms (tavern, cottage) get dark planks to match their timber back wall; the rest get stone
+  const timber=face===4;
+  g.save();g.beginPath();g.rect(0,0,L,IH);g.rect(R,0,IW-R,IH);g.rect(L,B,d0-L,IH-B);g.rect(d1,B,R-d1,IH-B);g.clip();
+  fillInt(g,timber?0:7,0,0,IW,IH,timber?0.5:uW,0,0);g.fillStyle=timber?'rgba(14,8,8,0.58)':'rgba(10,8,14,0.42)';g.fillRect(0,0,IW,IH);g.restore();
+  // back wall face, lined up with the side walls' stone scale
+  fillInt(g,face,L,0,R-L,T,uW,0,0);
+  // the back wall's top beam runs on over the side walls, so the corners join
+  fillInt(g,face,0,0,L,14,uW,0,0);fillInt(g,face,R,0,IW-R,14,uW,0,0);
+  g.fillStyle=timber?'rgba(0,0,0,0.45)':'rgba(0,0,0,0.3)';g.fillRect(L,T-6,R-L,6);
+  // timber frame: posts on the inner edge of each side wall and a sill along the bottom wall, meeting at the corners
+  const beam=(x,y,w,h,vert)=>{g.fillStyle='#1a1316';g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#5a3826';g.fillRect(x,y,w,h);
+    g.fillStyle='#7d4f33';vert?g.fillRect(x+1,y,2,h):g.fillRect(x,y+1,w,2);g.fillStyle='#3e271c';vert?g.fillRect(x+w-2,y,2,h):g.fillRect(x,y+h-2,w,2)};
+  beam(L-7,0,7,B+7,true);beam(R,0,7,B+7,true);
+  beam(L-7,B,d0-L+7,7,false);beam(d1,B,R-d1+7,7,false);
+  beam(d0-7,B,7,IH-B,true);beam(d1,B,7,IH-B,true);
+  // exit mat in the doorway
+  fillInt(g,8,d0+5,IH-40,d1-d0-10,40,(d1-d0-10)/128,d0+5,IH-40);
+  return c}
+function renderInteriorBgT(d){if(INT_OK)return renderInteriorSeamless(d);const k=2,c=mk(IW*k,IH*k),g=c.getContext('2d');g.scale(k,k);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.fillStyle='#0e0b10';g.fillRect(0,0,IW,IH);
   tileRect(g,1,()=>d.floor==='wood'?0:d.floor==='tile'?2:1,36,90,IW-72,IH-90,64);
   if(d.floor==='tile')tileRect(g,1,()=>3,330,190,60,IH-190,60);
@@ -657,7 +697,7 @@ function addFurn(sc,[k,x,y]){
   const under=k==='rug'||k==='window';
   sc.props.push({y:under?-999:y+(solid?solid[1]/2:0),draw:()=>furn(k,x,y)});
 }
-function renderInteriorBg(d){if(TILES_OK)return renderInteriorBgT(d);const k=2,c=mk(IW*k,IH*k),g=c.getContext('2d');g.scale(k,k);const R=mulberry(d.name.length*31);
+function renderInteriorBg(d){if(INT_OK)return renderInteriorSeamless(d);if(TILES_OK)return renderInteriorBgT(d);const k=2,c=mk(IW*k,IH*k),g=c.getContext('2d');g.scale(k,k);const R=mulberry(d.name.length*31);
   g.fillStyle='#0e0b10';g.fillRect(0,0,IW,IH);
   if(d.floor==='wood'){for(let y=90;y<IH;y+=22){g.fillStyle=(y/22)%2?'#6a4a30':'#5e4229';g.fillRect(36,y,IW-72,22);g.fillStyle='rgba(0,0,0,0.25)';g.fillRect(36,y,IW-72,2);for(let x=36+R()*80;x<IW-36;x+=80+R()*90)g.fillRect(x,y,2,22)}}
   else if(d.floor==='tile'){for(let y=90;y<IH;y+=32)for(let x=36;x<IW-36;x+=32){g.fillStyle=((x+y)/32)%2?'#8a8290':'#7a7280';g.fillRect(x,y,32,32);g.fillStyle='rgba(0,0,0,0.2)';g.fillRect(x,y,32,1);g.fillRect(x,y,1,32)}
@@ -1002,7 +1042,8 @@ function updatePlayer(dt){
   const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
   P.inv-=dt;P.atkCD-=dt;P.dodgeCD-=dt;P.skillCD-=dt;P.comboT-=dt;P.flash-=dt;
   let aim=P.face;
-  if(IN.mouse&&!G.touch){const w=screenToWorld(IN.mx,IN.my);aim=Math.atan2(w.y-(P.y-14),w.x-P.x)}else if(ml>0.2)aim=Math.atan2(my,mx);
+  // the hero faces where they walk (keys or stick); the mouse never turns them
+  if(ml>0.2)aim=Math.atan2(my,mx);
   if(P.dodgeT>0){P.dodgeT-=dt;P.x+=P.dvx*dt;P.y+=P.dvy*dt;
     if(st.cinder){P.cinderT-=dt;if(P.cinderT<=0){P.cinderT=0.05;hazards.push({x:P.x,y:P.y,r:22,life:2.2+st.cinder*0.4,max:2.6,tick:0,dmg:4+st.dmg*0.2*st.cinder})}}
     if(Math.random()<0.6)part(P.x,P.y,{vx:rnd(-20,20),vy:rnd(-20,20),col:'rgba(200,190,170,0.5)',size:5,life:0.3})}
@@ -1014,7 +1055,7 @@ function updatePlayer(dt){
   }
   P.moving=ml>0.1||P.dodgeT>0;{const stp=Math.floor(P.walk/Math.PI);if(stp!==P.lastStep&&P.moving&&P.dodgeT<=0){for(let i=0;i<3;i++)part(P.x+rnd(-6,6),P.y,{vx:rnd(-30,30),vy:rnd(-25,-5),col:'rgba(190,175,150,0.45)',size:4,life:0.35})}P.lastStep=stp}if(P.wasRolling&&P.dodgeT<=0){for(let i=0;i<8;i++){const a=rnd(TAU);part(P.x,P.y,{vx:Math.cos(a)*90,vy:Math.sin(a)*40,col:'rgba(200,185,160,0.5)',size:5,life:0.4})}}P.wasRolling=P.dodgeT>0;
   if(combat&&atkHeld()&&P.atkCD<=0&&P.dodgeT<=0&&P.skillT<=0){
-    if(G.touch||!IN.mouse){const t=nearestEnemy(P.x,P.y,190);if(t)aim=Math.atan2(t.y-P.y,t.x-P.x)}
+    {const t=nearestEnemy(P.x,P.y,190);if(t)aim=Math.atan2(t.y-P.y,t.x-P.x)}   // strikes lock onto the nearest foe
     startSwing(aim)}
   if(P.atkT>0){P.atkT-=dt;const prog=1-P.atkT/P.atkDur;if(prog>0.2&&!P.swingDone){P.swingDone=true;doSwingHit()}}
   else if(P.skillT<=0)P.face=aim;
@@ -1299,35 +1340,82 @@ function drawProj(p){
   else if(p.kind==='bolt'){const a=Math.atan2(p.vy,p.vx);cx.strokeStyle='#c9a25a';cx.lineWidth=3;cx.beginPath();cx.moveTo(p.x-Math.cos(a)*16,p.y-Math.sin(a)*16);cx.lineTo(p.x,p.y);cx.stroke()}
 }
 function bar(x,y,w,h,f,col,bg='rgba(0,0,0,0.55)'){cx.fillStyle=bg;rr(x,y,w,h,3);cx.fill();cx.fillStyle=col;rr(x+2,y+2,Math.max(0,(w-4)*clamp(f,0,1)),h-4,2);cx.fill();cx.strokeStyle='rgba(234,223,198,0.35)';cx.lineWidth=1;rr(x+0.5,y+0.5,w-1,h-1,3);cx.stroke()}
+/* ---- HUD pieces in the iron-and-brass look of the menus ---- */
+const HUDG={hp:null,hs:null,boss:null,bhp:1};   // trailing values for the bars' drain effect
+function hudPlate(x,y,w,h){x=Math.round(x)+0.5;y=Math.round(y)+0.5;w=Math.round(w);h=Math.round(h);
+  cx.save();cx.shadowColor='rgba(0,0,0,0.55)';cx.shadowBlur=12;cx.shadowOffsetY=4;
+  const g=cx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(38,29,44,0.94)');g.addColorStop(1,'rgba(23,18,29,0.94)');cx.fillStyle=g;rr(x,y,w,h,4);cx.fill();cx.restore();
+  cx.lineWidth=1;cx.strokeStyle='#2a1d12';rr(x,y,w,h,4);cx.stroke();cx.strokeStyle='#6b5236';rr(x+1,y+1,w-2,h-2,3);cx.stroke();
+  cx.strokeStyle='rgba(255,255,255,0.05)';cx.beginPath();cx.moveTo(x+3,y+2.5);cx.lineTo(x+w-3,y+2.5);cx.stroke();
+  // brass rivets in the corners
+  for(const[rx,ry]of[[x+5,y+5],[x+w-5,y+5],[x+5,y+h-5],[x+w-5,y+h-5]]){cx.fillStyle='#6e4c22';cx.beginPath();cx.arc(rx,ry,2,0,TAU);cx.fill();cx.fillStyle='#e7c88a';cx.beginPath();cx.arc(rx-0.4,ry-0.4,1,0,TAU);cx.fill()}}
+function hudBar(x,y,w,h,f,trail,cols){x=Math.round(x);y=Math.round(y);
+  cx.fillStyle='#0d0b12';rr(x,y,w,h,3);cx.fill();
+  const iw=w-4,ih=h-4;
+  if(trail>f){cx.fillStyle='rgba(255,226,180,0.55)';rr(x+2,y+2,Math.max(0,iw*trail),ih,2);cx.fill()}
+  if(f>0){const g=cx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,cols[0]);g.addColorStop(1,cols[1]);cx.fillStyle=g;rr(x+2,y+2,Math.max(2,iw*f),ih,2);cx.fill();
+    cx.fillStyle='rgba(255,255,255,0.22)';cx.fillRect(x+3,y+3,Math.max(0,iw*f-2),Math.max(1,Math.floor(ih/3)))}
+  // faint segment ticks every tenth
+  cx.fillStyle='rgba(0,0,0,0.28)';for(let i=1;i<10;i++)cx.fillRect(x+2+Math.round(iw*i/10),y+2,1,ih);
+  cx.strokeStyle='#a7834b';cx.lineWidth=1;rr(x+0.5,y+0.5,w-1,h-1,3);cx.stroke()}
 function drawHUD(){
   const sc=G.scene;const L=12+(window.visualViewport?0:0);const top=12;
   cx.textAlign='left';
-  // health
-  if(sc.combat||RUN){const w=Math.min(240,W*0.48);bar(L,top,w,20,P.hp/P.maxHp,P.hp/P.maxHp<0.3?'#ff5a4a':'#c8423a');cx.font=`700 14px ${FONT_P}`;cx.fillStyle='#fff';cx.fillText(`${Math.ceil(P.hp)} / ${Math.round(P.maxHp)}`,L+8,top+15);
-    // potion, skill
-    cx.font=`600 14px ${FONT_P}`;cx.fillStyle='#eadfc6';
-    let y2=top+40;drawFlask(L+8,y2-6);cx.fillText(`× ${SAVE.potions}`,L+18,y2);
-    const sk=Math.max(0,P.skillCD);cx.fillStyle=sk>0?'#a99c86':'#e8a33d';cx.fillText(sk>0?`Spin ${sk.toFixed(1)}s`:(G.touch?'Spin ready':'Spin ready (R)'),L+60,y2);
-    if(SAVE.ward){cx.fillStyle='#e8a33d';cx.fillText('Ward',L+170,y2)}
-    // blessings list (small icons)
-    if(RUN&&RUN.list.length){let bx=L;const by=top+52;const ids=Object.keys(RUN.bc);for(const id of ids){const b=BL[id];cx.fillStyle=b.col;cx.beginPath();cx.arc(bx+9,by+9,9,0,TAU);cx.fill();cx.fillStyle='#1a1208';cx.font=`700 11px ${FONT_P}`;cx.textAlign='center';cx.fillText(b.ico,bx+9,by+13);if(RUN.bc[id]>1){cx.fillStyle='#fff';cx.fillText(RUN.bc[id],bx+19,by+20)}cx.textAlign='left';bx+=22;if(bx>W*0.5){break}}}
-  }
-  // gold
-  const gold=RUN?Math.floor(RUN.gold):SAVE.gold,sh=RUN?RUN.shards:SAVE.shards;
-  cx.textAlign='right';cx.font=`700 16px ${FONT_P}`;const rx=W-62;
-  cx.fillStyle='#f0c040';cx.fillText(`${gold} crowns`,rx,top+18);cx.fillStyle='#a8c8ff';cx.fillText(`${sh} shards`,rx,top+38);
-  if(RUN){cx.fillStyle='#a99c86';cx.font=`500 12px ${FONT_P}`;cx.fillText('carried this run',rx,top+54)}
-  // location
+  // the character card (level, XP, points) is a button at the top left, from equipment.js;
+  // everything else on the left starts below it
+  const card=document.getElementById('charCard'),topL=card&&!card.hidden?top+card.offsetHeight+10:top;
+  const pk=GAME_ART.pickups&&GAME_ART.pickups.naturalWidth?GAME_ART.pickups:null;
+  // ---- expedition plaque: health, draughts, spin, ward, blessings ----
+  if(sc.combat||RUN){const top=topL,pw=Math.min(232,W-24),ids=RUN?Object.keys(RUN.bc):[],perRow=Math.floor((pw-20)/24),rows=Math.ceil(ids.length/perRow);
+    const ph=66+(rows?rows*24+4:0);hudPlate(L-2,top,pw,ph);
+    // health: ember fill, a pale trail that drains after a hit, value centred
+    const f=clamp(P.hp/P.maxHp,0,1);HUDG.hp=HUDG.hp==null?f:f>HUDG.hp?f:Math.max(f,HUDG.hp-0.012);
+    const bx=L+8,by=top+9,bw=pw-20,bh=18;hudBar(bx,by,bw,bh,f,HUDG.hp,f<0.3?['#ff7a5a','#c02a22']:['#e0584a','#8e1f1c']);
+    cx.textAlign='center';cx.font=`700 13px ${FONT_P}`;cx.lineWidth=3;cx.strokeStyle='rgba(10,6,8,0.8)';const ht=`${Math.ceil(P.hp)} / ${Math.round(P.maxHp)}`;cx.strokeText(ht,bx+bw/2,by+14);cx.fillStyle='#fff3e6';cx.fillText(ht,bx+bw/2,by+14);
+    // row: draughts, spin dial, ward
+    const ry=top+46;cx.textAlign='left';
+    drawFlask(bx+8,ry+1);cx.font=`700 14px ${FONT_P}`;cx.fillStyle=SAVE.potions?'#d8f0c0':'#7a7068';cx.fillText(`×${SAVE.potions}`,bx+18,ry+6);
+    const sk=Math.max(0,P.skillCD),skMax=P.st&&P.st.skillCD||7,sx=bx+78;
+    cx.fillStyle='rgba(0,0,0,0.5)';cx.beginPath();cx.arc(sx,ry,9,0,TAU);cx.fill();
+    cx.strokeStyle=sk>0?'#8a7a68':'#f0b450';cx.lineWidth=3;cx.beginPath();cx.arc(sx,ry,9,-Math.PI/2,-Math.PI/2+TAU*(1-sk/skMax));cx.stroke();
+    if(sk<=0){cx.fillStyle='rgba(240,180,80,0.25)';cx.beginPath();cx.arc(sx,ry,13+Math.sin(G.time*5)*1.5,0,TAU);cx.fill()}
+    cx.font=`600 13px ${FONT_P}`;cx.fillStyle=sk>0?'#a99c86':'#f0c060';cx.fillText(sk>0?`Spin ${sk.toFixed(1)}s`:(G.touch?'Spin ready':'Spin ready (R)'),sx+14,ry+5);
+    if(SAVE.ward){const ic=GAME_ART.icons_items;const wx=bx+bw-18;if(ic&&ic.naturalWidth){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(ic,0,0,32,32,wx-1,ry-10,20,20);cx.restore()}else{cx.fillStyle='#e8a33d';cx.fillText('Ward',wx-14,ry+5)}}
+    // blessings this run, in rows inside the plaque
+    ids.forEach((id,i)=>{const b=BL[id];if(!b)return;const cxp=bx+9+(i%perRow)*24,cyp=top+70+Math.floor(i/perRow)*24;
+      cx.fillStyle='rgba(0,0,0,0.5)';cx.beginPath();cx.arc(cxp,cyp,10.5,0,TAU);cx.fill();cx.fillStyle=b.col;cx.beginPath();cx.arc(cxp,cyp,9,0,TAU);cx.fill();
+      cx.fillStyle='#1a1208';cx.font=`700 11px ${FONT_P}`;cx.textAlign='center';cx.fillText(b.ico,cxp,cyp+4);
+      if(RUN.bc[id]>1){cx.font=`700 10px ${FONT_P}`;cx.lineWidth=3;cx.strokeStyle='#140f16';cx.strokeText(RUN.bc[id],cxp+8,cyp+10);cx.fillStyle='#fff';cx.fillText(RUN.bc[id],cxp+8,cyp+10)}});
+    cx.textAlign='left'}
+  // ---- purse plaque, top right, left of the equipment and pause buttons ----
+  {const gold=RUN?Math.floor(RUN.gold):SAVE.gold,sh=RUN?RUN.shards:SAVE.shards;cx.font=`700 15px ${FONT_P}`;
+    const t1=`${gold}`,t2=`${sh}`,tw=Math.max(cx.measureText(t1).width,cx.measureText(t2).width),pw=tw+(RUN?92:48),px=W-112-pw,ph=54;hudPlate(px,top-2,pw,ph);
+    [[0,t1,top+5,'#f6c84a'],[1,t2,top+27,'#b0d0ff']].forEach(([i,t,y,col])=>{if(pk){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(pk,i*16,0,16,16,px+9,y,18,18);cx.restore()}
+      cx.textAlign='left';cx.fillStyle=col;cx.fillText(t,px+32,y+14)});
+    if(RUN){cx.textAlign='right';cx.font=`500 11px ${FONT_P}`;cx.fillStyle='#a99c86';cx.fillText('this run',px+pw-9,top+19);cx.fillText('carried',px+pw-9,top+41)}}
+  // ---- objective bars: Heartstone (top centre) and boss (bottom) ----
   cx.textAlign='center';
-  if(sc.type==='siege'&&HS){const w=Math.min(320,W*0.5);const y=W<560?top+76:top+2;cx.font=`700 13px ${FONT_P}`;cx.fillStyle='#68d8b6';cx.fillText(`Heartstone · wave ${Math.max(1,sc.wave)} of 3`,W/2,y+12);bar(W/2-w/2,y+18,w,12,HS.hp/HS.maxHp,HS.hp/HS.maxHp>0.3?'#68d8b6':'#ff6a5a')}
+  if(sc.type==='siege'&&HS){const w=Math.min(320,W*0.5),y=W<560?topL+80:top;hudPlate(W/2-w/2-10,y-2,w+20,44);
+    cx.font=`700 13px ${FONT_P}`;cx.fillStyle='#7ee8c6';cx.fillText(`Heartstone · wave ${Math.max(1,sc.wave)} of 3`,W/2,y+14);
+    const hf=clamp(HS.hp/HS.maxHp,0,1);HUDG.hs=HUDG.hs==null?hf:hf>HUDG.hs?hf:Math.max(hf,HUDG.hs-0.01);hudBar(W/2-w/2,y+21,w,12,hf,HUDG.hs,hf>0.3?['#8af0d0','#2e9a7e']:['#ff8a6a','#b8322a'])}
   const boss=enemies.find(e=>e.boss&&!e.dead);
-  if(boss){const w=Math.min(440,W-40),y=H-(G.touch?250:56);cx.font=`700 20px ${FONT_D}`;cx.fillStyle='#eadfc6';cx.fillText(boss.name,W/2,y-6);bar(W/2-w/2,y,w,14,boss.hp/boss.maxHp,'#b8423a')}
+  if(boss){const w=Math.min(440,W-40),y=H-(G.touch?250:56);hudPlate(W/2-w/2-14,y-34,w+28,58);
+    cx.font=`700 20px ${FONT_D}`;cx.lineWidth=4;cx.strokeStyle='rgba(10,6,8,0.8)';cx.strokeText(boss.name,W/2,y-9);cx.fillStyle='#f0dcb4';cx.fillText(boss.name,W/2,y-9);
+    const bf=clamp(boss.hp/boss.maxHp,0,1);if(HUDG.boss!==boss){HUDG.boss=boss;HUDG.bhp=bf}HUDG.bhp=Math.max(bf,HUDG.bhp-0.006);
+    hudBar(W/2-w/2,y,w,14,bf,HUDG.bhp,['#e0584a','#7e1a18']);
+    // brass diamonds capping the ends of the bar
+    for(const ex of[W/2-w/2-6,W/2+w/2+6]){cx.save();cx.translate(ex,y+7);cx.rotate(Math.PI/4);cx.fillStyle='#140f16';cx.fillRect(-6,-6,12,12);cx.fillStyle='#d8a050';cx.fillRect(-4,-4,8,8);cx.restore()}}
   // banner
   if(G.banner){const b=G.banner,a=Math.min(1,b.t*2,(b.max-b.t)*4);cx.globalAlpha=a;cx.font=`700 ${Math.min(64,W*0.12)}px ${FONT_D}`;cx.fillStyle='#e8a33d';cx.strokeStyle='rgba(0,0,0,0.6)';cx.lineWidth=6;const y=H*0.3;cx.strokeText(b.txt,W/2,y);cx.fillText(b.txt,W/2,y);
     if(b.sub){cx.font=`500 ${Math.min(20,W*0.045)}px ${FONT_P}`;cx.lineWidth=4;cx.strokeText(b.sub,W/2,y+32);cx.fillStyle='#eadfc6';cx.fillText(b.sub,W/2,y+32)}cx.globalAlpha=1}
   // location name in village
-  if(!sc.combat){cx.font=`700 22px ${FONT_D}`;cx.fillStyle='rgba(234,223,198,0.9)';cx.textAlign='left';cx.fillText(sc.label,L,top+20);cx.font=`500 13px ${FONT_P}`;cx.fillStyle='#a99c86';
-    cx.fillText(sc.type==='village'?(W<640?(G.touch?'Enter doors. Tap Talk nearby.':'Enter doors. E: talk nearby.'):(G.touch?'Walk into doors to enter. Find Captain Hale at the north gate.':'Walk into doors to enter. Captain Hale waits at the north gate.')):'Walk onto the mat to leave',L,top+38)}
+  if(!sc.combat){const top=topL+4;cx.textAlign='left';cx.lineJoin='round';
+    // place name in the display face with a dark outline, a short brass rule, then the hint
+    cx.font=`700 24px ${FONT_D}`;cx.lineWidth=5;cx.strokeStyle='rgba(10,6,12,0.75)';cx.strokeText(sc.label,L,top+20);cx.fillStyle='#f0dcb4';cx.fillText(sc.label,L,top+20);
+    const lw=Math.min(cx.measureText(sc.label).width+24,260),gr=cx.createLinearGradient(L,0,L+lw,0);gr.addColorStop(0,'rgba(200,150,80,0.9)');gr.addColorStop(1,'rgba(200,150,80,0)');
+    cx.fillStyle=gr;cx.fillRect(L,top+27,lw,2);cx.save();cx.translate(L+3,top+28);cx.rotate(Math.PI/4);cx.fillStyle='#e8a33d';cx.fillRect(-3,-3,6,6);cx.restore();
+    const hint=sc.type==='village'?(W<640?(G.touch?'Enter doors. Tap Talk nearby.':'Enter doors. E: talk nearby.'):(G.touch?'Walk into doors to enter. Find Captain Hale at the north gate.':'Walk into doors to enter. Captain Hale waits at the north gate.')):'Walk onto the mat to leave';
+    cx.font=`500 13px ${FONT_P}`;cx.lineWidth=3;cx.strokeStyle='rgba(10,6,12,0.7)';cx.strokeText(hint,L,top+46);cx.fillStyle='#cfc4b2';cx.fillText(hint,L,top+46)}
   // joystick
   if(IN.jActive){cx.strokeStyle='rgba(234,223,198,0.35)';cx.lineWidth=2;cx.beginPath();cx.arc(IN.jox,IN.joy,56,0,TAU);cx.stroke();cx.fillStyle='rgba(234,223,198,0.35)';cx.beginPath();cx.arc(IN.jox+IN.jx*56,IN.joy+IN.jy*56,24,0,TAU);cx.fill()}
 }

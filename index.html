@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/title.css">
 <link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/equipment.css">
 
 </head>
 <body>
@@ -29,21 +30,26 @@
   <img class="title-scene" src="assets/title/title-scene.png" alt="" fetchpriority="high" decoding="async">
   <canvas class="title-scene" id="titleMotion" width="1672" height="941" aria-hidden="true" hidden></canvas>
   <div class="title-shade" aria-hidden="true"></div>
+  <div class="title-vignette" aria-hidden="true"></div>
   <div class="title-layout">
     <div class="title-copy">
+      <div class="title-glow" aria-hidden="true"></div>
       <h1 id="gameTitle"><img class="title-logo" src="assets/title/knights-survival-logo-cutout.png" width="1816" height="866" alt="A Knight's Survival" fetchpriority="high"></h1>
       <p class="title-tag">Descend the cursed Spire.<br>Keep the last light burning.</p>
+      <div class="title-rule" aria-hidden="true"><span></span></div>
       <p class="title-intro">Defend the Heartstone. Return to Thornwick<br class="wide-break"> with the spoils of the dark.</p>
-      <button class="big title-start" id="startBtn">Enter Thornwick</button>
-      <button type="button" class="title-settings" id="titleSettingsBtn" aria-haspopup="dialog" aria-controls="settings">Settings</button>
+      <div class="title-actions">
+        <button class="big title-start" id="startBtn"><span class="title-start-label">Enter Thornwick</span></button>
+        <button type="button" class="title-settings" id="titleSettingsBtn" aria-haspopup="dialog" aria-controls="settings">Settings</button>
+      </div>
     </div>
   </div>
-  <button type="button" class="title-motion-toggle" id="titleMotionToggle" aria-pressed="false" hidden>Pause animation</button>
 </div>
 
 <div id="settings" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
   <div class="box plaque">
     <div class="settings-header"><h2 id="settingsTitle">Settings</h2><button type="button" class="ghost" id="settingsCloseBtn" aria-label="Close settings">Back</button></div>
+    <div class="title-rule settings-rule" aria-hidden="true"><span></span></div>
     <h3>Audio</h3>
     <div class="settings-audio"><button type="button" class="ghost" id="soundBtn">Sound: on</button></div>
       <details class="settings-controls" id="titleControls">
@@ -113,5 +119,6 @@
 <script src="js/sound.js"></script>
 <script src="js/village.js"></script>
 <script src="js/touch_tap.js"></script>
+<script src="js/equipment.js"></script>
 </body>
 </html>

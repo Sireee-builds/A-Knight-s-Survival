@@ -7,10 +7,7 @@
   const holds=new Set();          // touch pointers that are holding a strike
   let stick=null;                 // {id,x,y,t} of the finger that started the joystick
   let pulse=0;                    // a quick tap's strike, kept until the swing starts (max 0.4s)
-  function face(sx,sy){           // without a foe nearby, swing toward the tapped spot
-    if(typeof P==='undefined'||!P)return;
-    if(typeof nearestEnemy==='function'&&nearestEnemy(P.x,P.y,190))return;
-    const w=screenToWorld(sx,sy);P.face=Math.atan2(w.y-(P.y-14),w.x-P.x)}
+  function face(){}               // taps never turn the hero: facing follows movement only
   function sync(){IN.touchAtk=holds.size>0||pulse>0}
   cv.addEventListener('pointerdown',e=>{
     if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;

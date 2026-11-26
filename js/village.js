@@ -63,7 +63,6 @@ const _bi=buildInterior;buildInterior=function(id){const sc=_bi.apply(this,argum
   return sc};
 
 /* ---------- night lighting ---------- */
-const WGLOW=new Image();WGLOW.src='assets/art/window_glow.png';
 // lit windows on each building sprite, as fractions of its width and height (measured from the art)
 const WINDOWS={chapel:[[0.495,0.37,0.12],[0.28,0.84,0.06],[0.71,0.84,0.06]],forge:[[0.694,0.74,0.14]],shop:[[0.228,0.72,0.11],[0.70,0.72,0.11]],cottage:[[0.29,0.74,0.1]],inn:[[0.32,0.33,0.09],[0.617,0.33,0.09],[0.25,0.72,0.09],[0.665,0.72,0.09]]};
 function windowsOf(b){const h=vh(b.spr,b.bw);return(b.windows||WINDOWS[b.spr]||[]).map(([fx,fy,fw])=>({x:b.cx+(b.flip?0.5-fx:fx-0.5)*b.bw,y:b.by+3-(1-fy)*h,w:fw*b.bw}))}
@@ -93,8 +92,11 @@ function nightLayer(){
   cx.globalCompositeOperation='lighter';
   for(const[lx,ly]of sc.lamps||[])warm(lx,ly-40,90,0.18*d);
   for(const b of BUILD)if(b.dx!=null)warm(b.dx,b.by-24,60,0.16*d);
-  if(WGLOW.complete&&WGLOW.naturalWidth){cx.globalAlpha=0.55*d*(0.92+Math.sin(G.time*3)*0.08);for(const b of BUILD)for(const w of windowsOf(b)){const q=w2s(w.x,w.y),z=w.w*2.2*S;cx.drawImage(WGLOW,q.x-z/2,q.y-z/2,z,z)}cx.globalAlpha=1}
-  else for(const b of BUILD)for(const w of windowsOf(b))warm(w.x,w.y,w.w*1.5,0.3*d);
+  // lit windows: soft candlelight with no edges, a warm core fading into a wide halo, each window flickering on its own
+  {let k=0;for(const b of BUILD)for(const w of windowsOf(b)){k++;const f=0.9+Math.sin(G.time*2.3+k*1.7)*0.06+Math.sin(G.time*5.1+k*0.9)*0.04;
+    const q=w2s(w.x,w.y),R=w.w*1.6*S*f;const g=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,R);
+    g.addColorStop(0,`rgba(255,196,110,${0.34*d*f})`);g.addColorStop(0.35,`rgba(255,160,70,${0.16*d*f})`);g.addColorStop(1,'rgba(255,140,60,0)');
+    cx.fillStyle=g;cx.fillRect(q.x-R,q.y-R,R*2,R*2)}}
   if(isNight())warm(880,975,120,0.22*d);
   if(d>0.5){for(const f of flies){f.a+=0.02*f.s;f.x+=Math.cos(f.a)*0.4;f.y+=Math.sin(f.a*1.3)*0.3;const q=w2s(f.x,f.y);const on=0.5+0.5*Math.sin(G.time*3*f.s+f.a*5);
     cx.fillStyle=`rgba(200,255,120,${0.7*on*(d-0.5)*2})`;cx.beginPath();cx.arc(q.x,q.y,2.2*S/2,0,TAU);cx.fill()}}

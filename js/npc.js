@@ -131,18 +131,27 @@ function prompts(id){const k=KB(id),m=mem(id),list=[];
   // unheard small talk first, then topics they haven't told you about, then the rest
   const score=o=>(used.has(o.key)?100:0)+(o.key.startsWith('t:')?0:o.key.startsWith('f:')?(m.topics[o.fk]?6:2):o.key.startsWith('o:')?4:3)+Math.random()*3;
   return list.sort((a,b)=>score(a)-score(b)).slice(0,3).map(o=>Object.assign({},o,{fn:()=>{used.add(o.key);o.fn()}}))}
-function menu(id,text){const k=KB(id),m=mem(id);cur=id;
+// conversation starters: the small-talk chats you've heard least come first, then other topics
+function chats(id,n){if(n<=0)return[];const m=mem(id);m.heard=m.heard||{};
+  const talks=((SMALLTALK[id]||{}).talk||[]).filter(t=>!used.has('t:'+t.you)).sort((a,b)=>(m.heard[a.you]||0)-(m.heard[b.you]||0)+Math.random()*0.5-0.25);
+  const out=talks.slice(0,n).map(t=>({key:'t:'+t.you,label:t.you,fn:()=>{used.add('t:'+t.you);m.heard[t.you]=(m.heard[t.you]||0)+1;save();talkLine(id,t)}}));
+  if(out.length<n)for(const p of prompts(id)){if(out.length>=n)break;if(!out.some(o=>o.key===p.key)&&!p.key.startsWith('t:'))out.push(p)}
+  return out}
+// the menu is short: their service (shop, gate…), their quest, one conversation, goodbye
+function menu(id,text){const k=KB(id);cur=id;
   const opts=[];(TRADE[id]||[]).forEach(o=>opts.push(o));
   const q=questOption(id);if(q)opts.push(q);
-  for(const p of prompts(id))opts.push(p);
+  for(const p of chats(id,q?1:2))opts.push(p);
   opts.push({label:choice(k.voice.bye)});
   dialog(k.name,text,opts,k.title)}
 // they answer, and you can react before moving on
 const REACTS=[['Ha! I’ll remember that.',['Do.','Good.','You’d better.']],['Huh. I didn’t know that.',['Most folk don’t.','Now you do.','Stick around, you’ll learn plenty.']],['That makes sense.',['Glad something does, these days.','Mm.','I thought it might.']],['Thanks for telling me.',['Any time.','Of course.','That’s what neighbours are for.']]];
 function reply(id,text){const k=KB(id),r=choice(REACTS);
-  dialog(k.name,text,[{label:r[0],fn:()=>menu(id,choice(r[1])+' '+choice(['What else is on your mind?','Anything else?','Go on, then.','Was there something else?']))}].concat(prompts(id).slice(0,2)).concat([{label:choice(k.voice.bye)}]),k.title)}
-function talkLine(id,t){const k=KB(id);
-  dialog(k.name,val(t.they),t.then.map(([you,they])=>({label:you,fn:()=>menu(id,val(they))})).concat([{label:choice(k.voice.bye)}]),k.title)}
+  dialog(k.name,text,[{label:r[0],fn:()=>menu(id,choice(r[1])+' '+choice(['What else is on your mind?','Anything else?','Go on, then.','Was there something else?']))},{label:choice(k.voice.bye)}],k.title)}
+// a conversation goes back and forth: each reply may carry a further exchange [you, they, next replies]
+function convo(id,text,replies){const k=KB(id);
+  dialog(k.name,val(text),replies.map(([you,they,more])=>({label:you,fn:()=>more&&more.length?convo(id,they,more):menu(id,val(they))})).concat([{label:choice(k.voice.bye)}]),k.title)}
+function talkLine(id,t){convo(id,t.they,t.then)}
 function opener(id){const st=SMALLTALK[id];if(!st||!st.asks||!st.asks.length)return null;const m=mem(id);m.asked=m.asked||{};
   const fresh=st.asks.filter(a=>m.asked[a.they]!==day());if(!fresh.length||Math.random()<0.4)return null;const a=choice(fresh);m.asked[a.they]=day();return a}
 function say(id,text,extra){const k=KB(id);dialog(k.name,text,(extra||[]).concat([{label:'Let’s talk about something else.',fn:()=>menu(id,choice(['Sure.','Of course.','All right.']))},{label:choice(k.voice.bye)}]),k.title)}
@@ -155,7 +164,7 @@ function hub(id,again){const k=KB(id),m=mem(id);cur=id;
   if(m.seenRun!==day()){m.rapport=Math.min(20,m.rapport+1)}m.talks++;m.seenRun=day();save();
   // sometimes they start the conversation with a question of their own
   const a=!first&&!react&&opener(id);
-  if(a){dialog(k.name,val(a.they),a.then.map(([you,they])=>({label:you,fn:()=>menu(id,val(they))})),k.title);return}
+  if(a){dialog(k.name,val(a.they),a.then.map(([you,they,more])=>({label:you,fn:()=>more&&more.length?convo(id,they,more):menu(id,val(they))})),k.title);return}
   menu(id,text)}
 function topics(id){menu(id,'What would you like to talk about?')}
 /* ---------- typed questions ---------- */

@@ -8,20 +8,55 @@
 #title .title-copy{position:relative;width:min(600px,49vw);padding:0 0 18px;animation:title-arrive .55s ease-out both}
 #title h1{margin:0 0 27px;line-height:1}
 #title .title-logo{display:block;width:min(560px,100%);height:auto;image-rendering:pixelated}
-#title .title-tag{margin:0 0 17px;color:#d4ba88;font-family:var(--display);font-size:clamp(25px,2.25vw,34px);font-weight:500;line-height:1.12}
-#title .title-intro{margin:0 0 31px;color:var(--title-muted);font-size:19px;line-height:1.45;max-width:36ch}
-#title .title-start{box-sizing:border-box;min-width:270px;min-height:58px;position:relative;padding:15px 29px;border:1px solid #edba64;border-radius:2px;
-  background:#cb8a31;color:#1b1413;box-shadow:inset 0 0 0 3px #9d6129,inset 0 0 0 4px #dfaa52,0 4px 0 #57371f;font-size:21px;font-weight:700;letter-spacing:.01em;transition:background .12s,box-shadow .12s}
-#title .title-start:hover{background:#e8a33d;box-shadow:inset 0 0 0 3px #ac7130,inset 0 0 0 4px #f1c276,0 4px 0 #57371f}
-#title .title-start:active{transform:translateY(2px);box-shadow:inset 0 0 0 3px #9d6129,inset 0 0 0 4px #dfaa52,0 2px 0 #57371f}
-#title .title-start:focus-visible{outline:2px solid #f4dfaf;outline-offset:6px}
-#title .title-settings{display:block;margin:23px 0 0;padding:5px 0;min-height:32px;border:0;background:transparent;color:#c9c0b2;font-size:17px;touch-action:manipulation}
-#title .title-settings:hover{color:var(--title-bone)}
-#title .title-motion-toggle{position:fixed;right:22px;bottom:max(20px,env(safe-area-inset-bottom));z-index:2;border:1px solid #68573d;border-radius:2px;padding:8px 11px;background:#15121ed9;color:#c9c0b2;font:400 14px var(--body);line-height:1.2;touch-action:manipulation}
-#title .title-motion-toggle:hover{color:var(--title-bone);border-color:var(--title-brass)}
-#title .title-motion-toggle:focus-visible{outline:2px solid #edba64;outline-offset:4px}
-@media(max-width:900px) and (orientation:portrait){#title .title-motion-toggle{top:max(14px,env(safe-area-inset-top));left:14px;right:auto;bottom:auto}}
+#title .title-tag{margin:0 0 18px;color:#e3c68f;font-family:var(--display);font-size:clamp(25px,2.25vw,34px);font-weight:500;line-height:1.12;
+  text-shadow:0 2px 0 #0d0b12,0 0 22px #e8a33d33}
+#title .title-intro{margin:0 0 32px;color:var(--title-muted);font-size:19px;line-height:1.45;max-width:36ch}
+
+/* Night closing in at the edges, so the lit village reads as the one warm place left. */
+#title .title-vignette{position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse 120% 95% at 62% 58%,transparent 55%,#0b0910b3 100%)}
+
+/* The signature: lantern light pooled behind the crest, breathing slowly like a flame. */
+#title .title-glow{position:absolute;z-index:-1;left:-14%;top:-12%;width:128%;aspect-ratio:1.5;pointer-events:none;
+  background:radial-gradient(closest-side,#e8a33d38,#c9702a1c 45%,transparent 72%);animation:title-breathe 5.5s ease-in-out infinite}
+#title h1{position:relative}
+#title .title-logo{filter:drop-shadow(0 6px 0 #0d0b12) drop-shadow(0 0 26px #e8a33d26)}
+
+/* Brass rule with a lantern-diamond: separates the promise from the instructions. */
+#title .title-rule{display:flex;align-items:center;gap:10px;width:min(330px,80%);margin:0 0 18px}
+#title .title-rule::before,#title .title-rule::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#a7834b,#a7834b55)}
+#title .title-rule::before{background:linear-gradient(90deg,#a7834b00,#a7834b)}
+#title .title-rule span{width:9px;height:9px;transform:rotate(45deg);background:#e8a33d;box-shadow:0 0 0 2px #15121e,0 0 0 3px #a7834b,0 0 12px #e8a33daa}
+
+#title .title-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+
+/* Start: a brass-faced plaque in an iron frame, riveted at the corners. */
+#title .title-start{box-sizing:border-box;min-width:280px;min-height:60px;position:relative;padding:15px 34px;border:2px solid #2a1d12;border-radius:3px;
+  background:linear-gradient(180deg,#f0b450 0%,#d08c33 52%,#b56f24 100%);color:#1f140b;
+  box-shadow:inset 0 0 0 2px #f6cf83,inset 0 -3px 0 2px #8f5419,0 0 0 3px #57402a,0 5px 0 3px #241811,0 10px 28px #e8a33d33;
+  font-size:21px;font-weight:700;letter-spacing:.015em;text-shadow:0 1px 0 #f7d79a;transition:filter .12s,box-shadow .15s}
+#title .title-start::before,#title .title-start::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#f8e1ad,#7a5426 70%);box-shadow:0 0 0 1px #3b2614}
+#title .title-start::before{left:11px}
+#title .title-start::after{right:11px}
+#title .title-start:hover{filter:brightness(1.08);box-shadow:inset 0 0 0 2px #fbe0a6,inset 0 -3px 0 2px #8f5419,0 0 0 3px #6c5033,0 5px 0 3px #241811,0 10px 36px #e8a33d66}
+#title .title-start:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #f6cf83,inset 0 -1px 0 2px #8f5419,0 0 0 3px #57402a,0 2px 0 3px #241811,0 6px 20px #e8a33d33}
+#title .title-start:focus-visible{outline:2px solid #f4dfaf;outline-offset:7px}
+
+/* Settings: a quiet iron-framed secondary button, clearly a button rather than stray text. */
+#title .title-settings{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 18px;min-height:46px;border:1px solid #5b4a33;border-radius:3px;
+  background:#1b1624cc;color:#d6ccbb;font-size:17px;box-shadow:inset 0 1px 0 #ffffff12,0 3px 0 #0d0b12;touch-action:manipulation;transition:border-color .12s,color .12s}
+#title .title-settings::before{content:"";width:14px;height:14px;flex:none;border-radius:50%;border:3px dotted #a7834b;box-sizing:border-box}
+#title .title-settings:hover{color:var(--title-bone);border-color:#a7834b}
+#title .title-settings:focus-visible{outline:2px solid #edba64;outline-offset:4px}
+/* Everything in the title column sits on one centre line under the crest. */
+#title .title-copy{text-align:center}
+#title .title-logo{margin-inline:auto}
+#title .title-intro{margin-inline:auto}
+#title .title-rule{margin-inline:auto}
+#title .title-actions{justify-content:center}
 @keyframes title-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes title-breathe{0%,100%{opacity:.85}50%{opacity:1;transform:scale(1.04)}}
 @media(min-width:1600px){#title .title-copy{margin-left:18px}}
 @media(max-height:680px) and (min-width:901px){
   #title .title-layout{padding-block:25px}
@@ -29,7 +64,7 @@
   #title h1{margin-bottom:18px}
   #title .title-tag{font-size:25px;margin-bottom:12px}
   #title .title-intro{font-size:17px;margin-bottom:22px}
-  #title .title-settings{margin-top:15px}
+  #title .title-rule{margin-bottom:12px}
 }
 @media(max-width:900px){
   #title .title-scene{position:absolute;inset:0;width:100%;height:calc(100svh - 290px);min-height:300px;max-height:65svh;object-fit:cover;object-position:84% center}
@@ -40,20 +75,24 @@
   #title h1{margin-bottom:18px}
   #title .title-tag{font-size:26px;line-height:1.08;margin-bottom:13px}
   #title .title-intro{display:none}
+  #title .title-rule{margin:0 auto 16px}
+  #title .title-actions{flex-direction:column;align-items:stretch;gap:14px}
   #title .title-start{width:100%;min-width:0;min-height:54px;padding:14px 20px;font-size:20px}
-  #title .title-settings{margin:15px auto 0;font-size:16px}
+  #title .title-settings{justify-content:center;margin:0 auto;font-size:16px}
 }
 @media(max-height:480px) and (orientation:landscape){
   #title .title-scene{position:fixed;inset:0 0 0 auto;width:auto;height:100%;min-height:0;max-height:none;object-fit:contain}
   #title .title-shade{position:fixed;background:linear-gradient(90deg,#15121efc 0%,#15121eee 22%,#15121e80 47%,transparent 75%)}
   #title .title-layout{align-items:center;justify-content:flex-start;padding:18px 32px;min-height:100svh}
-  #title .title-copy{width:52vw;max-width:500px;text-align:left}
-  #title .title-logo{width:auto;max-width:100%;max-height:136px;margin:0}
+  #title .title-copy{width:52vw;max-width:500px;text-align:center}
+  #title .title-logo{width:auto;max-width:100%;max-height:136px;margin:0 auto}
   #title h1{margin-bottom:10px}
   #title .title-tag{font-size:20px;margin-bottom:14px}
   #title .title-intro{display:none}
+  #title .title-rule{display:none}
+  #title .title-actions{flex-direction:row;align-items:center;gap:12px}
   #title .title-start{width:auto;min-height:48px;min-width:240px;padding:11px 20px;font-size:19px}
-  #title .title-settings{margin:10px 0 0}
+  #title .title-settings{margin:0;min-height:42px;padding:8px 14px}
 }
 @media(max-width:900px) and (max-height:620px) and (orientation:portrait){
   #title .title-layout{padding-top:max(138px,calc(100svh - 430px))}
@@ -61,4 +100,4 @@
   #title h1{margin-bottom:13px}
   #title .title-tag{font-size:23px;margin-bottom:12px}
 }
-@media(prefers-reduced-motion:reduce){#title .title-copy{animation:none}#title .title-start{transition:none}}
+@media(prefers-reduced-motion:reduce){#title .title-copy,#title .title-glow{animation:none}#title .title-start,#title .title-settings{transition:none}}
