@@ -77,11 +77,11 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .tb.on{background:#e8a33d55;border-color:var(--lantern)}
 .tb .cd{position:absolute;inset:0;background:#000a;transform-origin:bottom;transform:scaleY(0)}
 .tb span{position:relative}
-#bAtk{width:84px;height:84px;right:calc(22px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));font-size:15px}
-#bDodge{width:62px;height:62px;right:calc(118px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
-#bSkill{width:62px;height:62px;right:calc(30px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom))}
-#bPot{width:52px;height:52px;right:calc(112px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom))}
-#bAct{width:78px;height:78px;right:calc(24px + env(safe-area-inset-right));bottom:calc(210px + env(safe-area-inset-bottom));
+#bAtk{display:none!important} /* strike is a tap anywhere on the screen (js/touch_tap.js) */
+#bDodge{width:78px;height:78px;right:calc(22px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));font-size:15px}
+#bSkill{width:64px;height:64px;right:calc(114px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
+#bPot{width:54px;height:54px;right:calc(34px + env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom))}
+#bAct{width:78px;height:78px;right:calc(24px + env(safe-area-inset-right));bottom:calc(190px + env(safe-area-inset-bottom));
   border-color:var(--lantern);background:#e8a33d33;font-size:14px}
 #bAct.solo{bottom:calc(30px + env(safe-area-inset-bottom))}
 #pauseBtn{position:fixed;z-index:12;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));

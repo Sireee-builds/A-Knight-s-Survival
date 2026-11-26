@@ -18,7 +18,7 @@ Double-click `index.html` (or drag it into Chrome, Edge or Firefox).
 | Toggle music | M |
 | Pause | Esc or P |
 
-On touch screens, drag the left side of the screen to move and use the buttons on the right to fight.
+On touch screens, drag the left side of the screen to move. Tap anywhere to strike, and hold to keep swinging. Use the buttons on the right to roll, spin and drink.
 
 ## Layout
 - `index.html` – page markup (HUD, menus, canvas).
