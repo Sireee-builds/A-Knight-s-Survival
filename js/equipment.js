@@ -21,7 +21,9 @@ function C(){if(!SAVE.level)SAVE.level=1;if(!SAVE.xp)SAVE.xp=0;if(!SAVE.pts)SAVE
 const need=L=>60+L*L*12;   // XP from level L to L+1: 72, 108, 168 … 1260 at level 10
 const spent=()=>{const a=C().attr;return a.str+a.vit+a.agi+a.foc};
 function xpFor(e){return Math.max(1,Math.round((e.maxHp||10)/(e.boss?5:6)*(e.elite?1.5:1)))}
-function gainXp(n,x,y){const S=C();if(S.level>=MAX_LEVEL)return;S.xp+=n;
+function gainXp(n,x,y){const S=C();if(S.level>=MAX_LEVEL)return;
+  n=Math.max(1,Math.round(n*(typeof HOME!=='undefined'?HOME.xpMult():1)));   // the Training Dummy in your cottage (home.js)
+  S.xp+=n;
   if(x!==undefined)ftext(x,y,`+${n} xp`,'#b8d0ff',12);
   let up=0;while(S.level<MAX_LEVEL&&S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;S.pts+=PTS_PER_LEVEL;up++}
   if(S.level>=MAX_LEVEL)S.xp=0;
@@ -100,8 +102,9 @@ function drawHero(){const c=$('equipHero'),g=c.getContext('2d');g.clearRect(0,0,
 function tile(slot,inner,name,label,cls=''){return `<button type="button" class="eq-tile eq-at-${slot} ${cls}${sel===slot?' is-sel':''}" data-slot="${slot}" aria-label="${esc(label)}" aria-pressed="${sel===slot}" title="${esc(label)}">${inner}<span class="eq-tile-name">${esc(name)}</span></button>`}
 function renderDoll(){
   const sw=SAVE.sword|0,ar=SAVE.armor|0;let h='';
-  h+=tile('sword',icon(ICON.sword),SWORDS[sw],`Weapon: ${SWORDS[sw]}`);
-  h+=tile('armor',icon(ICON.armor),ARMORS[ar],`Armor: ${ARMORS[ar]}`);
+  {const w=GEAR.worn('w'),a=GEAR.worn('a');
+    h+=tile('sword',gIcon(w),GEAR.name(w),`Weapon: ${GEAR.name(w)}`,'r'+w.r);
+    h+=tile('armor',gIcon(a),GEAR.name(a),`Armor: ${GEAR.name(a)}`,'r'+a.r)}
   const R=RL();
   if(R){const S=R.data(),n=R.slots();
     for(let i=0;i<3;i++){const id=S.equipped[i];
@@ -128,20 +131,44 @@ function renderChar(){const S=C(),st=P&&P.st?P.st:computeStats(),max=S.level>=MA
     <div class="eq-reset-row"><button type="button" class="ghost eq-reset" data-act="reset"${!spent()||RUN?' disabled':''}>Reset points</button><span class="eq-pick-msg">${RUN?'Reset in Thornwick, between expeditions.':spent()?'Free while you are in Thornwick.':'Nothing spent yet.'}</span></div>`}
 
 /* ---------- what is available for the chosen slot ---------- */
-function forgeView(kind){
-  const sword=kind==='sword',lv=sword?SAVE.sword|0:SAVE.armor|0,names=sword?SWORDS:ARMORS;
-  const gives=l=>sword?`${12+l*5} base damage`:`${100+l*25} base health, ${l*4}% guard`;
-  const rows=names.map((nm,l)=>{const cls=l<lv?'is-past':l===lv?'is-now':l===lv+1?'is-next':'is-later';
-    const c=upCost(lv),tag=l<lv?'Outgrown':l===lv?'Wearing':l===lv+1?`${c.gold} crowns${c.shards?`, ${c.shards} shard${c.shards>1?'s':''}`:''}`:'';
-    return `<li class="eq-tier ${cls}"><span class="eq-tier-name">${esc(nm)}</span><span class="eq-tier-gives">${esc(gives(l))}</span><span class="eq-tier-tag">${esc(tag)}</span></li>`}).join('');
-  let act;
-  if(lv<5){const c=upCost(lv),here=G.scene&&G.scene.id==='forge',ok=canPay(c.gold,c.shards);
-    act=here?`<button type="button" class="ghost eq-forge" data-act="forge"${ok?'':' disabled'}>Reforge into ${esc(names[lv+1])}</button>${ok?'':`<span class="eq-pick-msg">You need ${c.gold} crowns${c.shards?` and ${c.shards} iron shard${c.shards>1?'s':''}`:''}.</span>`}`
-      :`<span class="eq-pick-msg">Visit Brannoc at the forge to reforge it.</span>`}
-  else act=`<span class="eq-pick-msg">Nothing left to forge. ${sword?'Dawnbreaker':'The Aegis'} is Brannoc’s finest work.</span>`;
-  const now=sword?card(icon(ICON.sword),names[lv],[`Damage ${Math.round((P&&P.st?P.st:computeStats()).dmg)} per strike`],'is-worn',pips(lv,5))
-                 :card(icon(ICON.armor),names[lv],[`Max health ${Math.round((P&&P.st?P.st:computeStats()).maxHp)}, guard ${Math.round((P&&P.st?P.st:computeStats()).def*100)}%`],'is-worn',pips(lv,5));
-  return [sword?'Blade forging':'Armor forging',`${now}<ol class="eq-tiers">${rows}</ol><div class="eq-pick-actions">${act}</div>`]}
+/* weapon and armor: what you wear, the forge tier, and the gear in your pack (from gear.js) */
+const GK=s=>s==='sword'?'w':'a';
+const gIcon=it=>`<img class="eq-ico eq-gico" src="${GEAR.icon(it).url}" alt="" style="--rc:${GEAR.RAR[it.r].col}">`;
+let salvArm=null;   // the item whose Salvage button is waiting for a second press
+function gearLines(it,st){const b=GEAR.base(it);
+  return it.k==='w'?[`Damage ${Math.round(st.dmg)} · speed ${Math.round(b.spd*100)}% · reach ${Math.round(b.reach*100)}%`]
+                   :[`Max health ${Math.round(st.maxHp)} · guard ${Math.round(st.def*100)}%`]}
+const traitsHtml=it=>it.t.length?`<ul class="eq-traits">${it.t.map(t=>`<li>${esc(GEAR.TRAITS[t].name)}: ${esc(GEAR.TRAITS[t].txt)}</li>`).join('')}</ul>`:'';
+// what changes if you put this item on: green gains, red losses
+function diffChips(k,uid){const now=GEAR.preview(k,GEAR.D()[k]),then=GEAR.preview(k,uid),ch=[];
+  const add=(label,d,fmt)=>{if(Math.abs(d)<0.005)return;ch.push(`<span class="eq-chip ${d>0?'up':'down'}">${d>0?'+':'−'}${fmt(Math.abs(d))} ${label}</span>`)};
+  add('damage',Math.round(then.dmg)-Math.round(now.dmg),v=>v);
+  add('swing speed',then.atkSpd/now.atkSpd-1,v=>Math.round(v*100)+'%');
+  add('reach',then.reach/now.reach-1,v=>Math.round(v*100)+'%');
+  add('health',Math.round(then.maxHp)-Math.round(now.maxHp),v=>v);
+  add('guard',then.def-now.def,v=>Math.round(v*100)+'%');
+  add('critical',then.crit-now.crit,v=>Math.round(v*100)+'%');
+  add('move speed',then.move/now.move-1,v=>Math.round(v*100)+'%');
+  return `<div class="eq-chips">${ch.length?ch.join(''):'<span class="eq-chip">Same stats</span>'}</div>`}
+function gearView(kind){const k=GK(kind),sword=k==='w',it=GEAR.worn(k),rc=GEAR.RAR[it.r],st=P&&P.st?P.st:computeStats(),b=GEAR.base(it);
+  let h=`<div class="eq-card is-worn eq-gear" style="--rc:${rc.col}">${gIcon(it)}<div class="eq-text"><div class="eq-name" style="color:${rc.col}">${esc(GEAR.name(it))}</div>
+    <div class="eq-line">${rc.name} ${sword?'weapon':'armor'}. ${esc(b.desc)}</div>${gearLines(it,st).map(l=>`<div class="eq-line eq-strong">${esc(l)}</div>`).join('')}${traitsHtml(it)}</div></div>`;
+  // forge tier: Brannoc's work powers whatever you wear
+  const lv=sword?SAVE.sword|0:SAVE.armor|0,c=upCost(lv),here=G.scene&&G.scene.id==='forge',ok=canPay(c.gold,c.shards);
+  const cost=`${c.gold} crowns${c.shards?`, ${c.shards} shard${c.shards>1?'s':''}`:''}`;
+  h+=`<div class="eq-forgerow"><div class="eq-forge-info"><span class="eq-forge-label">Forge tier: ${GEAR.TIER[lv]}</span>${pips(lv,5)}
+    <span class="eq-pick-msg">${lv<5?`Next: ${GEAR.TIER[lv+1]}, ${cost}`:'Highest tier'}</span></div>
+    ${lv<5?(here?`<button type="button" class="ghost eq-forge" data-act="forge"${ok?'':' disabled'}>Reforge</button>`:'<span class="eq-pick-msg eq-forge-where">Reforge at Brannoc’s forge</span>'):''}</div>`;
+  // the pack: every other weapon (or armor) you own, plus the forged one if you are wearing a found piece
+  const opts=(it.uid?[{uid:null,k,b:sword?'sword':'plate',r:0,t:[]}]:[]).concat(GEAR.items(k).filter(x=>x.uid!==it.uid)).sort((a,b2)=>b2.r-a.r);
+  h+=`<div class="eq-pick-head">${sword?'Weapons':'Armor'} in your pack <span class="eq-count" title="Gear in your pack, of the most you can carry">${GEAR.D().items.length} / ${GEAR.CAP}</span></div>`;
+  if(!opts.length)h+=`<p class="eq-pick-msg">Nothing else yet. Bosses always drop gear; elites, old chests and the odd foe sometimes do.</p>`;
+  else h+=`<div class="eq-gopts">`+opts.map(o=>{const r=GEAR.RAR[o.r],ob=GEAR.base(o),armed=salvArm===o.uid,v=GEAR.SALVAGE[o.r];
+    return `<div class="eq-gopt" style="--rc:${r.col}">${gIcon(o)}<div class="eq-text"><div class="eq-name" style="color:${r.col}">${esc(GEAR.name(o))}</div>
+      <div class="eq-line">${o.uid?r.name:'Forged'} ${sword?'weapon':'armor'}. ${esc(ob.desc)}</div>${traitsHtml(o)}${diffChips(k,o.uid)}</div>
+      <div class="eq-gbtns"><button type="button" class="ghost eq-equip" data-act="equip" data-uid="${o.uid||''}">Equip</button>
+      ${o.uid?`<button type="button" class="ghost eq-salv${armed?' is-armed':''}" data-act="salvage" data-uid="${o.uid}">${armed?`Confirm: +${v.gold} crowns${v.shards?`, +${v.shards} shard${v.shards>1?'s':''}`:''}`:'Salvage'}</button>`:''}</div></div>`}).join('')+'</div>';
+  return[sword?'Weapon':'Armor',h]}
 function relicView(i){const R=RL();if(!R)return['Relics','<p class="eq-pick-msg">No relics in this game.</p>'];
   const S=R.data(),n=R.slots(),cur=S.equipped[i],spare=S.relics.filter(id=>!S.equipped.includes(id));
   if(i>=n)return['Locked relic slot','<p class="eq-pick-msg">A third relic slot opens after your first victory over the Hollow King.</p>'];
@@ -152,10 +179,10 @@ function relicView(i){const R=RL();if(!R)return['Relics','<p class="eq-pick-msg"
   else h+=`<p class="eq-pick-msg">${S.relics.length?'Every relic you own is already worn.':'You have no relics yet. Bosses carry them, elites guard them and old chests hide them.'}</p>`;
   h+=`<p class="eq-foot">Relics found: ${S.relics.length} of ${R.LIST.length}</p>`;
   return[`Relic slot ${i+1}`,h]}
-function renderAvail(){const[t,h]=sel==='sword'||sel==='armor'?forgeView(sel):relicView(sel);
+function renderAvail(){const[t,h]=sel==='sword'||sel==='armor'?gearView(sel):relicView(sel);
   // the title carries the chosen slot's icon, so it is clear which slot this column is about
   let ico;const R=RL();
-  if(sel==='sword'||sel==='armor')ico=icon(ICON[sel]);
+  if(sel==='sword'||sel==='armor')ico=gIcon(GEAR.worn(GK(sel)));
   else{const id=R&&R.data().equipped[sel];ico=id?relicIcon(R.LIST.indexOf(R.BY[id])):'<span class="eq-ico eq-empty"></span>'}
   $('equipAvailTitle').innerHTML=`<span class="eq-title-ico">${ico}</span>${esc(t)}`;
   const a=$('equipAvail');a.innerHTML=h;a.scrollTop=0}
@@ -189,13 +216,17 @@ function reforge(kind){const lv=SAVE[kind]|0;if(lv>=5||!(G.scene&&G.scene.id==='
 ov.addEventListener('click',e=>{
   if(e.target===ov){close();return}
   const t=e.target.closest('.eq-tile');
-  if(t){const v=t.dataset.slot;sel=v==='sword'||v==='armor'?v:+v;sfx('blip');render();refocus(`.eq-tile[data-slot="${v}"]`);return}
+  if(t){const v=t.dataset.slot;sel=v==='sword'||v==='armor'?v:+v;salvArm=null;sfx('blip');render();refocus(`.eq-tile[data-slot="${v}"]`);return}
   const p=e.target.closest('.eq-plus');if(p&&!p.disabled){spend(p.dataset.attr);refocus(`.eq-plus[data-attr="${p.dataset.attr}"]`);return}
   const c=e.target.closest('.eq-choice');if(c&&typeof sel==='number'){setRelic(sel,c.dataset.relic);return}
   const a=e.target.closest('[data-act]');if(!a||a.disabled)return;
   if(a.dataset.act==='off'&&typeof sel==='number')setRelic(sel,null);
   else if(a.dataset.act==='forge'&&(sel==='sword'||sel==='armor'))reforge(sel);
   else if(a.dataset.act==='reset')resetPts();
+  else if(a.dataset.act==='equip'&&(sel==='sword'||sel==='armor')){salvArm=null;GEAR.equip(GK(sel),a.dataset.uid||null);sfx('bless');render();refocus(`.eq-tile[data-slot="${sel}"]`)}
+  else if(a.dataset.act==='salvage'){const uid=a.dataset.uid;
+    if(salvArm!==uid){salvArm=uid;sfx('blip');render();refocus(`.eq-salv[data-uid="${uid}"]`)}   // first press asks to confirm
+    else{salvArm=null;GEAR.salvage(uid);render();refocus('.eq-equip')}}
 });
 
 /* ---------- open and close ---------- */

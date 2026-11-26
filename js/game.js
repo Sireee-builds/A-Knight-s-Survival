@@ -692,7 +692,7 @@ function buildInterior(id){
   return sc;
 }
 function addFurn(sc,[k,x,y]){
-  const solid=k==='relic_table'?[66,26]:(GAME_ART.furniture?.naturalWidth?{anvil:[40,22],forge:[86,10],rack:[54,10],barrel:[28,16],crate:[32,18],shelf:[72,10],table:[62,26],hearth:[88,10],pew:[92,20],candles:[18,10],bed:[58,64],chest:[40,22]}:{anvil:[40,22],forge:[120,10],rack:[70,10],barrel:[22,12],crate:[30,18],shelf:[110,10],table:[70,30],hearth:[110,10],pew:[150,20],candles:[20,10],bed:[90,90],chest:[44,22]})[k];
+  const solid=k==='relic_table'?[96,34]:(GAME_ART.furniture?.naturalWidth?{anvil:[40,22],forge:[86,10],rack:[54,10],barrel:[28,16],crate:[32,18],shelf:[72,10],table:[62,26],hearth:[88,10],pew:[92,20],candles:[18,10],bed:[58,64],chest:[40,22]}:{anvil:[40,22],forge:[120,10],rack:[70,10],barrel:[22,12],crate:[30,18],shelf:[110,10],table:[70,30],hearth:[110,10],pew:[150,20],candles:[20,10],bed:[90,90],chest:[44,22]})[k];
   if(solid)sc.walls.push({x:x-solid[0]/2,y:y-solid[1]/2,w:solid[0],h:solid[1]});
   const under=k==='rug'||k==='window';
   sc.props.push({y:under?-999:y+(solid?solid[1]/2:0),draw:()=>furn(k,x,y)});
@@ -714,7 +714,7 @@ function renderInteriorBg(d){if(INT_OK)return renderInteriorSeamless(d);if(TILES
   return c}
 function counter(x,y,w,h,altar=false){shadow(x+w/2,y+h+2,w/2+6,8,0.3);if(artCell(GAME_ART.furniture,altar?3:0,altar?3:0,96,96,x+w/2,y+h,altar?1.15:110/96))return;cx.fillStyle='#5a3a22';cx.fillRect(x,y,w,h);cx.fillStyle='#7a5432';cx.fillRect(x,y-8,w,10);cx.fillStyle='rgba(0,0,0,0.2)';cx.fillRect(x,y+h-4,w,4)}
 function furn(k,x,y){
-  if(k==='relic_table'){if(artCell(GAME_ART.relic_table,0,0,96,96,x,y+12,.875))return;k='table'}
+  if(k==='relic_table'){if(artCell(GAME_ART.relic_table,0,0,96,96,x,y+12,1.25))return;k='table'}   // drawn large: it is the cottage's centrepiece
   const ai={anvil:1,forge:2,rack:3,shelf:4,table:5,hearth:6,pew:7,candles:8,window:9,bed:10,chest:11,rug:12,barrel:13,crate:14,altar:15}[k];
   if(ai!==undefined&&GAME_ART.furniture?.naturalWidth){const w={anvil:56,forge:100,rack:64,shelf:88,table:74,hearth:100,pew:105,candles:28,window:55,bed:72,chest:48,rug:150,barrel:34,crate:38,altar:112}[k];artCell(GAME_ART.furniture,ai%4,Math.floor(ai/4),96,96,x,y+(k==='bed'?35:k==='rug'?24:k==='window'?35:12),w/96);return}
   switch(k){
@@ -1073,9 +1073,9 @@ function updatePlayer(dt){
 function startSwing(aim){const st=P.st;P.combo=P.comboT>0?(P.combo+1)%3:0;P.comboT=0.65;
   P.atkDur=(P.combo===2?0.34:0.24)/st.atkSpd;P.atkT=P.atkDur;P.atkCD=P.atkDur+0.03/st.atkSpd;P.swingAng=aim;P.face=aim;P.swingDone=false;P.swingDir=P.combo===1?-1:1;
   P.vx+=Math.cos(aim)*(P.combo===2?220:120);P.vy+=Math.sin(aim)*(P.combo===2?220:120);sfx(P.combo===2?'big':'swing')}
-function doSwingHit(){const st=P.st,big=P.combo===2;const range=st.reach*(big?1.25:1),arc=big?2.6:2.0;let hit=false;
+function doSwingHit(){const st=P.st,big=P.combo===2;const range=st.reach*(big?1.25:1),arc=(big?2.6:2.0)*(st.arc||1),kb=st.kb||1;let hit=false;   // arc and knockback come from the weapon (gear.js)
   for(const e of enemies){if(e.dead)continue;const dx=e.x-P.x,dy=(e.y-e.r*0.5)-(P.y-12),d=Math.hypot(dx,dy)-e.r;if(d>range)continue;const a=Math.atan2(dy,dx);
-    if(d<6||Math.abs(angDiff(P.swingAng,a))<arc/2){hurtEnemy(e,st.dmg*(big?1.7:1),a,big?300:150);hit=true}}
+    if(d<6||Math.abs(angDiff(P.swingAng,a))<arc/2){hurtEnemy(e,st.dmg*(big?1.7:1),a,(big?300:150)*kb);hit=true}}
   for(const p of projs){if(p.from!=='e')continue;const dx=p.x-P.x,dy=p.y-(P.y-12),d=Math.hypot(dx,dy);if(d<range+6&&Math.abs(angDiff(P.swingAng,Math.atan2(dy,dx)))<arc/2){p.life=0;burst(p.x,p.y,'#fff',5,120);hit=true}}
   if(big&&st.moon){projs.push({x:P.x+Math.cos(P.swingAng)*20,y:P.y-12+Math.sin(P.swingAng)*20,vx:Math.cos(P.swingAng)*560,vy:Math.sin(P.swingAng)*560,r:20,dmg:st.dmg*(0.6+0.4*st.moon),from:'p',life:0.6,kind:'moon',hit:new Set(),ang:P.swingAng})}
   if(hit){G.hitstop=big?0.07:0.035;shake(big?5:2.5)}}

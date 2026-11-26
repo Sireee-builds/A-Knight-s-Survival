@@ -90,11 +90,12 @@ if(SAVE.gold%1){SAVE.gold=Math.round(SAVE.gold);save()}   // older saves could h
 /* ---------- relic table (home) ---------- */
 const _bi=buildInterior;
 buildInterior=function(id){const sc=_bi.apply(this,arguments);
-  if(id==='home'){sc.inter.push({x:560,y:330,label:'Browse',name:'Relic table',fn:()=>shelf(0),range:75});
+  if(id==='home'){sc.inter.push({x:560,y:330,label:'Browse',name:'Relic table',fn:()=>shelf(0),range:90});
     sc.props.push({y:352,draw:drawShelfGlow})}
   return sc};
 function drawShelfGlow(){const n=data().relics.length;if(!n)return;
-  for(let i=0;i<Math.min(n,3);i++){const r=BY[SAVE.relics[i]],x=540+i*20,y=308;glow(x,y,14,r.col,0.4);const index=LIST.findIndex(v=>v.id===r.id);if(GAME_ART.relics?.naturalWidth){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,index%7*32,Math.floor(index/7)*32,32,32,x-7,y-7,14,14);cx.restore()}else{cx.fillStyle=r.col;cx.fillRect(x-2,y-3,4,6)}}}
+  // sized to the large relic table (drawn at 1.25x in game.js)
+  for(let i=0;i<Math.min(n,3);i++){const r=BY[SAVE.relics[i]],x=532+i*28,y=290;glow(x,y,20,r.col,0.4);const index=LIST.findIndex(v=>v.id===r.id);if(GAME_ART.relics?.naturalWidth){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,index%7*32,Math.floor(index/7)*32,32,32,x-10,y-10,20,20);cx.restore()}else{cx.fillStyle=r.col;cx.fillRect(x-3,y-4,6,9)}}}
 function summary(){const S=data();
   return `Slots: ${S.equipped.length} of ${slots()} worn.${slots()<3?' A third slot opens after your first victory.':''} Relics found: ${S.relics.length} of ${LIST.length}.`+
     (S.equipped.length?'\n\nWearing: '+S.equipped.map(id=>BY[id].name).join(', ')+'.':'')}
