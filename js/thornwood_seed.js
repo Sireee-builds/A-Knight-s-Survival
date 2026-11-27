@@ -104,7 +104,8 @@ const SOS=(()=>{
   sc.inter.push({x:WELL.x,y:WELL.y+40,label:'Approach',name:'The Moonwell',range:80,fn:()=>wellTalk(sc)});
   if(!mistOpen()){sc.mistWall={...MIST};sc.walls.push(sc.mistWall);prop(sc,MIST.y+MIST.h,()=>drawMist(sc),MIST.x+75)}
   // the Heart Tree's seed, for saves that beat Briar before this update
-  if(T().briar&&!s.seed)sc.inter.push({x:1300,y:250,label:'Search',name:'The Heart Tree’s roots',range:90,fn:()=>findSeed()});
+  // the main story (main_story.js) opens this in Chapter 4, after Milo's rescue and Captain Hale's report
+  if(T().briar&&!s.seed&&(typeof MAIN_STORY==='undefined'||MAIN_STORY.seedOpen()))sc.inter.push({x:1300,y:250,label:'Search',name:'The Heart Tree’s roots',range:90,fn:()=>findSeed()});
   // Bram, home at the lodge
   if(s.bram==='freed'){const n=mkNpc({id:'bram',name:'Bram',x:1265,y:1300,look:LOOKS.bram,face:Math.PI/2});sc.npcs.push(n);sc.inter.push({npc:n,label:'Talk',name:'Bram',range:80,fn:()=>bramTalk()})}
   for(const id of['mistfen','tower','ridge','moonwell'])campfireAt(sc,id);
@@ -379,7 +380,7 @@ const SOS=(()=>{
  function storyStep(){const s=Q(),tw=T();if(!tw.briar)return null;
   if(s.cleansed)return s.aldousEpi?'Complete':'Tell Brother Aldous';
   if(R0().well)return'Hold the Moonwell';
-  if(s.seed===0)return'Search the Heart Tree’s roots';if(s.seed===1)return'Show the seed to Aldous';
+  if(s.seed===0)return typeof MAIN_STORY!=='undefined'&&!MAIN_STORY.seedOpen()?null:'Search the Heart Tree’s roots';if(s.seed===1)return'Show the seed to Aldous';
   if(s.moss===0)return'Find Old Moss in the Mistfen';if(s.moss===1)return s.petals.length>=3?'Bring the petals to Old Moss':`Pick moonpetals at night (${s.petals.length}/3)`;
   if(!s.bram)return s.hunterSeen?(s.token?'Face the Antlered Hunter':'Tell Wenna about the masked hunter'):'Cross Stag Ridge';
   return'Plant the seed in the Moonwell'}

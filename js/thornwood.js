@@ -19,7 +19,8 @@ UPDATE_ART.register('forest_bones',[64,48],[1,1],'assets/forest/forest_bones.png
 // fills in missing fields in place, so every part of the story keeps writing to the same saved object
 const TW_DEF={q1:0,q2:0,q3:0,q4:0,letter:false,camp:false,shrine:false,alpha:false,briar:false,teo:null,teoDown:false,epilogue:false,fur:false,wolfbane:0,mail:false,forays:0};
 function T(){if(!SAVE.tw||typeof SAVE.tw!=='object')SAVE.tw={};for(const k in TW_DEF)if(!(k in SAVE.tw))SAVE.tw[k]=TW_DEF[k];return SAVE.tw}
-const unlocked=()=>(SAVE.runs||0)>=1;
+// the main story (main_story.js) opens the west road in Chapter 2, once Captain Hale has heard about Teo's tracks
+const unlocked=()=>typeof MAIN_STORY!=='undefined'?MAIN_STORY.westOpen():(SAVE.runs||0)>=1;
 const night=()=>typeof VILLAGE_LIFE!=='undefined'&&VILLAGE_LIFE.isNight();   // village.js keeps its clock inside VILLAGE_LIFE
 const xp=n=>{if(typeof EQUIPMENT!=='undefined'&&EQUIPMENT.gainXp)EQUIPMENT.gainXp(n)};
 const inWild=()=>!!(G.scene&&G.scene.type==='wild');
@@ -261,7 +262,7 @@ function drawWestGate(){const open=unlocked(),x=64;
   shadow(118,600,8,3);cx.fillStyle='#4a3020';cx.fillRect(116,556,4,44);cx.fillStyle='#8a6a42';cx.beginPath();cx.moveTo(130,560);cx.lineTo(82,560);cx.lineTo(76,566);cx.lineTo(82,572);cx.lineTo(130,572);cx.fill();
   if(P&&Math.hypot(P.x-90,P.y-650)<200)label(open?'The Thornwood':'The Thornwood (overgrown)',90,520)}
 function gateZone(sc){for(const z of sc.zones){if(z.kind!=='twgate'||!inRect(P,z)||sc.lock)continue;sc.lock=true;
-  if(!unlocked()){dialog('The west road','Brambles have swallowed the old road west. Captain Hale won’t clear it for anyone who hasn’t been tested in the Spire. Come back after your first expedition.',[{label:'Step back'}]);return}
+  if(!unlocked()){dialog('The west road','Brambles have swallowed the old road west. Captain Hale won’t clear it until there’s a reason to go.'+(typeof MAIN_STORY!=='undefined'?'\n\nMain story: '+MAIN_STORY.hint()+'.':' Come back after your first expedition.'),[{label:'Step back'}]);return}
   const tw=T();dialog('The Thornwood',`The old road runs west into the Thornwood.${tw.q1===0?' Captain Hale mentioned smoke out there.':''} Falling or walking home ends the foray; you keep what you carry.`,
     [{label:'Set out into the Thornwood',fn:startForay},{label:'Not yet'}])}}
 

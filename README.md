@@ -152,3 +152,17 @@ Dawn runs 05:00–07:00, daylight 07:00–17:00, dusk 17:00–20:00, and night 2
 Press **B**, select **Bag** in the pause menu, or use the leather-bag HUD button to inspect carried belongings. Filter gear, relics, supplies and quest items; worn items are marked and expedition loot is listed separately from the saved purse. Healing draughts can be used there, and **Open Equipment** leads to the existing gear/stat controls.
 
 The Seed of Sorrow art library, sources and packing details are documented in `assets/seed_of_sorrow/README.md`. Story portraits now cover all 23 speakers, the gift option uses matching art, and Plague Bloaters visibly collapse and burst when killed. The four Kindling Road scenes have larger 2400×1800 playfields that fill desktop views while retaining their quest state and local checkpoints.
+
+
+## The main story
+
+`js/main_story.js` joins every story into one chronicle with five chapters, played in order:
+1. **The Spire Wakes**: Captain Hale's briefing, the first expedition, Teo's tracks in the Drowned Crypts.
+2. **The Briar's Due**: the Thornwood story. The west gate opens once Hale hears about the tracks.
+3. **The Kindling Road**: Hale's news from the roads opens Nessa's request and Milo's rescue.
+4. **The Seed of Sorrow**: Hale's report sends you back to the Heart Glade. The watchtower log is now required.
+5. **The Hollow Throne**: Hale's summons. The next Spire climb is the final one: the Moonwell's light weakens the Hollow King, and Teo, Bram and Rook lend a boon each if you spared them. An epilogue follows.
+
+Chapters 6 and 7 show as **Coming soon**. Name one in `COMING` when it's ready, and add its steps to `CHAPTERS`.
+Press **C**, choose **Chronicle** in the pause menu, or click the story line under the character card to see every chapter and step.
+Progress is read from each story's own save, so older saves land on the right chapter. The new bridging steps are saved in `SAVE.story`.

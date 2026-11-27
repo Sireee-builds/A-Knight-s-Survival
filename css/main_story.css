@@ -1,0 +1,51 @@
+/* The main story: the Chronicle panel and the current step under the character card (js/main_story.js) */
+#chronicle{z-index:40;padding:12px;touch-action:pan-y;background:radial-gradient(ellipse 70% 60% at 50% 40%,#1c1524e6,#0b0910f2)}
+#chronicle .box{position:relative;box-sizing:border-box;width:min(820px,100%);max-width:none;height:min(780px,calc(100svh - 24px));display:flex;flex-direction:column;overflow:hidden;padding:22px 26px}
+#chronicle .chron-header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px}
+#chronicle .chron-header h2{margin:0;font-size:34px;color:#e9bc75;text-shadow:0 2px #140f16}
+#chronicle #chronicleCloseBtn{flex:none;padding:5px 12px;min-height:42px;font-size:16px}
+#chronicle .chron-rule{flex:none;display:flex;align-items:center;gap:10px;width:min(300px,75%);margin:6px auto 12px}
+#chronicle .chron-rule::before,#chronicle .chron-rule::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#a7834b00,#a7834b)}
+#chronicle .chron-rule::after{background:linear-gradient(90deg,#a7834b,#a7834b00)}
+#chronicle .chron-rule span{width:9px;height:9px;transform:rotate(45deg);background:#e8a33d;box-shadow:0 0 0 2px #1c1621,0 0 0 3px #a7834b,0 0 12px #e8a33daa}
+#chronicle .chron-progress{flex:none;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin:0 0 12px;font-size:15px;color:#eadfc6}
+#chronicle .chron-count{font:700 15px var(--display);color:#d9b878;white-space:nowrap}
+#chronicle .chron-bar{grid-column:1/-1;height:9px;border:1px solid #5b4a33;border-radius:2px;background:#0d0b12;overflow:hidden}
+#chronicle .chron-bar i{display:block;height:100%;background:linear-gradient(180deg,#ffd27a,#c9802c);box-shadow:0 0 8px #e8a33daa}
+#chronicle .chron-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#6b5236 #120e16;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+#chronicle .chron-ch{flex:none;padding:12px 14px;border:1px solid #3d3124;background:#0f0c13;opacity:.72}
+#chronicle .chron-ch header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#chronicle .chron-n{font:700 12.5px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#a99c86}
+#chronicle .chron-ch h3{margin:0;flex:1;min-width:0;font:700 20px var(--display);color:#eddfc4}
+#chronicle .chron-state{font-size:12.5px;color:#a99c86;white-space:nowrap}
+#chronicle .chron-teaser{margin:4px 0 0;font-size:13.5px;line-height:1.35;color:#b4aba0;font-style:italic}
+#chronicle .chron-lock{margin:8px 0 0;font-size:13px;color:#8f867c}
+#chronicle .chron-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+#chronicle .chron-steps li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.35;color:#b4aba0}
+#chronicle .chron-tick{flex:none;width:12px;height:12px;margin-top:3px;transform:rotate(45deg);border:1px solid #6b5236;background:#120e16}
+#chronicle .chron-steps li.is-done{color:#9a9086}
+#chronicle .chron-steps li.is-done .chron-tick{border-color:#c9a25c;background:#a8742c}
+#chronicle .chron-steps li.is-now{color:#f6e2b8;font-weight:600}
+#chronicle .chron-steps li.is-now .chron-tick{border-color:#ffd27a;background:#e8a33d;box-shadow:0 0 8px #e8a33daa}
+#chronicle .chron-ch.is-done{opacity:1}
+#chronicle .chron-ch.is-done .chron-state{color:#d9b878}
+#chronicle .chron-ch.is-cur{opacity:1;border-color:#a27a40;background:linear-gradient(180deg,#2a1b20,#140e15);box-shadow:inset 0 0 0 1px #e8a33d33}
+#chronicle .chron-ch.is-cur h3,#chronicle .chron-ch.is-cur .chron-state{color:#f0c060}
+#chronicle .chron-ch.is-locked h3{color:#a99c86}
+#chronicle .chron-ch.is-soon{opacity:.6;border-style:dashed;border-color:#5b4a33;background:#0c0a10}
+#chronicle .chron-ch.is-soon h3{color:#a99c86}
+#chronicle .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.tavern-ui #chronicle{background:#09070ce0}
+body.tavern-ui #chronicle .chron-ch{border-color:#69472e;background-color:var(--ui-inset);background-image:linear-gradient(#180f17eb,#180f17eb),var(--ui-wood);box-shadow:inset 0 1px #b58a4820}
+body.tavern-ui #chronicle .chron-ch.is-cur{background-image:linear-gradient(#3a221fe8,#21131bea),var(--ui-wood);border-color:#a27a40}
+body.tavern-ui #chronicle .chron-ch.is-soon{border-style:dashed;background-image:none;background-color:#0c0a10}
+@media(max-width:560px){#chronicle{padding:8px}#chronicle .box{padding:14px 12px;height:calc(100svh - 16px)}#chronicle .chron-header h2{font-size:28px}#chronicle .chron-ch h3{font-size:18px}}
+
+/* the current step, as a full-width line at the bottom of the character card */
+#charCard{flex-wrap:wrap}
+#charCard .cc-story{flex:1 0 100%;display:flex;align-items:baseline;gap:6px;min-width:0;min-height:22px;margin:1px 0 0;padding:3px 2px 0;border:0;border-top:1px solid #5b4a3399;border-radius:0;background:none;box-shadow:none;color:#d9cdb5;font:inherit;font-size:12px;line-height:1.2;text-align:left;cursor:pointer}
+#charCard .cc-story:hover .cc-story-t{color:#f6e2b8}
+#charCard .cc-story:focus-visible{outline:2px solid #f2cb80;outline-offset:2px}
+#charCard .cc-story-ch{flex:none;font:700 11px var(--body);letter-spacing:.04em;color:#e8b45a;text-transform:uppercase}
+#charCard .cc-story-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:560px){#charCard .cc-story{font-size:10.5px;min-height:20px}#charCard .cc-story-ch{font-size:9.5px}}
