@@ -8,9 +8,9 @@
 #chronicle .chron-rule::before,#chronicle .chron-rule::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#a7834b00,#a7834b)}
 #chronicle .chron-rule::after{background:linear-gradient(90deg,#a7834b,#a7834b00)}
 #chronicle .chron-rule span{width:9px;height:9px;transform:rotate(45deg);background:#e8a33d;box-shadow:0 0 0 2px #1c1621,0 0 0 3px #a7834b,0 0 12px #e8a33daa}
-#chronicle .chron-progress{flex:none;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin:0 0 12px;font-size:15px;color:#eadfc6}
+#chronicle .chron-progress{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 12px;font-size:15px;color:#eadfc6;text-align:center}
 #chronicle .chron-count{font:700 15px var(--display);color:#d9b878;white-space:nowrap}
-#chronicle .chron-bar{grid-column:1/-1;height:9px;border:1px solid #5b4a33;border-radius:2px;background:#0d0b12;overflow:hidden}
+#chronicle .chron-bar{align-self:stretch;height:9px;border:1px solid #5b4a33;border-radius:2px;background:#0d0b12;overflow:hidden}
 #chronicle .chron-bar i{display:block;height:100%;background:linear-gradient(180deg,#ffd27a,#c9802c);box-shadow:0 0 8px #e8a33daa}
 #chronicle .chron-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#6b5236 #120e16;display:flex;flex-direction:column;gap:10px;padding-right:4px}
 #chronicle .chron-ch{flex:none;padding:12px 14px;border:1px solid #3d3124;background:#0f0c13;opacity:.72}
@@ -22,11 +22,19 @@
 #chronicle .chron-lock{margin:8px 0 0;font-size:13px;color:#8f867c}
 #chronicle .chron-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
 #chronicle .chron-steps li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.35;color:#b4aba0}
-#chronicle .chron-tick{flex:none;width:12px;height:12px;margin-top:3px;transform:rotate(45deg);border:1px solid #6b5236;background:#120e16}
+/* step icons: a brass diamond holding a dot (to do), an arrow (current) or a check mark (done) */
+#chronicle .chron-tick{position:relative;flex:none;width:18px;height:18px}
+#chronicle .chron-tick::before{content:"";position:absolute;inset:3px;transform:rotate(45deg);border:1px solid #6b5236;background:#120e16}
+#chronicle .chron-tick::after{content:"";position:absolute;left:7px;top:7px;width:4px;height:4px;border-radius:50%;background:#7a6448}
 #chronicle .chron-steps li.is-done{color:#9a9086}
-#chronicle .chron-steps li.is-done .chron-tick{border-color:#c9a25c;background:#a8742c}
+#chronicle .chron-steps li.is-done .chron-tick::before{border-color:#e0b86e;background:#a8742c}
+#chronicle .chron-steps li.is-done .chron-tick::after{left:7px;top:4px;width:3px;height:7px;border-radius:0;background:none;border:solid #1f140b;border-width:0 2px 2px 0;transform:rotate(45deg)}
 #chronicle .chron-steps li.is-now{color:#f6e2b8;font-weight:600}
-#chronicle .chron-steps li.is-now .chron-tick{border-color:#ffd27a;background:#e8a33d;box-shadow:0 0 8px #e8a33daa}
+#chronicle .chron-steps li.is-now .chron-tick::before{border-color:#ffe2a0;background:#e8a33d;box-shadow:0 0 8px #e8a33daa}
+#chronicle .chron-steps li.is-now .chron-tick::after{left:8px;top:5px;width:0;height:0;border-radius:0;background:none;border-left:5px solid #1f140b;border-top:4px solid transparent;border-bottom:4px solid transparent}
+/* a small padlock beside "Locked" and "Coming soon" */
+#chronicle .chron-lock-ico{display:inline-block;position:relative;width:10px;height:8px;margin:0 6px 0 2px;border-radius:1px;background:currentColor;vertical-align:-1px}
+#chronicle .chron-lock-ico::before{content:"";position:absolute;left:2px;bottom:7px;width:4px;height:4px;border:1.5px solid currentColor;border-bottom:0;border-radius:4px 4px 0 0}
 #chronicle .chron-ch.is-done{opacity:1}
 #chronicle .chron-ch.is-done .chron-state{color:#d9b878}
 #chronicle .chron-ch.is-cur{opacity:1;border-color:#a27a40;background:linear-gradient(180deg,#2a1b20,#140e15);box-shadow:inset 0 0 0 1px #e8a33d33}

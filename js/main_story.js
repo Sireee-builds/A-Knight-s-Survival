@@ -158,10 +158,10 @@ const MAIN_STORY=(()=>{
  function render(){const c=current(),done=CHAPTERS.filter(complete).length;
   $('chronProgress').innerHTML=`<span>${c?`Chapter ${c.n}: ${esc(hint())}`:'The main story is complete'}</span><span class="chron-count">${done} of ${CHAPTERS.length} chapters</span><span class="chron-bar"><i style="width:${done/CHAPTERS.length*100}%"></i></span>`;
   $('chronList').innerHTML=CHAPTERS.map(ch=>{const isDone=complete(ch),isCur=ch===c,locked=!isDone&&!open(ch.n),
-    state=isDone?'Complete':isCur||!locked?`${doneSteps(ch)} of ${ch.steps.length}`:'Locked';
+    state=isDone?'Complete':isCur||!locked?`${doneSteps(ch)} of ${ch.steps.length}`:'<span class="chron-lock-ico" aria-hidden="true"></span>Locked';
     const steps=locked?`<p class="chron-lock">Finish Chapter ${ch.n-1} to begin.</p>`:`<ol class="chron-steps">${ch.steps.map(s=>{const d=s[2](),now=!d&&isCur&&s===nextStep(ch);return`<li class="${d?'is-done':now?'is-now':''}"><span class="chron-tick" aria-hidden="true"></span><span>${esc(s[1])}</span>${d?'<span class="sr">(done)</span>':now?'<span class="sr">(current)</span>':''}</li>`}).join('')}</ol>`;
     return`<section class="chron-ch${isDone?' is-done':''}${isCur?' is-cur':''}${locked?' is-locked':''}"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state">${state}</span></header><p class="chron-teaser">${esc(ch.teaser)}</p>${steps}</section>`}).join('')
-   +COMING.map(ch=>`<section class="chron-ch is-soon"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state">Coming soon</span></header><p class="chron-teaser">New lands, new people and new stories are on the way.</p></section>`).join('');
+   +COMING.map(ch=>`<section class="chron-ch is-soon"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state"><span class="chron-lock-ico" aria-hidden="true"></span>Coming soon</span></header><p class="chron-teaser">New lands, new people and new stories are on the way.</p></section>`).join('');
   const cur=$('chronList').querySelector('.is-cur');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest'})}
  let active=false;
  function openPanel(){if(active||!G.started)return;if(G.modal&&$('pause').hidden)return;if(!$('pause').hidden){$('pause').hidden=true}active=true;G.modal=true;if(typeof clearKeys==='function')clearKeys();render();ov.hidden=false;sfx('blip');$('chronicleCloseBtn').focus({preventScroll:true})}

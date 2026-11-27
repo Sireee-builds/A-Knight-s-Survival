@@ -357,6 +357,8 @@ const ROADS=[[[800,40],[800,1200]],[[140,650],[1460,650]],[[220,1135],[1380,1135
 const ROAD_W=58,SQUARE={x:800,y:860,r:150};
 const PATHS=[];for(const r of ROADS)for(let i=1;i<r.length;i++){const[a,b]=[r[i-1],r[i]];PATHS.push([Math.min(a[0],b[0])-ROAD_W/2,Math.min(a[1],b[1])-ROAD_W/2,Math.abs(a[0]-b[0])+ROAD_W,Math.abs(a[1]-b[1])+ROAD_W])}
 let VILLAGE=null;
+// the chicken yard south of the lane: fence lines at x0/x1 (sides), top and bottom; gate = centre of the gap in the south fence
+const CHICKEN_PEN={x0:340,x1:704,top:1188,bottom:1374,gate:551,count:10};
 function buildVillage(){
   const sc={type:'village',w:VW,h:VH,combat:false,walls:[],circles:[],props:[],inter:[],zones:[],npcs:[],label:'Thornwick'};
   const used=[];const occ=(x,y,w,h)=>used.push([x,y,w,h]);
@@ -389,10 +391,12 @@ function buildVillage(){
   prop('shed',135,1000,78,{depth:30});prop('flower_box',home.cx-0.2*home.bw,home.by+12,38,{depth:10,dy:2});
   for(const[x,y] of [[480,1010],[580,1010],[480,1080],[580,1080]])prop('crop_bed',x,y,64,{depth:18});
   for(let x=440;x<=620;x+=60)prop('fence',x,948,62,{depth:10,shadow:false});
-  // chicken pen by the south lane
-  for(let x=375;x<=545;x+=60)prop('fence',x,1188,62,{depth:10,shadow:false});
-  prop('fence_side',340,1262,22,{depth:60,shadow:false});prop('fence_side',580,1262,22,{depth:60,shadow:false});
-  prop('trough',460,1262,56,{depth:12});
+  // chicken pen by the south lane: a big yard (CHICKEN_PEN) fenced on every side, with a gate gap in the south fence
+  {const P_=CHICKEN_PEN;occ(P_.x0-14,P_.top-30,P_.x1-P_.x0+28,P_.bottom-P_.top+44);   // keep random trees out of the yard
+   for(let x=P_.x0+31;x<=P_.x1-31;x+=60)prop('fence',x,P_.top,62,{depth:10,shadow:false});
+   for(let y=P_.top+74;y<=P_.bottom;y+=56){prop('fence_side',P_.x0,y,22,{depth:60,shadow:false});prop('fence_side',P_.x1,y,22,{depth:60,shadow:false})}
+   for(let x=P_.x0+31;x<=P_.x1-31;x+=60)if(Math.abs(x-P_.gate)>40)prop('fence',x,P_.bottom+10,62,{depth:10,shadow:false});
+   prop('trough',(P_.x0+P_.x1)/2-70,1262,56,{depth:12});prop('trough',(P_.x0+P_.x1)/2+90,1318,56,{depth:12})}
   // tavern yard
   prop('barrels',tavern.cx+tavern.bw/2+29,1110,46,{depth:14});prop('crates',tavern.cx-tavern.bw/2-26,1100,42,{depth:12});prop('bench',1450,830,60,{depth:12});
   prop('cart',1430,720,72,{depth:18,flip:true});
@@ -414,7 +418,7 @@ function buildVillage(){
   sc.npcs.push(mkNpc({id:'hale',name:'Captain Hale',x:900,y:135,look:{body:'#5a6470',skin:'#c99a78',helm:'#8a929c',plume:'#3a6ab8',cape:'#2a4a7a',trim:'#c9a25a'},talk:talkHale}));
   sc.npcs.push(mkNpc({id:'pell',name:'Pell the Shepherd',x:1250,y:760,look:{body:'#7a8a5a',skin:'#d8b088',hair:'#6a4a2a',hat:'#8a6a3a'},talk:talkPell,wander:{x:1000,y:730,w:380,h:110}}));
   sc.npcs.push(mkNpc({id:'wren',name:'Wren',x:800,y:760,scale:0.95,look:{body:'#b85a4a',skin:'#e8c4a0',hair:'#3a2418'},talk:talkWren,wander:{x:620,y:720,w:360,h:300},speed:90}));
-  for(let i=0;i<4;i++){const c={x:400+i*40,y:1225,vx:0,vy:0,t:rnd(2),chicken:true,r:6};sc.npcs.push(c)}
+  for(let i=0;i<CHICKEN_PEN.count;i++){const c={x:CHICKEN_PEN.x0+40+(i%5)*((CHICKEN_PEN.x1-CHICKEN_PEN.x0-80)/4),y:1215+Math.floor(i/5)*80+(i%2)*20,vx:0,vy:0,t:rnd(2),chicken:true,r:6};sc.npcs.push(c)}
   for(const n of sc.npcs){if(!n.chicken)sc.inter.push({npc:n,label:'Talk',name:n.name,fn:n.talk})}
   sc.bg=renderVillageBg();
   return sc;
@@ -1123,7 +1127,7 @@ function update(dt){
   for(const n of sc.npcs){n.t-=dt;
     if(n.chicken){if(n.t<=0){n.t=rnd(0.5,2.5);const a=rnd(TAU);n.vx=Math.random()<0.4?0:Math.cos(a)*40;n.vy=Math.random()<0.4?0:Math.sin(a)*40}
       if(Math.hypot(P.x-n.x,P.y-n.y)<50){const a=Math.atan2(n.y-P.y,n.x-P.x);n.vx=Math.cos(a)*120;n.vy=Math.sin(a)*120;n.t=0.5}
-      n.x+=n.vx*dt;n.y+=n.vy*dt;collideRects(n,sc.walls);n.x=clamp(n.x,355,565);n.y=clamp(n.y,1202,1252);continue}
+      n.x+=n.vx*dt;n.y+=n.vy*dt;collideRects(n,sc.walls);n.x=clamp(n.x,CHICKEN_PEN.x0+16,CHICKEN_PEN.x1-16);n.y=clamp(n.y,CHICKEN_PEN.top+14,CHICKEN_PEN.bottom-6);continue}
     if(n.wander){if(n.t<=0){n.t=rnd(1.5,4);n.tx=n.wander.x+rnd(n.wander.w);n.ty=n.wander.y+rnd(n.wander.h)}
       const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);const near=Math.hypot(P.x-n.x,P.y-n.y)<60;
       if(d>4&&!near){const ox=n.x,oy=n.y;n.x+=dx/d*n.speed*dt;n.y+=dy/d*n.speed*dt;n.face=Math.atan2(dy,dx);collideRects(n,sc.walls);const moved=Math.hypot(n.x-ox,n.y-oy);n.moving=moved>dt*2;n.walk+=moved*Math.PI/12}else n.moving=false}
