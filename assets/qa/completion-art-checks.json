@@ -1,0 +1,12 @@
+{
+  "errors": [],
+  "missing": [],
+  "checks": [
+    "drowned uses its death/burst artwork once; records expire; kill count increments once",
+    "mire uses its death/burst artwork once; records expire; kill count increments once",
+    "hunter uses its death/burst artwork once; records expire; kill count increments once",
+    "rotheart uses its death/burst artwork once; records expire; kill count increments once",
+    "boglight uses its death/burst artwork once; records expire; kill count increments once",
+    "Rotheart spores draw all four physical projectile frames instead of circles"
+  ]
+}

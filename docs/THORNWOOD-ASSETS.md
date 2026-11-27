@@ -1,4 +1,6 @@
-# The Thornwood: art and sound still needed
+# The Thornwood: original art and sound specification
+Current artwork status: the requested PNG set has been generated and integrated. `assets/updates/README.md` documents the 62-file library. Subsequent story, portrait and effect additions are recorded in `assets/ASSET-COMPLETION.md`. The tables below retain the original specification and the fallback artwork present when it was written. Optional new audio recordings are still outside this PNG work.
+
 
 The Thornwood update is fully playable with art the game already has: recoloured enemy sheets, the
 game's built-in pixel characters, darkened village props, and drawn shapes. This list is everything the
@@ -12,7 +14,7 @@ and amber (moss, bark, lantern light), against the Spire's grey and red.
 
 ## 1. Ground and tiles
 
-| Asset | Size | Notes | Used now |
+| Asset | Size | Notes | Original fallback |
 |---|---|---|---|
 | Forest floor (grass and moss), seamless | 128 x 128, 2-3 variants | Darker and mossier than the village grass | Village `ground_grass` with a dark green wash |
 | Dirt path, seamless | 128 x 128 | Packed earth with roots and leaf litter | Village `ground_dirt`, darkened |
@@ -26,7 +28,7 @@ Code: `renderBg()` in `js/thornwood.js`.
 
 ## 2. Trees and plants
 
-| Asset | Size | Notes | Used now |
+| Asset | Size | Notes | Original fallback |
 |---|---|---|---|
 | Forest pine, 3 variants | about 150 x 210 | Darker, taller than the village pine | Village `pine`, darkened |
 | Old oak, 2 variants | about 190 x 210 | Gnarled, mossy | Village `tree`, darkened |
@@ -40,7 +42,7 @@ Code: `vdraw()` calls and the deep-forest bake in `renderBg()`.
 
 ## 3. Places and props
 
-| Asset | Size | Notes | Used now |
+| Asset | Size | Notes | Original fallback |
 |---|---|---|---|
 | Hunter's Lodge building | 192 x 192 | Half-ruined log lodge, smoking chimney | Village `shed` + `chimney`, darkened |
 | Pelt drying rack | 64 x 64 | Beside the lodge | Drawn shapes |
@@ -58,7 +60,7 @@ Code: `vdraw()` calls and the deep-forest bake in `renderBg()`.
 Same layout as the existing enemy sheets: 4 rows (facing down, left, right, up) by 3 columns
 (idle, step, attack wind-up), transparent background, feet at the bottom centre.
 
-| Enemy | Cell | Extra frames | Used now |
+| Enemy | Cell | Extra frames | Original fallback |
 |---|---|---|---|
 | Thorn Wolf | 64 x 64 | Lunge pose | Ghoul sheet, grey-brown |
 | Wolf Alpha | 96 x 96 | Howl (2 frames) | Ghoul sheet, large, pale |
@@ -79,7 +81,7 @@ replace a placeholder.
 Same layout as the villager sheets in `assets/art/` (64 x 96 cells, 3 walking frames by 4 directions),
 plus one 72 x 72 dialogue portrait each, added to `portraits.png`.
 
-| Character | Look | Used now |
+| Character | Look | Original fallback |
 |---|---|---|
 | Wenna the Trapper | Green hunting coat, fur cape, long auburn hair | Built-in pixel character |
 | Brother Aldous | Cream pilgrim robes, hood, gold trim | Built-in pixel character |
@@ -91,7 +93,7 @@ in `js/expansion_art.js`.
 
 ## 6. Projectiles and effects
 
-| Asset | Size | Notes | Used now |
+| Asset | Size | Notes | Original fallback |
 |---|---|---|---|
 | Throwing knife | 32 x 32 | Spinning, add to `projectiles.png` | Drawn line |
 | Thorn spike projectile | 32 x 32 | Add to `projectiles.png` | Drawn spike |
@@ -103,7 +105,7 @@ in `js/expansion_art.js`.
 
 ## 7. Icons
 
-| Asset | Size | Notes | Used now |
+| Asset | Size | Notes | Original fallback |
 |---|---|---|---|
 | Wolf-Fang Charm (relic) | 32 x 32 | `relics.png` is full (14); needs a third row | Coloured gem |
 | Briarheart Mail (gear) | 12 x 12 pixel icon or 32 x 32 | Unique heirloom armor | Thornguard icon |
@@ -115,7 +117,7 @@ in `js/expansion_art.js`.
 
 ## 8. Sound and music
 
-| Sound | Used now |
+| Sound | Original fallback |
 |---|---|
 | Wolf howl | The game's "wave" sound |
 | Knife throw | The "shoot" sound |

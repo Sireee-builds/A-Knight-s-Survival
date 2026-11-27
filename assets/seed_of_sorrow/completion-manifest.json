@@ -1,0 +1,41 @@
+{
+  "rotheart_spore": {
+    "cell": [
+      40,
+      40
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "frame_bounds": [
+      [
+        3,
+        4,
+        36,
+        36
+      ],
+      [
+        5,
+        3,
+        35,
+        37
+      ],
+      [
+        2,
+        3,
+        38,
+        36
+      ],
+      [
+        4,
+        2,
+        36,
+        37
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/completion-spore.png",
+    "prompt": "assets/incoming/completion-spore-prompt.txt"
+  }
+}

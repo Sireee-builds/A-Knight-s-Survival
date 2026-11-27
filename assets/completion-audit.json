@@ -1,0 +1,882 @@
+{
+  "checklists": {
+    "ASSETS-NEEDED-UPDATES.md": [
+      {
+        "name": "tw_floor.png",
+        "files": [
+          "assets/updates/tw_floor.png"
+        ]
+      },
+      {
+        "name": "tw_path.png",
+        "files": [
+          "assets/updates/tw_path.png"
+        ]
+      },
+      {
+        "name": "tw_path_edge.png",
+        "files": [
+          "assets/updates/tw_path_edge.png"
+        ]
+      },
+      {
+        "name": "tw_clearing.png",
+        "files": [
+          "assets/updates/tw_clearing.png"
+        ]
+      },
+      {
+        "name": "tw_thicket.png",
+        "files": [
+          "assets/updates/tw_thicket.png"
+        ]
+      },
+      {
+        "name": "tw_decals.png",
+        "files": [
+          "assets/updates/tw_decals.png"
+        ]
+      },
+      {
+        "name": "tw_stream.png",
+        "files": [
+          "assets/updates/tw_stream.png"
+        ]
+      },
+      {
+        "name": "tw_pines.png",
+        "files": [
+          "assets/updates/tw_pines.png"
+        ]
+      },
+      {
+        "name": "tw_oaks.png",
+        "files": [
+          "assets/updates/tw_oaks.png"
+        ]
+      },
+      {
+        "name": "tw_deadtree.png",
+        "files": [
+          "assets/updates/tw_deadtree.png"
+        ]
+      },
+      {
+        "name": "tw_hearttree.png",
+        "files": [
+          "assets/updates/tw_hearttree.png"
+        ]
+      },
+      {
+        "name": "tw_brambles.png",
+        "files": [
+          "assets/updates/tw_brambles.png"
+        ]
+      },
+      {
+        "name": "tw_logs.png",
+        "files": [
+          "assets/updates/tw_logs.png"
+        ]
+      },
+      {
+        "name": "tw_stumps.png",
+        "files": [
+          "assets/updates/tw_stumps.png"
+        ]
+      },
+      {
+        "name": "tw_lodge.png",
+        "files": [
+          "assets/updates/tw_lodge.png"
+        ]
+      },
+      {
+        "name": "tw_pelt_rack.png",
+        "files": [
+          "assets/updates/tw_pelt_rack.png"
+        ]
+      },
+      {
+        "name": "tw_tents.png",
+        "files": [
+          "assets/updates/tw_tents.png"
+        ]
+      },
+      {
+        "name": "tw_barricade.png",
+        "files": [
+          "assets/updates/tw_barricade.png"
+        ]
+      },
+      {
+        "name": "tw_stones.png",
+        "files": [
+          "assets/updates/tw_stones.png"
+        ]
+      },
+      {
+        "name": "tw_altar.png",
+        "files": [
+          "assets/updates/tw_altar.png"
+        ]
+      },
+      {
+        "name": "tw_thornwall.png",
+        "files": [
+          "assets/updates/tw_thornwall.png"
+        ]
+      },
+      {
+        "name": "tw_westgate.png",
+        "files": [
+          "assets/updates/tw_westgate.png"
+        ]
+      },
+      {
+        "name": "tw_signs.png",
+        "files": [
+          "assets/updates/tw_signs.png"
+        ]
+      },
+      {
+        "name": "thorn_wolf.png",
+        "files": [
+          "assets/updates/thorn_wolf.png"
+        ]
+      },
+      {
+        "name": "wolf_alpha.png",
+        "files": [
+          "assets/updates/wolf_alpha.png"
+        ]
+      },
+      {
+        "name": "bramble_crawler.png",
+        "files": [
+          "assets/updates/bramble_crawler.png"
+        ]
+      },
+      {
+        "name": "bandit_cutthroat.png",
+        "files": [
+          "assets/updates/bandit_cutthroat.png"
+        ]
+      },
+      {
+        "name": "bandit_bowman.png",
+        "files": [
+          "assets/updates/bandit_bowman.png"
+        ]
+      },
+      {
+        "name": "hollow_bandit.png",
+        "files": [
+          "assets/updates/hollow_bandit.png"
+        ]
+      },
+      {
+        "name": "cursed_root.png",
+        "files": [
+          "assets/updates/cursed_root.png"
+        ]
+      },
+      {
+        "name": "rotwood_treant.png",
+        "files": [
+          "assets/updates/rotwood_treant.png"
+        ]
+      },
+      {
+        "name": "teo_thorned.png",
+        "files": [
+          "assets/updates/teo_thorned.png"
+        ]
+      },
+      {
+        "name": "boss_briar.png",
+        "files": [
+          "assets/updates/boss_briar.png"
+        ]
+      },
+      {
+        "name": "wenna.png",
+        "files": [
+          "assets/updates/wenna.png"
+        ]
+      },
+      {
+        "name": "aldous.png",
+        "files": [
+          "assets/updates/aldous.png"
+        ]
+      },
+      {
+        "name": "teo_cursed.png",
+        "files": [
+          "assets/updates/teo_cursed.png"
+        ]
+      },
+      {
+        "name": "teo.png",
+        "files": [
+          "assets/updates/teo.png"
+        ]
+      },
+      {
+        "name": "portraits_tw.png",
+        "files": [
+          "assets/updates/portraits_tw.png"
+        ]
+      },
+      {
+        "name": "portraits.png",
+        "files": [
+          "assets/art/portraits.png"
+        ]
+      },
+      {
+        "name": "tw_projectiles.png",
+        "files": [
+          "assets/updates/tw_projectiles.png"
+        ]
+      },
+      {
+        "name": "tw_spikes.png",
+        "files": [
+          "assets/updates/tw_spikes.png"
+        ]
+      },
+      {
+        "name": "tw_rooted.png",
+        "files": [
+          "assets/updates/tw_rooted.png"
+        ]
+      },
+      {
+        "name": "tw_howl.png",
+        "files": [
+          "assets/updates/tw_howl.png"
+        ]
+      },
+      {
+        "name": "tw_rootring.png",
+        "files": [
+          "assets/updates/tw_rootring.png"
+        ]
+      },
+      {
+        "name": "tw_wolfbane.png",
+        "files": [
+          "assets/updates/tw_wolfbane.png"
+        ]
+      },
+      {
+        "name": "relic_fang.png",
+        "files": [
+          "assets/updates/relic_fang.png"
+        ]
+      },
+      {
+        "name": "relics.png",
+        "files": [
+          "assets/art/relics.png"
+        ]
+      },
+      {
+        "name": "tw_items.png",
+        "files": [
+          "assets/updates/tw_items.png"
+        ]
+      },
+      {
+        "name": "gear_icons.png",
+        "files": [
+          "assets/updates/gear_icons.png"
+        ]
+      },
+      {
+        "name": "hero_attack_spear.png",
+        "files": [
+          "assets/updates/hero_attack_spear.png"
+        ]
+      },
+      {
+        "name": "hero_attack.png",
+        "files": [
+          "assets/art/hero_attack.png"
+        ]
+      },
+      {
+        "name": "hero_attack_daggers.png",
+        "files": [
+          "assets/updates/hero_attack_daggers.png"
+        ]
+      },
+      {
+        "name": "hero_attack_hammer.png",
+        "files": [
+          "assets/updates/hero_attack_hammer.png"
+        ]
+      },
+      {
+        "name": "hero_attack_axe.png",
+        "files": [
+          "assets/updates/hero_attack_axe.png"
+        ]
+      },
+      {
+        "name": "trophy_shield.png",
+        "files": [
+          "assets/updates/trophy_shield.png"
+        ]
+      },
+      {
+        "name": "trophy_icons.png",
+        "files": [
+          "assets/updates/trophy_icons.png"
+        ]
+      },
+      {
+        "name": "bed_quilts.png",
+        "files": [
+          "assets/updates/bed_quilts.png"
+        ]
+      },
+      {
+        "name": "herb_planter.png",
+        "files": [
+          "assets/updates/herb_planter.png"
+        ]
+      },
+      {
+        "name": "training_dummy.png",
+        "files": [
+          "assets/updates/training_dummy.png"
+        ]
+      },
+      {
+        "name": "hearthstone_runes.png",
+        "files": [
+          "assets/updates/hearthstone_runes.png"
+        ]
+      },
+      {
+        "name": "wolf_rug.png",
+        "files": [
+          "assets/updates/wolf_rug.png"
+        ]
+      },
+      {
+        "name": "home_ledger.png",
+        "files": [
+          "assets/updates/home_ledger.png"
+        ]
+      },
+      {
+        "name": "home_upgrades.png",
+        "files": [
+          "assets/updates/home_upgrades.png"
+        ]
+      },
+      {
+        "name": "icons_items.png",
+        "files": [
+          "assets/art/icons_items.png"
+        ]
+      },
+      {
+        "name": "stat_icons.png",
+        "files": [
+          "assets/updates/stat_icons.png"
+        ]
+      },
+      {
+        "name": "levelup.png",
+        "files": [
+          "assets/updates/levelup.png"
+        ]
+      }
+    ],
+    "docs/TASK-KINDLING-ROAD-ART.md": [
+      {
+        "name": "npc_edda.png",
+        "files": [
+          "assets/kindling_road/npc_edda.png"
+        ]
+      },
+      {
+        "name": "npc_rook.png",
+        "files": [
+          "assets/kindling_road/npc_rook.png"
+        ]
+      },
+      {
+        "name": "npc_bandit.png",
+        "files": [
+          "assets/kindling_road/npc_bandit.png"
+        ]
+      },
+      {
+        "name": "portrait_edda.png",
+        "files": [
+          "assets/kindling_road/portrait_edda.png"
+        ]
+      },
+      {
+        "name": "portrait_rook.png",
+        "files": [
+          "assets/kindling_road/portrait_rook.png"
+        ]
+      },
+      {
+        "name": "rook_foe.png",
+        "files": [
+          "assets/kindling_road/rook_foe.png"
+        ]
+      },
+      {
+        "name": "bandit_cutthroat.png",
+        "files": [
+          "assets/updates/bandit_cutthroat.png"
+        ]
+      },
+      {
+        "name": "mill.png",
+        "files": [
+          "assets/kindling_road/mill.png"
+        ]
+      },
+      {
+        "name": "mill_wheel.png",
+        "files": [
+          "assets/kindling_road/mill_wheel.png"
+        ]
+      },
+      {
+        "name": "mill_bridge.png",
+        "files": [
+          "assets/kindling_road/mill_bridge.png"
+        ]
+      },
+      {
+        "name": "road_clues.png",
+        "files": [
+          "assets/kindling_road/road_clues.png"
+        ]
+      },
+      {
+        "name": "road_items.png",
+        "files": [
+          "assets/kindling_road/road_items.png"
+        ]
+      }
+    ],
+    "docs/TASK-SEED-OF-SORROW-ART.md": [
+      {
+        "name": "npc_moss.png",
+        "files": [
+          "assets/seed_of_sorrow/npc_moss.png"
+        ]
+      },
+      {
+        "name": "npc_bram.png",
+        "files": [
+          "assets/seed_of_sorrow/npc_bram.png"
+        ]
+      },
+      {
+        "name": "portrait_moss.png",
+        "files": [
+          "assets/seed_of_sorrow/portrait_moss.png"
+        ]
+      },
+      {
+        "name": "portrait_bram.png",
+        "files": [
+          "assets/seed_of_sorrow/portrait_bram.png"
+        ]
+      },
+      {
+        "name": "portrait_hunter.png",
+        "files": [
+          "assets/seed_of_sorrow/portrait_hunter.png"
+        ]
+      },
+      {
+        "name": "boglight.png",
+        "files": [
+          "assets/seed_of_sorrow/boglight.png"
+        ]
+      },
+      {
+        "name": "drowned_bandit.png",
+        "files": [
+          "assets/seed_of_sorrow/drowned_bandit.png"
+        ]
+      },
+      {
+        "name": "mire_crawler.png",
+        "files": [
+          "assets/seed_of_sorrow/mire_crawler.png"
+        ]
+      },
+      {
+        "name": "antlered_hunter.png",
+        "files": [
+          "assets/seed_of_sorrow/antlered_hunter.png"
+        ]
+      },
+      {
+        "name": "stag_spirit.png",
+        "files": [
+          "assets/seed_of_sorrow/stag_spirit.png"
+        ]
+      },
+      {
+        "name": "rotheart.png",
+        "files": [
+          "assets/seed_of_sorrow/rotheart.png"
+        ]
+      },
+      {
+        "name": "moss_hut.png",
+        "files": [
+          "assets/seed_of_sorrow/moss_hut.png"
+        ]
+      },
+      {
+        "name": "marsh_pool.png",
+        "files": [
+          "assets/seed_of_sorrow/marsh_pool.png"
+        ]
+      },
+      {
+        "name": "marsh_edge.png",
+        "files": [
+          "assets/seed_of_sorrow/marsh_edge.png"
+        ]
+      },
+      {
+        "name": "tw_path_edge.png",
+        "files": [
+          "assets/updates/tw_path_edge.png"
+        ]
+      },
+      {
+        "name": "reeds.png",
+        "files": [
+          "assets/seed_of_sorrow/reeds.png"
+        ]
+      },
+      {
+        "name": "moonpetal.png",
+        "files": [
+          "assets/seed_of_sorrow/moonpetal.png"
+        ]
+      },
+      {
+        "name": "fog.png",
+        "files": [
+          "assets/seed_of_sorrow/fog.png"
+        ]
+      },
+      {
+        "name": "watchtower.png",
+        "files": [
+          "assets/seed_of_sorrow/watchtower.png"
+        ]
+      },
+      {
+        "name": "ruin_stones.png",
+        "files": [
+          "assets/seed_of_sorrow/ruin_stones.png"
+        ]
+      },
+      {
+        "name": "watch_desk.png",
+        "files": [
+          "assets/seed_of_sorrow/watch_desk.png"
+        ]
+      },
+      {
+        "name": "ridge_rocks.png",
+        "files": [
+          "assets/seed_of_sorrow/ridge_rocks.png"
+        ]
+      },
+      {
+        "name": "antler_totem.png",
+        "files": [
+          "assets/seed_of_sorrow/antler_totem.png"
+        ]
+      },
+      {
+        "name": "moonwell.png",
+        "files": [
+          "assets/seed_of_sorrow/moonwell.png"
+        ]
+      },
+      {
+        "name": "moon_stones.png",
+        "files": [
+          "assets/seed_of_sorrow/moon_stones.png"
+        ]
+      },
+      {
+        "name": "mist_wall.png",
+        "files": [
+          "assets/seed_of_sorrow/mist_wall.png"
+        ]
+      },
+      {
+        "name": "campfire_marker.png",
+        "files": [
+          "assets/seed_of_sorrow/campfire_marker.png"
+        ]
+      },
+      {
+        "name": "seed_items.png",
+        "files": [
+          "assets/seed_of_sorrow/seed_items.png"
+        ]
+      },
+      {
+        "name": "seed_relic.png",
+        "files": [
+          "assets/seed_of_sorrow/seed_relic.png"
+        ]
+      },
+      {
+        "name": "bram_knives.png",
+        "files": [
+          "assets/seed_of_sorrow/bram_knives.png"
+        ]
+      },
+      {
+        "name": "forest_map_frame.png",
+        "files": [
+          "assets/seed_of_sorrow/forest_map_frame.png"
+        ]
+      }
+    ]
+  },
+  "additions": [
+    {
+      "file": "assets/enemy_deaths/drowned_death.png",
+      "visible_frames": 24,
+      "source": "assets/incoming/completion-drowned-death.png",
+      "prompt": "assets/incoming/completion-drowned-death-prompt.txt",
+      "sha256": "3f15602d22bf7a99ec4327035810b2d5c1702402886408c7c7cd2038e126be57"
+    },
+    {
+      "file": "assets/enemy_deaths/mire_death.png",
+      "visible_frames": 24,
+      "source": "assets/incoming/completion-mire-death.png",
+      "prompt": "assets/incoming/completion-mire-death-prompt.txt",
+      "sha256": "90a9a2fedc30e48b606b69f14d3746314ea6860040a0d8dcac8637fa7a0a46df"
+    },
+    {
+      "file": "assets/enemy_deaths/hunter_death.png",
+      "visible_frames": 24,
+      "source": "assets/incoming/completion-hunter-death.png",
+      "prompt": "assets/incoming/completion-hunter-death-prompt.txt",
+      "sha256": "d1f26b83748c8c623be4fb4d9603cc2e54c9f1ac08392bb55c6172215c752a9e"
+    },
+    {
+      "file": "assets/enemy_deaths/rotheart_death.png",
+      "visible_frames": 24,
+      "source": "assets/incoming/completion-rotheart-death.png",
+      "prompt": "assets/incoming/completion-rotheart-death-prompt.txt",
+      "sha256": "04f2a671c3eaf251fa99ffff6f56ff2515733c5cae15c0bdf82921805b01456e"
+    },
+    {
+      "file": "assets/story_portraits/portrait_maud_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-maud.png",
+      "prompt": "assets/incoming/portrait-v2-maud-prompt.txt",
+      "sha256": "4eb83abcd8364fbb48ce7ece91b0cca12d72addf29fa6e0dbb9700f930189823"
+    },
+    {
+      "file": "assets/story_portraits/portrait_hale_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-hale.png",
+      "prompt": "assets/incoming/portrait-v2-hale-prompt.txt",
+      "sha256": "35cbddf16a673e7093e0fddea911172d36993b9358f89c6cfc55559f4d438231"
+    },
+    {
+      "file": "assets/story_portraits/portrait_pell_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-pell.png",
+      "prompt": "assets/incoming/portrait-v2-pell-prompt.txt",
+      "sha256": "d7a8fd4b015bddeaf1726b82e1f8f006b0cc8ece1db87947c2bd7d6f7f97f331"
+    },
+    {
+      "file": "assets/story_portraits/portrait_wren_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-wren.png",
+      "prompt": "assets/incoming/portrait-v2-wren-prompt.txt",
+      "sha256": "370136abee3c783a037361e1f145393eec2a9b548f5aebc94a8d71184ae1aed2"
+    },
+    {
+      "file": "assets/story_portraits/portrait_brannoc_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-brannoc.png",
+      "prompt": "assets/incoming/portrait-v2-brannoc-prompt.txt",
+      "sha256": "438b2f2e2b526230ec3747f0bc87b37c4e0b4df28be87a7a04436859b7948502"
+    },
+    {
+      "file": "assets/story_portraits/portrait_mira_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-mira.png",
+      "prompt": "assets/incoming/portrait-v2-mira-prompt.txt",
+      "sha256": "3a921981956279fd2731fad1df82ef9751b66af7385609efcd26c936a20bde04"
+    },
+    {
+      "file": "assets/story_portraits/portrait_tobin_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-tobin.png",
+      "prompt": "assets/incoming/portrait-v2-tobin-prompt.txt",
+      "sha256": "e8cefc10b1a7ef8e3203ad6b48c02610d2e01039db3b4c72a0813d64c082faf5"
+    },
+    {
+      "file": "assets/story_portraits/portrait_gorm_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-gorm.png",
+      "prompt": "assets/incoming/portrait-v2-gorm-prompt.txt",
+      "sha256": "95bf595033187ddfd4c7e8d8e7a4c19dbfd264335bd689ef05b25c0a945a2623"
+    },
+    {
+      "file": "assets/story_portraits/portrait_ilse_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-ilse.png",
+      "prompt": "assets/incoming/portrait-v2-ilse-prompt.txt",
+      "sha256": "8194a440122502eeddece76b31b2aa014281d2b9292186c3e261eca05e572c1a"
+    },
+    {
+      "file": "assets/story_portraits/portrait_wenna_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-wenna.png",
+      "prompt": "assets/incoming/portrait-v2-wenna-prompt.txt",
+      "sha256": "4d3f93c5a6aff1244d2673a50a6de849e44181582bc8cb1ff6b28db16d10d256"
+    },
+    {
+      "file": "assets/story_portraits/portrait_aldous_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-aldous.png",
+      "prompt": "assets/incoming/portrait-v2-aldous-prompt.txt",
+      "sha256": "9ccf28e24b1990acf853a8995df0348487232df4064c8e56fc83704106878c77"
+    },
+    {
+      "file": "assets/story_portraits/portrait_teo_cursed_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-teo_cursed.png",
+      "prompt": "assets/incoming/portrait-v2-teo_cursed-prompt.txt",
+      "sha256": "72ddbdaf80d27e5d91c9f93778d4075dcf22872185ef8d61e09ad07735760659"
+    },
+    {
+      "file": "assets/story_portraits/portrait_teo_healed_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-teo_healed.png",
+      "prompt": "assets/incoming/portrait-v2-teo_healed-prompt.txt",
+      "sha256": "2b22b4ac2d5bcdea843eacf2a0a650feb22b9d8c544f3092655732f1f8015f83"
+    },
+    {
+      "file": "assets/story_portraits/portrait_nessa_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-nessa.png",
+      "prompt": "assets/incoming/portrait-v2-nessa-prompt.txt",
+      "sha256": "3185d23bec452385b17b8fe6bd308c3b2b92fd48ee8dd884944f1d0e6887309a"
+    },
+    {
+      "file": "assets/story_portraits/portrait_corin_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-corin.png",
+      "prompt": "assets/incoming/portrait-v2-corin-prompt.txt",
+      "sha256": "168496fc6665ff8ebdd32fcff6beebae4d7fa879c686ac1c405a332b10b17bf9"
+    },
+    {
+      "file": "assets/story_portraits/portrait_ada_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-ada.png",
+      "prompt": "assets/incoming/portrait-v2-ada-prompt.txt",
+      "sha256": "8a53c6ef8df5c4c61ddea189515b7ee739de36c2b5e79ebc69c0ff96e3beccd1"
+    },
+    {
+      "file": "assets/story_portraits/portrait_orson_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-orson.png",
+      "prompt": "assets/incoming/portrait-v2-orson-prompt.txt",
+      "sha256": "01d2109ad8959af2c2aef65b915f49269d15a6370b75ca2d815ce394a59ecb35"
+    },
+    {
+      "file": "assets/story_portraits/portrait_ivo_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-ivo.png",
+      "prompt": "assets/incoming/portrait-v2-ivo-prompt.txt",
+      "sha256": "16f64c8983ad377ff19623642d41afa77849dc5d6d099cce6dae55c88e43e60e"
+    },
+    {
+      "file": "assets/story_portraits/portrait_milo_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-milo.png",
+      "prompt": "assets/incoming/portrait-v2-milo-prompt.txt",
+      "sha256": "4619c4404f605f1a6cd6bf9a7cc6cbf5770c699adf17815522d9876d23add9b4"
+    },
+    {
+      "file": "assets/story_portraits/portrait_edda_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-edda.png",
+      "prompt": "assets/incoming/portrait-v2-edda-prompt.txt",
+      "sha256": "a71f9b00bf2f6d420b972061c0580b61f66e4503e05ca00c026923dfa9077124"
+    },
+    {
+      "file": "assets/story_portraits/portrait_rook_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-rook.png",
+      "prompt": "assets/incoming/portrait-v2-rook-prompt.txt",
+      "sha256": "7754c4fca48e30ce9c2bd795d884c81a99da778668d106094701c6736fe94822"
+    },
+    {
+      "file": "assets/story_portraits/portrait_bram_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-bram.png",
+      "prompt": "assets/incoming/portrait-v2-bram-prompt.txt",
+      "sha256": "1e5a4360f55ee3c48aef733ff875d00d03c989df9ebe2a1697f6dae720554f3c"
+    },
+    {
+      "file": "assets/story_portraits/portrait_hunter_v2.png",
+      "visible_frames": 1,
+      "source": "assets/incoming/portrait-v2-hunter.png",
+      "prompt": "assets/incoming/portrait-v2-hunter-prompt.txt",
+      "sha256": "6359256c002df913ebc64bb35bdf1509a08c65f0ce5ab3d0495dd3e62d4dc8b2"
+    },
+    {
+      "file": "assets/seed_of_sorrow/rotheart_spore.png",
+      "visible_frames": 4,
+      "source": "assets/incoming/completion-spore.png",
+      "prompt": "assets/incoming/completion-spore-prompt.txt",
+      "sha256": "722b46f517a3cfb0945e2623e9b8b2890878adc4faa2e1d6ac93aeb43d92cd0d"
+    },
+    {
+      "file": "assets/features/levelup_v2.png",
+      "visible_frames": 8,
+      "source": "assets/incoming/levelup-v2.png",
+      "prompt": "assets/incoming/levelup-v2-prompt.txt",
+      "sha256": "a735516c8f385f182591afc27038c604e0038f2456594836c3508329a757f236"
+    }
+  ],
+  "errors": [],
+  "runtime_checks": [
+    "assets/qa/completion-art-checks.json",
+    "assets/qa/portrait-v2-checks.json",
+    "assets/qa/levelup-v2-checks.json"
+  ],
+  "intentionally_unused": [
+    "tw_rootring and the two warning poses in tw_spikes: combat indicators were removed at the owner's request",
+    "Original levelup.png and older portrait sheets: retained sources, superseded by the new runtime artwork"
+  ],
+  "optional_audio": "The optional new recordings/music are not part of the PNG artwork work; existing local synthesized audio is retained.",
+  "new_png_files": 29,
+  "new_visible_frames": 131
+}

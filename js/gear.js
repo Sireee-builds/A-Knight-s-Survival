@@ -61,7 +61,7 @@ function base(it){const b=it.k==='w'?WEAPONS[it.b]:ARMORS_T[it.b],n=NAMED[it.pat
 function name(it){const tier=it.k==='w'?SAVE.sword|0:SAVE.armor|0;
   if(it.title)return it.title;   // named pieces, such as the Briarheart Mail
   let n=!it.uid?(it.k==='w'?SWORDS[tier]:ARMORS[tier]):it.k==='w'?WEAPONS[it.b].noun:(ARMORS_T[it.b].noun||'Plate Armor');
-  if(it.r>=2&&it.t[0])n+=' '+TRAITS[it.t[0]].suf;return n}
+  if(it.r>=2&&it.t[0])n+=' '+TRAITS[it.t[0]].suf;if(it.k==='w'&&it.uid&&it.r>0)n=RAR[it.r].name+' '+n;return n}
 
 /* ---------- stats: weapon and armor type, then traits ---------- */
 function apply(st,it){const b=base(it);
@@ -110,7 +110,7 @@ const PIX={
 const APAL={plate:{S:'#c9ccd4',B:'#8a92a0',T:'#5a6270',g:'#e8b45a'},leather:{S:'#a87850',B:'#7a5236',T:'#4e3422',g:'#c9a25a'},
   heavy:{S:'#9aa0aa',B:'#6a7180',T:'#3a404c',g:'#f0c060'},thorn:{S:'#8fa07a',B:'#5a6a4a',T:'#3a4a30',g:'#c8d8a0'},robe:{S:'#b8a8d0',B:'#5a4a7a',T:'#3a2e52',g:'#e8b45a'}};
 const ICONS={};
-function icon(it){if(it.pattern&&UPDATE_ART.has('gear_'+it.pattern)){const key='named|'+it.pattern;if(ICONS[key])return ICONS[key];const c=mk(96,96),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(UPDATE_ART.images['gear_'+it.pattern],0,0,96,96);c.url=c.toDataURL();return ICONS[key]=c}const high=UPDATE_ART.has('ui_gear_icons');if(high||UPDATE_ART.has('gear_icons')){const key=(high?'ui|':'png|')+it.b+'|'+(it.title||'');if(ICONS[key])return ICONS[key];
+function icon(it){const variant=typeof WEAPON_ART!=='undefined'?WEAPON_ART.key(it):null;if(variant&&UPDATE_ART.has(variant)){const key='variant|'+variant;if(ICONS[key])return ICONS[key];const c=mk(96,96),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(UPDATE_ART.images[variant],0,0,96,96);c.url=c.toDataURL();return ICONS[key]=c}if(it.pattern&&UPDATE_ART.has('gear_'+it.pattern)){const key='named|'+it.pattern;if(ICONS[key])return ICONS[key];const c=mk(96,96),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(UPDATE_ART.images['gear_'+it.pattern],0,0,96,96);c.url=c.toDataURL();return ICONS[key]=c}const high=UPDATE_ART.has('ui_gear_icons');if(high||UPDATE_ART.has('gear_icons')){const key=(high?'ui|':'png|')+it.k+'|'+it.b+'|'+it.r+'|'+(it.title||'');if(ICONS[key])return ICONS[key];
   const index=(it.k==='w'?['sword','spear','daggers','hammer','axe']:['plate','leather','heavy','thorn','robe']).indexOf(it.b)+(it.k==='w'?0:5),cell=high?96:32,size=high?96:48,c=mk(size,size),g=c.getContext('2d');g.imageSmoothingEnabled=false;
   if(it.title==='Briarheart Mail'&&UPDATE_ART.has(high?'ui_tw_items':'tw_items'))g.drawImage(UPDATE_ART.images[high?'ui_tw_items':'tw_items'],0,0,cell,cell,0,0,size,size);else g.drawImage(UPDATE_ART.images[high?'ui_gear_icons':'gear_icons'],index%5*cell,Math.floor(index/5)*cell,cell,cell,0,0,size,size);c.url=c.toDataURL();return ICONS[key]=c}
   const key=it.b+'|'+it.r;if(ICONS[key])return ICONS[key];

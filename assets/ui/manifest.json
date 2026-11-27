@@ -779,5 +779,47 @@
       ]
     ],
     "generator": "image_gen"
+  },
+  "gift_reward": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        4,
+        5,
+        92,
+        90
+      ]
+    ],
+    "source": "assets/incoming/gift-reward.png",
+    "prompt": "assets/incoming/gift-reward-prompt.txt",
+    "generator": "image_gen"
+  },
+  "bag": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        4,
+        7,
+        92,
+        89
+      ]
+    ],
+    "source": "assets/incoming/bag.png",
+    "prompt": "assets/incoming/bag-prompt.txt",
+    "generator": "image_gen"
   }
 }

@@ -1,0 +1,15 @@
+{
+  "errors": [],
+  "missing": [],
+  "remote": [],
+  "checks": [
+    "Village position, facing and health survive reload with a Continue entry",
+    "Closing the tab and opening a new one resumes inside the same house",
+    "Dungeon geometry, run loot/blessings/timer, enemy damage/windup, spawn queue, pickups, projectile hit sets and uncollected relics resume intact",
+    "Pending blessing choices retain the same options and unlock the restored door correctly",
+    "Bastion wave, Heartstone health, raised ballista, queue and player state resume",
+    "Thornwood location, encounter state, visited areas and enemy health resume",
+    "The rescue resumes with Milo at his saved escort position and cage state",
+    "Completed expedition results resume without paying run rewards twice"
+  ]
+}

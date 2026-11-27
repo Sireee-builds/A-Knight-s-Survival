@@ -1,0 +1,10 @@
+{
+  "errors": [],
+  "missing": [],
+  "checks": [
+    "A real level-up awards exactly one level and three points; no procedural circle is spawned",
+    "All eight generated frames play in order at a fixed foot anchor and follow player movement",
+    "The effect expires after one sequence and clears on scene changes; reduced-motion keeps a quiet short pose",
+    "Reload restores level/XP/points without replaying the reward or animation"
+  ]
+}

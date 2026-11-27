@@ -1,0 +1,1623 @@
+{
+  "npc_moss": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/seed-npc_moss.png",
+    "prompt": "assets/incoming/seed-npc_moss-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        11,
+        61,
+        94
+      ],
+      [
+        2,
+        11,
+        61,
+        94
+      ],
+      [
+        3,
+        11,
+        61,
+        94
+      ],
+      [
+        2,
+        10,
+        61,
+        94
+      ],
+      [
+        2,
+        10,
+        62,
+        94
+      ],
+      [
+        2,
+        10,
+        62,
+        94
+      ],
+      [
+        5,
+        11,
+        58,
+        94
+      ],
+      [
+        4,
+        11,
+        60,
+        94
+      ],
+      [
+        3,
+        11,
+        60,
+        94
+      ],
+      [
+        3,
+        11,
+        60,
+        94
+      ],
+      [
+        4,
+        11,
+        60,
+        94
+      ],
+      [
+        4,
+        11,
+        60,
+        94
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "npc_bram": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/seed-npc_bram.png",
+    "prompt": "assets/incoming/seed-npc_bram-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        9,
+        2,
+        54,
+        94
+      ],
+      [
+        8,
+        2,
+        55,
+        94
+      ],
+      [
+        9,
+        3,
+        55,
+        94
+      ],
+      [
+        12,
+        3,
+        51,
+        94
+      ],
+      [
+        9,
+        5,
+        55,
+        94
+      ],
+      [
+        10,
+        4,
+        54,
+        94
+      ],
+      [
+        14,
+        2,
+        50,
+        94
+      ],
+      [
+        8,
+        5,
+        55,
+        94
+      ],
+      [
+        8,
+        3,
+        55,
+        94
+      ],
+      [
+        10,
+        3,
+        53,
+        94
+      ],
+      [
+        8,
+        3,
+        56,
+        94
+      ],
+      [
+        9,
+        3,
+        55,
+        94
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "portrait_moss": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait",
+    "source": "assets/incoming/seed-portrait_moss.png",
+    "prompt": "assets/incoming/seed-portrait_moss-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        0,
+        0,
+        96,
+        96
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "portrait_bram": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait",
+    "source": "assets/incoming/seed-portrait_bram.png",
+    "prompt": "assets/incoming/seed-portrait_bram-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        0,
+        0,
+        96,
+        96
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "portrait_hunter": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait",
+    "source": "assets/incoming/seed-portrait_hunter.png",
+    "prompt": "assets/incoming/seed-portrait_hunter-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        0,
+        0,
+        96,
+        96
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "antlered_hunter": {
+    "cell": [
+      128,
+      160
+    ],
+    "grid": [
+      3,
+      10
+    ],
+    "kind": "npc",
+    "source_grid": [
+      3,
+      8
+    ],
+    "phase2_source": "assets/incoming/seed-antlered_hunter-phase2.png",
+    "phase2_prompt": "assets/incoming/seed-antlered_hunter-phase2-prompt.txt",
+    "source": "assets/incoming/seed-antlered_hunter.png",
+    "prompt": "assets/incoming/seed-antlered_hunter-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        24,
+        126,
+        158
+      ],
+      [
+        3,
+        25,
+        124,
+        158
+      ],
+      [
+        2,
+        57,
+        126,
+        158
+      ],
+      [
+        14,
+        25,
+        114,
+        158
+      ],
+      [
+        10,
+        27,
+        117,
+        158
+      ],
+      [
+        2,
+        43,
+        126,
+        158
+      ],
+      [
+        14,
+        28,
+        114,
+        158
+      ],
+      [
+        10,
+        28,
+        118,
+        158
+      ],
+      [
+        2,
+        41,
+        126,
+        158
+      ],
+      [
+        13,
+        25,
+        114,
+        158
+      ],
+      [
+        10,
+        24,
+        118,
+        158
+      ],
+      [
+        3,
+        52,
+        125,
+        158
+      ],
+      [
+        2,
+        94,
+        126,
+        158
+      ],
+      [
+        2,
+        63,
+        126,
+        158
+      ],
+      [
+        2,
+        47,
+        126,
+        158
+      ],
+      [
+        10,
+        12,
+        117,
+        158
+      ],
+      [
+        2,
+        22,
+        121,
+        158
+      ],
+      [
+        3,
+        69,
+        126,
+        158
+      ],
+      [
+        2,
+        10,
+        126,
+        158
+      ],
+      [
+        6,
+        11,
+        121,
+        158
+      ],
+      [
+        2,
+        9,
+        125,
+        158
+      ],
+      [
+        13,
+        7,
+        114,
+        158
+      ],
+      [
+        13,
+        9,
+        114,
+        158
+      ],
+      [
+        15,
+        7,
+        111,
+        158
+      ],
+      [
+        16,
+        5,
+        112,
+        158
+      ],
+      [
+        14,
+        8,
+        114,
+        158
+      ],
+      [
+        13,
+        13,
+        114,
+        158
+      ],
+      [
+        8,
+        18,
+        120,
+        158
+      ],
+      [
+        11,
+        18,
+        117,
+        158
+      ],
+      [
+        10,
+        17,
+        117,
+        158
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "boglight": {
+    "cell": [
+      48,
+      48
+    ],
+    "grid": [
+      4,
+      5
+    ],
+    "row_counts": [
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "kind": "center",
+    "source": "assets/incoming/seed-boglight.png",
+    "prompt": "assets/incoming/seed-boglight-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        12,
+        11,
+        36,
+        36
+      ],
+      [
+        12,
+        10,
+        36,
+        37
+      ],
+      [
+        11,
+        10,
+        37,
+        37
+      ],
+      null,
+      [
+        12,
+        11,
+        36,
+        36
+      ],
+      [
+        10,
+        11,
+        38,
+        36
+      ],
+      [
+        9,
+        10,
+        39,
+        38
+      ],
+      null,
+      [
+        11,
+        11,
+        36,
+        37
+      ],
+      [
+        11,
+        11,
+        36,
+        37
+      ],
+      [
+        11,
+        11,
+        36,
+        37
+      ],
+      null,
+      [
+        11,
+        11,
+        36,
+        37
+      ],
+      [
+        11,
+        11,
+        36,
+        36
+      ],
+      [
+        10,
+        12,
+        37,
+        36
+      ],
+      null,
+      [
+        12,
+        11,
+        36,
+        36
+      ],
+      [
+        7,
+        6,
+        40,
+        41
+      ],
+      [
+        2,
+        2,
+        46,
+        45
+      ],
+      [
+        3,
+        3,
+        44,
+        45
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "drowned_bandit": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      5
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/seed-drowned_bandit.png",
+    "prompt": "assets/incoming/seed-drowned_bandit-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        9,
+        43,
+        55,
+        94
+      ],
+      [
+        5,
+        40,
+        58,
+        94
+      ],
+      [
+        6,
+        29,
+        58,
+        94
+      ],
+      [
+        7,
+        42,
+        56,
+        94
+      ],
+      [
+        6,
+        43,
+        58,
+        94
+      ],
+      [
+        8,
+        30,
+        56,
+        94
+      ],
+      [
+        10,
+        44,
+        53,
+        94
+      ],
+      [
+        7,
+        45,
+        57,
+        94
+      ],
+      [
+        9,
+        32,
+        54,
+        94
+      ],
+      [
+        9,
+        39,
+        54,
+        94
+      ],
+      [
+        6,
+        36,
+        58,
+        94
+      ],
+      [
+        8,
+        27,
+        55,
+        94
+      ],
+      [
+        5,
+        22,
+        58,
+        94
+      ],
+      [
+        8,
+        39,
+        56,
+        94
+      ],
+      [
+        2,
+        39,
+        62,
+        94
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "mire_crawler": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      3,
+      6
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/seed-mire_crawler.png",
+    "prompt": "assets/incoming/seed-mire_crawler-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        11,
+        42,
+        52,
+        62
+      ],
+      [
+        10,
+        42,
+        53,
+        62
+      ],
+      [
+        8,
+        30,
+        55,
+        62
+      ],
+      [
+        12,
+        44,
+        52,
+        62
+      ],
+      [
+        9,
+        43,
+        52,
+        62
+      ],
+      [
+        8,
+        33,
+        56,
+        62
+      ],
+      [
+        12,
+        44,
+        51,
+        62
+      ],
+      [
+        10,
+        42,
+        54,
+        62
+      ],
+      [
+        8,
+        34,
+        56,
+        62
+      ],
+      [
+        12,
+        42,
+        52,
+        62
+      ],
+      [
+        12,
+        41,
+        52,
+        62
+      ],
+      [
+        9,
+        32,
+        55,
+        62
+      ],
+      [
+        12,
+        43,
+        52,
+        62
+      ],
+      [
+        5,
+        36,
+        58,
+        62
+      ],
+      [
+        3,
+        25,
+        61,
+        62
+      ],
+      [
+        8,
+        26,
+        55,
+        62
+      ],
+      [
+        2,
+        21,
+        62,
+        62
+      ],
+      [
+        7,
+        27,
+        57,
+        62
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "stag_spirit": {
+    "cell": [
+      128,
+      96
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/seed-stag_spirit.png",
+    "prompt": "assets/incoming/seed-stag_spirit-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        20,
+        5,
+        108,
+        94
+      ],
+      [
+        18,
+        5,
+        109,
+        94
+      ],
+      [
+        17,
+        9,
+        111,
+        94
+      ],
+      [
+        24,
+        2,
+        108,
+        94
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "rotheart": {
+    "cell": [
+      128,
+      160
+    ],
+    "grid": [
+      3,
+      6
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/seed-rotheart.png",
+    "prompt": "assets/incoming/seed-rotheart-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        62,
+        121,
+        158
+      ],
+      [
+        6,
+        53,
+        122,
+        158
+      ],
+      [
+        5,
+        66,
+        123,
+        158
+      ],
+      [
+        6,
+        56,
+        122,
+        158
+      ],
+      [
+        2,
+        57,
+        126,
+        158
+      ],
+      [
+        7,
+        65,
+        120,
+        158
+      ],
+      [
+        9,
+        58,
+        119,
+        158
+      ],
+      [
+        2,
+        58,
+        125,
+        158
+      ],
+      [
+        5,
+        65,
+        123,
+        158
+      ],
+      [
+        6,
+        71,
+        121,
+        158
+      ],
+      [
+        5,
+        70,
+        123,
+        158
+      ],
+      [
+        7,
+        68,
+        121,
+        158
+      ],
+      [
+        5,
+        59,
+        122,
+        158
+      ],
+      [
+        2,
+        78,
+        126,
+        158
+      ],
+      [
+        2,
+        68,
+        126,
+        158
+      ],
+      [
+        9,
+        71,
+        119,
+        158
+      ],
+      [
+        2,
+        84,
+        126,
+        158
+      ],
+      [
+        2,
+        78,
+        126,
+        158
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "marsh_pool": {
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "tile",
+    "source": "assets/incoming/seed-marsh_pool.png",
+    "prompt": "assets/incoming/seed-marsh_pool-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        0,
+        0,
+        128,
+        128
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "moss_hut": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-moss_hut.png",
+    "prompt": "assets/incoming/seed-moss_hut-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        22,
+        2,
+        169,
+        190
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "marsh_edge": {
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "kind": "edge",
+    "source": "assets/incoming/seed-marsh_edge.png",
+    "prompt": "assets/incoming/seed-marsh_edge-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        0,
+        0,
+        128,
+        96
+      ],
+      [
+        0,
+        47,
+        128,
+        128
+      ],
+      [
+        0,
+        0,
+        85,
+        128
+      ],
+      [
+        39,
+        0,
+        128,
+        128
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "reeds": {
+    "cell": [
+      64,
+      80
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-reeds.png",
+    "prompt": "assets/incoming/seed-reeds-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        12,
+        27,
+        51,
+        78
+      ],
+      [
+        2,
+        5,
+        62,
+        78
+      ],
+      [
+        5,
+        27,
+        59,
+        78
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "moonpetal": {
+    "cell": [
+      48,
+      48
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-moonpetal.png",
+    "prompt": "assets/incoming/seed-moonpetal-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        9,
+        9,
+        38,
+        46
+      ],
+      [
+        9,
+        2,
+        39,
+        46
+      ],
+      [
+        9,
+        19,
+        38,
+        46
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "fog": {
+    "cell": [
+      256,
+      128
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "fog",
+    "source": "assets/incoming/seed-fog.png",
+    "prompt": "assets/incoming/seed-fog-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        0,
+        0,
+        256,
+        128
+      ]
+    ],
+    "binary_alpha": false
+  },
+  "watchtower": {
+    "cell": [
+      192,
+      256
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-watchtower.png",
+    "prompt": "assets/incoming/seed-watchtower-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        21,
+        2,
+        170,
+        254
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "ruin_stones": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-ruin_stones.png",
+    "prompt": "assets/incoming/seed-ruin_stones-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        9,
+        16,
+        54,
+        62
+      ],
+      [
+        6,
+        21,
+        57,
+        62
+      ],
+      [
+        2,
+        17,
+        62,
+        62
+      ],
+      [
+        7,
+        18,
+        57,
+        62
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "watch_desk": {
+    "cell": [
+      64,
+      48
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-watch_desk.png",
+    "prompt": "assets/incoming/seed-watch_desk-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        8,
+        2,
+        56,
+        46
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "ridge_rocks": {
+    "cell": [
+      128,
+      96
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-ridge_rocks.png",
+    "prompt": "assets/incoming/seed-ridge_rocks-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        17,
+        14,
+        111,
+        94
+      ],
+      [
+        23,
+        2,
+        105,
+        94
+      ],
+      [
+        16,
+        38,
+        111,
+        94
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "antler_totem": {
+    "cell": [
+      64,
+      112
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-antler_totem.png",
+    "prompt": "assets/incoming/seed-antler_totem-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        2,
+        56,
+        110
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "moonwell": {
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-moonwell.png",
+    "prompt": "assets/incoming/seed-moonwell-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        10,
+        185,
+        158
+      ],
+      [
+        7,
+        2,
+        185,
+        158
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "moon_stones": {
+    "cell": [
+      64,
+      112
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/seed-moon_stones.png",
+    "prompt": "assets/incoming/seed-moon_stones-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        9,
+        2,
+        55,
+        110
+      ],
+      [
+        9,
+        2,
+        55,
+        110
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "mist_wall": {
+    "cell": [
+      192,
+      128
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "kind": "center",
+    "source_filename": "seed-mist_wall-v3.png",
+    "prompt_filename": "seed-mist_wall-v3-prompt.txt",
+    "source": "assets/incoming/seed-mist_wall-v3.png",
+    "prompt": "assets/incoming/seed-mist_wall-v3-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        2,
+        190,
+        126
+      ],
+      [
+        2,
+        2,
+        190,
+        125
+      ],
+      [
+        2,
+        3,
+        190,
+        126
+      ],
+      [
+        2,
+        2,
+        190,
+        125
+      ],
+      [
+        2,
+        2,
+        190,
+        126
+      ],
+      [
+        2,
+        2,
+        190,
+        125
+      ],
+      [
+        2,
+        2,
+        190,
+        126
+      ],
+      [
+        2,
+        2,
+        190,
+        126
+      ],
+      [
+        2,
+        2,
+        190,
+        125
+      ],
+      [
+        2,
+        2,
+        190,
+        126
+      ],
+      [
+        2,
+        2,
+        190,
+        124
+      ],
+      [
+        2,
+        2,
+        190,
+        125
+      ],
+      [
+        2,
+        2,
+        190,
+        125
+      ],
+      [
+        2,
+        2,
+        190,
+        126
+      ],
+      [
+        2,
+        2,
+        190,
+        126
+      ],
+      [
+        2,
+        2,
+        190,
+        124
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "campfire_marker": {
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "kind": "center",
+    "source": "assets/incoming/seed-campfire_marker.png",
+    "prompt": "assets/incoming/seed-campfire_marker-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        6,
+        30,
+        26
+      ],
+      [
+        2,
+        3,
+        30,
+        28
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "seed_items": {
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "kind": "center",
+    "source": "assets/incoming/seed-seed_items.png",
+    "prompt": "assets/incoming/seed-seed_items-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        5,
+        25,
+        26
+      ],
+      [
+        4,
+        4,
+        28,
+        27
+      ],
+      [
+        5,
+        2,
+        26,
+        30
+      ],
+      [
+        3,
+        2,
+        28,
+        30
+      ],
+      [
+        3,
+        3,
+        28,
+        29
+      ],
+      [
+        8,
+        3,
+        24,
+        29
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "seed_relic": {
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "center",
+    "source": "assets/incoming/seed-seed_relic.png",
+    "prompt": "assets/incoming/seed-seed_relic-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        5,
+        2,
+        26,
+        30
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "bram_knives": {
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "center",
+    "source": "assets/incoming/seed-bram_knives.png",
+    "prompt": "assets/incoming/seed-bram_knives-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        3,
+        30,
+        29
+      ]
+    ],
+    "binary_alpha": true
+  },
+  "forest_map_frame": {
+    "cell": [
+      512,
+      384
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "frame",
+    "source": "assets/incoming/seed-forest_map_frame.png",
+    "prompt": "assets/incoming/seed-forest_map_frame-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        0,
+        0,
+        512,
+        384
+      ]
+    ],
+    "binary_alpha": true
+  }
+}

@@ -385,6 +385,7 @@ function buildVillage(){
   // chapel garden
   prop('flower_box',300,350,44,{depth:10});prop('flower_box',480,350,44,{depth:10});
   // your cottage: shed, farm plot with crop beds and a fence
+  occ(178,874,78,120); // noticeboard beside the shed
   prop('shed',135,1000,78,{depth:30});prop('flower_box',home.cx-0.2*home.bw,home.by+12,38,{depth:10,dy:2});
   for(const[x,y] of [[480,1010],[580,1010],[480,1080],[580,1080]])prop('crop_bed',x,y,64,{depth:18});
   for(let x=440;x<=620;x+=60)prop('fence',x,948,62,{depth:10,shadow:false});
@@ -1077,7 +1078,7 @@ function updatePlayer(dt){
     startSwing(aim)}
   if(P.atkT>0){P.atkT-=dt;const prog=1-P.atkT/P.atkDur;if(prog>0.2&&!P.swingDone){P.swingDone=true;doSwingHit()}}
   else if(P.skillT<=0)P.face=aim;
-  if(IN.press.skill&&combat&&P.skillCD<=0&&P.dodgeT<=0){P.skillT=0.55;P.skillTick=0;P.skillCD=st.skillCD;P.atkT=0;sfx('spin')}
+  if(IN.press.skill&&combat&&P.skillCD<=0&&P.dodgeT<=0){P.skillT=0.55;P.skillDur=P.skillT;P.spinFacing=P.face;P.skillTick=0;P.skillCD=st.skillCD;P.atkT=0;sfx('spin')}
   if(P.skillT>0){P.skillT-=dt;P.skillTick-=dt;P.spin+=dt*26;if(P.skillTick<=0){P.skillTick=0.14;const R=st.reach*1.45;let hit=false;
       for(const e of enemies){if(e.dead||e.state==='spawn')continue;if(Math.hypot(e.x-P.x,e.y-P.y)<R+e.r){hurtEnemy(e,st.dmg*0.75,Math.atan2(e.y-P.y,e.x-P.x),150);hit=true}}
       for(const p of projs)if(p.from==='e'&&Math.hypot(p.x-P.x,p.y-P.y)<R){p.life=0;burst(p.x,p.y,'#fff',4)}
@@ -1257,7 +1258,7 @@ function drawFloorLayer(sc){
 function drawTorch(x,y,col){if(GAME_ART.torch?.naturalWidth){const frame=Math.floor(G.time*9+x)%4,scale=0.55;cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.torch,frame*32,0,32,64,Math.round(x-25*scale),Math.round(y-48*scale),32*scale,64*scale);cx.restore();return}y-=18;cx.fillStyle='#3a2a1a';cx.fillRect(x-3,y+6,6,16);const f=Math.sin(G.time*12+x)*2;cx.fillStyle=col;cx.beginPath();cx.ellipse(x,y+2,5,8+f,0,0,TAU);cx.fill();cx.fillStyle='#fff6c0';cx.beginPath();cx.ellipse(x,y+4,2,4,0,0,TAU);cx.fill()}
 function drawNpc(n){if(n.chicken){const frame=Math.abs(n.vx)+Math.abs(n.vy)<8?Math.floor(G.time*2+n.x)%2:0;shadow(n.x,n.y+1,6,3);if(artCell(NPC_ART.chicken,frame,n.vx<0?0:1,32,32,n.x,n.y,0.7))return;cx.fillStyle='#e8e0d0';cx.beginPath();cx.ellipse(n.x,n.y-6,7,6,0,0,TAU);cx.fill();cx.fillStyle='#d84a3a';cx.fillRect(n.x+(n.vx<0?-5:3),n.y-14,3,3);cx.fillStyle='#e8a33d';cx.fillRect(n.x+(n.vx<0?-8:6),n.y-10,3,2);return}
   const name=(n.id==='teo_glade'||n.id==='teo_ally'&&!SAVE.tw?.briar)?'teo_cursed':NPC_ART_NAMES[n.name],row=name==='gorm'?0:heroDir(n.face),col=name==='gorm'?Math.floor(G.time*2)%3:n.moving?[1,0,2,0][Math.floor(n.walk/Math.PI)%4]:0;
-  if(NPC_ART[name]?.naturalWidth){shadow(n.x,n.y+1,11,4.5);artCell(NPC_ART[name],col,row,64,96,n.x,n.y,n.artScale??0.625)}else human(n.x,n.y,Object.assign({walk:n.walk,moving:n.moving,face:n.face,scale:n.scale},n.look));
+  if(name==='teo'&&typeof TEO_SPRITE!=='undefined'&&TEO_SPRITE.ready()){shadow(n.x,n.y+1,11,4.5);TEO_SPRITE.draw(n)}else if(NPC_ART[name]?.naturalWidth){shadow(n.x,n.y+1,11,4.5);artCell(NPC_ART[name],col,row,64,96,n.x,n.y,n.artScale??0.625)}else human(n.x,n.y,Object.assign({walk:n.walk,moving:n.moving,face:n.face,scale:n.scale},n.look));
   const mark=n.tavernGuest?-1:window.RavenArt?.questFrame(n)??-1;if(!n.tavernGuest)window.RavenArt?.drawQuest(n,mark);
   if(!n.tavernGuest&&Math.hypot(P.x-n.x,P.y-n.y)<200&&!(G.prompt&&G.prompt.npc===n)){label(n.name,n.x,n.y-(name==='wren'?50:64)-(mark>=0?24:0),'rgba(234,223,198,0.9)',true)}}
 /* ---- hero sprites from Sire's sheets: atlas of 56x48 cells; rows: walk(down,left,right,up), attack x4, roll x4 ---- */
@@ -1287,7 +1288,7 @@ function drawPlayer(){
   let sheet=0,d=heroView(),col=0,bob=0;const sx=1,sy=1;
   if(P.dodgeT>0){sheet=2;d=heroDir(Math.atan2(P.dvy,P.dvx));const k=1-P.dodgeT/0.24;col=k<0.25?0:k<0.75?1:2}
   else if(P.atkT>0){sheet=1;const k=1-P.atkT/P.atkDur;col=k<0.3?0:k<0.72?1:2}
-  else if(P.skillT>0){d=[0,2,3,1][Math.floor(P.spin/1.3)%4];cx.globalAlpha=0.35;cx.strokeStyle='#e8eef8';cx.lineWidth=10;cx.beginPath();cx.ellipse(P.x,P.y-14,P.st.reach*1.3,P.st.reach*0.85,0,0,TAU);cx.stroke();cx.globalAlpha=1}
+  else if(P.skillT>0){if(typeof HERO_SPIN==='undefined'||!HERO_SPIN.ready())d=[0,2,3,1][Math.floor(P.spin/1.3)%4]}
   else if(P.moving){col=[1,0,2,0][Math.floor(P.walk/Math.PI)%4];bob=col===0?-1:0}   // a one-pixel rise on the passing step
   // roll afterimages
   P.trail=P.trail||[];if(P.dodgeT>0&&(!P.trailT||t-P.trailT>0.035)){P.trailT=t;P.trail.push({x:P.x,y:P.y,sheet,d,col,t,weapon:typeof EQUIPPED_KNIGHT!=='undefined'?EQUIPPED_KNIGHT.weaponKey():'sword'})}
@@ -1301,7 +1302,8 @@ function drawPlayer(){
   const weaponArt=sheet===1&&typeof GEAR!=='undefined'?'hero_attack_'+GEAR.worn('w').b:null;
   const alt=weaponArt&&UPDATE_ART.has(weaponArt),im=alt?(P.flash>0?UPDATE_ART.white[weaponArt]:UPDATE_ART.images[weaponArt]):(P.flash>0&&HERO_W?HERO_W:HERO_IMG);
   const equippedFrame=typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.frame(sheet,d,col,P.flash>0);
-  if(equippedFrame)EQUIPPED_KNIGHT.draw(equippedFrame,cx,HSC);else cx.drawImage(im,col*HCW,(alt?d:sheet*4+d)*HCH,HCW,HCH,-HAX*HSC,-(alt?146:HAY)*HSC,HCW*HSC,HCH*HSC);
+  const spinFrame=P.skillT>0&&P.dodgeT<=0&&P.atkT<=0&&typeof HERO_SPIN!=='undefined'?HERO_SPIN.frame():null;
+  if(spinFrame)HERO_SPIN.draw(spinFrame,cx,HSC);else if(equippedFrame)EQUIPPED_KNIGHT.draw(equippedFrame,cx,HSC);else cx.drawImage(im,col*HCW,(alt?d:sheet*4+d)*HCH,HCW,HCH,-HAX*HSC,-(alt?146:HAY)*HSC,HCW*HSC,HCH*HSC);
   cx.restore();cx.imageSmoothingEnabled=false;
 }
 function drawPlayerVec(){
@@ -1406,10 +1408,10 @@ function drawHUD(){
   const statusHeight=(sc.combat||RUN)?HUD_ART.drawStatus(sc,L,topL):0;
   // ---- purse plaque, top right, left of the equipment and pause buttons ----
   {const gold=RUN?Math.floor(RUN.gold):SAVE.gold,sh=RUN?RUN.shards:SAVE.shards;cx.font=`700 15px ${FONT_P}`;
-    const t1=`${gold}`,t2=`${sh}`,tw=Math.max(cx.measureText(t1).width,cx.measureText(t2).width),pw=tw+(RUN&&W>=640?92:48),px=W-112-pw,ph=54;hudPlate(px,top-2,pw,ph);
-    [[0,t1,top+5,'#f6c84a'],[1,t2,top+27,'#b0d0ff']].forEach(([i,t,y,col])=>{if(UPDATE_ART.has(i?'shard_shimmer':'coin_spin'))UPDATE_ART.draw(i?'shard_shimmer':'coin_spin',0,0,px+18,y+9,20,cx,false,true);else if(pk){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(pk,i*16,0,16,16,px+9,y,18,18);cx.restore()}
+    const t1=`${gold}`,t2=`${sh}`,tw=Math.max(cx.measureText(t1).width,cx.measureText(t2).width),pw=tw+(RUN&&W>=640?92:48),px=W-(W<560?12:162)-pw,ph=54,pt=W<560?(sc.combat||RUN?topL+statusHeight+10:topL+66):top;hudPlate(px,pt-2,pw,ph);
+    [[0,t1,pt+5,'#f6c84a'],[1,t2,pt+27,'#b0d0ff']].forEach(([i,t,y,col])=>{if(UPDATE_ART.has(i?'shard_shimmer':'coin_spin'))UPDATE_ART.draw(i?'shard_shimmer':'coin_spin',0,0,px+18,y+9,20,cx,false,true);else if(pk){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(pk,i*16,0,16,16,px+9,y,18,18);cx.restore()}
       cx.textAlign='left';cx.fillStyle=col;cx.fillText(t,px+32,y+14)});
-    if(RUN&&W>=640){cx.textAlign='right';cx.font=`500 11px ${FONT_P}`;cx.fillStyle='#a99c86';cx.fillText('this run',px+pw-9,top+19);cx.fillText('carried',px+pw-9,top+41)}}
+    if(RUN&&W>=640){cx.textAlign='right';cx.font=`500 11px ${FONT_P}`;cx.fillStyle='#a99c86';cx.fillText('this run',px+pw-9,pt+19);cx.fillText('carried',px+pw-9,pt+41)}}
   // ---- objective bars: Heartstone (top centre) and boss (bottom) ----
   cx.textAlign='center';
   if(sc.type==='siege'&&HS){const w=Math.min(320,W*0.5),y=W<560?topL+statusHeight+8:top;hudPlate(W/2-w/2-10,y-2,w+20,44);

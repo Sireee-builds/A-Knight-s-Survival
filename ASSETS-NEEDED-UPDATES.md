@@ -1,5 +1,8 @@
 # Ravenmoor: art and sound for the new updates
 
+Artwork status: the named PNGs in this specification are present. The latest source, prompt and runtime audit is `assets/completion-audit.json`; see `assets/ASSET-COMPLETION.md` for the portrait, monster-effect and level-up additions. The original specification is retained below.
+
+
 A Knight's Survival. Covers every update up to *The Thornwood* (27 November 2026) and replaces the open items of `ASSETS-NEEDED.md`. The same list as `ASSETS-NEEDED-UPDATES.pdf`.
 
 **What this list covers.** All art and sound the game still lacks:
@@ -436,3 +439,28 @@ These have no sound of their own yet; each borrows one of the above. The new nam
 **Art, 56 files plus 6 optional:** Thornwood 46 (7 ground, 7 trees, 9 props, 10 enemies, 5 characters, 6 effects, 2 icons; includes `tw_stream.png`, marked later) · Gear 1 (+4 optional) · Trophy Hall 2 · Cottage 7 · Equipment 2 optional.
 
 **Sound:** 29 effects + 6 new Thornwood sounds + 9 music tracks, all optional.
+
+
+## Locally integrated art updates — November 27, 2026
+
+- Completed The Kindling Road art set: all eleven requested PNG files, 156 cells/poses, with sources/prompts and a reproducible packing script. See `assets/kindling_road/README.md` and `manifest.json`.
+- Added fifteen distinct ordinary weapon grade icons. See `assets/weapon_variants/README.md`; Equipment and dungeon drops share the grade-aware resolver.
+- The expanded local asset validator now covers 282 PNG sheets/slices and 1,826 visible cells, including UI resolution variants.
+
+
+### Seed of Sorrow and requested follow-ups completed
+
+- All 30 requested Seed of Sorrow PNGs generated separately and packed with 182 visible states/poses, manifests, sources, prompts and validation.
+- Added Milo's missing portrait; checked the 23 story speakers.
+- Added the Plague Bloater death atlas, gift icon and bag icon/inventory.
+- Revised the mist barrier with twelve loop/four parting frames, centered the Moonwell, and repaired new-monster movement/attack animation wiring.
+- Enlarged Kindling Road scenes to 2400×1800 and clarified the exact available stat-point count.
+
+
+### Runtime completion and portrait matching
+
+- Added four complete directional forest-enemy defeat sheets and a four-frame Rotheart spore; wired the Boglight's existing defeat burst.
+- Regenerated and linked 23 dialogue portrait variants in Old Moss's detailed style, keeping his approved original.
+- Added an eight-frame player-following level-up animation and removed the large drawn level-up circle.
+- Removed the equipment-button stat-point badge; points remain on the character card and attributes screen.
+- `assets/ASSET-COMPLETION.md` records the precise generated additions, sources, prompts and runtime verification.

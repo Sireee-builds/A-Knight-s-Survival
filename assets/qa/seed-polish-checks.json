@@ -1,0 +1,129 @@
+{
+  "errors": [],
+  "missing": [],
+  "remote": [],
+  "checks": [
+    "All 23 story speakers resolve portraits, Milo gains his own art, non-speaker narration resets the portrait, and mobile dialogue fits",
+    "The generated gift icon replaces the emoji in the actual friendship option; the original reward still grants once",
+    "All four expanded Thornwood regions and the forest-map frame render with the supplied PNGs; Old Moss uses his matching portrait",
+    "Kindling Road fills a 1920px viewport with a 2400x1800 world; old checkpoint boundaries migrate while quest progress stays intact",
+    "Bloater lethal hits show recoil, collapse and poison-burst art, retire the visual, and retain one kill and one poison cloud"
+  ],
+  "portraits": [
+    {
+      "name": "Elder Maud",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_maud_v2.png\")"
+    },
+    {
+      "name": "Captain Hale",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_hale_v2.png\")"
+    },
+    {
+      "name": "Pell the Shepherd",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_pell_v2.png\")"
+    },
+    {
+      "name": "Wren",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_wren_v2.png\")"
+    },
+    {
+      "name": "Brannoc",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_brannoc_v2.png\")"
+    },
+    {
+      "name": "Mira",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_mira_v2.png\")"
+    },
+    {
+      "name": "Old Tobin",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_tobin_v2.png\")"
+    },
+    {
+      "name": "Gorm the Drunk",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_gorm_v2.png\")"
+    },
+    {
+      "name": "Sister Ilse",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_ilse_v2.png\")"
+    },
+    {
+      "name": "Nessa the Baker",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_nessa_v2.png\")"
+    },
+    {
+      "name": "Corin the Carpenter",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_corin_v2.png\")"
+    },
+    {
+      "name": "Ada the Weaver",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_ada_v2.png\")"
+    },
+    {
+      "name": "Orson the Beekeeper",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_orson_v2.png\")"
+    },
+    {
+      "name": "Ivo the Courier",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_ivo_v2.png\")"
+    },
+    {
+      "name": "Wenna the Trapper",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_wenna_v2.png\")"
+    },
+    {
+      "name": "Brother Aldous",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_aldous_v2.png\")"
+    },
+    {
+      "name": "Teo",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_teo_healed_v2.png\")"
+    },
+    {
+      "name": "Edda the Miller",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_edda_v2.png\")"
+    },
+    {
+      "name": "Rook",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_rook_v2.png\")"
+    },
+    {
+      "name": "Milo",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_milo_v2.png\")"
+    },
+    {
+      "name": "Old Moss",
+      "visible": true,
+      "src": "url(\"assets/seed_of_sorrow/portrait_moss.png\")"
+    },
+    {
+      "name": "Bram",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_bram_v2.png\")"
+    },
+    {
+      "name": "The Antlered Hunter",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_hunter_v2.png\")"
+    }
+  ]
+}

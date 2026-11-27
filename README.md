@@ -90,7 +90,7 @@ The second checklist's 16 files are `relics`, `relic_table`, `quest_marks`, `por
 
 ## Village life
 - The cottage, forge and tavern use individually generated compact replacements from `assets/art/` at widths 142, 160 and 172 world pixels. Door paths, prop placements, collision bounds, smoke and window lights follow the new art. The north gate is 300 world pixels wide at foundation y=112. Adjoining walls repeat the actual left and right gate-wing stonework at the same native scale and tile phase; the gatehouse crop omits the wings' outer cutout outlines so the masonry blends across the joins.
-- `js/village.js` – a day and night clock. Time passes only in town (one in-game hour is 25 seconds). You come home from the Spire at dusk, and your bed lets you sleep until morning or nap until evening. The clock shows at the top of the screen.
+- `js/village.js` – a day and night clock. Time passes during active play (one in-game hour is 25 seconds). Your bed lets you sleep until morning or nap until evening. The clock shows at the top of the screen.
 - Night: the village darkens. Lamps, doorways, a bonfire in the square (`campfire.png`) and fireflies light it. Maud, Pell and Wren go home; Wren and Pell head back at dusk. Captain Hale keeps the night watch, and Gorm sleeps by the fire (`sleep_bubble.png`) instead of in the tavern.
 - Lit windows: at night each building's windows glow (`window_glow.png`, positions in `WINDOWS` in `js/village.js`).
 - Friendship: villager dialogues show hearts. Talking once a day, asking about things and finishing quests raise friendship. At 6 a villager gives a gift, and at 12 they grant a lasting favour (a small permanent bonus). Gift dialogues show the item from `gifts.png`. **Friends** in the pause menu shows everyone. Saved in `SAVE.friend`, `SAVE.clock` and `SAVE.day`.
@@ -131,3 +131,24 @@ See `assets/equipped_knight/README.md` for the complete weapon animation library
 Click the portrait beside your level to choose an avatar. The picker uses close-up crops of the existing generated knight and armor PNGs, including the complete equipped-weapon animation library. Starting knight and village clothes are available immediately. Obtaining gear unlocks its weapon or armor portrait permanently, even if the item is later salvaged. Existing saves unlock portraits for equipment already in the pack. Current equipment follows the worn weapon; choosing another portrait changes only the HUD picture. Level, XP, stat points and the separate Equipment button remain available. Portrait cards adapt to the actual panel width, constrain their images and wrap long names; the picker scrolls on small screens.
 
 `js/session_save.js` checkpoints the live scene and account progress together in the existing local browser save. Continue restores village/interior positions, dungeon geometry and combat state, Bastion waves, Thornwood encounters and the rescue escort. Health, consumables, equipped gear, uncollected loot and pending blessing choices resume together. A checkpoint runs every second, after save-producing actions and on page exit/backgrounding. Completed expedition rewards and paid tavern throws settle once. Unsaved cottage layout edits remain drafts until Save layout is chosen. Saves remain in this browser for the same local address; clearing browser storage removes them. Older saves without a scene checkpoint use the usual village start until the first checkpoint is written.
+
+
+## Shed noticeboard and dedicated Spin
+
+A generated quest noticeboard stands beside the shed near your cottage. Approach and press **E** (or tap **Read**) for **Recommended quests**. Completed objectives rank first, then accepted quests and level-appropriate requests. Cards show current progress, suggested level, reward and directions; completed quests are omitted. Other requests and the current Thornwood story remain accessible, alongside the quest journal. Speak with the original NPC to accept a request or collect its reward; reading the board does not spend money or use a quest slot.
+
+Spin now has eight dedicated full-character frames for each of the nine weapon appearances, with the weapon attached to the hands and the cape following the turn. **R**, right-click and the touch Spin button use these generated sheets instead of rotating carrying poses. The animation follows starting facing and skill progress; damage timing and cooldown stay the same. See `assets/hero_spin/README.md` for assets and prompt locations.
+
+
+## Day, night and the village clock
+
+One full in-game day takes ten minutes of active play. The same clock now advances in the village, interiors, forest and dungeons, pauses in menus or hidden tabs, and resumes from the locally saved time. Ending an expedition preserves the current time instead of forcing late evening. Midnight increments the day; sleeping advances to the next appropriate morning without rewinding time or double-counting the date.
+
+Dawn runs 05:00–07:00, daylight 07:00–17:00, dusk 17:00–20:00, and night 20:00–05:00. Village and forest lighting blend smoothly through sunrise and sunset. Both neighborhoods follow the same household schedule: residents are indoors from 20:00 until 07:00. The restored compact clock shows the original sun/moon mark, day and time on one line. It stacks below the location hint when there is insufficient space beside the player card.
+
+
+## Bag and the new forest artwork
+
+Press **B**, select **Bag** in the pause menu, or use the leather-bag HUD button to inspect carried belongings. Filter gear, relics, supplies and quest items; worn items are marked and expedition loot is listed separately from the saved purse. Healing draughts can be used there, and **Open Equipment** leads to the existing gear/stat controls.
+
+The Seed of Sorrow art library, sources and packing details are documented in `assets/seed_of_sorrow/README.md`. Story portraits now cover all 23 speakers, the gift option uses matching art, and Plague Bloaters visibly collapse and burst when killed. The four Kindling Road scenes have larger 2400×1800 playfields that fill desktop views while retaining their quest state and local checkpoints.

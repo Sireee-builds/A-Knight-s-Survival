@@ -37,7 +37,7 @@ function gainXp(n,x,y){const S=C();if(S.level>=MAX_LEVEL)return;
   let up=0;while(S.level<MAX_LEVEL&&S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;S.pts+=PTS_PER_LEVEL;up++}
   if(S.level>=MAX_LEVEL)S.xp=0;
   if(up){banner(`Level ${S.level}`,`+${up*PTS_PER_LEVEL} stat points. Open Equipment to spend them.`,2.8);sfx('bless');
-    if(P){UPDATE_ART.effect('levelup',P.x,P.y,.75,80,true);burst(P.x,P.y-20,'#ffe08a',30,240,4,0.8);parts.push({x:P.x,y:P.y,type:'ring',r:120,life:0.5,max:0.5,col:'#e8a33d'})}
+    if(P&&typeof LEVELUP_FX!=='undefined')LEVELUP_FX.play();
     save();syncBadge()}
   syncCard()}
 // stats: each point applied on top of gear, relics and blessings
@@ -61,7 +61,7 @@ function resetPts(){if(RUN)return;const S=C();S.pts+=spent();S.attr={str:0,vit:0
 /* ---------- markup ---------- */
 const btn=document.createElement('button');
 btn.id='gearBtn';btn.type='button';btn.hidden=true;btn.setAttribute('aria-label','Equipment (I)');btn.title='Equipment (I)';
-btn.innerHTML='<span class="gear-ico" aria-hidden="true"></span><span class="gear-badge" hidden></span>';
+btn.innerHTML='<span class="gear-ico" aria-hidden="true"></span>';
 document.body.appendChild(btn);
 
 const ov=document.createElement('div');
@@ -283,8 +283,8 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyI'&&G.started&&$('title').hidden&&(!G.modal||!$('pause').hidden)){e.preventDefault();e.stopImmediatePropagation();open()}
 },true);
 
-// the button shows whenever the pause button does, with a badge while points wait to be spent
-function syncBadge(){const b=btn.querySelector('.gear-badge'),n=C().pts;b.hidden=!n;b.textContent=n>9?'9+':String(n);
+// The icon stays clear; available points remain on the character card and attributes screen.
+function syncBadge(){const n=C().pts;
   btn.setAttribute('aria-label',n?`Equipment (I), ${n} stat point${n>1?'s':''} to spend`:'Equipment (I)')}
 /* ---------- character ccard on the HUD (top left): level, XP and points; opens this screen ---------- */
 const ccard=document.createElement('div');

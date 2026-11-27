@@ -1,51 +1,55 @@
 /* Ravenmoor village life: a day and night clock, villagers' daily routines, and friendship rewards.
-   Time passes only in Thornwick (a full day is about ten minutes). You come home from the Spire at dusk, and the bed in
+   Time passes during active play (a full day is ten minutes). The clock pauses with menus/background tabs; the bed in
    your cottage lets you sleep until morning. Like the other add-on files, this wraps game.js and does not edit it. */
 const VILLAGE_LIFE=(()=>{
 const HOUR_SECONDS=25;               // real seconds per in-game hour
-function clock(){if(typeof SAVE.clock!=='number')SAVE.clock=8;if(!SAVE.day)SAVE.day=1;return SAVE.clock}
+function clock(){
+  if(!Number.isFinite(SAVE.clock))SAVE.clock=8;
+  SAVE.day=Number.isFinite(SAVE.day)?Math.max(1,Math.floor(SAVE.day)):1;
+  const carry=Math.floor(SAVE.clock/24);SAVE.clock=((SAVE.clock%24)+24)%24;SAVE.day=Math.max(1,SAVE.day+carry);return SAVE.clock;
+}
 function hour(){return clock()}
 function phase(h=hour()){return h<5?'night':h<7?'dawn':h<17?'day':h<20?'dusk':'night'}
-function isNight(){const p=phase();return p==='night'}
-// darkness 0 (noon) .. 1 (midnight), smooth through dawn and dusk
-function dark(h=hour()){if(h>=7&&h<17)return 0;if(h>=20||h<5)return 1;if(h>=17)return (h-17)/3;return 1-(h-5)/2}
-function hhmm(h){const H=Math.floor(h),m=Math.floor((h-H)*60/15)*15;return `${H}:${String(m).padStart(2,'0')}`}
-
-/* ---------- the clock runs in town ---------- */
+function isNight(){return phase()==='night'}
+// Residents stay indoors through dawn, then return at 07:00.
+function residentsHome(h=hour()){return h>=20||h<7}
+const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+function dark(h=hour()){if(h>=7&&h<17)return 0;if(h>=20||h<5)return 1;return h>=17?smooth((h-17)/3):1-smooth((h-5)/2)}
+function hhmm(h=hour()){const minutes=Math.min(1439,Math.floor((h+1e-9)*60));return `${Math.floor(minutes/60)}:${String(minutes%60).padStart(2,'0')}`}
+function advanceHours(hours){if(!Number.isFinite(hours)||hours<=0)return;const before=clock(),oldDay=SAVE.day,total=before+hours,days=Math.floor(total/24);SAVE.clock=total-days*24;SAVE.day+=days;
+  if(days&&G.started&&G.scene?.type==='village')banner(`Day ${SAVE.day}`,'A new day in Thornwick',1.6);
+  if(phase(before)!==phase(SAVE.clock)||oldDay!==SAVE.day)onPhase(phase(SAVE.clock));
+}
+/* One world clock: combat and travel no longer freeze time or force a late-night return. */
 let saveT=0;
 const _upd=update;
-update=function(dt){_upd.apply(this,arguments);
-  const sc=G.scene;if(!G.started||!sc||sc.combat||G.modal||RUN)return;
-  const before=clock();SAVE.clock+=dt/HOUR_SECONDS;
-  if(SAVE.clock>=24){SAVE.clock-=24;SAVE.day++;banner(`Day ${SAVE.day}`,'Midnight in Thornwick',1.6)}
-  if(phase(before)!==phase(SAVE.clock))onPhase(phase(SAVE.clock));
-  routines(dt);
-  saveT+=dt;if(saveT>10){saveT=0;save()}};
+update=function(dt){const running=G.started&&G.scene&&!G.modal&&!document.hidden;_upd.apply(this,arguments);
+  if(!running||G.modal||!Number.isFinite(dt)||dt<=0)return;
+  advanceHours(dt/HOUR_SECONDS);routines(dt);saveT+=dt;if(saveT>10){saveT=0;save()}};
 function onPhase(p){
-  if(G.scene&&G.scene.type==='village'){const t={dawn:['Dawn','The rooster is late again'],day:['Morning','Thornwick wakes up'],dusk:['Dusk','Lamps are being lit'],night:['Night','Most of Thornwick is asleep']}[p];if(t)banner(t[0],t[1],1.8)}
-  if(p==='dusk'||p==='night'||p==='dawn')arrange()}
-
-/* home at dusk after an expedition */
-const _end=endRun;endRun=function(){const r=_end.apply(this,arguments);clock();if(SAVE.clock<18){SAVE.clock=18.5;}else{SAVE.clock=Math.min(23.5,SAVE.clock+1)}save();return r};
+  if(G.scene?.type==='village'){const t={dawn:['Dawn','The village lamps begin to fade'],day:['Morning','Thornwick wakes up'],dusk:['Dusk','Lamps are being lit'],night:['Night','Most of Thornwick is asleep']}[p];if(t)banner(t[0],t[1],1.8)}
+  arrange();
+}
+const _end=endRun;endRun=function(){const r=_end.apply(this,arguments);clock();save();return r};
 
 /* sleeping in your bed */
 const _rest=restBed;
-restBed=function(){const h=hour(),night=h>=19||h<6;
+restBed=function(){const h=hour(),night=h>=18.5||h<7;
   dialog('Your bed',night?'The fire is low and the bed is warm. Your progress is saved.':'You could rest a while. Your progress is saved.',[
     night?{label:'Sleep until morning',fn:()=>sleep(7,true)}:{label:'Nap until evening',fn:()=>sleep(18.5,false)},
     {label:'Get up'},
     {label:'More…',fn:()=>_rest()}])};
-function sleep(to,nextDay){transition(()=>{if(nextDay&&SAVE.clock>to)SAVE.day++;SAVE.clock=to;save();arrange();banner(nextDay?`Day ${SAVE.day}`:'Evening',nextDay?'You wake rested in Thornwick':'You wake as the lamps are lit',2);sfx('bless');
+function sleep(to,nextDay){transition(()=>{const from=clock();let elapsed=to-from;if(elapsed<0||nextDay&&elapsed===0)elapsed+=24;advanceHours(elapsed);save();arrange();banner(nextDay?`Day ${SAVE.day}`:'Evening',nextDay?'You wake rested in Thornwick':'You wake as the lamps are lit',2);sfx('bless');
   if(typeof window.ON_SLEEP==='function')window.ON_SLEEP(to,nextDay)})}   // other files react to a night's sleep (home.js: the Feather Bed)
 
 /* ---------- villagers' routines ----------
    Day: everyone at their work. Dusk: Wren heads home, Pell brings the flock in, Maud sits by the well.
    Night: they're asleep indoors. Captain Hale keeps the night watch at the gate, and Gorm snores by the well. */
 const NIGHT_GONE={maud:true,pell:true,wren:true};
-let away=[],gormOut=null;
+let away=[],gormOut=null,awayScene=null;
 function vnpc(id){return VILLAGE&&VILLAGE.npcs.find(n=>n.id===id)}
 function arrange(){
-  if(!VILLAGE)return;const sc=VILLAGE,p=phase(),gone=p==='night';
+  if(!VILLAGE)return;const sc=VILLAGE,p=phase(),gone=residentsHome();if(awayScene!==sc){away=[];gormOut=null;awayScene=sc}
   // bring back anyone who went home, then send home who should be
   for(const n of away){sc.npcs.push(n);sc.inter.push({npc:n,label:'Talk',name:n.name,fn:n.talk})}away=[];
   if(gone)for(const id in NIGHT_GONE){const n=vnpc(id);if(!n)continue;sc.npcs=sc.npcs.filter(o=>o!==n);sc.inter=sc.inter.filter(i=>i.npc!==n);away.push(n)}
@@ -60,7 +64,7 @@ function routines(dt){}
 const _ev=enterVillage;enterVillage=function(){const r=_ev.apply(this,arguments);arrange();return r};
 // Gorm isn't in the tavern at night
 const _bi=buildInterior;buildInterior=function(id){const sc=_bi.apply(this,arguments);
-  if(id==='tavern'&&isNight()){const g=sc.npcs.find(n=>n.name==='Gorm the Drunk');if(g){sc.npcs=sc.npcs.filter(n=>n!==g);sc.inter=sc.inter.filter(i=>i.npc!==g)}}
+  if(id==='tavern'&&residentsHome()){const g=sc.npcs.find(n=>n.name==='Gorm the Drunk');if(g){sc.npcs=sc.npcs.filter(n=>n!==g);sc.inter=sc.inter.filter(i=>i.npc!==g)}}
   return sc};
 
 /* ---------- night lighting ---------- */
@@ -164,11 +168,15 @@ function friends(){const lines=Object.keys(FRIEND).map(id=>{const k=NPC_KB[id],f
   b.addEventListener('click',()=>{$('pause').hidden=true;G.modal=false;friends()});col.insertBefore(b,col.children[3]||null)}}
 
 /* ---------- the clock on screen, and night drawn under the HUD ---------- */
+let lastClockBadge=null;
 const _hud=drawHUD;
 drawHUD=function(){nightLayer();_hud.apply(this,arguments);
-  const sc=G.scene;if(!G.started||!sc||sc.combat)return;const h=hour(),ic={night:'☾',dawn:'☀',day:'☀',dusk:'☀'}[phase()];
-  cx.font=`500 14px ${FONT_P}`;cx.textAlign='center';const t=`${ic} Day ${SAVE.day}  ${hhmm(h)}`;const w=cx.measureText(t).width+16;
-  const narrow=W<640,card=$('charCard'),x=narrow?12:Math.round(W/2-w/2),y=narrow?12+(card&&!card.hidden?card.offsetHeight+10:0)+56:8;hudPlate(x,y,Math.round(w),28);cx.fillStyle=isNight()?'#b8c8ff':'#f0d890';cx.fillText(t,x+w/2,y+19)};
+  const sc=G.scene;if(!G.started||!sc||sc.combat){lastClockBadge=null;return}const h=hour(),p=phase(),time=hhmm(h),title=`${p==='night'?'☾':'☀'} Day ${SAVE.day}  ${time}`;
+  cx.save();cx.font=`500 14px ${FONT_P}`;const w=Math.min(W-24,Math.ceil(cx.measureText(title).width)+16),height=28;
+  const card=$('charCard'),box=card&&!card.hidden?card.getBoundingClientRect():{right:0,bottom:12};cx.font=`700 15px ${FONT_P}`;const purseWidth=Math.max(cx.measureText(String(SAVE.gold)).width,cx.measureText(String(SAVE.shards)).width)+48,left=box.right+12,right=W-162-purseWidth-12,stack=W<640||right-left<w;
+  const x=stack?12:Math.round(Math.max(left,Math.min(W/2-w/2,right-w))),y=stack?Math.round(box.bottom+74):8;hudPlate(x,y,w,height);
+  cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillStyle=p==='night'?'#b8c8ff':'#f0d890';cx.font=`500 14px ${FONT_P}`;cx.fillText(title,x+w/2,y+19);cx.restore();lastClockBadge={x,y,w,h:height,phase:p,title,time,stack};
+};
 
 /* villagers know about the night */
 if(typeof NPC_KB!=='undefined'){
@@ -178,4 +186,4 @@ if(typeof NPC_KB!=='undefined'){
   NPC_KB.gorm&&NPC_KB.gorm.facts.push({keys:['night','stars','sleep','well'],text:'Tobin throws me out at closing. So I sleep by the well. Best bed in Thornwick. Free, and it comes with a fire.'});
   NPC_KB.tobin&&NPC_KB.tobin.facts.push({keys:['friend','friends','gift','gifts','favour'],text:'Folk here remember kindness. Stop by and chat every day, help with their troubles, and they’ll start leaving gifts for you. Even Gorm, if you can believe it.'});
 }
-return{hour,phase,isNight,dark,arrange,friends,sleep,FRIEND,rapport}})();
+return{hour,phase,isNight,dark,arrange,friends,sleep,FRIEND,rapport,residentsHome,advanceHours,formatTime:hhmm,get clockBadge(){return lastClockBadge}}})();

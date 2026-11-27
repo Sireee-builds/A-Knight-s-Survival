@@ -732,6 +732,24 @@
       "sha256": "4dd86df8e701c3dcda3a870eab5a9b5a148f96d69830c11623470a6d152fe3a2"
     },
     {
+      "file": "assets/ui/gift_reward.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "31ef5613bdb9e6fc1293e82ac6a856d2b258d43f2a42d82d352838435bee242f"
+    },
+    {
+      "file": "assets/ui/bag.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "e18610ae9692052eeca081f9646a9ef7e13630dee4dd5c026b7367f287f1cf2e"
+    },
+    {
       "file": "assets/dungeon/dungeon_floor_inlay.png",
       "size": [
         1152,
@@ -874,6 +892,15 @@
       ],
       "visible_frames": 8,
       "sha256": "268bd841065d079ee92ef251a11066ebe685be08c367d8339edd9f7bae5e5181"
+    },
+    {
+      "file": "assets/features/levelup_v2.png",
+      "size": [
+        512,
+        320
+      ],
+      "visible_frames": 8,
+      "sha256": "a735516c8f385f182591afc27038c604e0038f2456594836c3508329a757f236"
     },
     {
       "file": "assets/eastward/npc_nessa.png",
@@ -1362,6 +1389,24 @@
       "sha256": "654fc5f1016110280b43af807cb37311137ef8ead8a89c81251564f91d495112"
     },
     {
+      "file": "assets/village_life/teo_walk_v2.png",
+      "size": [
+        864,
+        512
+      ],
+      "visible_frames": 36,
+      "sha256": "878b1284c16f8ecc2328b8e89f09414591a2aeb665d60fc6c13a9102ed310c0b"
+    },
+    {
+      "file": "assets/village_life/quest_board.png",
+      "size": [
+        128,
+        160
+      ],
+      "visible_frames": 1,
+      "sha256": "2bff44a5795e94cec9993e6c1784082edfc83cc443d1feade484c44e58528ee7"
+    },
+    {
       "file": "assets/equipped_knight/spear_walk.png",
       "size": [
         1344,
@@ -1578,6 +1623,861 @@
       "sha256": "a290c653a013e582f92f3b083c15d38bfb4bee501c266142eea9f20f61dd8b4b"
     },
     {
+      "file": "assets/hero_spin/sword.png",
+      "size": [
+        1792,
+        768
+      ],
+      "visible_frames": 8,
+      "sha256": "7b0835fda18370ff2164bf366134f57251b1068292f7a0642541b8cc6c59f33c"
+    },
+    {
+      "file": "assets/hero_spin/spear.png",
+      "size": [
+        1792,
+        768
+      ],
+      "visible_frames": 8,
+      "sha256": "d40db61aa1c40f95a441a4718759546fb92a9e396beec91ae8e1ac4221bffc12"
+    },
+    {
+      "file": "assets/hero_spin/daggers.png",
+      "size": [
+        1792,
+        768
+      ],
+      "visible_frames": 8,
+      "sha256": "be2617041c4de3fbb419724f968a5dd42cc72a30c0db68659ef52f8eac43e57b"
+    },
+    {
+      "file": "assets/hero_spin/hammer.png",
+      "size": [
+        1792,
+        768
+      ],
+      "visible_frames": 8,
+      "sha256": "7a2447fa5c27bfa5d9e2bd61ddfb45ce7b56d762c09211e78c802a9dd713eeb9"
+    },
+    {
+      "file": "assets/hero_spin/axe.png",
+      "size": [
+        1792,
+        768
+      ],
+      "visible_frames": 8,
+      "sha256": "8ca3adb76276421c6506323efa5d3809173c221b0e2549383225ce0d585ff696"
+    },
+    {
+      "file": "assets/hero_spin/lantern_sabre.png",
+      "size": [
+        1792,
+        768
+      ],
+      "visible_frames": 8,
+      "sha256": "fada9d9c5da9a1117ceedce39c2c5bdaad63daf8b62df35fbfa9ff7989378c3f"
+    },
+    {
+      "file": "assets/hero_spin/thorn_pike.png",
+      "size": [
+        1792,
+        768
+      ],
+      "visible_frames": 8,
+      "sha256": "282ce1057bdfd9e1c101fc51ac929b387461feb9986bf595fbd661a6ea41a7d9"
+    },
+    {
+      "file": "assets/hero_spin/raven_talons.png",
+      "size": [
+        1792,
+        768
+      ],
+      "visible_frames": 8,
+      "sha256": "dc876fad2c0ca46c96f7cb21f0e9b09d469ac51e3e8c9fceb788eac39064926e"
+    },
+    {
+      "file": "assets/hero_spin/hearthbreaker.png",
+      "size": [
+        1792,
+        768
+      ],
+      "visible_frames": 8,
+      "sha256": "48600daa8f0bf552cd663ac025bdddc80e6364f4bffa0da8c0e9209440fbc349"
+    },
+    {
+      "file": "assets/weapon_variants/spear_fine.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "7a2c412e5dd8469738ba4a2f3110b05a4c3f9443cb3c7ecbae64f53cd0b86ec7"
+    },
+    {
+      "file": "assets/weapon_variants/spear_rare.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "1a0063cd601accaa0d6521ed48af57bce78f93f98c4b061e8e4b2d4ab39e8d9c"
+    },
+    {
+      "file": "assets/weapon_variants/spear_heirloom.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "704d7277868cdf4f95efca49b17c634d82af0c0c8fb507e0fe09a8f34ba5249e"
+    },
+    {
+      "file": "assets/weapon_variants/daggers_fine.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "6201f37a117e2ab1e70d81e9f190ac7a13f80000c15b4beb81a80def7f179c00"
+    },
+    {
+      "file": "assets/weapon_variants/daggers_rare.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "805614eb9816b83f79b6f7dc580ee4106bdcd11abe0fed4cec23f02458c589cb"
+    },
+    {
+      "file": "assets/weapon_variants/daggers_heirloom.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "56daf52bd98b13eb2856b86b343ccd2e3cda80aca643fafd931c08791a6c7ae9"
+    },
+    {
+      "file": "assets/weapon_variants/hammer_fine.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "98bedbd58435e57a7dcc3c71a82ae1498a861aa7a2d2b6985866c6190faaefe9"
+    },
+    {
+      "file": "assets/weapon_variants/hammer_rare.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "8086292969e5336f6f2081a3bd7930ee8877a41dcb438aab62ce9a5ba8fe6a9a"
+    },
+    {
+      "file": "assets/weapon_variants/hammer_heirloom.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "b7b714c750d826c58f8ced66624de5a407621511e526d2b7c4ef1c5e638d298c"
+    },
+    {
+      "file": "assets/weapon_variants/axe_fine.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "bf9ba54fe30d59adf04572b2b520789484a9f6aafae59ea8b464ab9a38a33590"
+    },
+    {
+      "file": "assets/weapon_variants/axe_rare.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "7ee060ca0e492caff831c9c446f456a53900965afddec376525237fafe3b0ccc"
+    },
+    {
+      "file": "assets/weapon_variants/axe_heirloom.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "c76a39aa883b4c05b8aa3a23ce6eb4d0734855bee62edaabbf4a7bca2d227602"
+    },
+    {
+      "file": "assets/weapon_variants/sword_fine.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "266eb82afa6bfec263afe5a301fc5a8b25800d7a03c81c4192ab414b5bb2eb32"
+    },
+    {
+      "file": "assets/weapon_variants/sword_rare.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "ecfe4bffcbe8df68ecda94250c22d6bf198f6967fdaccc192abb3de409062c5e"
+    },
+    {
+      "file": "assets/weapon_variants/sword_heirloom.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "3128894f9d31acc5b0238aca3b9d6d13e18f80e880905b3c1e7db6ae9f9ee2eb"
+    },
+    {
+      "file": "assets/kindling_road/npc_edda.png",
+      "size": [
+        192,
+        384
+      ],
+      "visible_frames": 12,
+      "sha256": "88b65886e59cda8a137c33dcecfb9758bc96d1a66b26ae83bb2606e64b360ec0"
+    },
+    {
+      "file": "assets/kindling_road/npc_rook.png",
+      "size": [
+        192,
+        384
+      ],
+      "visible_frames": 12,
+      "sha256": "c0cfa58ab73caf6fbd51515cb0f7b6be44d6ada5571c643dafcfb7c4e03d1a18"
+    },
+    {
+      "file": "assets/kindling_road/npc_bandit.png",
+      "size": [
+        192,
+        384
+      ],
+      "visible_frames": 12,
+      "sha256": "a442429c775cb0a2b8c32cd5c9955619ea6fe0d9fa9e52c8ec50ffc4c52bed6f"
+    },
+    {
+      "file": "assets/kindling_road/portrait_edda.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "44f7da8b6391f00057068b96081d370412a6443d608c97ba603e86cda5fd9ef3"
+    },
+    {
+      "file": "assets/kindling_road/portrait_rook.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "4bb03357f75bb5bf3273d607084e5ffa1671b45abdfb5ae94e91ed14c4a9f394"
+    },
+    {
+      "file": "assets/kindling_road/rook_foe.png",
+      "size": [
+        192,
+        480
+      ],
+      "visible_frames": 15,
+      "sha256": "698277da85ff18a94d5a643bd9529172e20d816e29dd5b34985918cd522db28c"
+    },
+    {
+      "file": "assets/kindling_road/mill.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "c0e6210c2d2c364ed5a4abe0db743182b31ce942fcd45727fb8902a43989dc12"
+    },
+    {
+      "file": "assets/kindling_road/mill_wheel.png",
+      "size": [
+        768,
+        512
+      ],
+      "visible_frames": 96,
+      "sha256": "0091bd63efaeb0b5e84629e5e633e6f79a283977fd9e5feb36929828497c479e"
+    },
+    {
+      "file": "assets/kindling_road/mill_bridge.png",
+      "size": [
+        96,
+        112
+      ],
+      "visible_frames": 1,
+      "sha256": "437ded180a32e77b9c84299225e970cc4719dbb829dfce43af1753f7557f3224"
+    },
+    {
+      "file": "assets/kindling_road/road_clues.png",
+      "size": [
+        96,
+        32
+      ],
+      "visible_frames": 3,
+      "sha256": "04a082ad75a680c1c055f70c40aa830754b02103edd1e7f1c4cc55e6a341db01"
+    },
+    {
+      "file": "assets/kindling_road/road_items.png",
+      "size": [
+        64,
+        32
+      ],
+      "visible_frames": 2,
+      "sha256": "f96b4e7e28c86465636e4479e5db8dbb2be353000677fb036f1f33e48f693366"
+    },
+    {
+      "file": "assets/seed_of_sorrow/npc_moss.png",
+      "size": [
+        192,
+        384
+      ],
+      "visible_frames": 12,
+      "sha256": "d31b0a35e4004f24d6201de0c3bf2f2cb3d966d674e970c811fc890a3fa4d977"
+    },
+    {
+      "file": "assets/seed_of_sorrow/npc_bram.png",
+      "size": [
+        192,
+        384
+      ],
+      "visible_frames": 12,
+      "sha256": "27a094185df76b461c7f3969594e8f03608cfac1dfc02aa34d385ba15e5323f5"
+    },
+    {
+      "file": "assets/seed_of_sorrow/portrait_moss.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "d84e4c22ca1e9f972d32d506a2e160e97d3a54b8d6b482ef51102369bc4b0da9"
+    },
+    {
+      "file": "assets/seed_of_sorrow/portrait_bram.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "566fde92fb9f9f738b76a1bfd9dcb3d0058580aef5e610733c11a65d0da9f47e"
+    },
+    {
+      "file": "assets/seed_of_sorrow/portrait_hunter.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "3ec51cf3b1e8d31a115b0cace63403621dd5e86c6a1280dfcc0f309c410e1ad5"
+    },
+    {
+      "file": "assets/seed_of_sorrow/antlered_hunter.png",
+      "size": [
+        384,
+        1600
+      ],
+      "visible_frames": 30,
+      "sha256": "a3faebb4cff91ef5fdc327088363f8bc3c166cf11fc39cfa644f2b09812d5844"
+    },
+    {
+      "file": "assets/seed_of_sorrow/boglight.png",
+      "size": [
+        192,
+        240
+      ],
+      "visible_frames": 16,
+      "sha256": "5b917e71d44c80652325d75483fa2315047c79ff2159cb63bcbb1bf3856d5e88"
+    },
+    {
+      "file": "assets/seed_of_sorrow/drowned_bandit.png",
+      "size": [
+        192,
+        480
+      ],
+      "visible_frames": 15,
+      "sha256": "c942435e62d0473d6b0dc65888197e5ff56f0114573c711d9b37de0c0e4ca9fc"
+    },
+    {
+      "file": "assets/seed_of_sorrow/mire_crawler.png",
+      "size": [
+        192,
+        384
+      ],
+      "visible_frames": 18,
+      "sha256": "a56731370faee03ed92450a3a876ddc49a15062fb430c8bfc1b697b2c6ec792d"
+    },
+    {
+      "file": "assets/seed_of_sorrow/stag_spirit.png",
+      "size": [
+        512,
+        96
+      ],
+      "visible_frames": 4,
+      "sha256": "a396e110411fed5384ae050687b261fb6dd6fabb7c713acff501ba3a529ddc76"
+    },
+    {
+      "file": "assets/seed_of_sorrow/rotheart.png",
+      "size": [
+        384,
+        960
+      ],
+      "visible_frames": 18,
+      "sha256": "979523d829dfdbaa68404a1aaaf3b6b78b395616ece86d7fbc64bdcdfe3dac8f"
+    },
+    {
+      "file": "assets/seed_of_sorrow/marsh_pool.png",
+      "size": [
+        128,
+        128
+      ],
+      "visible_frames": 1,
+      "sha256": "2e8d399117abdf16c1ae536a5fb8670800fc0bcf28c4510cab7a5f04c3bc8dcc"
+    },
+    {
+      "file": "assets/seed_of_sorrow/moss_hut.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "f813a6eddb793dbb7e21e98dd301523ce376bdf88e01081699fa261ed296c8ab"
+    },
+    {
+      "file": "assets/seed_of_sorrow/marsh_edge.png",
+      "size": [
+        512,
+        128
+      ],
+      "visible_frames": 4,
+      "sha256": "9285192480847eb3e56acd37715c017f710d4a074c0571b8e512490f9597bcab"
+    },
+    {
+      "file": "assets/seed_of_sorrow/reeds.png",
+      "size": [
+        192,
+        80
+      ],
+      "visible_frames": 3,
+      "sha256": "8ffcde186eca05ec61d0ba4f9dd7b87a23c995afca771dd185698be8ca3f62f8"
+    },
+    {
+      "file": "assets/seed_of_sorrow/moonpetal.png",
+      "size": [
+        144,
+        48
+      ],
+      "visible_frames": 3,
+      "sha256": "462685d667a5d072e96de3ed2a482c3ad399b539c6f348a732ed2d079bc4a44c"
+    },
+    {
+      "file": "assets/seed_of_sorrow/fog.png",
+      "size": [
+        256,
+        128
+      ],
+      "visible_frames": 1,
+      "sha256": "7deefcde33e070b253702b6d484997b3bc95ff97cddcc8cfc53fe5bfd86052a5"
+    },
+    {
+      "file": "assets/seed_of_sorrow/watchtower.png",
+      "size": [
+        192,
+        256
+      ],
+      "visible_frames": 1,
+      "sha256": "4faa48a54a6ea861f22c153aaf69a498fc9a54f5a4dbe1c2d4663d16065e3ebf"
+    },
+    {
+      "file": "assets/seed_of_sorrow/ruin_stones.png",
+      "size": [
+        256,
+        64
+      ],
+      "visible_frames": 4,
+      "sha256": "61d76121b65fa009c79852bcab3761daa8bed0e842aaf2507e927ddb91bb7636"
+    },
+    {
+      "file": "assets/seed_of_sorrow/watch_desk.png",
+      "size": [
+        64,
+        48
+      ],
+      "visible_frames": 1,
+      "sha256": "0daa348d2d1bde244134db92f13e1d56310ff316a90f379c376c5e5359baaff6"
+    },
+    {
+      "file": "assets/seed_of_sorrow/ridge_rocks.png",
+      "size": [
+        384,
+        96
+      ],
+      "visible_frames": 3,
+      "sha256": "edb48727032d17184212fa96eb44d0c881598bcace1c2ecda0b42ce066100cfb"
+    },
+    {
+      "file": "assets/seed_of_sorrow/antler_totem.png",
+      "size": [
+        64,
+        112
+      ],
+      "visible_frames": 1,
+      "sha256": "90d575e4f64b074cc1ba1590afdb177845a27d98c1ca0cc38894afc0cfd5935c"
+    },
+    {
+      "file": "assets/seed_of_sorrow/moonwell.png",
+      "size": [
+        384,
+        160
+      ],
+      "visible_frames": 2,
+      "sha256": "5ab0cce59711de0ebd23386551c8b6bbdf727acc61eb31c5178290976ddb2a6a"
+    },
+    {
+      "file": "assets/seed_of_sorrow/moon_stones.png",
+      "size": [
+        128,
+        112
+      ],
+      "visible_frames": 2,
+      "sha256": "d9e7a8f8b1600f125b188259125008da85e31515f81d46e9ae64c0e319ddbfcd"
+    },
+    {
+      "file": "assets/seed_of_sorrow/mist_wall.png",
+      "size": [
+        768,
+        512
+      ],
+      "visible_frames": 16,
+      "sha256": "27d6dccd6ad69f90ea7346ac9785cadcc05c1720c045d6b9f845b86d249ca039"
+    },
+    {
+      "file": "assets/seed_of_sorrow/campfire_marker.png",
+      "size": [
+        64,
+        32
+      ],
+      "visible_frames": 2,
+      "sha256": "184211fed05c8b2c30066366b2f836c700e6ec6b818af37a68c5b8e8da57b1a3"
+    },
+    {
+      "file": "assets/seed_of_sorrow/seed_items.png",
+      "size": [
+        192,
+        32
+      ],
+      "visible_frames": 6,
+      "sha256": "68bf9d279b10c91afc97caf15a528c23a360162474e4c144e6ccaf522ac91985"
+    },
+    {
+      "file": "assets/seed_of_sorrow/seed_relic.png",
+      "size": [
+        32,
+        32
+      ],
+      "visible_frames": 1,
+      "sha256": "18631776cd0b447b6c4a27562e8f7cfb13f893d0349a9fccfff40fab3f19f039"
+    },
+    {
+      "file": "assets/seed_of_sorrow/bram_knives.png",
+      "size": [
+        32,
+        32
+      ],
+      "visible_frames": 1,
+      "sha256": "c0599f32eda86444d811bfa57f97f9a842a90759df13a4dca4c15137803c6d8a"
+    },
+    {
+      "file": "assets/seed_of_sorrow/forest_map_frame.png",
+      "size": [
+        512,
+        384
+      ],
+      "visible_frames": 1,
+      "sha256": "f07b73805468b0694fd8c56d3aeaa864d9fa1413a5bba3664352b9536535a682"
+    },
+    {
+      "file": "assets/seed_of_sorrow/rotheart_spore.png",
+      "size": [
+        160,
+        40
+      ],
+      "visible_frames": 4,
+      "sha256": "722b46f517a3cfb0945e2623e9b8b2890878adc4faa2e1d6ac93aeb43d92cd0d"
+    },
+    {
+      "file": "assets/story_portraits/portrait_milo.png",
+      "size": [
+        96,
+        96
+      ],
+      "visible_frames": 1,
+      "sha256": "10568b720f5e2f4df26bb080e2d2815c19c36aced0480a07b19bfdbac671cf98"
+    },
+    {
+      "file": "assets/story_portraits/portrait_maud_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "4eb83abcd8364fbb48ce7ece91b0cca12d72addf29fa6e0dbb9700f930189823"
+    },
+    {
+      "file": "assets/story_portraits/portrait_hale_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "35cbddf16a673e7093e0fddea911172d36993b9358f89c6cfc55559f4d438231"
+    },
+    {
+      "file": "assets/story_portraits/portrait_pell_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "d7a8fd4b015bddeaf1726b82e1f8f006b0cc8ece1db87947c2bd7d6f7f97f331"
+    },
+    {
+      "file": "assets/story_portraits/portrait_wren_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "370136abee3c783a037361e1f145393eec2a9b548f5aebc94a8d71184ae1aed2"
+    },
+    {
+      "file": "assets/story_portraits/portrait_brannoc_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "438b2f2e2b526230ec3747f0bc87b37c4e0b4df28be87a7a04436859b7948502"
+    },
+    {
+      "file": "assets/story_portraits/portrait_mira_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "3a921981956279fd2731fad1df82ef9751b66af7385609efcd26c936a20bde04"
+    },
+    {
+      "file": "assets/story_portraits/portrait_tobin_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "e8cefc10b1a7ef8e3203ad6b48c02610d2e01039db3b4c72a0813d64c082faf5"
+    },
+    {
+      "file": "assets/story_portraits/portrait_gorm_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "95bf595033187ddfd4c7e8d8e7a4c19dbfd264335bd689ef05b25c0a945a2623"
+    },
+    {
+      "file": "assets/story_portraits/portrait_ilse_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "8194a440122502eeddece76b31b2aa014281d2b9292186c3e261eca05e572c1a"
+    },
+    {
+      "file": "assets/story_portraits/portrait_wenna_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "4d3f93c5a6aff1244d2673a50a6de849e44181582bc8cb1ff6b28db16d10d256"
+    },
+    {
+      "file": "assets/story_portraits/portrait_aldous_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "9ccf28e24b1990acf853a8995df0348487232df4064c8e56fc83704106878c77"
+    },
+    {
+      "file": "assets/story_portraits/portrait_teo_cursed_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "72ddbdaf80d27e5d91c9f93778d4075dcf22872185ef8d61e09ad07735760659"
+    },
+    {
+      "file": "assets/story_portraits/portrait_teo_healed_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "2b22b4ac2d5bcdea843eacf2a0a650feb22b9d8c544f3092655732f1f8015f83"
+    },
+    {
+      "file": "assets/story_portraits/portrait_nessa_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "3185d23bec452385b17b8fe6bd308c3b2b92fd48ee8dd884944f1d0e6887309a"
+    },
+    {
+      "file": "assets/story_portraits/portrait_corin_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "168496fc6665ff8ebdd32fcff6beebae4d7fa879c686ac1c405a332b10b17bf9"
+    },
+    {
+      "file": "assets/story_portraits/portrait_ada_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "8a53c6ef8df5c4c61ddea189515b7ee739de36c2b5e79ebc69c0ff96e3beccd1"
+    },
+    {
+      "file": "assets/story_portraits/portrait_orson_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "01d2109ad8959af2c2aef65b915f49269d15a6370b75ca2d815ce394a59ecb35"
+    },
+    {
+      "file": "assets/story_portraits/portrait_ivo_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "16f64c8983ad377ff19623642d41afa77849dc5d6d099cce6dae55c88e43e60e"
+    },
+    {
+      "file": "assets/story_portraits/portrait_milo_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "4619c4404f605f1a6cd6bf9a7cc6cbf5770c699adf17815522d9876d23add9b4"
+    },
+    {
+      "file": "assets/story_portraits/portrait_edda_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "a71f9b00bf2f6d420b972061c0580b61f66e4503e05ca00c026923dfa9077124"
+    },
+    {
+      "file": "assets/story_portraits/portrait_rook_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "7754c4fca48e30ce9c2bd795d884c81a99da778668d106094701c6736fe94822"
+    },
+    {
+      "file": "assets/story_portraits/portrait_bram_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "1e5a4360f55ee3c48aef733ff875d00d03c989df9ebe2a1697f6dae720554f3c"
+    },
+    {
+      "file": "assets/story_portraits/portrait_hunter_v2.png",
+      "size": [
+        192,
+        192
+      ],
+      "visible_frames": 1,
+      "sha256": "6359256c002df913ebc64bb35bdf1509a08c65f0ce5ab3d0495dd3e62d4dc8b2"
+    },
+    {
+      "file": "assets/enemy_deaths/bloater_death.png",
+      "size": [
+        576,
+        384
+      ],
+      "visible_frames": 24,
+      "sha256": "b5b47f1ed8d7977497e7db8072843c3e7f0047457fa217d00702748cb710b9f0"
+    },
+    {
+      "file": "assets/enemy_deaths/drowned_death.png",
+      "size": [
+        576,
+        448
+      ],
+      "visible_frames": 24,
+      "sha256": "3f15602d22bf7a99ec4327035810b2d5c1702402886408c7c7cd2038e126be57"
+    },
+    {
+      "file": "assets/enemy_deaths/mire_death.png",
+      "size": [
+        480,
+        320
+      ],
+      "visible_frames": 24,
+      "sha256": "90a9a2fedc30e48b606b69f14d3746314ea6860040a0d8dcac8637fa7a0a46df"
+    },
+    {
+      "file": "assets/enemy_deaths/hunter_death.png",
+      "size": [
+        1344,
+        768
+      ],
+      "visible_frames": 24,
+      "sha256": "d1f26b83748c8c623be4fb4d9603cc2e54c9f1ac08392bb55c6172215c752a9e"
+    },
+    {
+      "file": "assets/enemy_deaths/rotheart_death.png",
+      "size": [
+        1152,
+        704
+      ],
+      "visible_frames": 24,
+      "sha256": "04f2a671c3eaf251fa99ffff6f56ff2515733c5cae15c0bdf82921805b01456e"
+    },
+    {
       "file": "assets/forest/forest_bones.png",
       "size": [
         64,
@@ -1646,11 +2546,11 @@
     "Five villagers have twelve frames each with a shared feet baseline",
     "Six hero outfits each have four-direction walk, attack and roll sheets with shared feet anchors",
     "Eight equipped weapon variants have complete four-direction carry, strike and roll sheets at the original knight body scale",
-    "All validated library cells match dimensions and use binary alpha; only trophy cell 23 is empty",
+    "Validated library cells match dimensions; fog keeps soft alpha and the documented trophy/boglight padding cells stay empty",
     "Six fireplace frames keep masonry, logs and grate fixed outside the flame and hot-coal mask",
     "Iron shard shimmer preserves one fixed silhouette across all six frames",
     "Original 22 game trophy cells are byte-for-byte identical to the previous asset pack"
   ],
-  "png_sheets": 182,
-  "visible_frames_including_ui_variants": 1206
+  "png_sheets": 282,
+  "visible_frames_including_ui_variants": 1826
 }

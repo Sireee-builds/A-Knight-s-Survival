@@ -6,7 +6,7 @@ const EASTWARD=(()=>{
   {id:'east_apiary',asset:'apiary',name:'Orson’s Honey Cottage',cx:1760,by:1050,bw:156,windows:[[.245,.78,.10],[.75,.78,.10]]},
   {id:'east_courier',asset:'courier',name:'Ivo’s Post House',cx:2140,by:1050,bw:148,windows:[[.285,.78,.10],[.72,.78,.10]]}
  ];
- const atNight=()=>VILLAGE_LIFE.hour()>=20||VILLAGE_LIFE.hour()<7;
+ const atNight=()=>VILLAGE_LIFE.residentsHome();
  const registrations={props_beehives:[[64,64],[3,1]]};
  for(const n of EASTWARD_RESIDENTS){registrations['npc_'+n.id]=[[64,96],[3,4]];registrations['portrait_'+n.id]=[[96,96],[1,1]]}
  for(const h of homes)registrations['house_'+h.asset]=[[192,160],[1,1]];
@@ -24,7 +24,7 @@ const EASTWARD=(()=>{
  }
  function actor(def,x,y){const n=mkNpc({id:def.id,name:def.name,x,y,speed:def.partner?40:38,look:def.look,talk:()=>NPCX.hub(def.id)});n.eastResident=true;return n}
  function worldPeople(sc){
-  const night=atNight(),phase=night?'night':VILLAGE_LIFE.hour()>=18?'dusk':'day';if(sc._eastPhase===phase)return;sc._eastPhase=phase;
+  const night=atNight(),phase=night?'night':VILLAGE_LIFE.phase()==='dusk'?'dusk':'day';if(sc._eastPhase===phase)return;sc._eastPhase=phase;
   sc.npcs=sc.npcs.filter(n=>!n.eastResident);sc.inter=sc.inter.filter(i=>!i.npc?.eastResident);
   if(night)return;
   for(const def of EASTWARD_RESIDENTS){const home=BUILD.find(b=>b.id===def.home),n=actor(def,...def.job);if(phase==='dusk')n.eastTarget={x:home.dx+(def.id==='corin'?22:-12),y:home.by+26};else n.partner=def.partner;sc.npcs.push(n);sc.inter.push({npc:n,label:'Talk',name:n.name,range:76,fn:n.talk})}

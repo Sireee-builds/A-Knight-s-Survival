@@ -1,0 +1,695 @@
+{
+  "sword": {
+    "cell": [
+      448,
+      384
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "anchor": [
+      224,
+      288
+    ],
+    "source": "assets/incoming/spin-sword.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        170,
+        171,
+        275,
+        291
+      ],
+      [
+        152,
+        170,
+        281,
+        291
+      ],
+      [
+        137,
+        171,
+        285,
+        291
+      ],
+      [
+        159,
+        172,
+        284,
+        291
+      ],
+      [
+        186,
+        177,
+        277,
+        291
+      ],
+      [
+        185,
+        174,
+        313,
+        291
+      ],
+      [
+        169,
+        172,
+        310,
+        291
+      ],
+      [
+        168,
+        178,
+        281,
+        290
+      ]
+    ],
+    "normalized_body_height": 113.0,
+    "pose_order": [
+      "down",
+      "down-left",
+      "left",
+      "up-left",
+      "up",
+      "up-right",
+      "right",
+      "down-right"
+    ]
+  },
+  "spear": {
+    "cell": [
+      448,
+      384
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "anchor": [
+      224,
+      288
+    ],
+    "source": "assets/incoming/spin-spear.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        165,
+        170,
+        285,
+        310
+      ],
+      [
+        141,
+        170,
+        303,
+        292
+      ],
+      [
+        110,
+        171,
+        286,
+        293
+      ],
+      [
+        147,
+        171,
+        288,
+        292
+      ],
+      [
+        160,
+        173,
+        279,
+        292
+      ],
+      [
+        180,
+        171,
+        316,
+        292
+      ],
+      [
+        166,
+        171,
+        337,
+        292
+      ],
+      [
+        150,
+        179,
+        290,
+        298
+      ]
+    ],
+    "normalized_body_height": 113.0,
+    "pose_order": [
+      "down",
+      "down-left",
+      "left",
+      "up-left",
+      "up",
+      "up-right",
+      "right",
+      "down-right"
+    ]
+  },
+  "daggers": {
+    "cell": [
+      448,
+      384
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "anchor": [
+      224,
+      288
+    ],
+    "source": "assets/incoming/spin-daggers.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        180,
+        168,
+        289,
+        291
+      ],
+      [
+        156,
+        168,
+        286,
+        292
+      ],
+      [
+        140,
+        171,
+        290,
+        293
+      ],
+      [
+        153,
+        171,
+        296,
+        292
+      ],
+      [
+        181,
+        179,
+        297,
+        292
+      ],
+      [
+        154,
+        172,
+        287,
+        291
+      ],
+      [
+        165,
+        170,
+        304,
+        291
+      ],
+      [
+        166,
+        176,
+        291,
+        293
+      ]
+    ],
+    "normalized_body_height": 113.0,
+    "pose_order": [
+      "down",
+      "down-left",
+      "left",
+      "up-left",
+      "up",
+      "up-right",
+      "right",
+      "down-right"
+    ]
+  },
+  "hammer": {
+    "cell": [
+      448,
+      384
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "anchor": [
+      224,
+      288
+    ],
+    "source": "assets/incoming/spin-hammer.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        177,
+        170,
+        293,
+        293
+      ],
+      [
+        151,
+        169,
+        304,
+        292
+      ],
+      [
+        131,
+        170,
+        284,
+        292
+      ],
+      [
+        160,
+        173,
+        289,
+        292
+      ],
+      [
+        177,
+        173,
+        280,
+        291
+      ],
+      [
+        165,
+        173,
+        295,
+        291
+      ],
+      [
+        169,
+        172,
+        300,
+        292
+      ],
+      [
+        156,
+        177,
+        272,
+        296
+      ]
+    ],
+    "normalized_body_height": 113.0,
+    "pose_order": [
+      "down",
+      "down-left",
+      "left",
+      "up-left",
+      "up",
+      "up-right",
+      "right",
+      "down-right"
+    ]
+  },
+  "axe": {
+    "cell": [
+      448,
+      384
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "anchor": [
+      224,
+      288
+    ],
+    "source": "assets/incoming/spin-axe.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        178,
+        170,
+        292,
+        304
+      ],
+      [
+        168,
+        169,
+        305,
+        291
+      ],
+      [
+        121,
+        171,
+        283,
+        291
+      ],
+      [
+        146,
+        171,
+        290,
+        291
+      ],
+      [
+        163,
+        174,
+        282,
+        292
+      ],
+      [
+        173,
+        171,
+        312,
+        291
+      ],
+      [
+        165,
+        172,
+        319,
+        292
+      ],
+      [
+        147,
+        174,
+        271,
+        300
+      ]
+    ],
+    "normalized_body_height": 113.0,
+    "pose_order": [
+      "down",
+      "down-left",
+      "left",
+      "up-left",
+      "up",
+      "up-right",
+      "right",
+      "down-right"
+    ]
+  },
+  "lantern_sabre": {
+    "cell": [
+      448,
+      384
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "anchor": [
+      224,
+      288
+    ],
+    "source": "assets/incoming/spin-lantern_sabre.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        174,
+        170,
+        292,
+        293
+      ],
+      [
+        157,
+        168,
+        300,
+        291
+      ],
+      [
+        125,
+        170,
+        285,
+        293
+      ],
+      [
+        161,
+        171,
+        287,
+        292
+      ],
+      [
+        187,
+        164,
+        278,
+        292
+      ],
+      [
+        175,
+        172,
+        300,
+        292
+      ],
+      [
+        169,
+        170,
+        316,
+        292
+      ],
+      [
+        153,
+        176,
+        277,
+        297
+      ]
+    ],
+    "normalized_body_height": 113.0,
+    "pose_order": [
+      "down",
+      "down-left",
+      "left",
+      "up-left",
+      "up",
+      "up-right",
+      "right",
+      "down-right"
+    ]
+  },
+  "thorn_pike": {
+    "cell": [
+      448,
+      384
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "anchor": [
+      224,
+      288
+    ],
+    "source": "assets/incoming/spin-thorn_pike.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        157,
+        167,
+        298,
+        301
+      ],
+      [
+        145,
+        169,
+        318,
+        291
+      ],
+      [
+        95,
+        172,
+        281,
+        292
+      ],
+      [
+        121,
+        173,
+        285,
+        291
+      ],
+      [
+        160,
+        154,
+        277,
+        292
+      ],
+      [
+        169,
+        174,
+        314,
+        291
+      ],
+      [
+        164,
+        174,
+        347,
+        292
+      ],
+      [
+        143,
+        178,
+        295,
+        300
+      ]
+    ],
+    "normalized_body_height": 113.0,
+    "pose_order": [
+      "down",
+      "down-left",
+      "left",
+      "up-left",
+      "up",
+      "up-right",
+      "right",
+      "down-right"
+    ]
+  },
+  "raven_talons": {
+    "cell": [
+      448,
+      384
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "anchor": [
+      224,
+      288
+    ],
+    "source": "assets/incoming/spin-raven_talons.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        166,
+        173,
+        275,
+        293
+      ],
+      [
+        126,
+        170,
+        273,
+        291
+      ],
+      [
+        118,
+        173,
+        275,
+        292
+      ],
+      [
+        158,
+        172,
+        298,
+        292
+      ],
+      [
+        173,
+        171,
+        297,
+        292
+      ],
+      [
+        152,
+        174,
+        293,
+        292
+      ],
+      [
+        150,
+        176,
+        305,
+        292
+      ],
+      [
+        149,
+        175,
+        280,
+        294
+      ]
+    ],
+    "normalized_body_height": 113.0,
+    "pose_order": [
+      "down",
+      "down-left",
+      "left",
+      "up-left",
+      "up",
+      "up-right",
+      "right",
+      "down-right"
+    ]
+  },
+  "hearthbreaker": {
+    "cell": [
+      448,
+      384
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "anchor": [
+      224,
+      288
+    ],
+    "source": "assets/incoming/spin-hearthbreaker.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        177,
+        162,
+        296,
+        292
+      ],
+      [
+        154,
+        170,
+        305,
+        296
+      ],
+      [
+        133,
+        171,
+        285,
+        293
+      ],
+      [
+        153,
+        170,
+        287,
+        291
+      ],
+      [
+        172,
+        170,
+        279,
+        291
+      ],
+      [
+        165,
+        170,
+        301,
+        292
+      ],
+      [
+        168,
+        172,
+        315,
+        291
+      ],
+      [
+        142,
+        168,
+        277,
+        293
+      ]
+    ],
+    "normalized_body_height": 113.0,
+    "pose_order": [
+      "down",
+      "down-left",
+      "left",
+      "up-left",
+      "up",
+      "up-right",
+      "right",
+      "down-right"
+    ]
+  }
+}

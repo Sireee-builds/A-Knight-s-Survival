@@ -10,7 +10,9 @@
    props). docs/THORNWOOD-ASSETS.md lists the art this update should eventually get.
    Like relics.js, this file wraps game.js functions; game.js, npc.js and home.js carry small hooks for it. */
 const TW=(()=>{
-const ZONE='thornwood',MW=2400,MH=2400;
+const ZONE='thornwood',MW=3600,MH=3000;   // grown east and south for "The Seed of Sorrow" (thornwood_seed.js); the original areas keep their coordinates
+// hooks for thornwood_seed.js: extra scene building, ground painting, campfire options, lit spots and forest dimming
+const EXT={build:[],bg:[],fireOpts:[],lights:[],dim:()=>1};
 UPDATE_ART.register('forest_bones',[64,48],[1,1],'assets/forest/forest_bones.png');
 
 /* ============================== save ============================== */
@@ -95,6 +97,7 @@ function renderBg(){const c=mk(MW,MH),g=c.getContext('2d');g.imageSmoothingEnabl
     if(r<0.78)vdraw('pine',x,y+4,64+r*26,'#0a1c10',0.5,r<0.4,g);else vdraw('tree',x,y+4,80+r*20,'#0a1c10',0.5,r<0.9,g)}
   // the canopy darkens toward the map's edges
   const vg=g.createRadialGradient(MW/2,MH/2,MW*0.35,MW/2,MH/2,MW*0.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(2,8,4,0.45)');g.fillStyle=vg;g.fillRect(0,0,MW,MH);
+  for(const f of EXT.bg)f(g);
   return c}
 
 /* ---------- walls: the thicket as merged rectangles, so you only walk the paths and clearings ---------- */
@@ -187,6 +190,7 @@ function buildWild(){if(!WALLS)buildWalls();const tw=T();
   sc.props.push({y:-997,draw:drawSpikes});
   // people
   addPeople(sc);
+  for(const f of EXT.build)f(sc);
   return sc}
 function openGladeWall(sc){if(!sc||!sc.gateWall)return;sc.walls=sc.walls.filter(w=>w!==sc.gateWall);sc.props=sc.props.filter(p=>p.draw!==thornWall&&!(p.y===GLADE_WALL.y+GLADE_WALL.h));sc.gateWall=null;
   const opened=G.time;sc.props.push({y:GLADE_WALL.y+GLADE_WALL.h,draw:()=>UPDATE_ART.draw('tw_thornwall',Math.min(3,Math.floor((G.time-opened)*6)),1,1300,GLADE_WALL.y+GLADE_WALL.h,GLADE_WALL.w)});
@@ -236,6 +240,7 @@ function fireMenu(id){const sc=G.scene,used=sc.fires[id];
   const opts=[];
   opts.push(used?{label:'You have already rested here on this foray.',disabled:true}:{label:'Rest by the fire (heal half your health)',fn:()=>{sc.fires[id]=true;healP(P.maxHp*0.5);sfx('drink')}});
   if(id==='trail')opts.push({label:'Walk back to Thornwick',fn:()=>leaveForay('You walked back to Thornwick with what you carried.')});
+  for(const f of EXT.fireOpts)opts.push(...f(id));
   opts.push({label:'Move on'});
   dialog(id==='trail'?'Trailhead fire':'Lodge fire',id==='trail'?'The fire is low but warm. Thornwick is a short walk south.':'Wenna keeps this fire fed. Wolves keep their distance from it.',opts)}
 
@@ -571,15 +576,15 @@ update=function(dt){_upd.apply(this,arguments);if(!G.started||G.modal||!P)return
 /* ---------- forest light: dusk under the canopy, darker at night, fireflies ---------- */
 const FC=document.createElement('canvas'),fg=FC.getContext('2d');
 const FLIES=[];for(let i=0;i<40;i++)FLIES.push({x:rnd(MW),y:rnd(MH),a:rnd(TAU),s:rnd(0.5,1.5)});
-function forestLight(){const sc=G.scene;if(!sc||sc.type!=='wild')return;const n=night();
+function forestLight(){const sc=G.scene;if(!sc||sc.type!=='wild')return;const n=night(),darkness=VILLAGE_LIFE.dark();
   if(FC.width!==Math.ceil(W)||FC.height!==Math.ceil(H)){FC.width=Math.ceil(W);FC.height=Math.ceil(H)}
-  fg.globalCompositeOperation='source-over';fg.clearRect(0,0,FC.width,FC.height);fg.fillStyle=n?'rgba(4,10,22,0.62)':'rgba(8,20,12,0.28)';fg.fillRect(0,0,FC.width,FC.height);
+  fg.globalCompositeOperation='source-over';fg.clearRect(0,0,FC.width,FC.height);fg.fillStyle=`rgba(${Math.round(8-4*darkness)},${Math.round(20-10*darkness)},${Math.round(12+10*darkness)},${(.28+.34*darkness)*EXT.dim()})`;fg.fillRect(0,0,FC.width,FC.height);
   fg.globalCompositeOperation='destination-out';
   const hole=(wx,wy,r,a)=>{const q=w2s(wx,wy),R=r*S,g=fg.createRadialGradient(q.x,q.y,0,q.x,q.y,R);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=g;fg.fillRect(q.x-R,q.y-R,R*2,R*2)};
-  hole(P.x,P.y-16,n?150:220,0.85);for(const[x,y]of[[1120,2190],[1200,1330],[1850,1010]])hole(x,y-20,170,0.9);if(T().shrine)hole(700,500,160,0.6);
+  hole(P.x,P.y-16,220-70*darkness,0.85);for(const[x,y]of[[1120,2190],[1200,1330],[1850,1010],...EXT.lights])hole(x,y-20,170,0.9);if(T().shrine)hole(700,500,160,0.6);
   fg.globalCompositeOperation='source-over';cx.drawImage(FC,0,0,W,H);
   if(n||true){cx.globalCompositeOperation='lighter';for(const f of FLIES){f.a+=0.02*f.s;f.x+=Math.cos(f.a)*0.4;f.y+=Math.sin(f.a*1.3)*0.3;const q=w2s(f.x,f.y);if(q.x<-10||q.y<-10||q.x>W+10||q.y>H+10)continue;
-    const on=0.5+0.5*Math.sin(G.time*3*f.s+f.a*5);cx.fillStyle=`rgba(220,255,140,${(n?0.8:0.35)*on})`;cx.fillRect(q.x,q.y,2.5,2.5)}cx.globalCompositeOperation='source-over'}}
+    const on=0.5+0.5*Math.sin(G.time*3*f.s+f.a*5);cx.fillStyle=`rgba(220,255,140,${(.35+.45*darkness)*on})`;cx.fillRect(q.x,q.y,2.5,2.5)}cx.globalCompositeOperation='source-over'}}
 const _hud=drawHUD;drawHUD=function(){forestLight();return _hud.apply(this,arguments)};
 
 /* ============================== characters: what they know and say ============================== */
@@ -742,4 +747,5 @@ if(typeof HOME!=='undefined'){
 
 function restoreAlly(sc,v){ALLY=mkNpc(Object.assign({look:LOOK.teo,ally:true,id:'teo_ally',name:'Teo'},v));sc.npcs.push(ALLY);return ALLY}
 function resumeScene(sc){ALLY=sc.npcs.find(n=>n.id==='teo_ally')||null;const st=sc.enc?.glade;if(st?.phase==='intro'){const enc=ENC.find(e=>e.id==='glade');if(T().teo===null&&sc.teoNpc)teoChoice(sc,enc,st);else beginGladeFight(sc,enc,st)}}
-return{restoreAlly,resumeScene,T,startForay,leaveForay,buildWild,walkable,ENC,CLEAR,NEW,storyStep,openGladeWall}})();
+return{restoreAlly,resumeScene,T,startForay,leaveForay,buildWild,walkable,ENC,CLEAR,NEW,storyStep,openGladeWall,
+  EXT,ROADS,MW,MH,tinted,vdraw,spotNear,fireMenu,campfire,night,think,rootP,spike,fan,LOOK}})();

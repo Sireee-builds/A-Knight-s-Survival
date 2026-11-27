@@ -1,0 +1,122 @@
+{
+  "errors": [],
+  "missing": [],
+  "remote": [],
+  "checks": [
+    "All 23 generated portrait variants link to dialogue; aliases and both Teo states resolve correctly; Old Moss remains original",
+    "Portrait frames and dialogue fit 1280/390/320px; narration hides portraits",
+    "Equipment-button badge is removed; exact points remain on character card and Equipment opens"
+  ],
+  "links": [
+    {
+      "name": "Elder Maud",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_maud_v2.png\")"
+    },
+    {
+      "name": "Captain Hale",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_hale_v2.png\")"
+    },
+    {
+      "name": "Pell the Shepherd",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_pell_v2.png\")"
+    },
+    {
+      "name": "Wren",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_wren_v2.png\")"
+    },
+    {
+      "name": "Brannoc",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_brannoc_v2.png\")"
+    },
+    {
+      "name": "Mira",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_mira_v2.png\")"
+    },
+    {
+      "name": "Old Tobin",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_tobin_v2.png\")"
+    },
+    {
+      "name": "Gorm the Drunk",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_gorm_v2.png\")"
+    },
+    {
+      "name": "Sister Ilse",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_ilse_v2.png\")"
+    },
+    {
+      "name": "Wenna the Trapper",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_wenna_v2.png\")"
+    },
+    {
+      "name": "Brother Aldous",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_aldous_v2.png\")"
+    },
+    {
+      "name": "Teo",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_teo_healed_v2.png\")"
+    },
+    {
+      "name": "Nessa the Baker",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_nessa_v2.png\")"
+    },
+    {
+      "name": "Corin the Carpenter",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_corin_v2.png\")"
+    },
+    {
+      "name": "Ada the Weaver",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_ada_v2.png\")"
+    },
+    {
+      "name": "Orson the Beekeeper",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_orson_v2.png\")"
+    },
+    {
+      "name": "Ivo the Courier",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_ivo_v2.png\")"
+    },
+    {
+      "name": "Milo",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_milo_v2.png\")"
+    },
+    {
+      "name": "Edda the Miller",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_edda_v2.png\")"
+    },
+    {
+      "name": "Rook",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_rook_v2.png\")"
+    },
+    {
+      "name": "Bram",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_bram_v2.png\")"
+    },
+    {
+      "name": "The Antlered Hunter",
+      "visible": true,
+      "src": "url(\"assets/story_portraits/portrait_hunter_v2.png\")"
+    }
+  ]
+}

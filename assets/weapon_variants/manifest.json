@@ -1,0 +1,347 @@
+{
+  "spear_fine": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "spear",
+    "rarity": 1,
+    "source": "assets/incoming/weapon-spear_fine.png",
+    "prompt": "assets/incoming/weapon-spear_fine-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        6,
+        4,
+        89,
+        92
+      ]
+    ]
+  },
+  "spear_rare": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "spear",
+    "rarity": 2,
+    "source": "assets/incoming/weapon-spear_rare.png",
+    "prompt": "assets/incoming/weapon-spear_rare-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        5,
+        4,
+        90,
+        92
+      ]
+    ]
+  },
+  "spear_heirloom": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "spear",
+    "rarity": 3,
+    "source": "assets/incoming/weapon-spear_heirloom.png",
+    "prompt": "assets/incoming/weapon-spear_heirloom-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        5,
+        4,
+        90,
+        92
+      ]
+    ]
+  },
+  "daggers_fine": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "daggers",
+    "rarity": 1,
+    "source": "assets/incoming/weapon-daggers_fine.png",
+    "prompt": "assets/incoming/weapon-daggers_fine-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        8,
+        4,
+        88,
+        92
+      ]
+    ]
+  },
+  "daggers_rare": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "daggers",
+    "rarity": 2,
+    "source": "assets/incoming/weapon-daggers_rare.png",
+    "prompt": "assets/incoming/weapon-daggers_rare-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        4,
+        4,
+        92,
+        92
+      ]
+    ]
+  },
+  "daggers_heirloom": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "daggers",
+    "rarity": 3,
+    "source": "assets/incoming/weapon-daggers_heirloom.png",
+    "prompt": "assets/incoming/weapon-daggers_heirloom-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        4,
+        4,
+        92,
+        91
+      ]
+    ]
+  },
+  "hammer_fine": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "hammer",
+    "rarity": 1,
+    "source": "assets/incoming/weapon-hammer_fine.png",
+    "prompt": "assets/incoming/weapon-hammer_fine-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        11,
+        4,
+        84,
+        92
+      ]
+    ]
+  },
+  "hammer_rare": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "hammer",
+    "rarity": 2,
+    "source": "assets/incoming/weapon-hammer_rare.png",
+    "prompt": "assets/incoming/weapon-hammer_rare-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        8,
+        4,
+        88,
+        92
+      ]
+    ]
+  },
+  "hammer_heirloom": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "hammer",
+    "rarity": 3,
+    "source": "assets/incoming/weapon-hammer_heirloom.png",
+    "prompt": "assets/incoming/weapon-hammer_heirloom-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        8,
+        4,
+        87,
+        92
+      ]
+    ]
+  },
+  "axe_fine": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "axe",
+    "rarity": 1,
+    "source": "assets/incoming/weapon-axe_fine.png",
+    "prompt": "assets/incoming/weapon-axe_fine-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        11,
+        4,
+        85,
+        92
+      ]
+    ]
+  },
+  "axe_rare": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "axe",
+    "rarity": 2,
+    "source": "assets/incoming/weapon-axe_rare.png",
+    "prompt": "assets/incoming/weapon-axe_rare-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        9,
+        4,
+        87,
+        92
+      ]
+    ]
+  },
+  "axe_heirloom": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "axe",
+    "rarity": 3,
+    "source": "assets/incoming/weapon-axe_heirloom.png",
+    "prompt": "assets/incoming/weapon-axe_heirloom-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        4,
+        88,
+        92
+      ]
+    ]
+  },
+  "sword_fine": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "sword",
+    "rarity": 1,
+    "source": "assets/incoming/weapon-sword_fine.png",
+    "prompt": "assets/incoming/weapon-sword_fine-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        4,
+        4,
+        91,
+        92
+      ]
+    ]
+  },
+  "sword_rare": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "sword",
+    "rarity": 2,
+    "source": "assets/incoming/weapon-sword_rare.png",
+    "prompt": "assets/incoming/weapon-sword_rare-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        5,
+        4,
+        90,
+        92
+      ]
+    ]
+  },
+  "sword_heirloom": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "base": "sword",
+    "rarity": 3,
+    "source": "assets/incoming/weapon-sword_heirloom.png",
+    "prompt": "assets/incoming/weapon-sword_heirloom-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        5,
+        4,
+        90,
+        92
+      ]
+    ]
+  }
+}

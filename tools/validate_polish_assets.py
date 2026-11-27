@@ -4,15 +4,17 @@ from PIL import Image
 import numpy as np,json,hashlib,zipfile,io
 root=Path(__file__).resolve().parent.parent
 report={'runtime_local':True,'errors':[],'assets':[],'checks':[]}
-for folder in ['updates','cottage','ui','dungeon','features','eastward','hero_equipment','village_life','equipped_knight','forest']:
+for folder in ['updates','cottage','ui','dungeon','features','eastward','hero_equipment','village_life','equipped_knight','hero_spin','weapon_variants','kindling_road','seed_of_sorrow','story_portraits','enemy_deaths','forest']:
  manifest=json.loads((root/f'assets/{folder}/manifest.json').read_text(encoding='utf-8'))
+ supplement=root/f'assets/{folder}/completion-manifest.json'
+ if supplement.exists():manifest.update(json.loads(supplement.read_text(encoding='utf-8')))
  for name,spec in manifest.items():
   p=root/f'assets/{folder}/{name}.png';im=Image.open(p).convert('RGBA');cw,ch=spec['cell'];cols,rows=spec['grid'];assert im.size==(cw*cols,ch*rows),(name,im.size)
-  alpha=np.array(im)[:,:,3];assert set(np.unique(alpha)).issubset({0,255}),name
+  alpha=np.array(im)[:,:,3];assert (folder=='seed_of_sorrow' and name=='fog') or set(np.unique(alpha)).issubset({0,255}),name
   visible=0
   for i in range(cols*rows):
    f=im.crop((i%cols*cw,i//cols*ch,(i%cols+1)*cw,(i//cols+1)*ch));empty=f.getbbox() is None
-   expected_empty=name in ['trophy_icons','ui_trophy_icons'] and i==23
+   expected_empty=(name in ['trophy_icons','ui_trophy_icons'] and i==23) or (folder=='seed_of_sorrow' and name=='boglight' and i in [3,7,11,15])
    assert empty==expected_empty,(name,i,empty);visible+=not empty
   report['assets'].append({'file':str(p.relative_to(root)).replace('\\','/'),'size':im.size,'visible_frames':visible,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()})
 theme=root/'assets/ui_theme/manifest.json'
@@ -38,7 +40,7 @@ for name,spec in equipped.items():
  assert all(0<=b[0]<b[2]<=448 and 0<=b[1]<b[3]<=384 for b in spec['frame_bounds']),name
  if not name.endswith('_roll'):assert 109<=spec['normalized_body_height']<=117,(name,spec['normalized_body_height'])
 report['checks'].append('Eight equipped weapon variants have complete four-direction carry, strike and roll sheets at the original knight body scale')
-report['checks'].append('All validated library cells match dimensions and use binary alpha; only trophy cell 23 is empty')
+report['checks'].append('Validated library cells match dimensions; fog keeps soft alpha and the documented trophy/boglight padding cells stay empty')
 im=np.array(Image.open(root/'assets/cottage/home_hearth.png'));base=im[:,:128];mask=np.zeros((128,128),bool);mask[61:94,33:95]=True;hot=(base[:,:,0]>150)&(base[:,:,1]>65)&(base[:,:,1]>base[:,:,2]*1.3);mask[102:112,34:94]|=hot[102:112,34:94]
 for i in range(1,6):assert np.array_equal(base[~mask],im[:,i*128:(i+1)*128][~mask])
 report['checks'].append('Six fireplace frames keep masonry, logs and grate fixed outside the flame and hot-coal mask')

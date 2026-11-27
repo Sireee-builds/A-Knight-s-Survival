@@ -174,7 +174,13 @@ function drawLedger(x,y){
 function drawWall(){const S=H(),per=12,gap=32;
  UPDATE_ART.draw('home_trophy_panel',0,0,294,87,408);
  TR.forEach((t,i)=>{const row=Math.floor(i/per),count=Math.min(per,TR.length-row*per),x=294+(i%per-(count-1)/2)*gap,y=32+row*35,on=!!S.troph[t.id];
-  if(UPDATE_ART.draw('trophy_shield',on?1:0,0,x,y+14,32)){cx.save();cx.globalAlpha=on?1:.72;UPDATE_ART.draw('trophy_icons',i%8,Math.floor(i/8),x,y+1,22,cx,false,true);cx.restore();return}
+  if(UPDATE_ART.has('trophy_shield')){
+   // only an earned trophy glows: a warm light behind its gold shield, breathing slowly
+   if(on){cx.save();cx.globalCompositeOperation='lighter';glow(x,y+3,26,'#f0b450',0.2+0.06*Math.sin(G.time*1.6+i*0.7));cx.restore()}
+   UPDATE_ART.draw('trophy_shield',on?1:0,0,x,y+14,32);
+   // a locked trophy shows its emblem only as a dim grey silhouette
+   cx.save();if(!on){if('filter' in cx)cx.filter='grayscale(1) brightness(0.55)';cx.globalAlpha=.55}
+   UPDATE_ART.draw('trophy_icons',i%8,Math.floor(i/8),x,y+1,22,cx,false,true);cx.restore();return}
   cx.fillStyle='#1a1214';cx.fillRect(x-1,y-12,2,4);   // the peg
   cx.beginPath();cx.moveTo(x-10,y-8);cx.lineTo(x+10,y-8);cx.lineTo(x+10,y+2);cx.quadraticCurveTo(x+10,y+10,x,y+14);cx.quadraticCurveTo(x-10,y+10,x-10,y+2);cx.closePath();
   cx.fillStyle=on?'#6e4c22':'rgba(20,14,16,0.55)';cx.fill();cx.lineWidth=1.5;cx.strokeStyle=on?'#e8c88a':'rgba(120,96,64,0.5)';cx.stroke();

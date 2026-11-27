@@ -1,0 +1,347 @@
+{
+  "npc_moss": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc"
+  },
+  "npc_bram": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc"
+  },
+  "portrait_moss": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait"
+  },
+  "portrait_bram": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait"
+  },
+  "portrait_hunter": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait"
+  },
+  "boglight": {
+    "cell": [
+      48,
+      48
+    ],
+    "grid": [
+      4,
+      5
+    ],
+    "row_counts": [
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "kind": "center"
+  },
+  "drowned_bandit": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      5
+    ],
+    "kind": "npc"
+  },
+  "mire_crawler": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      3,
+      6
+    ],
+    "kind": "npc"
+  },
+  "antlered_hunter": {
+    "cell": [
+      128,
+      160
+    ],
+    "grid": [
+      3,
+      10
+    ],
+    "kind": "npc",
+    "source_grid": [
+      3,
+      8
+    ],
+    "phase2_source": "assets/incoming/seed-antlered_hunter-phase2.png",
+    "phase2_prompt": "assets/incoming/seed-antlered_hunter-phase2-prompt.txt"
+  },
+  "stag_spirit": {
+    "cell": [
+      128,
+      96
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "kind": "npc"
+  },
+  "rotheart": {
+    "cell": [
+      128,
+      160
+    ],
+    "grid": [
+      3,
+      6
+    ],
+    "kind": "npc"
+  },
+  "moss_hut": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop"
+  },
+  "marsh_pool": {
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "tile"
+  },
+  "marsh_edge": {
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "kind": "edge"
+  },
+  "reeds": {
+    "cell": [
+      64,
+      80
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "kind": "prop"
+  },
+  "moonpetal": {
+    "cell": [
+      48,
+      48
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "kind": "prop"
+  },
+  "fog": {
+    "cell": [
+      256,
+      128
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "fog"
+  },
+  "watchtower": {
+    "cell": [
+      192,
+      256
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop"
+  },
+  "ruin_stones": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "kind": "prop"
+  },
+  "watch_desk": {
+    "cell": [
+      64,
+      48
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop"
+  },
+  "ridge_rocks": {
+    "cell": [
+      128,
+      96
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "kind": "prop"
+  },
+  "antler_totem": {
+    "cell": [
+      64,
+      112
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop"
+  },
+  "moonwell": {
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "kind": "prop"
+  },
+  "moon_stones": {
+    "cell": [
+      64,
+      112
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "kind": "prop"
+  },
+  "mist_wall": {
+    "cell": [
+      192,
+      128
+    ],
+    "grid": [
+      4,
+      4
+    ],
+    "kind": "center",
+    "source_filename": "seed-mist_wall-v3.png",
+    "prompt_filename": "seed-mist_wall-v3-prompt.txt"
+  },
+  "campfire_marker": {
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "kind": "center"
+  },
+  "seed_items": {
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "kind": "center"
+  },
+  "seed_relic": {
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "center"
+  },
+  "bram_knives": {
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "center"
+  },
+  "forest_map_frame": {
+    "cell": [
+      512,
+      384
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "frame"
+  }
+}

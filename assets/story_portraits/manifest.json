@@ -1,0 +1,694 @@
+{
+  "portrait_milo": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "source": "assets/incoming/story-portrait-milo.png",
+    "prompt": "assets/incoming/story-portrait-milo-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        0,
+        0,
+        96,
+        96
+      ]
+    ]
+  },
+  "portrait_maud_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        21,
+        6,
+        170,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-maud.png",
+    "prompt": "assets/incoming/portrait-v2-maud-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "maud",
+      "old": "assets/art/portraits.png",
+      "index": 0,
+      "cols": 9
+    }
+  },
+  "portrait_hale_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        6,
+        6,
+        186,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-hale.png",
+    "prompt": "assets/incoming/portrait-v2-hale-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "hale",
+      "old": "assets/art/portraits.png",
+      "index": 1,
+      "cols": 9
+    }
+  },
+  "portrait_pell_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        19,
+        6,
+        172,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-pell.png",
+    "prompt": "assets/incoming/portrait-v2-pell-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "pell",
+      "old": "assets/art/portraits.png",
+      "index": 2,
+      "cols": 9
+    }
+  },
+  "portrait_wren_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        25,
+        6,
+        166,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-wren.png",
+    "prompt": "assets/incoming/portrait-v2-wren-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "wren",
+      "old": "assets/art/portraits.png",
+      "index": 3,
+      "cols": 9
+    }
+  },
+  "portrait_brannoc_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        9,
+        6,
+        182,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-brannoc.png",
+    "prompt": "assets/incoming/portrait-v2-brannoc-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "brannoc",
+      "old": "assets/art/portraits.png",
+      "index": 4,
+      "cols": 9
+    }
+  },
+  "portrait_mira_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        21,
+        6,
+        171,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-mira.png",
+    "prompt": "assets/incoming/portrait-v2-mira-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "mira",
+      "old": "assets/art/portraits.png",
+      "index": 5,
+      "cols": 9
+    }
+  },
+  "portrait_tobin_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        6,
+        8,
+        186,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-tobin.png",
+    "prompt": "assets/incoming/portrait-v2-tobin-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "tobin",
+      "old": "assets/art/portraits.png",
+      "index": 6,
+      "cols": 9
+    }
+  },
+  "portrait_gorm_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        9,
+        6,
+        183,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-gorm.png",
+    "prompt": "assets/incoming/portrait-v2-gorm-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "gorm",
+      "old": "assets/art/portraits.png",
+      "index": 7,
+      "cols": 9
+    }
+  },
+  "portrait_ilse_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        23,
+        6,
+        169,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-ilse.png",
+    "prompt": "assets/incoming/portrait-v2-ilse-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "ilse",
+      "old": "assets/art/portraits.png",
+      "index": 8,
+      "cols": 9
+    }
+  },
+  "portrait_wenna_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        16,
+        6,
+        175,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-wenna.png",
+    "prompt": "assets/incoming/portrait-v2-wenna-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "wenna",
+      "old": "assets/updates/portraits_tw.png",
+      "index": 0,
+      "cols": 4
+    }
+  },
+  "portrait_aldous_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        6,
+        7,
+        186,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-aldous.png",
+    "prompt": "assets/incoming/portrait-v2-aldous-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "aldous",
+      "old": "assets/updates/portraits_tw.png",
+      "index": 1,
+      "cols": 4
+    }
+  },
+  "portrait_teo_cursed_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        10,
+        6,
+        181,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-teo_cursed.png",
+    "prompt": "assets/incoming/portrait-v2-teo_cursed-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "teo_cursed",
+      "old": "assets/updates/portraits_tw.png",
+      "index": 2,
+      "cols": 4
+    }
+  },
+  "portrait_teo_healed_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        21,
+        6,
+        171,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-teo_healed.png",
+    "prompt": "assets/incoming/portrait-v2-teo_healed-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "teo_healed",
+      "old": "assets/updates/portraits_tw.png",
+      "index": 3,
+      "cols": 4
+    },
+    "additional_identity_reference": "assets/incoming/portrait-v2-teo_cursed.png"
+  },
+  "portrait_nessa_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        21,
+        6,
+        170,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-nessa.png",
+    "prompt": "assets/incoming/portrait-v2-nessa-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "nessa",
+      "old": "assets/eastward/portrait_nessa.png"
+    }
+  },
+  "portrait_corin_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        15,
+        6,
+        177,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-corin.png",
+    "prompt": "assets/incoming/portrait-v2-corin-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "corin",
+      "old": "assets/eastward/portrait_corin.png"
+    }
+  },
+  "portrait_ada_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        23,
+        6,
+        168,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-ada.png",
+    "prompt": "assets/incoming/portrait-v2-ada-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "ada",
+      "old": "assets/eastward/portrait_ada.png"
+    }
+  },
+  "portrait_orson_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        10,
+        6,
+        182,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-orson.png",
+    "prompt": "assets/incoming/portrait-v2-orson-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "orson",
+      "old": "assets/eastward/portrait_orson.png"
+    }
+  },
+  "portrait_ivo_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        12,
+        6,
+        180,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-ivo.png",
+    "prompt": "assets/incoming/portrait-v2-ivo-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "ivo",
+      "old": "assets/eastward/portrait_ivo.png"
+    }
+  },
+  "portrait_milo_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        24,
+        6,
+        168,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-milo.png",
+    "prompt": "assets/incoming/portrait-v2-milo-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "milo",
+      "old": "assets/story_portraits/portrait_milo.png"
+    }
+  },
+  "portrait_edda_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        25,
+        6,
+        167,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-edda.png",
+    "prompt": "assets/incoming/portrait-v2-edda-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "edda",
+      "old": "assets/kindling_road/portrait_edda.png"
+    }
+  },
+  "portrait_rook_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        8,
+        6,
+        184,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-rook.png",
+    "prompt": "assets/incoming/portrait-v2-rook-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "rook",
+      "old": "assets/kindling_road/portrait_rook.png"
+    }
+  },
+  "portrait_bram_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        14,
+        6,
+        177,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-bram.png",
+    "prompt": "assets/incoming/portrait-v2-bram-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "bram",
+      "old": "assets/seed_of_sorrow/portrait_bram.png"
+    }
+  },
+  "portrait_hunter_v2": {
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "frame_bounds": [
+      [
+        15,
+        6,
+        176,
+        186
+      ]
+    ],
+    "generator": "image_gen",
+    "source": "assets/incoming/portrait-v2-hunter.png",
+    "prompt": "assets/incoming/portrait-v2-hunter-prompt.txt",
+    "style_reference": "assets/seed_of_sorrow/portrait_moss.png",
+    "palette_limit": 96,
+    "binary_alpha": true,
+    "identity_reference": {
+      "id": "hunter",
+      "old": "assets/seed_of_sorrow/portrait_hunter.png"
+    }
+  }
+}

@@ -53,6 +53,10 @@
   #hall .hall-stats dl{grid-template-columns:repeat(3,1fr)}
 }
 
+/* ---------- Trophy Hall: only earned trophies glow (matches the cottage wall, drawWall() in home.js) ---------- */
+body #hall .hall-t:not(.is-on) .trophy-emblem{filter:grayscale(1) brightness(.55);opacity:.55}
+body #hall .hall-t.is-on .hall-shield.has-art{filter:drop-shadow(0 0 6px #f0b450aa) drop-shadow(0 0 2px #f0b45088)}
+
 /* ---------- Home ledger rows (ledgerLayout() in home.js) ---------- */
 #dlg .lg-purse{display:inline-flex;gap:14px;margin-left:6px;font-weight:700;color:#f0c278;white-space:nowrap}
 #dlg .lg-purse>span,#dlg .lg-amt{display:inline-flex;align-items:center;gap:5px}

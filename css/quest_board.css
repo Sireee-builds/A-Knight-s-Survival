@@ -1,0 +1,20 @@
+#questBoard{z-index:60;padding:16px;touch-action:pan-y}
+#questBoard .quest-board-panel{width:min(880px,100%);max-width:880px;max-height:calc(100dvh - 32px);overflow:auto;padding:22px;text-align:left;box-sizing:border-box}
+.quest-board-panel header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#241a24;padding:8px 0}
+#questBoard h2{font:700 32px var(--display);color:#ecc57b;margin:0}
+.board-kicker{margin:0 0 5px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#bca27b}
+.board-intro{color:#c3b397;margin:14px 0 20px;line-height:1.5}
+#recommendedQuestCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px}
+.board-quest{min-width:0;padding:16px;background:#120e17bb;border:1px solid #725333;display:flex;flex-direction:column;gap:9px}
+.board-quest.is-ready{border-color:#d0ac62;background:#2c211c}
+.board-state{align-self:start;color:#dfb974;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+#questBoard h3{font:700 22px/1.15 var(--display);color:#f0d394;margin:0;overflow-wrap:anywhere}
+.board-quest p{margin:0;line-height:1.4;font-size:14px;color:#ded0b8}
+.board-quest .board-contact,.board-quest .board-reason{color:#b8a68e;font-size:12px}
+.board-quest .board-reward{color:#e8b966;font-size:13px;margin-top:auto;padding-top:5px}
+.board-quest button{margin-top:4px}
+#questBoardOthers{margin-top:16px}#questBoardOthers summary{padding:10px 0;cursor:pointer;color:#d2b47d}#questBoardOthers>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px}
+#questBoardStory{margin-top:20px;border-top:1px solid #654b33;padding-top:14px}#questBoardStory li{margin:9px 0;color:#c8b89f;line-height:1.5}
+#questBoardDirections{color:#efd198;line-height:1.5;border-left:2px solid #bc914c;padding-left:12px;margin:18px 0}#questBoardDirections:empty{display:none}
+.quest-board-panel footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px;color:#a99780;font-size:12px}
+@media(max-width:560px){#questBoard{padding:8px}#questBoard .quest-board-panel{padding:12px;max-height:calc(100dvh - 16px)}#questBoard h2{font-size:25px}.board-quest{padding:13px}.quest-board-panel header{gap:8px}}

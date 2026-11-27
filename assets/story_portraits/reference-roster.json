@@ -1,0 +1,120 @@
+[
+  {
+    "id": "maud",
+    "old": "assets/art/portraits.png",
+    "index": 0,
+    "cols": 9
+  },
+  {
+    "id": "hale",
+    "old": "assets/art/portraits.png",
+    "index": 1,
+    "cols": 9
+  },
+  {
+    "id": "pell",
+    "old": "assets/art/portraits.png",
+    "index": 2,
+    "cols": 9
+  },
+  {
+    "id": "wren",
+    "old": "assets/art/portraits.png",
+    "index": 3,
+    "cols": 9
+  },
+  {
+    "id": "brannoc",
+    "old": "assets/art/portraits.png",
+    "index": 4,
+    "cols": 9
+  },
+  {
+    "id": "mira",
+    "old": "assets/art/portraits.png",
+    "index": 5,
+    "cols": 9
+  },
+  {
+    "id": "tobin",
+    "old": "assets/art/portraits.png",
+    "index": 6,
+    "cols": 9
+  },
+  {
+    "id": "gorm",
+    "old": "assets/art/portraits.png",
+    "index": 7,
+    "cols": 9
+  },
+  {
+    "id": "ilse",
+    "old": "assets/art/portraits.png",
+    "index": 8,
+    "cols": 9
+  },
+  {
+    "id": "wenna",
+    "old": "assets/updates/portraits_tw.png",
+    "index": 0,
+    "cols": 4
+  },
+  {
+    "id": "aldous",
+    "old": "assets/updates/portraits_tw.png",
+    "index": 1,
+    "cols": 4
+  },
+  {
+    "id": "teo_cursed",
+    "old": "assets/updates/portraits_tw.png",
+    "index": 2,
+    "cols": 4
+  },
+  {
+    "id": "teo_healed",
+    "old": "assets/updates/portraits_tw.png",
+    "index": 3,
+    "cols": 4
+  },
+  {
+    "id": "nessa",
+    "old": "assets/eastward/portrait_nessa.png"
+  },
+  {
+    "id": "corin",
+    "old": "assets/eastward/portrait_corin.png"
+  },
+  {
+    "id": "ada",
+    "old": "assets/eastward/portrait_ada.png"
+  },
+  {
+    "id": "orson",
+    "old": "assets/eastward/portrait_orson.png"
+  },
+  {
+    "id": "ivo",
+    "old": "assets/eastward/portrait_ivo.png"
+  },
+  {
+    "id": "milo",
+    "old": "assets/story_portraits/portrait_milo.png"
+  },
+  {
+    "id": "edda",
+    "old": "assets/kindling_road/portrait_edda.png"
+  },
+  {
+    "id": "rook",
+    "old": "assets/kindling_road/portrait_rook.png"
+  },
+  {
+    "id": "bram",
+    "old": "assets/seed_of_sorrow/portrait_bram.png"
+  },
+  {
+    "id": "hunter",
+    "old": "assets/seed_of_sorrow/portrait_hunter.png"
+  }
+]
