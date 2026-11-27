@@ -1,0 +1,25 @@
+{
+  "forest_bones": {
+    "cell": [
+      64,
+      48
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "ground decoration",
+    "source": "assets/incoming/forest-bones.png",
+    "prompt": "assets/incoming/forest-bones-prompt.txt",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        11,
+        62,
+        46
+      ]
+    ],
+    "world_width": 30
+  }
+}

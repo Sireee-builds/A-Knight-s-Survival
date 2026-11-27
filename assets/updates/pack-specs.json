@@ -1,0 +1,994 @@
+[
+  {
+    "name": "tw_floor",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "prompt": "Three seamless, tileable top-down forest floor textures side by side, each a square tile: 1 dark mossy grass; 2 moss with scattered fallen pine needles; 3 moss with small clover patches. Darker and mossier than village grass. Each tile must tile perfectly on all four edges.",
+    "tile": true,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_path",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One seamless, tileable top-down tile of a packed-earth forest path with small exposed roots, pebbles and brown leaf litter. Tiles perfectly on all four edges.",
+    "tile": true,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_path_edge",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four square edge pieces in a row where dark mossy grass meets a packed-earth path: grass on top fading to dirt, grass on the bottom, grass on the left, grass on the right. Soft, ragged, natural edge, no straight lines.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_clearing",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One seamless, tileable top-down tile of a sunlit forest clearing: bright soft moss with dappled patches of warm sunlight coming through the leaves. Tiles perfectly on all four edges.",
+    "tile": true,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_thicket",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One seamless, tileable top-down tile of an impassable bramble thicket seen from above: dense tangled thorny vines, dark leaves and a few red berries, almost no ground visible. Tiles perfectly on all four edges.",
+    "tile": true,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_decals",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      8,
+      1
+    ],
+    "prompt": "Eight small forest floor decorations in a row, each in its own square cell: 1 a scatter of orange fallen leaves; 2 brown leaves; 3 a cluster of red-capped toadstools; 4 pale brown mushrooms; 5 small white wildflowers; 6 small purple wildflowers; 7 a mossy pebble pile; 8 a fern sprig.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_stream",
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "One seamless, tileable top-down tile of a shallow clear forest stream with dark pebbles under rippling water, then three separate flat mossy stepping stones.",
+    "tile": false,
+    "optional": false,
+    "later": true,
+    "status": "generated"
+  },
+  {
+    "name": "tw_pines",
+    "cell": [
+      150,
+      210
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "prompt": "Three tall dark forest pine trees side by side, each a single tree with its trunk base at the bottom: 1 tall and narrow; 2 wide and full; 3 old and slightly bent with a broken branch. Darker green and taller than a village pine.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_oaks",
+    "cell": [
+      190,
+      210
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two old gnarled oak trees side by side, wide twisted trunks, moss on the bark, heavy dark-green canopies: 1 full and round; 2 lopsided with a hollow in the trunk.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_deadtree",
+    "cell": [
+      150,
+      200
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One dead, cursed thorn tree: black twisted bare branches covered in long thorns, a few sickly green glowing veins in the bark, no leaves.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_hearttree",
+    "cell": [
+      256,
+      320
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One enormous ancient tree, the heart of a forest curse: a massive twisted trunk split open in the middle with glowing red veins running through the bark, thorny roots spreading out at the base, a dark crimson-tinged canopy. The lair of a witch-like forest boss. Imposing and eerie.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_brambles",
+    "cell": [
+      96,
+      64
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "prompt": "Three bramble bushes side by side: 1 a low thorny bramble patch; 2 a round leafy bush with red berries; 3 a tangle of brambles with a few white flowers.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_logs",
+    "cell": [
+      128,
+      48
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two fallen tree logs lying horizontally side by side: 1 a mossy log with a few mushrooms growing on it; 2 a hollow log with a dark open end.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_stumps",
+    "cell": [
+      64,
+      48
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two tree stumps side by side: 1 a cut stump with visible rings and moss; 2 a jagged broken stump with roots.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_lodge",
+    "cell": [
+      192,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One half-ruined hunter's log lodge in a forest, top-down three-quarter view: dark timber walls, a sagging moss-covered roof with a few missing shingles, a stone chimney with a thin curl of smoke, a lit window and a heavy wooden door. One building, centered.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_pelt_rack",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One wooden drying rack made of lashed branches with two animal pelts stretched on it.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_tents",
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "prompt": "Three small bandit tents side by side, made of patched and stitched canvas held up by rough poles: 1 dirty brown; 2 faded red; 3 dark green. Each with an open flap.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_barricade",
+    "cell": [
+      128,
+      64
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One bandit camp barricade, wide and low: a row of sharpened wooden stakes tied with rope, angled outward, a torn cloth banner hanging from one stake.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_stones",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two ancient mossy standing stones side by side, each tall and narrow with faint carved spiral runes: 1 straight; 2 leaning and cracked.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_altar",
+    "cell": [
+      96,
+      64
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two frames of the same low stone forest altar wrapped in roots: frame 1 cursed, with pulsing sickly green light seeping through the cracks and thorny roots gripping it; frame 2 cleansed, the roots withered back, soft warm golden light on the stone.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_thornwall",
+    "cell": [
+      144,
+      96
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "prompt": "A wide wall of thick thorny vines blocking a forest path, 4 frames per row, 2 rows. Row 1: three frames of the vines swaying slightly (repeat the first to make 4). Row 2: four frames of the vines pulling apart and opening in the middle, ending with a clear gap.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_westgate",
+    "cell": [
+      96,
+      128
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two frames of a rustic village gate arch made from a fallen log resting across two upright posts, with vines growing over it: frame 1 closed with a wooden barrier and a chain across; frame 2 open and overgrown, the path clear.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_signs",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two weathered wooden signposts side by side, each a post with a single plank sign pointing sideways: 1 pointing right with a small carved deer antler symbol (to the lodge); 2 pointing left with a small carved house symbol (to the village). No letters.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "thorn_wolf",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      3,
+      5
+    ],
+    "prompt": "Sprite sheet for a lean feral forest wolf with grey-brown matted fur, thorny brambles caught in its coat and glowing amber eyes. 3 frames per row (idle, step, crouched wind-up), 4 rows facing down, left, right, up. Then a fifth row of 3 frames of it lunging forward with jaws open.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "wolf_alpha",
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      3,
+      5
+    ],
+    "prompt": "Sprite sheet for a huge pale-grey alpha wolf, scarred muzzle, a bone-and-fang charm around its neck, bigger and bulkier than a normal wolf. 3 frames per row (idle, step, wind-up), 4 rows facing down, left, right, up. Then a fifth row with 2 frames of it howling, head thrown back.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "bramble_crawler",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      3,
+      5
+    ],
+    "prompt": "Sprite sheet for a low creeping creature made of tangled thorny brambles and roots, six spindly root legs, a wide thorny maw and two green glowing eyes. 3 frames per row (idle, step, wind-up), 4 rows facing down, left, right, up. Then a fifth row of 3 frames biting.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "bandit_cutthroat",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      5
+    ],
+    "prompt": "Walk sprite sheet for a lean forest bandit in a dark hooded leather jerkin, a cloth mask over the lower face, two curved knives. 3 frames per row (idle, step, wind-up), 4 rows facing down, left, right, up. Then a fifth row: 2 frames throwing a knife, 1 frame sidestepping.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "bandit_bowman",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      5
+    ],
+    "prompt": "Walk sprite sheet for a forest bandit archer in a patched green hooded cloak with a quiver on the back and a short wooden bow. 3 frames per row (idle, step, wind-up), 4 rows facing down, left, right, up. Then a fifth row of 3 frames: nocking, drawing, loosing an arrow.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "hollow_bandit",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      8
+    ],
+    "prompt": "Walk sprite sheet for a cursed bandit turned hollow: grey-green skin, empty glowing green eyes, thorns pushing out of the shoulders, ragged bandit clothes, a rusty cleaver. 3 frames per row (idle, step, wind-up), 4 rows facing down, left, right, up. Then 4 more rows identical to the first four but with a strong green glow around the body (enraged).",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "cursed_root",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      5,
+      1
+    ],
+    "prompt": "One row of 5 frames of a thick cursed root bursting up from the ground, thorny and dark with pulsing green glowing veins: frames 1-4 the glow pulses brighter and dimmer; frame 5 the root snapped and broken.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "rotwood_treant",
+    "cell": [
+      128,
+      160
+    ],
+    "grid": [
+      3,
+      6
+    ],
+    "prompt": "Sprite sheet for a large rotting tree creature: a hunched body of dark rotten wood, moss and mushrooms, long heavy branch arms, a hollow face with dim green eyes. 3 frames per row (idle, step, wind-up), 4 rows facing down, left, right, up. Row 5: 3 frames slamming both arms into the ground. Row 6: 3 frames raising its arms as roots burst up around it.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "teo_thorned",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      5
+    ],
+    "prompt": "Walk sprite sheet for a young man half-consumed by a forest curse: messy red hair, a ragged travelling coat, green glowing eyes, thorny vines wrapped around his arms, a short sword. 3 frames per row (idle, step, wind-up), 4 rows facing down, left, right, up. Then a fifth row: 2 frames slashing, 1 frame throwing.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "boss_briar",
+    "cell": [
+      128,
+      160
+    ],
+    "grid": [
+      3,
+      8
+    ],
+    "prompt": "Boss sprite sheet for Old Mother Briar, a tall ancient forest witch made of bark and thorns: a crooked back, long thorny fingers, a crown of twisted branches, a cloak of moss and dead leaves, glowing red eyes. 3 frames per row (idle, step, wind-up), 4 rows facing down, left, right, up. Row 5: casting a thorn volley, casting a ring of thorns, summoning with arms raised. Row 6: 3 frames of a rooting roar, mouth wide, roots rising around her. Row 7: 3 idle frames in phase 2, with red glowing cracks across her bark. Row 8: 3 idle frames in phase 3, burning with red light and half her branches broken.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "wenna",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "prompt": "Walk cycle sprite sheet for Wenna, a tough woman forest trapper: a long green hunting coat, a fur cape over the shoulders, long auburn hair in a loose braid, a hunting knife and a coil of rope at her belt. 3 walking frames per row, 4 rows facing down, left, right, up.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "aldous",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "prompt": "Walk cycle sprite sheet for Brother Aldous, a kind middle-aged travelling monk: cream pilgrim robes with gold trim, a hood down around his shoulders, a walking staff with a small sun symbol, a satchel. 3 walking frames per row, 4 rows facing down, left, right, up.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "teo_cursed",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "prompt": "Walk cycle sprite sheet for Teo, a young man under a forest curse: messy red hair, a ragged travelling coat, green glowing eyes, small thorns growing from his arms and neck. Unarmed, sorrowful posture. 3 walking frames per row, 4 rows facing down, left, right, up.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "teo",
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "prompt": "Walk cycle sprite sheet for Teo, a young man with messy red hair, recovered and at home: a clean simple village shirt and vest, healed green scars on his hands. 3 walking frames per row, 4 rows facing down, left, right, up.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "portraits_tw",
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four head-and-shoulders character portraits in a single row, each in its own square cell, facing slightly toward the viewer, matching my existing Ravenmoor portraits: 1 Wenna, weathered woman trapper with auburn braid, green coat and fur cape; 2 Brother Aldous, kind middle-aged monk in cream robes with gold trim; 3 Teo cursed, young red-haired man with glowing green eyes and thorns on his neck; 4 Teo healed, the same young man smiling tiredly in a clean shirt. Plain dark background inside each cell is fine.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_projectiles",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      4,
+      2
+    ],
+    "prompt": "Projectile sheet, 4 frames per row, 2 rows, each frame in its own square cell. Row 1: a small thrown knife with a dark handle and steel blade, rotated 0, 90, 180 and 270 degrees. Row 2: a sharp dark-green thorn spike with a faint green glow, rotated the same way.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_spikes",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four frames of an attack effect on the ground: frame 1 a faint green warning circle on the soil; frame 2 cracks appear; frame 3 sharp wooden thorn spikes burst up through the ground; frame 4 the spikes at full height.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_rooted",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four frames of thorny green vines wrapping around a character's legs and lower body, shown on their own with no character: frames 1-3 the vines tighten and writhe (looping); frame 4 the vines snap and break apart.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_howl",
+    "cell": [
+      128,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four frames of a wide, flat pale-blue sound shockwave ring expanding outward from a centre point and fading, seen from top-down three-quarter view, as an oval.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_rootring",
+    "cell": [
+      128,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four frames of a wide oval ring of glowing red and green thorny roots on the ground, flashing brighter each frame as a warning before an attack.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_wolfbane",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four frames of a pale silver-blue glowing oil shimmer that runs along a sword blade, shown on its own as a streak of light, flickering.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "relic_fang",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One magical relic icon, centered in a square cell with space around it, glowing faintly bone-white: a long curved wolf fang tied on a leather cord with two small carved beads (Wolf-Fang Charm).",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "tw_items",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "prompt": "Six small item icons in a row, each centered in its own square cell: 1 Briarheart Mail, a heirloom chest armor of dark mail woven with living thorny vines and a red heart-shaped gem; 2 a small corked glass vial of pale silver-blue oil (Wolfbane oil); 3 a folded square of thick grey wolf fur (fur lining); 4 a worn leather satchel with a broken strap; 5 a folded sealed letter with a red wax seal; 6 a battered tin hip flask.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "gear_icons",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      5,
+      2
+    ],
+    "prompt": "Ten equipment icons in a grid, 5 columns and 2 rows, each centered in its own square cell, no frames or borders. Row 1 weapons: 1 a straight knightly longsword (Blade); 2 a long spear with a leaf-shaped steel head; 3 a crossed pair of short daggers (Twin Daggers); 4 a heavy square-headed warhammer; 5 a broad single-bladed battle axe. Row 2 chest armor: 6 a polished steel breastplate (forged armor); 7 a studded leather brigandine vest; 8 a thick heavy suit of layered mail and plates (Bastion Mail); 9 dark armor covered in sharp metal thorns (Thornguard); 10 flowing cream pilgrim robes with a rope belt.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "hero_attack_spear",
+    "cell": [
+      224,
+      192
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "prompt": "Attack sheet for the exact shipped knight hero, holding a long spear, thrusting. Three frames per row: wind-up, strike, follow-through. Four rows: down, left, right, up. Preserve his silver helmet, burgundy plume and cape, navy armour, tan skin, exact costume and 224x192 cell proportions.",
+    "tile": false,
+    "optional": true,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "hero_attack_daggers",
+    "cell": [
+      224,
+      192
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "prompt": "Attack sheet for the exact shipped knight hero, holding twin daggers, cutting quickly. Three frames per row: wind-up, strike, follow-through. Four rows: down, left, right, up. Preserve his silver helmet, burgundy plume and cape, navy armour, tan skin, exact costume and 224x192 cell proportions.",
+    "tile": false,
+    "optional": true,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "hero_attack_hammer",
+    "cell": [
+      224,
+      192
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "prompt": "Attack sheet for the exact shipped knight hero, holding a two-handed warhammer, smashing overhead. Three frames per row: wind-up, strike, follow-through. Four rows: down, left, right, up. Preserve his silver helmet, burgundy plume and cape, navy armour, tan skin, exact costume and 224x192 cell proportions.",
+    "tile": false,
+    "optional": true,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "hero_attack_axe",
+    "cell": [
+      224,
+      192
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "prompt": "Attack sheet for the exact shipped knight hero, holding a broad battle axe, sweeping widely. Three frames per row: wind-up, strike, follow-through. Four rows: down, left, right, up. Preserve his silver helmet, burgundy plume and cape, navy armour, tan skin, exact costume and 224x192 cell proportions.",
+    "tile": false,
+    "optional": true,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "trophy_shield",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two frames of the same small heater-shaped wooden wall shield hanging from an iron peg: frame 1 dark, dusty and empty with no emblem (not yet earned); frame 2 polished warm wood with a gold rim and a faint golden shine (earned). The centre of frame 2 is left plain so an emblem can be placed on it.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "trophy_icons",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      8,
+      3
+    ],
+    "prompt": "Twenty-two small gold heraldic emblems in a grid, 8 columns and 3 rows (the last two cells empty), each centered in its own square cell, simple and readable at tiny size. In order, left to right, top row first: 1 a boot print (First Steps); 2 a cracked skull (Bone Breaker); 3 a broken witch's hex sigil (Hex Unwoven); 4 a falling crown (Crownfall); 5 a steady open hand (Steady Hand); 6 an unbroken shield (Untouched); 7 crossed swords with a small 100 tally of five marks (A Hundred Fallen); 8 a pile of skulls (A Thousand Fallen); 9 a single rising star (Seasoned); 10 three rising stars (Veteran of the Spire); 11 an ornate heirloom sword hilt (Heirloom); 12 a small open reliquary box (Collector); 13 a hammer and anvil (Brannoc's Masterwork); 14 an overflowing coin chest (Full Coffers); 15 three linked cursed rings (Thrice Cursed); 16 a cosy cottage with smoke from the chimney (Home Sweet Home); 17 a pine tree and a lodge (Into the Thornwood); 18 a broken wolf fang (Pack Breaker); 19 a cleansed standing stone with a sun (Root and Branch); 20 a severed thorny branch (Briar's End); 21 two clasped hands (A Sister's Brother); 22 a sword point-down in the ground (Hard Justice).",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "bed_quilts",
+    "cell": [
+      64,
+      32
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "prompt": "Three frames of the same quilted bed blanket seen from above, rectangular, to lay over a wooden bed: 1 a plain violet patchwork quilt; 2 a thicker blue quilt with a feather pillow; 3 a rich deep-red feather quilt with gold stitching and two plump pillows.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "herb_planter",
+    "cell": [
+      64,
+      32
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two frames of the same long wooden indoor planter box full of green herbs (sage, thyme, a few small yellow flowers): the herbs sway slightly between the frames.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "training_dummy",
+    "cell": [
+      48,
+      64
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "prompt": "Two frames of a straw training dummy on a wooden post with a crossbar for arms and a sackcloth head: frame 1 plain with one red target circle painted on the chest; frame 2 the same dummy wearing a dented old helmet and a scrap of mail, with two target rings.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "hearthstone_runes",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four looping frames of glowing pale-blue runes carved into a flat hearthstone, the runes slowly pulsing brighter and dimmer. Only the stone and its runes, nothing else.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "wolf_rug",
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One large grey wolf pelt rug lying flat on a floor, seen from top-down three-quarter view, with the head at the top and the legs spread out. Cosy, not gory.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "home_ledger",
+    "cell": [
+      48,
+      48
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "prompt": "One small wooden lectern with a thick open ledger book, a quill in an inkpot and a lit candle on the corner.",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "home_upgrades",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "prompt": "Six small icons in a row, each centered in its own square cell: 1 a plump feather pillow (Feather Bed); 2 a sprig of green herbs (Herb Garden); 3 a straw training dummy head (Training Dummy); 4 a weapon rack with a sword and a shield (Armory Rack); 5 a glowing blue rune stone (Runed Hearthstone); 6 a folded grey wolf pelt (Wolf Pelt Rug).",
+    "tile": false,
+    "optional": false,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "stat_icons",
+    "cell": [
+      32,
+      32
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four small character-stat icons in a row, each centered in its own square cell with an ornate dark iron frame: 1 a clenched armored fist (Strength); 2 a red heart (Vitality); 3 a winged boot (Agility); 4 a glowing blue eye (Focus).",
+    "tile": false,
+    "optional": true,
+    "later": false,
+    "status": "generated"
+  },
+  {
+    "name": "levelup",
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "prompt": "Four frames of a golden level-up effect: a ring of warm golden light rises from the ground with small sparkles, grows, and fades out.",
+    "tile": false,
+    "optional": true,
+    "later": false,
+    "status": "generated"
+  }
+]

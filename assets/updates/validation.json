@@ -1,0 +1,633 @@
+{
+  "generated_files": 62,
+  "generator": "Built-in image_gen, sequential individual asset calls",
+  "errors": [],
+  "assets": [
+    {
+      "name": "tw_floor",
+      "size": [
+        384,
+        128
+      ],
+      "frames": 3,
+      "sha256": "53a12c909da2184b6c5d695487095fa222393807dc7ea5c315cd951fec01df4d",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_path",
+      "size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "sha256": "2cc6a0c16a6ba87c5f3289202330de76766e0d50c01486562fa3470ef9105f8e",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_path_edge",
+      "size": [
+        512,
+        128
+      ],
+      "frames": 4,
+      "sha256": "a07347d446a1f31a98b67d10dbda92318aeb06f6c618cd531d10d6ce66415cb3",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_clearing",
+      "size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "sha256": "f11387accd558207b700302aca7ca70c614bf3665d434c82b59d25f346876ea8",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_thicket",
+      "size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "sha256": "972f9f1b65fd09ec0334b54fdef4a7de4463bc16ba35eda5594c219a56059398",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_decals",
+      "size": [
+        256,
+        32
+      ],
+      "frames": 8,
+      "sha256": "59c7477d518e739ea61cb9f29f3d3f9796b65649d00bf1ca165625709cbf97cb",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_stream",
+      "size": [
+        512,
+        128
+      ],
+      "frames": 4,
+      "sha256": "fc0d184cc611133f6f14073580f19361b5467844a67b9d0ff980ed491d95c92e",
+      "runtime": "prepared for later biome extension"
+    },
+    {
+      "name": "tw_pines",
+      "size": [
+        450,
+        210
+      ],
+      "frames": 3,
+      "sha256": "329704e1df8ec38b2381698c65d58435123296365cc9f81c81f83e2c25ffcc2d",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_oaks",
+      "size": [
+        380,
+        210
+      ],
+      "frames": 2,
+      "sha256": "5115a876a6f647967e9260af30ad8efa87041404d2d2cafb32580654e3eb0f87",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_deadtree",
+      "size": [
+        150,
+        200
+      ],
+      "frames": 1,
+      "sha256": "9bffc0345eb0e6e26efb27949a501e16e64cde92cfe45beef49710a9e07ca23b",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_hearttree",
+      "size": [
+        256,
+        320
+      ],
+      "frames": 1,
+      "sha256": "d653ff06a7c8d3555e266dc24887c02254c16caccddd4e180b66d9688c68e343",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_brambles",
+      "size": [
+        288,
+        64
+      ],
+      "frames": 3,
+      "sha256": "7555c441ca12cf33c7160619e4c4e2683a5e3cf54efbe6400972f8baf432ee30",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_logs",
+      "size": [
+        256,
+        48
+      ],
+      "frames": 2,
+      "sha256": "4b01482dc23b4a60fd9da62191933a94be579c569a436db2687c99a91fd8e4a6",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_stumps",
+      "size": [
+        128,
+        48
+      ],
+      "frames": 2,
+      "sha256": "fe1aa56a9c08ada95ef3d5b76b2b65d63e061a61eaeb9d9bd779389cb2f08420",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_lodge",
+      "size": [
+        192,
+        192
+      ],
+      "frames": 1,
+      "sha256": "e7179a0c30ae261764b7e819d91f047e97455301985ebf1cea5eda8f32cba373",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_pelt_rack",
+      "size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "sha256": "91188fffacc1181a2dd725dad3ee8e4b688acfc1f58c860bd83b40c3fd3208d4",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_tents",
+      "size": [
+        288,
+        96
+      ],
+      "frames": 3,
+      "sha256": "17d2a56951dab4ef44bf3b5fdb8e8e29419d8a13d5031584d861d83c9cd3bccf",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_barricade",
+      "size": [
+        128,
+        64
+      ],
+      "frames": 1,
+      "sha256": "5d79847beff8e235f0e3162be5bc219f97093b7a1896335a06d6a71aa7c12c92",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_stones",
+      "size": [
+        128,
+        96
+      ],
+      "frames": 2,
+      "sha256": "c9c6b38b64a1d680866d5359e6785c2f9d9b12d107a8467e13a4d5882a8cf684",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_altar",
+      "size": [
+        192,
+        64
+      ],
+      "frames": 2,
+      "sha256": "6f3a7d88d6dfd5b08f54e2e7825160c08d3962c52a448c47d74856b5389c379c",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_thornwall",
+      "size": [
+        576,
+        192
+      ],
+      "frames": 8,
+      "sha256": "fe05923ebcce6374a471147f2c8eefb8b642dc0698abecdf3b135ebe885cece5",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_westgate",
+      "size": [
+        192,
+        128
+      ],
+      "frames": 2,
+      "sha256": "608f7ab693cdb548f454927849a9b5b14c88d5e0079f555338cc6a0cc4d924dc",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_signs",
+      "size": [
+        128,
+        64
+      ],
+      "frames": 2,
+      "sha256": "6431bd46930c8989741368a939af73cc8ed198acd3c95c6fc0d2f5ec45e8139f",
+      "runtime": "integrated"
+    },
+    {
+      "name": "thorn_wolf",
+      "size": [
+        192,
+        320
+      ],
+      "frames": 15,
+      "sha256": "4d0855d36da88f5ff714704c1cdad5c8cd7211387655689bb558334b7e4ecabb",
+      "runtime": "integrated"
+    },
+    {
+      "name": "wolf_alpha",
+      "size": [
+        288,
+        480
+      ],
+      "frames": 15,
+      "sha256": "dd06d562a5ea23a2dcb0474ac266dd40f1490aa6ea77bcbda0ce8d08ab45afa0",
+      "runtime": "integrated"
+    },
+    {
+      "name": "bramble_crawler",
+      "size": [
+        192,
+        320
+      ],
+      "frames": 15,
+      "sha256": "e0c90b35d3695968ecf10f6a1b4ddec6ff3108c76a17e10cd23dda72a9c2ce7f",
+      "runtime": "integrated"
+    },
+    {
+      "name": "bandit_cutthroat",
+      "size": [
+        192,
+        480
+      ],
+      "frames": 15,
+      "sha256": "5f9fca198ec862eca962fbd06beab6ef8e38b384db833a2f218155d3344f8201",
+      "runtime": "integrated"
+    },
+    {
+      "name": "bandit_bowman",
+      "size": [
+        192,
+        480
+      ],
+      "frames": 15,
+      "sha256": "c17450f2792cef5a024cb761b88c522141bae12ddf235191488dbeff0144fd92",
+      "runtime": "integrated"
+    },
+    {
+      "name": "hollow_bandit",
+      "size": [
+        192,
+        768
+      ],
+      "frames": 24,
+      "sha256": "8ad7ac61ff2e1c32d74c65f3291090165b4f4fc22009286deb079f68fa3b5dd7",
+      "runtime": "integrated"
+    },
+    {
+      "name": "cursed_root",
+      "size": [
+        320,
+        96
+      ],
+      "frames": 5,
+      "sha256": "227e489aeb39e56a16a321e48cb6cd14c6e26ba6ee0f13efe54040dd6f3c3abe",
+      "runtime": "integrated"
+    },
+    {
+      "name": "rotwood_treant",
+      "size": [
+        384,
+        960
+      ],
+      "frames": 18,
+      "sha256": "2a7938c15b43eb8bf6650a3b69f429fd4a64dc4a4365f70870e2edd9fd39afd2",
+      "runtime": "integrated"
+    },
+    {
+      "name": "teo_thorned",
+      "size": [
+        192,
+        480
+      ],
+      "frames": 15,
+      "sha256": "fc464e504770c9872ff015485a05d0b5bfdffb4df23d5a68d78eeeaafc072747",
+      "runtime": "integrated"
+    },
+    {
+      "name": "boss_briar",
+      "size": [
+        384,
+        1280
+      ],
+      "frames": 24,
+      "sha256": "dd58f52d17a0d06de6fc448cd6576f5fd3d19a31384d31d9cf15e7358229330a",
+      "runtime": "integrated"
+    },
+    {
+      "name": "wenna",
+      "size": [
+        192,
+        384
+      ],
+      "frames": 12,
+      "sha256": "6883b9b035ab05684c7943438257dc17b275e23acb63d709f0d116b2a5e88067",
+      "runtime": "integrated"
+    },
+    {
+      "name": "aldous",
+      "size": [
+        192,
+        384
+      ],
+      "frames": 12,
+      "sha256": "5df8e4d0c15e64ae8aebfbced4dee3da41354d93d46e6ff4fb4078b2c4d0f88d",
+      "runtime": "integrated"
+    },
+    {
+      "name": "teo_cursed",
+      "size": [
+        192,
+        384
+      ],
+      "frames": 12,
+      "sha256": "fedd42e760ed420dd2a97ee173962fbae04d21ab76314b7e4661a2a3d1c5ff33",
+      "runtime": "integrated"
+    },
+    {
+      "name": "teo",
+      "size": [
+        192,
+        384
+      ],
+      "frames": 12,
+      "sha256": "45b5a99d517e8578c166ef615d7773f76a3acfd8662109c0ad308276a1acba56",
+      "runtime": "integrated"
+    },
+    {
+      "name": "portraits_tw",
+      "size": [
+        384,
+        96
+      ],
+      "frames": 4,
+      "sha256": "081aad085d4b8630bf81aac0272e8dabc7b29915537be76c989151d1c6adc40b",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_projectiles",
+      "size": [
+        128,
+        64
+      ],
+      "frames": 8,
+      "sha256": "ba5f09e0c6f075405a50c366673ae712df2c0ce74f4f225448a83b2b9446be89",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_spikes",
+      "size": [
+        256,
+        64
+      ],
+      "frames": 4,
+      "sha256": "f1fb13869bae14df9bc24ec409ae4c492937990b0ae67927b8a226f25ac5c464",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_rooted",
+      "size": [
+        256,
+        64
+      ],
+      "frames": 4,
+      "sha256": "2a7b33202f6f3faf392db33e8b993351dc23214f6522ac355f82c00d9c621c33",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_howl",
+      "size": [
+        512,
+        64
+      ],
+      "frames": 4,
+      "sha256": "2b58fd29773974f74f2964f328e1f1b6af4cc91ae4c82a09de2c4846ac5b7518",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_rootring",
+      "size": [
+        512,
+        64
+      ],
+      "frames": 4,
+      "sha256": "2217df1a878874dc04dd6475a890af7bdb4568c22a44a47beeb6b01f280d69c4",
+      "runtime": "warning disabled per user request"
+    },
+    {
+      "name": "tw_wolfbane",
+      "size": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "sha256": "f197bdb6f1ab62a7acc2ec1031bd7f34b5453aafb49800aa4c6c5cdf0415fe81",
+      "runtime": "integrated"
+    },
+    {
+      "name": "relic_fang",
+      "size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "sha256": "83a0492d7f165c6af385240f7ed92ef387acd0611df91201f5f86d63c9653ac3",
+      "runtime": "integrated"
+    },
+    {
+      "name": "tw_items",
+      "size": [
+        192,
+        32
+      ],
+      "frames": 6,
+      "sha256": "b2cb7aca7f29f8be19255b53014b4a6799bb423825ea9e5d845b487a51f6e02f",
+      "runtime": "integrated"
+    },
+    {
+      "name": "gear_icons",
+      "size": [
+        160,
+        64
+      ],
+      "frames": 10,
+      "sha256": "1aec33a707e6cb5c1caf40f1d246ce99ed889f296271415732ca4f4fc7eeb7cc",
+      "runtime": "integrated"
+    },
+    {
+      "name": "hero_attack_spear",
+      "size": [
+        672,
+        768
+      ],
+      "frames": 12,
+      "sha256": "751ed3d4cbdf30055560c1ced001a2fc22640f76176b574712eb284b0122bd50",
+      "runtime": "integrated"
+    },
+    {
+      "name": "hero_attack_daggers",
+      "size": [
+        672,
+        768
+      ],
+      "frames": 12,
+      "sha256": "0663ff9cce680949c7421fd7574d42af4699e84883605995ff9a325d5b47bc55",
+      "runtime": "integrated"
+    },
+    {
+      "name": "hero_attack_hammer",
+      "size": [
+        672,
+        768
+      ],
+      "frames": 12,
+      "sha256": "d1894c6a128f972320191688fb1d1a6ddee68ed23e489f38f336db54647206aa",
+      "runtime": "integrated"
+    },
+    {
+      "name": "hero_attack_axe",
+      "size": [
+        672,
+        768
+      ],
+      "frames": 12,
+      "sha256": "2495c410406a6c5140e9858e1f3766d888ef0baa801bdd6a982c345236696818",
+      "runtime": "integrated"
+    },
+    {
+      "name": "trophy_shield",
+      "size": [
+        64,
+        32
+      ],
+      "frames": 2,
+      "sha256": "3ba8f265e6243b386da6e1e68a5ed2698bccbf2a8cd90767798d8cbeca03310e",
+      "runtime": "integrated"
+    },
+    {
+      "name": "trophy_icons",
+      "size": [
+        256,
+        96
+      ],
+      "frames": 23,
+      "sha256": "01bf1e3fa756bca9731c434fd461e26c2552fdbb338c55a9e9b052f038f5dbe1",
+      "runtime": "integrated"
+    },
+    {
+      "name": "bed_quilts",
+      "size": [
+        192,
+        32
+      ],
+      "frames": 3,
+      "sha256": "0f1b5b86c66400b6e2ba20e6087671fdc14c75eb89c053144677a86dcb778c57",
+      "runtime": "integrated"
+    },
+    {
+      "name": "herb_planter",
+      "size": [
+        128,
+        32
+      ],
+      "frames": 2,
+      "sha256": "95e197fdebb33f824972b9e58523ef496072c1f9a86b2f0017f334c15a06dad9",
+      "runtime": "integrated"
+    },
+    {
+      "name": "training_dummy",
+      "size": [
+        96,
+        64
+      ],
+      "frames": 2,
+      "sha256": "865e6c9c6bb3153e9d2550a2c2bf37c43bf870bb902ec23d26cd755372664510",
+      "runtime": "integrated"
+    },
+    {
+      "name": "hearthstone_runes",
+      "size": [
+        256,
+        64
+      ],
+      "frames": 4,
+      "sha256": "42de7db887c61e76c1fd8b401354a46c6e392c4676e533fb6c00f659505b78d4",
+      "runtime": "integrated"
+    },
+    {
+      "name": "wolf_rug",
+      "size": [
+        96,
+        96
+      ],
+      "frames": 1,
+      "sha256": "cda3d2e886ef6c2507c77e662de06eb41c50f1768a1780fb1095630537ef9ce2",
+      "runtime": "integrated"
+    },
+    {
+      "name": "home_ledger",
+      "size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "sha256": "94f3576494830d71ec05af958d2e0f0b2b7fd5aeb2971c15ed9bb236eadb1806",
+      "runtime": "integrated"
+    },
+    {
+      "name": "home_upgrades",
+      "size": [
+        192,
+        32
+      ],
+      "frames": 6,
+      "sha256": "981dc28cf59d8d0852e0980c3fa8d6acdbf0392b678ef36cb7e5625744b40735",
+      "runtime": "integrated"
+    },
+    {
+      "name": "stat_icons",
+      "size": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "sha256": "5241af8d9984c89e05ac638a687bfcd8999ec91a6b7cefff524db85de8b4034f",
+      "runtime": "integrated"
+    },
+    {
+      "name": "levelup",
+      "size": [
+        256,
+        64
+      ],
+      "frames": 4,
+      "sha256": "57c173e90f226c0e09890c5b91c8462b658512e8fddbdbb52e2e9a53a21712e2",
+      "runtime": "integrated"
+    }
+  ],
+  "runtime_local": true,
+  "prepared_not_drawn": [
+    "tw_stream",
+    "tw_rootring"
+  ],
+  "visible_sprite_frames": 416
+}

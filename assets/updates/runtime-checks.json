@@ -1,0 +1,127 @@
+{
+  "errors": [],
+  "missing": [],
+  "remote": [],
+  "checks": [
+    "All cottage upgrades and 22 trophy entries",
+    "New character portraits use their generated sheet",
+    "All ten foe renderers in walking, action, and side-facing states",
+    "All four equipped weapon sheets render wind-up, strike and follow-through with the same feet anchor",
+    "Combat transitions, generated projectiles, breaking roots, and level-up effect execute without errors",
+    "Mobile equipment remains usable with the new icons",
+    "Mobile columns stack without overlap and all four generated stat icons remain reachable"
+  ],
+  "art": {
+    "loaded": 62,
+    "failed": []
+  },
+  "icons": [
+    {
+      "b": "sword",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    },
+    {
+      "b": "spear",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    },
+    {
+      "b": "daggers",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    },
+    {
+      "b": "hammer",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    },
+    {
+      "b": "axe",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    },
+    {
+      "b": "plate",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    },
+    {
+      "b": "leather",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    },
+    {
+      "b": "heavy",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    },
+    {
+      "b": "thorn",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    },
+    {
+      "b": "robe",
+      "w": 48,
+      "h": 48,
+      "hasPng": true
+    }
+  ],
+  "combat": {
+    "foes": [
+      {
+        "type": "wolf",
+        "state": "lunge"
+      },
+      {
+        "type": "alpha",
+        "state": "move"
+      },
+      {
+        "type": "crawler",
+        "state": "rec"
+      },
+      {
+        "type": "cutthroat",
+        "state": "move"
+      },
+      {
+        "type": "bowman",
+        "state": "move"
+      },
+      {
+        "type": "hbandit",
+        "state": "rec"
+      },
+      {
+        "type": "root",
+        "state": "wind"
+      },
+      {
+        "type": "treant",
+        "state": "rec"
+      },
+      {
+        "type": "teo",
+        "state": "move"
+      },
+      {
+        "type": "briar",
+        "state": "rec"
+      }
+    ],
+    "projectiles": 10,
+    "level": 3,
+    "rootReleased": true
+  }
+}

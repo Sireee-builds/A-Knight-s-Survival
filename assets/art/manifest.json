@@ -1075,5 +1075,20 @@
     "status": "AI generated; visual review complete; normalized for game",
     "source_file": "assets/source/generated/gifts.png",
     "checklist": "ASSETS-NEEDED.pdf"
+  },
+  "bld_tavern_v2": {
+    "file": "bld_tavern_v2.png",
+    "generator": "image_gen",
+    "raw_source": "C:\\Users\\ai box\\Downloads\\A-Knight-s-Survival\\assets\\incoming\\bld-tavern-redesign.png",
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "scale": 0.14329268292682926,
+    "status": "AI generated; visual review complete; normalized for game"
   }
 }

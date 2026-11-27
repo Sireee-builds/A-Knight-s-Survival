@@ -94,3 +94,40 @@ The second checklist's 16 files are `relics`, `relic_table`, `quest_marks`, `por
 - Night: the village darkens. Lamps, doorways, a bonfire in the square (`campfire.png`) and fireflies light it. Maud, Pell and Wren go home; Wren and Pell head back at dusk. Captain Hale keeps the night watch, and Gorm sleeps by the fire (`sleep_bubble.png`) instead of in the tavern.
 - Lit windows: at night each building's windows glow (`window_glow.png`, positions in `WINDOWS` in `js/village.js`).
 - Friendship: villager dialogues show hearts. Talking once a day, asking about things and finishing quests raise friendship. At 6 a villager gives a gift, and at 12 they grant a lasting favour (a small permanent bonus). Gift dialogues show the item from `gifts.png`. **Friends** in the pause menu shows everyone. Saved in `SAVE.friend`, `SAVE.clock` and `SAVE.day`.
+
+## Generated artwork update
+
+The 62-file update library (416 visible frames) is in `assets/updates/`, with the selected generated originals and individual prompts in `assets/incoming/`. See `assets/updates/README.md`, `manifest.json`, `validation.json` and `runtime-checks.json` for dimensions, provenance, integration and verification. `js/update_art.js` loads local PNGs; `js/update_art_ui.js` connects their interface icons and portraits. The original art library is preserved.
+
+Thornwood terrain, props, all ten foes, NPCs, projectiles, action effects, gear, trophies, cottage upgrades, stat icons, level-up and four alternate weapon attack sheets use the new artwork. The stream art is prepared for the checklist's later area; the root-ring warning art remains unused because indicators are disabled. No cloud service is called during play. Existing synthesized audio is unchanged.
+
+
+## Cottage, dungeon, tavern and interface polish
+
+See `assets/POLISH-README.md` for the new generated artwork, larger UI sources, level-50 trophy, animated cottage props, dungeon loot and cinders, playable tavern drinks and NPC dice games, and revised victory/results screen. The game and saves run locally; there are no cloud calls during play.
+
+The title, pause/settings, dialogue/shop/quest options, Equipment, Trophy Hall, blessing/results menus, canvas HUD and touch buttons now share the tavern's oak, brass and burgundy artwork through `css/ui_theme.css` and `js/ui_theme.js`. The five shared image slices in `assets/ui_theme/` reuse the approved generated button art, with fixed-size corners and visible focus, selection and disabled states.
+
+
+## Eastward neighborhood and live tavern games
+
+Thornwick now spans 2400×1500 world units. Follow either original eastbound street to meet five new residents and visit four homes; Nessa and Corin are married, and the residents go home at night. Corin sells four new weapons and Ada sells four new armor pieces, all with individual generated artwork and distinct stats; they also enter the rare loot pool. See `assets/eastward/README.md` for the roster, prices and exact stats.
+
+Tavern wagers now include 50%, all in and custom whole-crown amounts. Paid dice throws move onto the physical room table with generated tumble animations before returning to the results. Two visible adult opponents rotate after three rounds or 75 seconds; the new residents are in that roster. Paid results recover exactly once after reload. The Wyvern exterior uses the new `bld_tavern_v2.png` at its existing map scale, with aligned entry and lighting. All gameplay and saving remain local.
+
+## Original knight, living neighbors and a family rescue
+
+The original complete knight animations are restored at the user's request. The original sword uses `assets/hero_atlas.png`. Every other equipped weapon now has complete original-style knight carrying, attack and roll sheets in `assets/equipped_knight/`, including the four named weapons. Weapons are already drawn into the hands in every pose; switching gear updates the world and Equipment preview. Spin, flashes and afterimages follow that equipped weapon too. The separate inventory-icon weapon layer is no longer loaded; its generated sources remain archived. Existing equipment, forge tiers and combat stats are preserved.
+
+Eastward residents walk longer routes, pause near you, make occasional remarks and move around their homes at night. The weaver, beekeeper and courier have distinct new house silhouettes, and all four households have their own generated workstations. Speak to Nessa about Milo, follow the eastern trail, clear the bandit camp, open his cage and guide him home. The child is never a combat target. Reunion persists; Nessa pays the quest reward once.
+
+In your cottage, use the Home ledger’s **Arrange decorations / open storage chest** option or the decoration chest. Select or drag a decoration, use arrows for precise movement, **Flip**, **Store in chest**, or **Place from chest**. Save layout to keep it; Cancel restores the previous layout. Collision bounds and interactions move with objects, the exit stays clear and purchased bonuses remain active while stored. Layouts are saved locally. See `assets/village_life/README.md` and `assets/hero_equipment/README.md`.
+
+See `assets/equipped_knight/README.md` for the complete weapon animation library, source prompts and normalization.
+
+
+## Player portraits and local continuation
+
+Click the portrait beside your level to choose an avatar. The picker uses close-up crops of the existing generated knight and armor PNGs, including the complete equipped-weapon animation library. Starting knight and village clothes are available immediately. Obtaining gear unlocks its weapon or armor portrait permanently, even if the item is later salvaged. Existing saves unlock portraits for equipment already in the pack. Current equipment follows the worn weapon; choosing another portrait changes only the HUD picture. Level, XP, stat points and the separate Equipment button remain available. Portrait cards adapt to the actual panel width, constrain their images and wrap long names; the picker scrolls on small screens.
+
+`js/session_save.js` checkpoints the live scene and account progress together in the existing local browser save. Continue restores village/interior positions, dungeon geometry and combat state, Bastion waves, Thornwood encounters and the rescue escort. Health, consumables, equipped gear, uncollected loot and pending blessing choices resume together. A checkpoint runs every second, after save-producing actions and on page exit/backgrounding. Completed expedition rewards and paid tavern throws settle once. Unsaved cottage layout edits remain drafts until Save layout is chosen. Saves remain in this browser for the same local address; clearing browser storage removes them. Older saves without a scene checkpoint use the usual village start until the first checkpoint is written.

@@ -1,0 +1,39 @@
+{
+  "dungeon_floor_inlay": {
+    "cell": [
+      384,
+      256
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "source": "assets/incoming/dungeon-floor-inlay.png",
+    "generator": "image_gen"
+  },
+  "coin_spin": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "source": "assets/incoming/dungeon-coin-spin.png",
+    "generator": "image_gen"
+  },
+  "shard_shimmer": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "source": "assets/incoming/dungeon-shard-shimmer.png",
+    "generator": "image_gen",
+    "animation": "fixed silhouette with metallic highlights"
+  }
+}

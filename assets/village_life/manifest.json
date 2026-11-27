@@ -1,0 +1,288 @@
+{
+  "npc_milo": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/village-life-npc_milo.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        6,
+        5,
+        57,
+        94
+      ],
+      [
+        6,
+        3,
+        57,
+        94
+      ],
+      [
+        6,
+        2,
+        57,
+        94
+      ],
+      [
+        6,
+        4,
+        57,
+        94
+      ],
+      [
+        6,
+        4,
+        57,
+        94
+      ],
+      [
+        7,
+        4,
+        57,
+        94
+      ],
+      [
+        7,
+        4,
+        57,
+        94
+      ],
+      [
+        7,
+        4,
+        57,
+        94
+      ],
+      [
+        7,
+        4,
+        57,
+        94
+      ],
+      [
+        7,
+        4,
+        57,
+        94
+      ],
+      [
+        6,
+        3,
+        57,
+        94
+      ],
+      [
+        7,
+        2,
+        57,
+        94
+      ]
+    ]
+  },
+  "portrait_milo": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait",
+    "source": "assets/incoming/village-life-npc_milo.png",
+    "generator": "crop of the generated front idle frame"
+  },
+  "rescue_cage": {
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/village-life-rescue_cage.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        21,
+        2,
+        107,
+        126
+      ],
+      [
+        21,
+        2,
+        107,
+        126
+      ],
+      [
+        21,
+        2,
+        107,
+        126
+      ],
+      [
+        18,
+        2,
+        110,
+        126
+      ]
+    ]
+  },
+  "house_weaver_v2": {
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "house",
+    "source": "assets/incoming/village-life-house_weaver_v2.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        7,
+        190,
+        158
+      ]
+    ]
+  },
+  "house_apiary_v2": {
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "house",
+    "source": "assets/incoming/village-life-house_apiary_v2.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        16,
+        190,
+        158
+      ]
+    ]
+  },
+  "house_courier_v2": {
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "house",
+    "source": "assets/incoming/village-life-house_courier_v2.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        4,
+        2,
+        187,
+        158
+      ]
+    ]
+  },
+  "bakery_workbench": {
+    "cell": [
+      128,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/village-life-bakery_workbench.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        2,
+        120,
+        94
+      ]
+    ]
+  },
+  "weaving_loom": {
+    "cell": [
+      96,
+      128
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/village-life-weaving_loom.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        20,
+        94,
+        126
+      ]
+    ]
+  },
+  "honey_workbench": {
+    "cell": [
+      128,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/village-life-honey_workbench.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        12,
+        126,
+        94
+      ]
+    ]
+  },
+  "courier_desk": {
+    "cell": [
+      128,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/village-life-courier_desk.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        20,
+        2,
+        107,
+        94
+      ]
+    ]
+  }
+}

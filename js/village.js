@@ -168,7 +168,7 @@ const _hud=drawHUD;
 drawHUD=function(){nightLayer();_hud.apply(this,arguments);
   const sc=G.scene;if(!G.started||!sc||sc.combat)return;const h=hour(),ic={night:'☾',dawn:'☀',day:'☀',dusk:'☀'}[phase()];
   cx.font=`500 14px ${FONT_P}`;cx.textAlign='center';const t=`${ic} Day ${SAVE.day}  ${hhmm(h)}`;const w=cx.measureText(t).width+16;
-  cx.fillStyle='rgba(22,18,28,0.7)';cx.fillRect(Math.round(W/2-w/2),8,Math.round(w),22);cx.fillStyle=isNight()?'#b8c8ff':'#f0d890';cx.fillText(t,W/2,24)};
+  const narrow=W<640,card=$('charCard'),x=narrow?12:Math.round(W/2-w/2),y=narrow?12+(card&&!card.hidden?card.offsetHeight+10:0)+56:8;hudPlate(x,y,Math.round(w),28);cx.fillStyle=isNight()?'#b8c8ff':'#f0d890';cx.fillText(t,x+w/2,y+19)};
 
 /* villagers know about the night */
 if(typeof NPC_KB!=='undefined'){

@@ -3,15 +3,24 @@
    Right: what is available for the chosen slot (spare relics to wear or swap in, or the forging ladder),
    then what he carries and his purse.
    Open it with the armor button next to pause, the I key, or "Equipment" in the pause menu.
-   Levels: kills give XP (more for elites and bosses); each level gives 3 points for Strength, Vitality, Agility or Focus.
+   Levels: kills give XP (more for elites and bosses); each level gives 3 points for Strength, Vitality, Agility or Focus,
+   up to level 50. Past 25 points a stat gives half as much per point, and speed and cooldowns have hard limits.
+   Foes grow a little with your level too (diff() in game.js).
    Like npc.js and relics.js, this file adds to game.js without editing it. */
 (function(){
 const ICON={ward:0,whet:1,stew:2,candle:3,dawn:4,sword:5,armor:6,gold:7,shard:8};   // assets/art/icons_items.png, 3x3 grid
-const MAX_LEVEL=40,PTS_PER_LEVEL=3;
+const MAX_LEVEL=50,PTS_PER_LEVEL=3;
+// Append after Thornwood's six trophies so every existing emblem keeps its index.
+HOME.addTrophy({id:'lv50',name:'Legend of Thornwick',desc:'Reach level 50.',gold:300,test:S=>(S.level||1)>=50});
+// diminishing returns: the first SOFT_CAP points in a stat count fully, each point after that counts PAST_CAP
+const SOFT_CAP=25,PAST_CAP=0.5;
+const eff=p=>Math.min(p,SOFT_CAP)+Math.max(0,p-SOFT_CAP)*PAST_CAP;
+// hard limits, so a high-level knight stays controllable
+const LIMIT={move:1.6,cd:0.5};   // at most +60% move speed; rolls and spin recharge at most twice as fast
 const ATTR=[
   {id:'str',name:'Strength',fx:'+3% damage per point'},
   {id:'vit',name:'Vitality',fx:'+8 max health per point'},
-  {id:'agi',name:'Agility',fx:'+2% move speed, rolls recharge 2% faster'},
+  {id:'agi',name:'Agility',fx:'+2% move speed (up to +60%), rolls recharge 2% faster'},
   {id:'foc',name:'Focus',fx:'+1% critical chance, spin recharges 2% faster'},
 ];
 
@@ -28,15 +37,16 @@ function gainXp(n,x,y){const S=C();if(S.level>=MAX_LEVEL)return;
   let up=0;while(S.level<MAX_LEVEL&&S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;S.pts+=PTS_PER_LEVEL;up++}
   if(S.level>=MAX_LEVEL)S.xp=0;
   if(up){banner(`Level ${S.level}`,`+${up*PTS_PER_LEVEL} stat points. Open Equipment to spend them.`,2.8);sfx('bless');
-    if(P){burst(P.x,P.y-20,'#ffe08a',30,240,4,0.8);parts.push({x:P.x,y:P.y,type:'ring',r:120,life:0.5,max:0.5,col:'#e8a33d'})}
+    if(P){UPDATE_ART.effect('levelup',P.x,P.y,.75,80,true);burst(P.x,P.y-20,'#ffe08a',30,240,4,0.8);parts.push({x:P.x,y:P.y,type:'ring',r:120,life:0.5,max:0.5,col:'#e8a33d'})}
     save();syncBadge()}
   syncCard()}
 // stats: each point applied on top of gear, relics and blessings
 const _cs=computeStats;
 computeStats=function(){
-  const hp=P?P.hp:0,mh=P?P.maxHp:0;const st=_cs.apply(this,arguments);const a=C().attr;
-  st.dmg*=1+0.03*a.str;st.maxHp+=8*a.vit;st.move*=1+0.02*a.agi;st.dodgeCD*=Math.pow(0.98,a.agi);
-  st.crit=Math.min(0.75,st.crit+0.01*a.foc);st.skillCD*=Math.pow(0.98,a.foc);
+  const hp=P?P.hp:0,mh=P?P.maxHp:0;const st=_cs.apply(this,arguments);const r=C().attr;
+  const a={str:eff(r.str),vit:eff(r.vit),agi:eff(r.agi),foc:eff(r.foc)};
+  st.dmg*=1+0.03*a.str;st.maxHp+=8*a.vit;st.move*=Math.min(LIMIT.move,1+0.02*a.agi);st.dodgeCD*=Math.max(LIMIT.cd,Math.pow(0.98,a.agi));
+  st.crit=Math.min(0.75,st.crit+0.01*a.foc);st.skillCD*=Math.max(LIMIT.cd,Math.pow(0.98,a.foc));
   if(P){P.hp=hp||st.maxHp;P.maxHp=mh||st.maxHp;P.st=st;const old=P.maxHp;P.maxHp=st.maxHp;if(st.maxHp>old)P.hp+=st.maxHp-old;P.hp=Math.min(P.hp,P.maxHp)}
   return st};
 // XP for every enemy you put down
@@ -85,19 +95,19 @@ document.body.appendChild(ov);
 
 /* ---------- helpers ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const icon=i=>`<span class="eq-ico" style="background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%"></span>`;
+const icon=i=>UPDATE_ART.icon('ui_items',i,'eq-ico')||`<span class="eq-ico" style="background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%"></span>`;
 // the relic sheet holds 14; later relics (the Wolf-Fang Charm) show a gem in their own colour
-const relicIcon=idx=>idx<14?`<span class="eq-ico eq-relic" style="background-position:${(idx%7)*100/6}% ${Math.floor(idx/7)*100}%"></span>`
-  :`<span class="eq-ico eq-relic eq-relic-gem" style="--gem:${(RL()&&RL().LIST[idx]&&RL().LIST[idx].col)||'#c9a25a'}"></span>`;
+const relicIcon=idx=>UPDATE_ART.icon(idx<14?'ui_relics':'ui_relic_fang',idx<14?idx:0,'eq-ico')||(idx<14?`<span class="eq-ico eq-relic" style="background-position:${(idx%7)*100/6}% ${Math.floor(idx/7)*100}%"></span>`
+  :UPDATE_ART.has('relic_fang')?UPDATE_ART.icon('relic_fang',0,'eq-ico'):`<span class="eq-ico eq-relic eq-relic-gem" style="--gem:${(RL()&&RL().LIST[idx]&&RL().LIST[idx].col)||'#c9a25a'}"></span>`);
 function card(ico,name,lines,cls='',extra=''){return `<div class="eq-card ${cls}">${ico}<div class="eq-text"><div class="eq-name">${esc(name)}</div>${lines.map(l=>`<div class="eq-line">${esc(l)}</div>`).join('')}${extra}</div></div>`}
-function pips(n,max){let s='';for(let i=0;i<max;i++)s+=`<i class="${i<n?'on':''}"></i>`;return `<span class="eq-pips" aria-label="${n} of ${max}">${s}</span>`}
+function pips(n,max){let s='';for(let i=0;i<max;i++)s+=`<i class="${i<n?'on':i===n?'next':''}"></i>`;return `<span class="eq-pips" aria-label="${n} of ${max}">${s}</span>`}
 const RL=()=>typeof RELICS!=='undefined'?RELICS:null;
 
 let sel='sword';   // chosen slot: 'sword', 'armor', or relic slot 0, 1, 2
 
 /* ---------- the knight and his slots ---------- */
 const heroImg=(typeof HERO_IMG!=='undefined'&&HERO_IMG)||(()=>{const i=new Image();i.src='assets/hero_atlas.png';return i})();
-function drawHero(){const c=$('equipHero'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+function drawHero(){const c=$('equipHero');if(typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.drawPreview(c))return;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
   if(!heroImg.complete||!heroImg.naturalWidth){heroImg.addEventListener('load',drawHero,{once:true});return}
   // front-facing idle frame (row 0, column 1); the knight fills x 66-166, y 50-180 of the 224x192 cell
   g.imageSmoothingEnabled=false;g.drawImage(heroImg,224+62,46,100,130,0,0,200,260)}
@@ -117,7 +127,7 @@ function renderDoll(){
 
 /* ---------- level, XP and stat points ---------- */
 function renderChar(){const S=C(),st=P&&P.st?P.st:computeStats(),max=S.level>=MAX_LEVEL,nx=need(S.level);
-  const rows=ATTR.map(a=>`<div class="eq-attr eq-attr-${a.id}"><span class="eq-attr-gem" aria-hidden="true"></span><div class="eq-attr-txt"><span class="eq-attr-name">${a.name}</span><span class="eq-attr-fx">${a.fx}</span></div>
+  const rows=ATTR.map((a,i)=>`<div class="eq-attr eq-attr-${a.id}">${UPDATE_ART.icon('ui_stat_icons',i)||UPDATE_ART.icon('stat_icons',i)||'<span class="eq-attr-gem" aria-hidden="true"></span>'}<div class="eq-attr-txt"><span class="eq-attr-name">${a.name}</span><span class="eq-attr-fx">${a.fx}</span></div>
     <span class="eq-attr-val">${S.attr[a.id]}</span><button type="button" class="eq-plus" data-attr="${a.id}" aria-label="Add a point to ${a.name}"${S.pts>0?'':' disabled'}>+</button></div>`).join('');
   $('equipLevel').innerHTML=`
     <div class="eq-level"><span class="eq-lvbadge" aria-hidden="true"><b>${S.level}</b></span><span class="eq-lv">Level ${S.level}</span><span class="eq-xp-txt">${max?'Highest level':`${S.xp} / ${nx} XP`}</span></div>
@@ -126,6 +136,7 @@ function renderChar(){const S=C(),st=P&&P.st?P.st:computeStats(),max=S.level>=MA
   $('equipChar').innerHTML=`
     <div class="eq-ptsline${S.pts?' has':''}"><span class="eq-ptsnum">${S.pts}</span> point${S.pts===1?'':'s'} to spend</div>
     <div class="eq-attrs">${rows}</div>
+    <p class="eq-pick-msg">Past ${SOFT_CAP} points, a stat gives half as much per point.</p>
     <dl class="eq-derived">
       <div><dt>Damage</dt><dd>${Math.round(st.dmg)}</dd></div><div><dt>Max health</dt><dd>${Math.round(st.maxHp)}</dd></div>
       <div><dt>Guard</dt><dd>${Math.round(st.def*100)}%</dd></div><div><dt>Critical</dt><dd>${Math.round(st.crit*100)}%</dd></div>
@@ -137,6 +148,11 @@ function renderChar(){const S=C(),st=P&&P.st?P.st:computeStats(),max=S.level>=MA
 const GK=s=>s==='sword'?'w':'a';
 const gIcon=it=>`<img class="eq-ico eq-gico" src="${GEAR.icon(it).url}" alt="" style="--rc:${GEAR.RAR[it.r].col}">`;
 let salvArm=null;   // the item whose Salvage button is waiting for a second press
+let forgeArm=null;  // 'sword' or 'armor' while its Reforge button is waiting for a second press
+let availSel=null;  // the slot the item list was last drawn for, so a redraw keeps its scroll position
+// a button that asks for a second press: both labels share one grid cell, so it keeps the size of the longer one
+// and nothing around it moves when it switches to "Confirm" (css: .eq-2state)
+const twoLabels=(a,b)=>`<span class="eq-2s-a">${esc(a)}</span><span class="eq-2s-b">${esc(b)}</span>`;
 function gearLines(it,st){const b=GEAR.base(it);
   return it.k==='w'?[`Damage ${Math.round(st.dmg)} · speed ${Math.round(b.spd*100)}% · reach ${Math.round(b.reach*100)}%`]
                    :[`Max health ${Math.round(st.maxHp)} · guard ${Math.round(st.def*100)}%`]}
@@ -158,9 +174,11 @@ function gearView(kind){const k=GK(kind),sword=k==='w',it=GEAR.worn(k),rc=GEAR.R
   // forge tier: Brannoc's work powers whatever you wear
   const lv=sword?SAVE.sword|0:SAVE.armor|0,c=upCost(lv),here=G.scene&&G.scene.id==='forge',ok=canPay(c.gold,c.shards);
   const cost=`${c.gold} crowns${c.shards?`, ${c.shards} shard${c.shards>1?'s':''}`:''}`;
+  const fArmed=forgeArm===kind&&here&&ok&&lv<5;
   h+=`<div class="eq-forgerow"><div class="eq-forge-info"><span class="eq-forge-label">Forge tier: ${GEAR.TIER[lv]}</span>${pips(lv,5)}
-    <span class="eq-pick-msg">${lv<5?`Next: ${GEAR.TIER[lv+1]}, ${cost}`:'Highest tier'}</span></div>
-    ${lv<5?(here?`<button type="button" class="ghost eq-forge" data-act="forge"${ok?'':' disabled'}>Reforge</button>`:'<span class="eq-pick-msg eq-forge-where">Reforge at Brannoc’s forge</span>'):''}</div>`;
+    <span class="eq-pick-msg">${lv<5?`Next: ${GEAR.TIER[lv+1]}, ${cost}`:'Highest tier'}</span>
+    <span class="eq-pick-msg">Brannoc’s forge tier powers whatever ${sword?'weapon':'armor'} you wear.</span></div>
+    ${lv<5?(here?`<button type="button" class="ghost eq-forge eq-2state${fArmed?' is-armed':''}" data-act="forge"${ok?'':' disabled'}>${twoLabels('Reforge',`Confirm: ${cost}`)}</button>`:'<span class="eq-pick-msg eq-forge-where">Reforge at Brannoc’s forge</span>'):''}</div>`;
   // the pack: every other weapon (or armor) you own, plus the forged one if you are wearing a found piece
   const opts=(it.uid?[{uid:null,k,b:sword?'sword':'plate',r:0,t:[]}]:[]).concat(GEAR.items(k).filter(x=>x.uid!==it.uid)).sort((a,b2)=>b2.r-a.r);
   h+=`<div class="eq-pick-head">${sword?'Weapons':'Armor'} in your pack <span class="eq-count" title="Gear in your pack, of the most you can carry">${GEAR.D().items.length} / ${GEAR.CAP}</span></div>`;
@@ -169,7 +187,7 @@ function gearView(kind){const k=GK(kind),sword=k==='w',it=GEAR.worn(k),rc=GEAR.R
     return `<div class="eq-gopt" style="--rc:${r.col}">${gIcon(o)}<div class="eq-text"><div class="eq-name" style="color:${r.col}">${esc(GEAR.name(o))}</div>
       <div class="eq-line">${o.uid?r.name:'Forged'} ${sword?'weapon':'armor'}. ${esc(ob.desc)}</div>${traitsHtml(o)}${diffChips(k,o.uid)}</div>
       <div class="eq-gbtns"><button type="button" class="ghost eq-equip" data-act="equip" data-uid="${o.uid||''}">Equip</button>
-      ${o.uid?`<button type="button" class="ghost eq-salv${armed?' is-armed':''}" data-act="salvage" data-uid="${o.uid}">${armed?`Confirm: +${v.gold} crowns${v.shards?`, +${v.shards} shard${v.shards>1?'s':''}`:''}`:'Salvage'}</button>`:''}</div></div>`}).join('')+'</div>';
+      ${o.uid?`<button type="button" class="ghost eq-salv eq-2state${armed?' is-armed':''}" data-act="salvage" data-uid="${o.uid}">${twoLabels('Salvage',`Confirm: +${v.gold} crowns${v.shards?`, +${v.shards} shard${v.shards>1?'s':''}`:''}`)}</button>`:''}</div></div>`}).join('')+'</div>';
   return[sword?'Weapon':'Armor',h]}
 function relicView(i){const R=RL();if(!R)return['Relics','<p class="eq-pick-msg">No relics in this game.</p>'];
   const S=R.data(),n=R.slots(),cur=S.equipped[i],spare=S.relics.filter(id=>!S.equipped.includes(id));
@@ -187,7 +205,8 @@ function renderAvail(){const[t,h]=sel==='sword'||sel==='armor'?gearView(sel):rel
   if(sel==='sword'||sel==='armor')ico=gIcon(GEAR.worn(GK(sel)));
   else{const id=R&&R.data().equipped[sel];ico=id?relicIcon(R.LIST.indexOf(R.BY[id])):'<span class="eq-ico eq-empty"></span>'}
   $('equipAvailTitle').innerHTML=`<span class="eq-title-ico">${ico}</span>${esc(t)}`;
-  const a=$('equipAvail');a.innerHTML=h;a.scrollTop=0}
+  // keep the list where it was when only its contents change (Salvage, Equip, Reforge); start at the top for a new slot
+  const a=$('equipAvail'),same=availSel===sel,top=a.scrollTop;a.innerHTML=h;a.scrollTop=same?Math.min(top,a.scrollHeight-a.clientHeight):0;availSel=sel}
 
 /* ---------- carried, blessings, purse ---------- */
 function renderBag(){const run=!!RUN,c=[];
@@ -204,7 +223,12 @@ function renderBag(){const run=!!RUN,c=[];
   const gold=Math.round(SAVE.gold+(run?RUN.gold:0)),sh=SAVE.shards+(run?RUN.shards:0);
   $('equipPurse').innerHTML=`<span title="Crowns"><i class="eq-ico eq-coin" aria-hidden="true"></i>${gold} crowns</span><span title="Iron shards"><i class="eq-ico eq-shard" aria-hidden="true"></i>${sh} iron shard${sh===1?'':'s'}</span>`}
 
-function render(){C();const R=RL();if(typeof sel==='number'&&R&&sel>=3)sel='sword';renderDoll();renderChar();renderAvail();renderBag()}
+function render(){
+  // a redraw must not move the screen under the cursor: remember every scrolled panel and put it back afterwards
+  // (the item list itself starts at the top again when you pick a different slot)
+  const prevSel=availSel,keep=ov.hidden?[]:[ov,...ov.querySelectorAll('*')].filter(e=>e.scrollTop>0).map(e=>[e,e.scrollTop]);
+  drawHero();C();const R=RL();if(typeof sel==='number'&&R&&sel>=3)sel='sword';renderDoll();renderChar();renderAvail();renderBag();
+  for(const[e,t]of keep)if(e.isConnected&&!(e.id==='equipAvail'&&prevSel!==sel))e.scrollTop=t}
 function refocus(q){const b=ov.querySelector(q);if(b&&!b.disabled)b.focus({preventScroll:true});else $('equipCloseBtn').focus({preventScroll:true})}
 
 /* ---------- actions ---------- */
@@ -214,16 +238,19 @@ function setRelic(i,id){const S=RELICS.data();
   save();if(P)computeStats();sfx(id?'bless':'blip');
   if(!id||i>=S.equipped.length)sel=Math.min(i,S.equipped.length);render();refocus(`.eq-tile[data-slot="${sel}"]`)}
 function reforge(kind){const lv=SAVE[kind]|0;if(lv>=5||!(G.scene&&G.scene.id==='forge'))return;const c=upCost(lv);if(!canPay(c.gold,c.shards))return;
-  pay(c.gold,c.shards);SAVE[kind]=lv+1;save();sfx('anvil');if(P)computeStats();render();refocus('.eq-forge')}
+  forgeArm=null;pay(c.gold,c.shards);SAVE[kind]=lv+1;save();sfx('anvil');if(P)computeStats();render();refocus('.eq-forge')}
 ov.addEventListener('click',e=>{
   if(e.target===ov){close();return}
   const t=e.target.closest('.eq-tile');
-  if(t){const v=t.dataset.slot;sel=v==='sword'||v==='armor'?v:+v;salvArm=null;sfx('blip');render();refocus(`.eq-tile[data-slot="${v}"]`);return}
-  const p=e.target.closest('.eq-plus');if(p&&!p.disabled){spend(p.dataset.attr);refocus(`.eq-plus[data-attr="${p.dataset.attr}"]`);return}
+  if(t){const v=t.dataset.slot;sel=v==='sword'||v==='armor'?v:+v;salvArm=null;forgeArm=null;sfx('blip');render();refocus(`.eq-tile[data-slot="${v}"]`);return}
+  const p=e.target.closest('.eq-plus');if(p&&!p.disabled){forgeArm=null;spend(p.dataset.attr);refocus(`.eq-plus[data-attr="${p.dataset.attr}"]`);return}
   const c=e.target.closest('.eq-choice');if(c&&typeof sel==='number'){setRelic(sel,c.dataset.relic);return}
   const a=e.target.closest('[data-act]');if(!a||a.disabled)return;
+  if(a.dataset.act!=='forge')forgeArm=null;
   if(a.dataset.act==='off'&&typeof sel==='number')setRelic(sel,null);
-  else if(a.dataset.act==='forge'&&(sel==='sword'||sel==='armor'))reforge(sel);
+  else if(a.dataset.act==='forge'&&(sel==='sword'||sel==='armor')){
+    if(forgeArm!==sel){forgeArm=sel;salvArm=null;sfx('blip');render();refocus('.eq-forge')}   // first press asks to confirm
+    else reforge(sel)}
   else if(a.dataset.act==='reset')resetPts();
   else if(a.dataset.act==='equip'&&(sel==='sword'||sel==='armor')){salvArm=null;GEAR.equip(GK(sel),a.dataset.uid||null);sfx('bless');render();refocus(`.eq-tile[data-slot="${sel}"]`)}
   else if(a.dataset.act==='salvage'){const uid=a.dataset.uid;
@@ -235,6 +262,7 @@ ov.addEventListener('click',e=>{
 let fromPause=false;
 function open(){
   if(!G.started||!ov.hidden)return;
+  forgeArm=null;salvArm=null;availSel=null;
   fromPause=!$('pause').hidden;
   if(fromPause)$('pause').hidden=true;
   else if(G.modal)return;              // a conversation or menu is already open
@@ -259,14 +287,15 @@ addEventListener('keydown',e=>{
 function syncBadge(){const b=btn.querySelector('.gear-badge'),n=C().pts;b.hidden=!n;b.textContent=n>9?'9+':String(n);
   btn.setAttribute('aria-label',n?`Equipment (I), ${n} stat point${n>1?'s':''} to spend`:'Equipment (I)')}
 /* ---------- character ccard on the HUD (top left): level, XP and points; opens this screen ---------- */
-const ccard=document.createElement('button');
-ccard.id='charCard';ccard.type='button';ccard.hidden=true;
-ccard.innerHTML='<span class="cc-badge" aria-hidden="true"><b></b></span><span class="cc-main"><span class="cc-top"><span class="cc-lv"></span><span class="cc-pts" hidden></span></span><span class="cc-xp" aria-hidden="true"><i></i></span><span class="cc-xptxt"></span></span>';
+const ccard=document.createElement('div');
+ccard.id='charCard';ccard.hidden=true;
+ccard.innerHTML='<button type="button" class="cc-avatar" id="playerAvatarBtn" aria-label="Change player avatar" title="Change player avatar"><canvas id="playerAvatarCanvas" width="96" height="96" aria-hidden="true"></canvas></button><button type="button" class="cc-main" id="characterStatsBtn" aria-label="Open Equipment and attributes"><span class="cc-top"><span class="cc-lv"></span><span class="cc-pts" hidden></span></span><span class="cc-xp" aria-hidden="true"><i></i></span><span class="cc-xptxt"></span></button>';
 document.body.appendChild(ccard);
-ccard.addEventListener('click',e=>{e.stopPropagation();auInit();open()});
+$('characterStatsBtn').addEventListener('click',e=>{e.stopPropagation();auInit();open()});
+$('playerAvatarBtn').addEventListener('click',e=>{e.stopPropagation();auInit();if(typeof PLAYER_AVATAR!=='undefined')PLAYER_AVATAR.open()});
 ccard.addEventListener('pointerdown',e=>e.stopPropagation());   // not the touch joystick
 function syncCard(){const S=C(),max=S.level>=MAX_LEVEL,nx=need(S.level);
-  ccard.querySelector('.cc-badge b').textContent=S.level;
+  if(typeof PLAYER_AVATAR!=='undefined')PLAYER_AVATAR.paintHud();
   ccard.querySelector('.cc-lv').textContent=`Level ${S.level}`;
   const p=ccard.querySelector('.cc-pts');p.hidden=!S.pts;p.textContent=`+${S.pts} point${S.pts>1?'s':''}`;
   ccard.querySelector('.cc-xp i').style.width=(max?100:Math.min(100,S.xp/nx*100))+'%';

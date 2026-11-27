@@ -1,0 +1,112 @@
+{
+  "home_hearth": {
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "source": "assets/incoming/cottage-home_hearth.png",
+    "frame_bounds": [
+      [
+        9,
+        2,
+        119,
+        126
+      ],
+      [
+        9,
+        2,
+        119,
+        126
+      ],
+      [
+        9,
+        2,
+        119,
+        126
+      ],
+      [
+        9,
+        2,
+        119,
+        126
+      ],
+      [
+        9,
+        2,
+        119,
+        126
+      ],
+      [
+        9,
+        2,
+        119,
+        126
+      ]
+    ],
+    "generator": "image_gen"
+  },
+  "home_trophy_panel": {
+    "cell": [
+      512,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "source": "assets/incoming/cottage-home_trophy_panel.png",
+    "frame_bounds": [
+      [
+        2,
+        2,
+        510,
+        94
+      ]
+    ],
+    "generator": "image_gen"
+  },
+  "home_bookcase": {
+    "cell": [
+      128,
+      192
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "source": "assets/incoming/cottage-home_bookcase.png",
+    "frame_bounds": [
+      [
+        5,
+        2,
+        122,
+        190
+      ]
+    ],
+    "generator": "image_gen"
+  },
+  "home_firewood": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "source": "assets/incoming/cottage-home_firewood.png",
+    "frame_bounds": [
+      [
+        2,
+        6,
+        62,
+        62
+      ]
+    ],
+    "generator": "image_gen"
+  }
+}

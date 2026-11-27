@@ -1,0 +1,787 @@
+{
+  "npc_nessa": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/eastward-npc_nessa.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        8,
+        4,
+        55,
+        94
+      ],
+      [
+        6,
+        5,
+        57,
+        94
+      ],
+      [
+        7,
+        5,
+        57,
+        94
+      ],
+      [
+        12,
+        4,
+        52,
+        94
+      ],
+      [
+        9,
+        5,
+        54,
+        94
+      ],
+      [
+        10,
+        4,
+        53,
+        94
+      ],
+      [
+        12,
+        5,
+        51,
+        94
+      ],
+      [
+        9,
+        5,
+        55,
+        94
+      ],
+      [
+        10,
+        5,
+        54,
+        94
+      ],
+      [
+        8,
+        2,
+        55,
+        94
+      ],
+      [
+        7,
+        3,
+        57,
+        94
+      ],
+      [
+        6,
+        2,
+        57,
+        94
+      ]
+    ]
+  },
+  "portrait_nessa": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait",
+    "source": "assets/incoming/eastward-npc_nessa.png",
+    "generator": "crop of the generated front idle frame"
+  },
+  "npc_corin": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/eastward-npc_corin.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        8,
+        3,
+        55,
+        94
+      ],
+      [
+        7,
+        2,
+        56,
+        94
+      ],
+      [
+        8,
+        2,
+        56,
+        94
+      ],
+      [
+        12,
+        2,
+        52,
+        94
+      ],
+      [
+        7,
+        2,
+        57,
+        94
+      ],
+      [
+        8,
+        2,
+        56,
+        94
+      ],
+      [
+        13,
+        3,
+        51,
+        94
+      ],
+      [
+        7,
+        3,
+        56,
+        94
+      ],
+      [
+        8,
+        3,
+        56,
+        94
+      ],
+      [
+        8,
+        3,
+        55,
+        94
+      ],
+      [
+        8,
+        2,
+        56,
+        94
+      ],
+      [
+        9,
+        3,
+        55,
+        94
+      ]
+    ]
+  },
+  "portrait_corin": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait",
+    "source": "assets/incoming/eastward-npc_corin.png",
+    "generator": "crop of the generated front idle frame"
+  },
+  "npc_ada": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/eastward-npc_ada.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        12,
+        2,
+        51,
+        94
+      ],
+      [
+        11,
+        2,
+        52,
+        94
+      ],
+      [
+        11,
+        2,
+        53,
+        94
+      ],
+      [
+        12,
+        2,
+        51,
+        94
+      ],
+      [
+        9,
+        3,
+        55,
+        94
+      ],
+      [
+        10,
+        3,
+        54,
+        94
+      ],
+      [
+        12,
+        3,
+        52,
+        94
+      ],
+      [
+        8,
+        3,
+        56,
+        94
+      ],
+      [
+        10,
+        3,
+        54,
+        94
+      ],
+      [
+        12,
+        3,
+        51,
+        94
+      ],
+      [
+        10,
+        2,
+        54,
+        94
+      ],
+      [
+        10,
+        4,
+        53,
+        94
+      ]
+    ]
+  },
+  "portrait_ada": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait",
+    "source": "assets/incoming/eastward-npc_ada.png",
+    "generator": "crop of the generated front idle frame"
+  },
+  "npc_orson": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/eastward-npc_orson.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        6,
+        4,
+        58,
+        94
+      ],
+      [
+        7,
+        4,
+        57,
+        94
+      ],
+      [
+        6,
+        3,
+        58,
+        94
+      ],
+      [
+        8,
+        4,
+        56,
+        94
+      ],
+      [
+        5,
+        5,
+        58,
+        94
+      ],
+      [
+        7,
+        4,
+        57,
+        94
+      ],
+      [
+        8,
+        4,
+        56,
+        94
+      ],
+      [
+        7,
+        4,
+        57,
+        94
+      ],
+      [
+        7,
+        4,
+        56,
+        94
+      ],
+      [
+        6,
+        4,
+        58,
+        94
+      ],
+      [
+        6,
+        2,
+        57,
+        94
+      ],
+      [
+        6,
+        2,
+        57,
+        94
+      ]
+    ]
+  },
+  "portrait_orson": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait",
+    "source": "assets/incoming/eastward-npc_orson.png",
+    "generator": "crop of the generated front idle frame"
+  },
+  "npc_ivo": {
+    "cell": [
+      64,
+      96
+    ],
+    "grid": [
+      3,
+      4
+    ],
+    "kind": "npc",
+    "source": "assets/incoming/eastward-npc_ivo.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        9,
+        2,
+        54,
+        94
+      ],
+      [
+        8,
+        2,
+        55,
+        94
+      ],
+      [
+        9,
+        2,
+        54,
+        94
+      ],
+      [
+        14,
+        3,
+        50,
+        94
+      ],
+      [
+        10,
+        4,
+        54,
+        94
+      ],
+      [
+        8,
+        3,
+        56,
+        94
+      ],
+      [
+        13,
+        3,
+        50,
+        94
+      ],
+      [
+        10,
+        3,
+        54,
+        94
+      ],
+      [
+        9,
+        4,
+        54,
+        94
+      ],
+      [
+        11,
+        3,
+        53,
+        94
+      ],
+      [
+        10,
+        4,
+        54,
+        94
+      ],
+      [
+        10,
+        4,
+        54,
+        94
+      ]
+    ]
+  },
+  "portrait_ivo": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "portrait",
+    "source": "assets/incoming/eastward-npc_ivo.png",
+    "generator": "crop of the generated front idle frame"
+  },
+  "house_bakery": {
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "house",
+    "source": "assets/incoming/eastward-house_bakery.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        2,
+        189,
+        158
+      ]
+    ]
+  },
+  "house_weaver": {
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "house",
+    "source": "assets/incoming/eastward-house_weaver.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        8,
+        2,
+        183,
+        158
+      ]
+    ]
+  },
+  "house_apiary": {
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "house",
+    "source": "assets/incoming/eastward-house_apiary.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        9,
+        2,
+        182,
+        158
+      ]
+    ]
+  },
+  "house_courier": {
+    "cell": [
+      192,
+      160
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "house",
+    "source": "assets/incoming/eastward-house_courier.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        11,
+        2,
+        181,
+        158
+      ]
+    ]
+  },
+  "gear_lantern_sabre": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "icon",
+    "source": "assets/incoming/eastward-gear_lantern_sabre.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        2,
+        94,
+        94
+      ]
+    ]
+  },
+  "gear_thorn_pike": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "icon",
+    "source": "assets/incoming/eastward-gear_thorn_pike.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        3,
+        2,
+        93,
+        94
+      ]
+    ]
+  },
+  "gear_raven_talons": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "icon",
+    "source": "assets/incoming/eastward-gear_raven_talons.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        2,
+        93,
+        94
+      ]
+    ]
+  },
+  "gear_hearthbreaker": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "icon",
+    "source": "assets/incoming/eastward-gear_hearthbreaker.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        6,
+        2,
+        90,
+        94
+      ]
+    ]
+  },
+  "gear_lantern_cuirass": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "icon",
+    "source": "assets/incoming/eastward-gear_lantern_cuirass.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        3,
+        2,
+        92,
+        94
+      ]
+    ]
+  },
+  "gear_wayfarer_coat": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "icon",
+    "source": "assets/incoming/eastward-gear_wayfarer_coat.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        19,
+        2,
+        76,
+        94
+      ]
+    ]
+  },
+  "gear_ember_vestments": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "icon",
+    "source": "assets/incoming/eastward-gear_ember_vestments.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        22,
+        2,
+        73,
+        94
+      ]
+    ]
+  },
+  "gear_briar_hauberk": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "kind": "icon",
+    "source": "assets/incoming/eastward-gear_briar_hauberk.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        15,
+        2,
+        80,
+        94
+      ]
+    ]
+  },
+  "props_beehives": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "kind": "prop",
+    "source": "assets/incoming/eastward-props_beehives.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        2,
+        57,
+        62
+      ],
+      [
+        6,
+        2,
+        57,
+        62
+      ],
+      [
+        7,
+        2,
+        57,
+        62
+      ]
+    ]
+  }
+}

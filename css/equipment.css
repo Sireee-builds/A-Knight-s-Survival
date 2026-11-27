@@ -148,7 +148,7 @@
 #equip .eq-ptsline.has{color:#ffd98a;font-weight:600}
 #equip .eq-ptsline.has .eq-ptsnum{background:linear-gradient(180deg,#f6c463,#d88a2c);color:#1f140b;box-shadow:0 0 12px #e8a33d88}
 #equip .eq-attrs{display:flex;flex-direction:column;gap:7px}
-#equip .eq-attr{--gem:#e8a33d;display:grid;grid-template-columns:22px minmax(0,1fr) 28px 40px;gap:9px;align-items:center;padding:8px 8px 8px 10px;
+#equip .eq-attr{--gem:#e8a33d;display:grid;grid-template-columns:36px minmax(0,1fr) 28px 40px;gap:9px;align-items:center;padding:8px 8px 8px 10px;
   border:1px solid #3d3124;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--gem) 9%,#110e16),#110e16 55%)}
 #equip .eq-attr-str{--gem:#e8703a}
 #equip .eq-attr-vit{--gem:#d8484a}
@@ -190,9 +190,14 @@
 #equip .eq-draught{background-image:url(../assets/art/pickups.png);background-size:400% 100%;background-position:100% 0}
 #equip .eq-coin{background-image:url(../assets/art/pickups.png);background-size:400% 100%;background-position:0 0}
 #equip .eq-shard{background-image:url(../assets/art/pickups.png);background-size:400% 100%;background-position:33.333% 0}
+#equip .eq-draught{background-image:url(../assets/ui/ui_draught.png);background-size:100% 100%;background-position:0 0}
+#equip .eq-coin{background-image:url(../assets/ui/ui_items.png);background-size:300% 300%;background-position:50% 100%}
+#equip .eq-shard{background-image:url(../assets/ui/ui_items.png);background-size:300% 300%;background-position:100% 100%}
+#equip .eq-attr>.update-art-icon{width:36px;height:36px}
 #equip .eq-pips{display:flex;gap:4px;margin-top:6px}
-#equip .eq-pips i{width:9px;height:9px;transform:rotate(45deg);background:#2a2230;box-shadow:0 0 0 1px #5b4a33}
-#equip .eq-pips i.on{background:#e8a33d;box-shadow:0 0 0 1px #a7834b,0 0 6px #e8a33d88}
+#equip .eq-pips i{flex:none;width:22px;height:22px;transform:none;background:url(../assets/ui/forge_tier_pips.png) 0 0/300% 100% no-repeat;box-shadow:none;image-rendering:pixelated}
+#equip .eq-pips i.on{background-position:50% 0}
+#equip .eq-pips i.next{background-position:100% 0}
 
 /* relic choices are buttons wrapping a card */
 #equip .eq-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -244,6 +249,14 @@
 #equip .eq-equip{border-color:#a7834b;color:#f1dcaf;background:linear-gradient(180deg,#3a2a1a,#241911)}
 #equip .eq-salv{color:#b4aba0}
 #equip .eq-salv.is-armed{border-color:#d8584a;color:#ffd0c0;background:linear-gradient(180deg,#4a1e1a,#2a1210)}
+#equip .eq-forge.is-armed{border-color:#e8a33d;color:#ffe3b0;background:linear-gradient(180deg,#4a321a,#2a1c10)}
+/* redraws restore their own scroll position (render() in equipment.js), so the browser must not shift it too */
+#equip,#equip *{overflow-anchor:none}
+/* two-state buttons (Salvage, Reforge): both labels sit in the same cell, so the button never changes size */
+#equip .eq-2state{display:inline-grid;place-items:center}
+#equip .eq-2state>span{grid-area:1/1}
+#equip .eq-2state .eq-2s-b,#equip .eq-2state.is-armed .eq-2s-a{visibility:hidden}
+#equip .eq-2state.is-armed .eq-2s-b{visibility:visible}
 #equip .eq-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 #equip .eq-chip{font-size:12px;padding:2px 8px;border-radius:10px;background:#2a2230;color:#b4aba0;white-space:nowrap}
 #equip .eq-chip.up{background:#1f3a1c;color:#a8e890}
@@ -280,7 +293,9 @@
 @media(max-width:760px){
   #equip{padding:8px}
   #equip .box{padding:18px 14px;height:calc(100svh - 16px)}
-  #equip .eq-layout{grid-template-columns:1fr;grid-template-areas:"knight" "stats" "avail"}
+  #equip .eq-layout{grid-template-columns:1fr;grid-template-areas:"knight" "stats" "avail";grid-auto-rows:max-content;align-content:start}
+  #equip .eq-col{min-height:max-content}
+  #equip .eq-doll{flex-shrink:0}
   #equip .eq-col-knight,#equip .eq-col-stats{max-width:440px;width:100%;margin:0 auto}
   #equip .eq-col-avail{height:auto;min-height:0}
   #equip #equipAvail{overflow:visible;margin-right:0;padding-right:0}
@@ -303,3 +318,6 @@
   #equip .eq-tier-gives{grid-column:1/-1;grid-row:2;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){#gearBtn .gear-badge{animation:none}#equip .eq-tile .eq-ico,#equip .eq-choice .eq-card,#equip .eq-attr-val{transition:none}#equip .eq-attr-val.is-bump{transform:none}}
+
+/* Leave room for the purse and action buttons on small screens. */
+@media(max-width:560px){#charCard{box-sizing:border-box;width:clamp(116px,calc(100vw - 222px),196px);gap:5px;padding:6px}#charCard .cc-badge{width:30px;height:32px}#charCard .cc-lv{font-size:15px}#charCard .cc-pts{font-size:10px;padding:1px 3px}#charCard .cc-xptxt{font-size:10px}}

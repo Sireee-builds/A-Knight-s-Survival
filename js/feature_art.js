@@ -1,0 +1,2 @@
+/* Generated effects and tavern props, loaded only from this local game folder. */
+(()=>{const specs={tavern_color_roll:[64,64,8],tavern_bone_roll:[64,64,8],tavern_button_frames:[192,96,3],cinders:[64,48,6],bastion_actions:[96,96,2],tavern_bar:[192,96,1],tavern_color_table:[192,128,1],tavern_dice:[64,64,6],tavern_bone_dice:[64,64,6],tavern_mugs:[64,64,3],tavern_stools:[64,64,2],tavern_dizzy:[64,32,6],tavern_sign:[96,96,1]};for(const[name,[w,h,n]]of Object.entries(specs))UPDATE_ART.register(name,[w,h],[n,1],'assets/features/'+name+'.png')})();

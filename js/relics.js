@@ -47,7 +47,7 @@ function grant(id,quiet){const S=data();if(S.relics.includes(id))return false;
 function drop(id,x,y){const sc=G.scene;if(!sc||!sc.props)return;
   const r={id,x,y,sx:x,sy:y,t:0,got:false,sc};pending.push(r);
   const prop={y,draw:()=>drawRelic(r,prop)};r.prop=prop;sc.props.push(prop);
-  ftext(x,y-40,'A relic!',BY[id].col,18);sfx('coin')}
+  ftext(x,y-40,'A relic!',BY[id].col,18);sfx('coin');return r}
 function drawRelic(r,prop){
   if(r.got)return;
   const dt=Math.min(0.05,Math.max(0,G.time-(r.last||G.time)));r.last=G.time;r.t+=dt;
@@ -58,7 +58,8 @@ function drawRelic(r,prop){
   shadow(r.x,r.y,10,4,0.35);glow(x,y,46,c,0.55+Math.sin(G.time*5)*0.12);
   cx.save();cx.translate(x,y);cx.rotate(Math.sin(G.time*2)*0.25);
   const ri=LIST.findIndex(v=>v.id===r.id);   // the art sheet holds 14 relics; later ones are drawn as a gem
-  if(GAME_ART.relics?.naturalWidth&&ri<14){cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,ri%7*32,Math.floor(ri/7)*32,32,32,-13,-13,26,26)}else{
+  if(r.id==='fang'&&UPDATE_ART.draw('relic_fang',0,0,0,0,26,cx,false,true)){}
+  else if(GAME_ART.relics?.naturalWidth&&ri<14){cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,ri%7*32,Math.floor(ri/7)*32,32,32,-13,-13,26,26)}else{
   cx.fillStyle='#1a1418';cx.beginPath();cx.moveTo(0,-13);cx.lineTo(10,0);cx.lineTo(0,13);cx.lineTo(-10,0);cx.closePath();cx.fill();
   cx.fillStyle=c;cx.beginPath();cx.moveTo(0,-10);cx.lineTo(7,0);cx.lineTo(0,10);cx.lineTo(-7,0);cx.closePath();cx.fill();
   cx.fillStyle='rgba(255,255,255,0.75)';cx.fillRect(-3,-6,3,4)}cx.restore();
@@ -92,11 +93,15 @@ if(SAVE.gold%1){SAVE.gold=Math.round(SAVE.gold);save()}   // older saves could h
 const _bi=buildInterior;
 buildInterior=function(id){const sc=_bi.apply(this,arguments);
   if(id==='home'){sc.inter.push({x:560,y:330,label:'Browse',name:'Relic table',fn:()=>shelf(0),range:90});
-    sc.props.push({y:352,draw:drawShelfGlow})}
+    sc.props.push({get y(){return 352+tablePlace(sc).dy},draw:()=>drawShelfGlow(sc)})}   // sorts with the table wherever it stands
   return sc};
-function drawShelfGlow(){const n=data().relics.length;if(!n)return;
+// Where the relic table stands now: the cottage layout (cottage_layout.js) can move, flip or store it.
+// Returns the offset from its original spot, so the relics on top travel with it.
+function tablePlace(sc=G.scene){const d=sc?.decorations?.find(d=>d.kind==='relic_table');if(!d)return{dx:0,dy:0,x:560,flip:false,stored:false};
+  const v=SAVE.cottageLayout?.[d.id]||{};return{dx:(v.x??d.x)-d.x,dy:(v.y??d.y)-d.y,x:v.x??d.x,flip:!!v.flip,stored:!!v.stored}}
+function drawShelfGlow(sc){const n=data().relics.length;if(!n)return;const t=tablePlace(sc);if(t.stored)return;   // a table in the chest shows no relics
   // sized to the large relic table (drawn at 1.25x in game.js)
-  for(let i=0;i<Math.min(n,3);i++){const r=BY[SAVE.relics[i]],x=532+i*28,y=290;glow(x,y,20,r.col,0.4);const index=LIST.findIndex(v=>v.id===r.id);if(GAME_ART.relics?.naturalWidth&&index<14){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,index%7*32,Math.floor(index/7)*32,32,32,x-10,y-10,20,20);cx.restore()}else{cx.fillStyle=r.col;cx.fillRect(x-3,y-4,6,9)}}}
+  for(let i=0;i<Math.min(n,3);i++){const r=BY[SAVE.relics[i]];let x=532+i*28+t.dx;const y=290+t.dy;if(t.flip)x=2*t.x-x;glow(x,y,20,r.col,0.4);const index=LIST.findIndex(v=>v.id===r.id);if(r.id==='fang'&&UPDATE_ART.draw('relic_fang',0,0,x,y,20,cx,false,true)){}else if(GAME_ART.relics?.naturalWidth&&index<14){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,index%7*32,Math.floor(index/7)*32,32,32,x-10,y-10,20,20);cx.restore()}else{cx.fillStyle=r.col;cx.fillRect(x-3,y-4,6,9)}}}
 function summary(){const S=data();
   return `Slots: ${S.equipped.length} of ${slots()} worn.${slots()<3?' A third slot opens after your first victory.':''} Relics found: ${S.relics.length} of ${LIST.length}.`+
     (S.equipped.length?'\n\nWearing: '+S.equipped.map(id=>BY[id].name).join(', ')+'.':'')}
@@ -127,4 +132,6 @@ if(typeof NPC_KB!=='undefined'){
   NPC_KB.brannoc&&NPC_KB.brannoc.facts.push({keys:['relic','relics','trinket','charm','amulet','gauntlet'],text:S=>(S.relics||[]).length?`You’ve found ${(S.relics||[]).length} relics so far. Good. Old pilgrims carried them into the Spire, and the Spire kept them. Wear them from the table in your cottage, but you can only carry so many before they start arguing with each other.`:'Relics? Trinkets from the old pilgrims. Elites guard them and the bastion masters wear them like jewels. Bring one back and lay it on your table at home.'});
   NPC_KB.ilse&&NPC_KB.ilse.facts.push({keys:['relic','relics','crown','locket','helm'],text:S=>(S.relics||[]).includes('crown')?'You carry the Hollow Crown. It makes your arm strong and your heart thin. Wear it if you must, but say a prayer first.':'Each master of the Spire wears something it took from the living. Break them, and their relics are yours. The Light does not mind.'});
 }
-return{LIST,BY,grant,drop,shelf,slots,data}})();
+function snapshotDrops(){return pending.filter(r=>!r.got&&r.sc===G.scene).map(r=>({id:r.id,x:r.x,y:r.y,sx:r.sx,sy:r.sy,t:r.t}))}
+function restoreDrops(list){pending=[];for(const v of list){const r=drop(v.id,v.x,v.y);if(r){r.sx=v.sx;r.sy=v.sy;r.t=v.t||0;r.last=G.time}}}
+return{snapshotDrops,restoreDrops,LIST,BY,grant,drop,shelf,slots,data}})();

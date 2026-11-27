@@ -224,4 +224,4 @@ if(typeof NPC_KB!=='undefined'){
     {keys:['gargoyle','gargoyles','statue','statues'],text:'In the Throne halls, some statues aren’t statues. Gargoyles wake when you get close. They circle and dive, so roll sideways when one lines up.'});
   NPC_KB.ilse&&NPC_KB.ilse.facts.push({keys:['shade','shades','ghost','ghosts'],text:'Shades are what grief leaves behind. They fade, and they step out of the dark behind you. When one vanishes, turn around.'});
 }
-return{NEW,explode,warCry}})();
+return{NEW,explode,warCry,snapshot:()=>({clouds:clouds.map(c=>({...c})),axeT}),restore:s=>{clouds=(s?.clouds||[]).map(c=>({...c}));axeT=s?.axeT??1.5}}})();

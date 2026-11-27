@@ -23,13 +23,32 @@ const packBonus=()=>lvl('rack')?20:0;
 const allMaxed=()=>UP.every(u=>lvl(u.id)>=u.max);
 const costTxt=c=>`${c.g} crowns${c.s?`, ${c.s} shard${c.s>1?'s':''}`:''}`;
 function ledger(){H();
-  const opts=UP.filter(u=>!u.req||u.req()).map(u=>{const l=lvl(u.id);   // u.req: an upgrade that unlocks later (the Wolf Pelt Rug, thornwood.js)
-    if(l>=u.max)return{label:`${u.name}${u.max>1?' '+ROMAN[l]:''}: built. ${u.desc(l)}`,disabled:true};
-    const c=u.cost[l];return{label:`${l?'Improve':'Build'} ${u.name}${u.max>1?' '+ROMAN[l+1]:''}. ${u.desc(l+1)}`,cost:costTxt(c),disabled:!canPay(c.g,c.s||0),
+  const opts=UP.filter(u=>!u.req||u.req()).map(u=>{const l=lvl(u.id),ix=UP.indexOf(u);   // u.req: an upgrade that unlocks later (the Wolf Pelt Rug, thornwood.js)
+    if(l>=u.max)return{label:`${u.name}${u.max>1?' '+ROMAN[l]:''}: built. ${u.desc(l)}`,disabled:true,ledger:{ix,u,l,built:true}};
+    const c=u.cost[l];return{label:`${l?'Improve':'Build'} ${u.name}${u.max>1?' '+ROMAN[l+1]:''}. ${u.desc(l+1)}`,cost:costTxt(c),disabled:!canPay(c.g,c.s||0),ledger:{ix,u,l,c},
       fn:()=>{pay(c.g,c.s||0);H().home[u.id]=l+1;save();if(P)computeStats();sfx('anvil');
         banner(`${u.name}${u.max>1?' '+ROMAN[l+1]:''}`,u.desc(l+1),2.6);rebuildHome();check();ledger()}}});
   opts.push({label:'Close the ledger'});
-  dialog('Home ledger',`Improve your cottage. You have ${SAVE.gold} crowns and ${SAVE.shards} iron shard${SAVE.shards===1?'':'s'}.`,opts,'Your cottage')}
+  dialog('Home ledger',`Improve your cottage. You have ${SAVE.gold} crowns and ${SAVE.shards} iron shard${SAVE.shards===1?'':'s'}.`,opts,'Your cottage');
+  ledgerLayout()}
+/* The ledger's rows, laid out after the dialog is drawn: icon | name, level pips and effect | cost or "Built".
+   The plain label stays as each button's accessible name; only the visible layout changes (css: home.css .lg-*). */
+function ledgerLayout(){if(typeof dlgOpts==='undefined')return;const btns=$('dlgOpts').children;
+  const ico=(n,i,cls)=>typeof UPDATE_ART!=='undefined'?UPDATE_ART.icon(n,i,cls):'';
+  const coin=ico('ui_items',7,'lg-cur'),shard=ico('ui_items',8,'lg-cur');
+  $('dlgTxt').innerHTML=`Improve your cottage. <span class="lg-purse"><span>${coin}${SAVE.gold} crowns</span><span>${shard}${SAVE.shards} shard${SAVE.shards===1?'':'s'}</span></span>`;
+  dlgOpts.forEach((o,i)=>{const L=o.ledger,b=btns[i];if(!L||!b)return;const{u,l}=L,next=L.built?l:l+1;
+    // level gems (the forge-tier gems from the Equipment screen): filled = owned, amber outline = the level you'd buy, dark = still to come
+    const gem=k=>{const f=k<l?1:(k===l&&!L.built?2:0);return ico('forge_tier_pips',f,'lg-gem'+(f===1?' on':''))||`<i class="lg-pip${f===1?' on':''}"></i>`};
+    const pips=u.max>1?`<span class="lg-pips" title="Level ${l} of ${u.max}">${Array.from({length:u.max},(_,k)=>gem(k)).join('')}</span>`:'';
+    const title=L.built?`${esc(u.name)}${u.max>1?' '+ROMAN[l]:''}`:`${l?'Improve':'Build'} ${esc(u.name)}${u.max>1?' '+ROMAN[next]:''}`;
+    b.classList.add('ledger-row');b.classList.toggle('is-built',!!L.built);b.setAttribute('aria-label',o.label+(o.cost?' Cost: '+o.cost+'.':''));
+    b.querySelector('.l').innerHTML=`${ico('home_upgrades',L.ix,'lg-ico')||'<span class="lg-ico"></span>'}<span class="lg-title">${title}${pips}</span><span class="lg-desc">${esc(u.desc(next))}</span>`;
+    let cost;if(L.built)cost='<span class="lg-built">✓ Built</span>';
+    else{const c=L.c,ng=Math.max(0,c.g-SAVE.gold),ns=Math.max(0,(c.s||0)-SAVE.shards);
+      cost=`<span class="lg-amts"><span class="lg-amt${ng?' short':''}">${coin}${c.g}</span>${c.s?`<span class="lg-amt${ns?' short':''}">${shard}${c.s}</span>`:''}</span>`
+        +(ng||ns?`<span class="lg-need">Need ${[ng?ng+' crowns':'',ns?ns+' shard'+(ns>1?'s':''):''].filter(Boolean).join(', ')}</span>`:'')}
+    b.querySelector('.c').innerHTML=`<span class="lg-cost">${cost}</span>`})}
 
 // stats: the hearthstone always, the feather bed's rest for one expedition
 const _cs=computeStats;
@@ -106,8 +125,8 @@ function renderHall(){const S=H(),got=TR.filter(t=>S.troph[t.id]).length;
   const stat=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
   $('hallStats').innerHTML=`<dl>${stat('Expeditions',S.runs||0)}${stat('Victories',S.wins||0)}${stat('Deepest',S.bestAct?'Act '+ROMAN[S.bestAct]:'None')}${stat('Foes slain',tk(S))}${stat('Level',S.level||1)}${stat('Curse tier',S.curse||0)}</dl>`;
   $('hallProgress').innerHTML=`<span>${got} of ${TR.length} trophies</span><span class="hall-bar"><i style="width:${got/TR.length*100}%"></i></span>`;
-  $('hallGrid').innerHTML=TR.map(t=>{const on=!!S.troph[t.id];
-    return `<div class="hall-t${on?' is-on':''}"><span class="hall-shield" aria-hidden="true"></span><div class="hall-txt"><div class="hall-name">${esc(t.name)}</div><div class="hall-desc">${esc(t.desc)}</div>
+  $('hallGrid').innerHTML=TR.map((t,i)=>{const on=!!S.troph[t.id];
+    return `<div class="hall-t${on?' is-on':''}">${UPDATE_ART.has('trophy_shield')?'<span class="hall-shield has-art" aria-hidden="true">'+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_shield')?'ui_trophy_shield':'trophy_shield',on?1:0,'trophy-base')+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_icons')?'ui_trophy_icons':'trophy_icons',i,'trophy-emblem')+'</span>':'<span class="hall-shield" aria-hidden="true"></span>'}<div class="hall-txt"><div class="hall-name">${esc(t.name)}</div><div class="hall-desc">${esc(t.desc)}</div>
       <div class="hall-meta">${on?`Earned on expedition ${S.troph[t.id]}`:(t.gold?`Reward: ${t.gold} crowns`:'Not yet earned')}</div></div></div>`}).join('')}
 function openHall(){if(!$('hall').hidden||G.modal)return;check();G.modal=true;renderHall();ov.hidden=false;sfx('blip');$('hallCloseBtn').focus({preventScroll:true})}
 function closeHall(){if(ov.hidden)return;ov.hidden=true;G.modal=false;clearKeys()}
@@ -119,32 +138,57 @@ trophies=openHall;   // the trophy chest in the cottage opens the hall
 /* ---------- the cottage shows what you have built and earned ---------- */
 function rebuildHome(){const sc=G.scene;if(!sc||sc.id!=='home')return;const px=P.x,py=P.y;G.scene=buildInterior('home');P.x=px;P.y=py;G.scene.lock=true}
 const _bi=buildInterior;
+const _furn=furn;
+furn=function(k,x,y){if(k==='hearth'&&G.scene?.id==='home'&&COTTAGE_ART.hearth(x,y))return;return _furn.apply(this,arguments)};
 buildInterior=function(id){const sc=_bi.apply(this,arguments);if(id!=='home')return sc;H();
   for(const i of sc.inter)if(i.name==='Trophy chest'){i.name='Trophy hall';i.label='View';i.fn=openHall}
-  sc.inter.push({x:100,y:400,label:'Improve',name:'Home ledger',fn:ledger,range:70});
+  sc.inter.push({x:150,y:390,label:'Improve',name:'Home ledger',fn:ledger,range:70});
+  sc.props.push({y:390,draw:()=>drawLedger(150,390)});
+  sc.walls.push({x:133,y:374,w:34,h:16});
+  // Furnish the side walls and keep the center of the room open for walking.
+  sc.props.push({y:300,draw:()=>UPDATE_ART.draw('home_bookcase',0,0,120,300,68)});
+  sc.walls.push({x:94,y:286,w:52,h:14});
+  sc.props.push({y:143,draw:()=>UPDATE_ART.draw('home_firewood',0,0,640,143,44)});
+  sc.walls.push({x:623,y:133,w:34,h:10});
+  sc.inter.push({x:300,y:115,label:'View',name:'Trophy display',fn:openHall,range:92});
   // trophy shields on the back wall, two rows of eight
   sc.props.push({y:-998,draw:drawWall});
-  if(lvl('rack'))addFurn(sc,['rack',470,96]);
+  if(lvl('rack'))addFurn(sc,['rack',640,220]);
   if(lvl('herbs')){for(let i=0;i<lvl('herbs');i++){const x=200+i*60,y=440;sc.walls.push({x:x-24,y:y-12,w:48,h:14});sc.props.push({y,draw:()=>planter(x,y)})}}
   if(lvl('dummy')){const x=640,y=420;sc.walls.push({x:x-10,y:y-8,w:20,h:10});sc.props.push({y,draw:()=>dummy(x,y,lvl('dummy'))})}
-  if(lvl('hearth'))sc.props.push({y:97,draw:()=>{cx.globalCompositeOperation='lighter';glow(560,70,70,'#7ab8ff',0.22+Math.sin(G.time*2)*0.05);cx.globalCompositeOperation='source-over'}});
+  if(lvl('hearth'))sc.props.push({y:146,draw:()=>{if(UPDATE_ART.draw('hearthstone_runes',[0,1,2,3,2,1][Math.floor(G.time*4)%6],0,560,140,42,cx,false,true))return;cx.globalCompositeOperation='lighter';glow(560,70,70,'#7ab8ff',0.22+Math.sin(G.time*2)*0.05);cx.globalCompositeOperation='source-over'}});
   if(lvl('bed'))sc.props.push({y:151,draw:()=>quilt(120,150,lvl('bed'))});
   return sc};
-function drawWall(){const S=H(),per=TR.length>16?11:8,gap=per>8?26:34;TR.forEach((t,i)=>{const x=172+(i%per)*gap,y=26+Math.floor(i/per)*30,on=!!S.troph[t.id];
+const ledgerReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function drawLedger(x,y){
+  if(!UPDATE_ART.has('home_ledger'))return;
+  const im=UPDATE_ART.images.home_ledger,w=52,s=w/48,left=x-w/2,top=y-w,t=ledgerReducedMotion.matches?0:G.time;
+  const flicker=.55*Math.sin(t*10.1)+.25*Math.sin(t*23.7+1.6)+.2*Math.sin(t*4.3+.9);
+  const flameH=(6+Math.round(flicker*1.2))*s,lean=ledgerReducedMotion.matches?0:Math.round((Math.sin(t*3.7)+.4*Math.sin(t*8.9))*.65);
+  cx.save();cx.globalCompositeOperation='lighter';glow(left+16.5*s,top+6*s,22,'#e8a33d',.09+flicker*.018);cx.restore();
+  // Isolate the existing flame; every pixel of the book, quill, wax and lectern stays still.
+  cx.save();cx.imageSmoothingEnabled=false;cx.beginPath();cx.rect(left,top,w,w);cx.rect(left+14*s,top+2*s,5*s,6*s);cx.clip('evenodd');cx.drawImage(im,left,top,w,w);cx.restore();
+  cx.save();cx.imageSmoothingEnabled=false;cx.translate(left+16.5*s,top+8*s);cx.transform(1,0,lean/6,1,0,0);cx.globalAlpha=.9+flicker*.08;
+  cx.drawImage(im,14,2,5,6,-2.5*s,-flameH,5*s,flameH);cx.restore();
+}
+function drawWall(){const S=H(),per=12,gap=32;
+ UPDATE_ART.draw('home_trophy_panel',0,0,294,87,408);
+ TR.forEach((t,i)=>{const row=Math.floor(i/per),count=Math.min(per,TR.length-row*per),x=294+(i%per-(count-1)/2)*gap,y=32+row*35,on=!!S.troph[t.id];
+  if(UPDATE_ART.draw('trophy_shield',on?1:0,0,x,y+14,32)){cx.save();cx.globalAlpha=on?1:.72;UPDATE_ART.draw('trophy_icons',i%8,Math.floor(i/8),x,y+1,22,cx,false,true);cx.restore();return}
   cx.fillStyle='#1a1214';cx.fillRect(x-1,y-12,2,4);   // the peg
   cx.beginPath();cx.moveTo(x-10,y-8);cx.lineTo(x+10,y-8);cx.lineTo(x+10,y+2);cx.quadraticCurveTo(x+10,y+10,x,y+14);cx.quadraticCurveTo(x-10,y+10,x-10,y+2);cx.closePath();
   cx.fillStyle=on?'#6e4c22':'rgba(20,14,16,0.55)';cx.fill();cx.lineWidth=1.5;cx.strokeStyle=on?'#e8c88a':'rgba(120,96,64,0.5)';cx.stroke();
   if(on){cx.fillStyle='#f0b450';cx.beginPath();cx.moveTo(x,y-3);cx.lineTo(x+4,y+2);cx.lineTo(x,y+7);cx.lineTo(x-4,y+2);cx.closePath();cx.fill();
     cx.globalCompositeOperation='lighter';glow(x,y+2,14,'#f0b450',0.15);cx.globalCompositeOperation='source-over'}})}
-function planter(x,y){shadow(x,y+2,26,6,0.3);cx.fillStyle='#5a3a22';cx.fillRect(x-24,y-12,48,14);cx.fillStyle='#7a5432';cx.fillRect(x-24,y-14,48,4);
+function planter(x,y){if(UPDATE_ART.draw('herb_planter',Math.floor(G.time*2)%2,0,x,y+2,52))return;shadow(x,y+2,26,6,0.3);cx.fillStyle='#5a3a22';cx.fillRect(x-24,y-12,48,14);cx.fillStyle='#7a5432';cx.fillRect(x-24,y-14,48,4);
   cx.fillStyle='#3a2a1a';cx.fillRect(x-21,y-10,42,4);
   for(let i=0;i<6;i++){const sx=x-18+i*7,h=8+((i*37)%7),sway=Math.sin(G.time*2+i)*1.2;cx.strokeStyle=i%2?'#7fbf6a':'#5a9a4a';cx.lineWidth=2;cx.beginPath();cx.moveTo(sx,y-10);cx.lineTo(sx+sway,y-10-h);cx.stroke();
     if(i%3===0){cx.fillStyle='#e8d070';cx.beginPath();cx.arc(sx+sway,y-11-h,2,0,TAU);cx.fill()}}}
-function dummy(x,y,l){shadow(x,y+1,12,4,0.3);cx.fillStyle='#5a3a22';cx.fillRect(x-2,y-34,4,34);cx.fillRect(x-16,y-30,32,4);
+function dummy(x,y,l){if(UPDATE_ART.draw('training_dummy',l-1,0,x,y,40))return;shadow(x,y+1,12,4,0.3);cx.fillStyle='#5a3a22';cx.fillRect(x-2,y-34,4,34);cx.fillRect(x-16,y-30,32,4);
   cx.fillStyle='#c8a86a';cx.beginPath();cx.ellipse(x,y-24,10,13,0,0,TAU);cx.fill();cx.strokeStyle='#7a5a32';cx.lineWidth=1;cx.stroke();
   cx.fillStyle='#c8a86a';cx.beginPath();cx.arc(x,y-42,7,0,TAU);cx.fill();cx.stroke();
   cx.strokeStyle='#b8423a';cx.lineWidth=2;cx.beginPath();cx.arc(x,y-24,5,0,TAU);cx.stroke();if(l>1){cx.beginPath();cx.arc(x,y-24,9,0,TAU);cx.stroke()}}
-function quilt(x,y,l){const col=['','#7a5a8a','#3a6a8a','#a8423a'][l];cx.globalAlpha=0.55;cx.fillStyle=col;cx.fillRect(x-26,y-10,52,22);cx.globalAlpha=1;
+function quilt(x,y,l){if(UPDATE_ART.draw('bed_quilts',l-1,0,x,y+12,54))return;const col=['','#7a5a8a','#3a6a8a','#a8423a'][l];cx.globalAlpha=0.55;cx.fillStyle=col;cx.fillRect(x-26,y-10,52,22);cx.globalAlpha=1;
   cx.fillStyle='rgba(255,230,160,0.5)';for(let i=0;i<3;i++)cx.fillRect(x-24+i*18,y-10,2,22)}
 
 // other files add trophies and upgrades (thornwood.js)

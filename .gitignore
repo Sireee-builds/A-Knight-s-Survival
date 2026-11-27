@@ -28,3 +28,7 @@ tools/tiles_atlas_raw.png
 
 # Sync marker
 SYNC_DONE
+
+# Raw generated image sources and prompts (about 150 MB). The game uses the packed copies in
+# assets/updates, assets/ui, assets/eastward and the other asset folders; these stay local for repacking.
+assets/incoming/

@@ -1,0 +1,38 @@
+{
+  "source": "assets/features/tavern_button_frames.png",
+  "method": "Lossless cropping of the approved generated artwork; CSS and canvas use nine-slice borders.",
+  "assets": {
+    "frame_idle.png": {
+      "size": [
+        176,
+        84
+      ],
+      "slice": 16
+    },
+    "wood_idle.png": {
+      "size": [
+        96,
+        32
+      ]
+    },
+    "frame_hover.png": {
+      "size": [
+        176,
+        84
+      ],
+      "slice": 16
+    },
+    "wood_hover.png": {
+      "size": [
+        96,
+        32
+      ]
+    },
+    "wood_selected.png": {
+      "size": [
+        96,
+        32
+      ]
+    }
+  }
+}

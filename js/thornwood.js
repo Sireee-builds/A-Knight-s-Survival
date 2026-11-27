@@ -11,6 +11,7 @@
    Like relics.js, this file wraps game.js functions; game.js, npc.js and home.js carry small hooks for it. */
 const TW=(()=>{
 const ZONE='thornwood',MW=2400,MH=2400;
+UPDATE_ART.register('forest_bones',[64,48],[1,1],'assets/forest/forest_bones.png');
 
 /* ============================== save ============================== */
 // fills in missing fields in place, so every part of the story keeps writing to the same saved object
@@ -52,30 +53,41 @@ function tinted(name,col,a,src){const key=name+col+a;if(TINT[key])return TINT[ke
   const c=mk(im.naturalWidth,im.naturalHeight),g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,c.width,c.height);
   c.naturalWidth=c.width;c.naturalHeight=c.height;TINT[key]=c;return c}
 const vt=(n,col='#0e2414',a=0.38)=>VIMG[n]&&VIMG[n].naturalWidth?tinted('v_'+n,col,a,VIMG[n]):null;
-function vdraw(n,x,y,w,col,a,flip,g=cx){const im=vt(n,col,a);if(!im)return 0;const h=w*im.height/im.width;g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.drawImage(im,-w/2,-h,w,h);g.restore();return h}
+function vdraw(n,x,y,w,col,a,flip,g=cx){const replacement={pine:['tw_pines',3],tree:['tw_oaks',2],stump:['tw_stumps',2],stone_wall:['tw_stones',2]}[n];
+  if(replacement&&UPDATE_ART.has(replacement[0])){const[name,count]=replacement,frame=Math.abs(Math.floor(x*7+y*3))%count;UPDATE_ART.draw(name,frame,0,x,y,w,g);return w*UPDATE_ART.sizes[name][1]/UPDATE_ART.sizes[name][0]}
+  const im=vt(n,col,a);if(!im)return 0;const h=w*im.height/im.width;g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.drawImage(im,-w/2,-h,w,h);g.restore();return h}
 const onScreen=(x,y,m=160)=>Math.abs(x-G.camR.x)<W/S/2+m&&Math.abs(y-G.camR.y)<H/S/2+m;
 
 /* ---------- background: ground, paths, and the deep forest, drawn once ---------- */
 let BG=null;
+let artRefresh=null;addEventListener('updateartload',()=>{clearTimeout(artRefresh);artRefresh=setTimeout(()=>{BG=null;if(G.scene?.type==='wild'){BG=renderBg();G.scene.bg=BG}},120)});
 function renderBg(){const c=mk(MW,MH),g=c.getContext('2d');g.imageSmoothingEnabled=false;const R=mulberry(23);
-  if(VIMG.ground_grass&&VIMG.ground_grass.naturalWidth)vfill(g,'ground_grass',0,0,MW,MH,0.5);else{g.fillStyle='#3d5a32';g.fillRect(0,0,MW,MH)}
-  g.fillStyle='rgba(10,30,16,0.42)';g.fillRect(0,0,MW,MH);
+  const generatedFloor=UPDATE_ART.has('tw_floor');
+  if(generatedFloor){for(let y=0;y<MH;y+=64)for(let x=0;x<MW;x+=64)UPDATE_ART.draw('tw_floor',(x/64+y/64*7)%3,0,x+32,y+64,64,g)}
+  else{if(VIMG.ground_grass&&VIMG.ground_grass.naturalWidth)vfill(g,'ground_grass',0,0,MW,MH,0.5);else{g.fillStyle='#3d5a32';g.fillRect(0,0,MW,MH)}g.fillStyle='rgba(10,30,16,0.42)';g.fillRect(0,0,MW,MH)}
+  if(UPDATE_ART.has('tw_thicket'))for(let y=0;y<MH;y+=128)for(let x=0;x<MW;x+=128)if(!walkable(x+64,y+64,130))UPDATE_ART.draw('tw_thicket',0,0,x+64,y+128,128,g);
+  if(UPDATE_ART.has('tw_clearing'))for(const cl of CLEAR){g.save();g.beginPath();g.arc(cl.x,cl.y,cl.r*.9,0,TAU);g.clip();UPDATE_ART.tile(g,'tw_clearing',0,cl.x-cl.r,cl.y-cl.r,cl.r*2,cl.r*2);g.restore()}
   for(let i=0;i<70;i++){const x=R()*MW,y=R()*MH,r=90+R()*200,gr=g.createRadialGradient(x,y,0,x,y,r),d=R()<0.6;gr.addColorStop(0,d?'rgba(4,16,8,0.25)':'rgba(170,200,110,0.07)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
   // dirt paths with soft edges, and worn centres in the clearings
   const lc=mk(MW,MH),lg=lc.getContext('2d');lg.imageSmoothingEnabled=false;
-  if(VIMG.ground_dirt&&VIMG.ground_dirt.naturalWidth)vfill(lg,'ground_dirt',0,0,MW,MH,0.5);else{lg.fillStyle='#6a5a40';lg.fillRect(0,0,MW,MH)}
-  lg.fillStyle='rgba(20,14,8,0.25)';lg.fillRect(0,0,MW,MH);
-  const mc=mk(MW,MH),mg=mc.getContext('2d');if('filter' in mg)mg.filter='blur(10px)';mg.strokeStyle='#000';mg.fillStyle='#000';mg.lineWidth=HALF*1.35;mg.lineCap='round';mg.lineJoin='round';
+  if(!UPDATE_ART.tile(lg,'tw_path',0,0,0,MW,MH)){if(VIMG.ground_dirt&&VIMG.ground_dirt.naturalWidth)vfill(lg,'ground_dirt',0,0,MW,MH,0.5);else{lg.fillStyle='#6a5a40';lg.fillRect(0,0,MW,MH)}lg.fillStyle='rgba(20,14,8,0.25)';lg.fillRect(0,0,MW,MH)}
+  const mc=mk(MW,MH),mg=mc.getContext('2d');if(!UPDATE_ART.has('tw_path_edge')&&'filter' in mg)mg.filter='blur(10px)';mg.strokeStyle='#000';mg.fillStyle='#000';mg.lineWidth=HALF*1.35;mg.lineCap='round';mg.lineJoin='round';
   for(const r of ROADS){mg.beginPath();mg.moveTo(r[0][0],r[0][1]);for(const q of r.slice(1))mg.lineTo(q[0],q[1]);mg.stroke()}
   for(const cl of CLEAR){mg.beginPath();mg.arc(cl.x,cl.y,cl.r*0.55,0,TAU);mg.fill()}
   lg.globalCompositeOperation='destination-in';lg.drawImage(mc,0,0);g.drawImage(lc,0,0);
+  if(UPDATE_ART.has('tw_path_edge'))for(const road of ROADS)for(let i=1;i<road.length;i++){
+    const[a,b]=[road[i-1],road[i]],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+    for(let d=0;d<len;d+=32)for(const side of[-1,1]){const x=a[0]+dx*d/len+nx*side*HALF*.675,y=a[1]+dy*d/len+ny*side*HALF*.675,horizontal=Math.abs(dx)>=Math.abs(dy),frame=horizontal?(ny*side<0?0:1):(nx*side<0?2:3);
+      g.save();g.beginPath();g.rect(x-(horizontal?32:12),y-(horizontal?12:32),horizontal?64:24,horizontal?24:64);g.clip();UPDATE_ART.draw('tw_path_edge',frame,0,x,y+32,64,g);g.restore()}}
   // clearings catch a little more light
   for(const cl of CLEAR){const gr=g.createRadialGradient(cl.x,cl.y,0,cl.x,cl.y,cl.r*1.1);gr.addColorStop(0,'rgba(220,240,160,0.09)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(cl.x-cl.r*1.2,cl.y-cl.r*1.2,cl.r*2.4,cl.r*2.4)}
   // leaf litter, mushrooms and a few flowers along the edges
+  if(!UPDATE_ART.has('tw_decals')){
   for(let i=0;i<5000;i++){const x=R()*MW,y=R()*MH;g.fillStyle=['rgba(110,70,30,0.5)','rgba(60,90,40,0.5)','rgba(150,110,40,0.4)'][i%3];g.fillRect(x,y,2+R()*2,2)}
   for(let i=0,n=0;i<4000&&n<90;i++){const x=R()*MW,y=R()*MH;if(!walkable(x,y,10)||walkable(x,y,-40))continue;n++;
     if(R()<0.6){g.fillStyle='#e8dcc0';g.fillRect(x-1,y-4,2,4);g.fillStyle=R()<0.5?'#c8423a':'#d8a860';g.beginPath();g.ellipse(x,y-5,4,2.5,0,0,TAU);g.fill()}
     else{g.fillStyle=['#e8d070','#c0c8f0','#e08aa0'][n%3];g.fillRect(x,y,3,3);g.fillRect(x+5,y+2,3,3)}}
+  }else for(let i=0;i<650;i++){const x=R()*MW,y=R()*MH;if(!walkable(x,y,80))continue;const r=R(),frame=r<.55?(i%2):2+i%6;UPDATE_ART.draw('tw_decals',frame,0,x,y,frame<2?18:16,g)}
   // the deep forest: trees well away from any path are baked into the ground
   const deep=[];for(let y=-40;y<MH+80;y+=44)for(let x=-20;x<MW+40;x+=50){const tx=x+(R()-0.5)*30+((y/44|0)%2)*25,ty=y+(R()-0.5)*18;if(walkable(tx,ty,95))continue;deep.push([tx,ty,R()])}
   deep.sort((a,b)=>a[1]-b[1]);
@@ -104,26 +116,26 @@ function campfire(x,y){shadow(x,y+2,22,7,0.35);
   else{cx.fillStyle='#5a3a22';cx.fillRect(x-14,y-4,28,5);for(let i=0;i<3;i++){const f=Math.sin(G.time*(9+i*3)+i)*3;cx.fillStyle=['#ff6a2a','#ffa03a','#ffe080'][i];cx.beginPath();cx.ellipse(x,y-8-i*3,8-i*2,10+f-i*2,0,0,TAU);cx.fill()}}
   cx.globalCompositeOperation='lighter';glow(x,y-14,70,'#ffb050',0.35+Math.sin(G.time*7+x)*0.05);cx.globalCompositeOperation='source-over';
   if(Math.random()<0.25)part(x+rnd(-6,6),y-26,{vy:-rnd(40,90),vx:rnd(-10,10),col:'#ffb050',size:2,life:0.7})}
-function signpost(x,y,lines){shadow(x,y+1,10,3);cx.fillStyle='#4a3020';cx.fillRect(x-2,y-46,4,46);
+function signpost(x,y,lines){if(UPDATE_ART.draw('tw_signs',lines[0]?.includes('Lodge')?0:1,0,x,y,54)){if(P&&Math.hypot(P.x-x,P.y-y)<120)label(lines.join('  ·  '),x,y-70,'#eadfc6',true);return}shadow(x,y+1,10,3);cx.fillStyle='#4a3020';cx.fillRect(x-2,y-46,4,46);
   lines.forEach((t,i)=>{const yy=y-44+i*14;cx.fillStyle='#8a6a42';cx.beginPath();cx.moveTo(x-30,yy);cx.lineTo(x+26,yy);cx.lineTo(x+32,yy+5);cx.lineTo(x+26,yy+10);cx.lineTo(x-30,yy+10);cx.closePath();cx.fill();cx.fillStyle='#3a2414';cx.fillRect(x-26,yy+4,40,2)});
   if(P&&Math.hypot(P.x-x,P.y-y)<120)label(lines.map(l=>l).join('  ·  '),x,y-70,'#eadfc6',true)}
-function tent(x,y,col){shadow(x,y+2,40,10,0.35);cx.fillStyle=col;cx.beginPath();cx.moveTo(x-38,y);cx.lineTo(x,y-44);cx.lineTo(x+38,y);cx.closePath();cx.fill();
+function tent(x,y,col){if(UPDATE_ART.draw('tw_tents',col==='#5a3a2a'?0:(x>1900?2:1),0,x,y,78))return;shadow(x,y+2,40,10,0.35);cx.fillStyle=col;cx.beginPath();cx.moveTo(x-38,y);cx.lineTo(x,y-44);cx.lineTo(x+38,y);cx.closePath();cx.fill();
   cx.fillStyle='rgba(0,0,0,0.3)';cx.beginPath();cx.moveTo(x,y-44);cx.lineTo(x+38,y);cx.lineTo(x+8,y);cx.closePath();cx.fill();
   cx.fillStyle='#1a1210';cx.beginPath();cx.moveTo(x-8,y);cx.lineTo(x,y-22);cx.lineTo(x+8,y);cx.closePath();cx.fill();cx.strokeStyle='#4a3020';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y-44);cx.lineTo(x,y-52);cx.stroke()}
-function bones(x,y){cx.fillStyle='rgba(220,210,190,0.75)';cx.fillRect(x-8,y-2,16,3);cx.fillRect(x-10,y-4,4,7);cx.fillRect(x+6,y-4,4,7);cx.beginPath();cx.ellipse(x+14,y-3,5,4,0,0,TAU);cx.fill()}
-function altar(x,y){const ok=T().shrine;shadow(x,y+2,36,10,0.4);cx.fillStyle='#5a5652';cx.fillRect(x-30,y-22,60,24);cx.fillStyle='#77716b';cx.fillRect(x-30,y-28,60,8);
+function bones(x,y){UPDATE_ART.draw('forest_bones',0,0,x,y,30)}
+function altar(x,y){const ok=T().shrine;if(UPDATE_ART.draw('tw_altar',ok?1:0,0,x,y,76))return;shadow(x,y+2,36,10,0.4);cx.fillStyle='#5a5652';cx.fillRect(x-30,y-22,60,24);cx.fillStyle='#77716b';cx.fillRect(x-30,y-28,60,8);
   cx.fillStyle=ok?'#f0c060':'#7ae05a';cx.globalAlpha=0.7+Math.sin(G.time*3)*0.2;cx.fillRect(x-4,y-20,8,14);cx.fillRect(x-9,y-15,18,4);cx.globalAlpha=1;
   cx.globalCompositeOperation='lighter';glow(x,y-20,ok?70:90,ok?'#f0c060':'#5ad04a',0.3);cx.globalCompositeOperation='source-over'}
-function thornWall(){const {x,y,w,h}=GLADE_WALL;shadow(x+w/2,y+h,w/2+10,8,0.35);
+function thornWall(){const {x,y,w,h}=GLADE_WALL;if(UPDATE_ART.draw('tw_thornwall',Math.floor(G.time*4)%4,0,x+w/2,y+h,w))return;shadow(x+w/2,y+h,w/2+10,8,0.35);
   for(let i=0;i<9;i++){const px=x+8+i*(w-16)/8,ph=34+((i*37)%14);cx.strokeStyle=i%2?'#3a5a2a':'#2a4a1e';cx.lineWidth=5;cx.beginPath();cx.moveTo(px,y+h);cx.quadraticCurveTo(px+Math.sin(G.time+i)*4-10,y+h-ph/2,px+6,y+h-ph);cx.stroke();
     cx.fillStyle='#c8d890';for(let k=0;k<3;k++){const ty=y+h-8-k*10;cx.beginPath();cx.moveTo(px-2,ty);cx.lineTo(px-8,ty-3);cx.lineTo(px-2,ty-5);cx.fill()}}
   cx.globalCompositeOperation='lighter';glow(x+w/2,y+h/2,60,'#5ad04a',0.15);cx.globalCompositeOperation='source-over'}
-function heartTree(){const x=1300,y=96;vdraw('tree',x,y,280,'#2a0e14',0.55);cx.globalCompositeOperation='lighter';glow(x,y-110,120,'#8a2a3a',0.18+Math.sin(G.time*1.5)*0.05);cx.globalCompositeOperation='source-over'}
-function lodgeArt(){const x=1200,y=1180;vdraw('shed',x,y,190,'#1a1410',0.3);vdraw('chimney',x+48,y-172,36,'#1a1410',0.3);
+function heartTree(){const x=1300,y=96;if(!UPDATE_ART.draw('tw_hearttree',0,0,x,y,280))vdraw('tree',x,y,280,'#2a0e14',0.55);cx.globalCompositeOperation='lighter';glow(x,y-110,120,'#8a2a3a',0.18+Math.sin(G.time*1.5)*0.05);cx.globalCompositeOperation='source-over'}
+function lodgeArt(){const x=1200,y=1180;if(UPDATE_ART.draw('tw_lodge',0,0,x,y,190)){if(P&&Math.hypot(P.x-x,P.y-(y+30))<220)label('Hunter’s Lodge',x,y-202);return}vdraw('shed',x,y,190,'#1a1410',0.3);vdraw('chimney',x+48,y-172,36,'#1a1410',0.3);
   // smoke from the chimney
   for(let i=0;i<3;i++){const p=((G.time*0.4+i/3)%1);cx.fillStyle=`rgba(180,170,160,${0.3*(1-p)})`;cx.beginPath();cx.arc(x+48+Math.sin(G.time+i)*6,y-210-p*60,6+p*12,0,TAU);cx.fill()}
   if(P&&Math.hypot(P.x-x,P.y-(y+30))<220)label('Hunter’s Lodge',x,y-230)}
-function pelts(x,y){cx.fillStyle='#4a3020';cx.fillRect(x-22,y-40,3,40);cx.fillRect(x+19,y-40,3,40);cx.fillRect(x-24,y-40,48,3);
+function pelts(x,y){if(UPDATE_ART.draw('tw_pelt_rack',0,0,x,y,50))return;cx.fillStyle='#4a3020';cx.fillRect(x-22,y-40,3,40);cx.fillRect(x+19,y-40,3,40);cx.fillRect(x-24,y-40,48,3);
   for(let i=0;i<3;i++){cx.fillStyle=['#8a7a68','#6a5a48','#a89878'][i];cx.beginPath();cx.ellipse(x-12+i*12,y-24,6,12,0,0,TAU);cx.fill()}}
 
 /* ============================== the scene ============================== */
@@ -145,6 +157,9 @@ function buildWild(){if(!WALLS)buildWalls();const tw=T();
   // Old Road: a broken cart and stumps
   prop(1780,()=>vdraw('cart',1290,1780,70,'#140e0a',0.35,true),1290);solid(1262,1768,56,14);
   prop(1560,()=>vdraw('stump',1110,1560,40,'#140e0a',0.3),1110);solid(1096,1552,28,10);
+  for(const[x,y,frame]of[[1100,1980,0],[1310,1650,1]]){prop(y,()=>UPDATE_ART.draw('tw_logs',frame,0,x,y,82),x);solid(x-34,y-8,68,8)}
+  for(const[x,y]of[[460,810],[840,650],[1480,340]]){prop(y,()=>UPDATE_ART.draw('tw_deadtree',0,0,x,y,90),x);solid(x-8,y-8,16,8)}
+  for(const[x,y,i]of[[1080,2030,0],[1300,1950,1],[1060,1500,2],[1650,1090,0],[2020,940,1]])prop(y,()=>UPDATE_ART.draw('tw_brambles',i,0,x,y,44),x);
   // Hunter's Lodge
   prop(1180,lodgeArt,1200);solid(1115,1105,170,75);
   prop(1330,()=>campfire(1200,1330),1200);solid(1184,1322,32,12);
@@ -153,25 +168,28 @@ function buildWild(){if(!WALLS)buildWalls();const tw=T();
   prop(1395,()=>vdraw('barrels',1310,1395,44,'#140e0a',0.3),1310);solid(1290,1385,40,12);
   sc.inter.push({x:1200,y:1330,label:'Rest',name:'Lodge fire',fn:()=>fireMenu('lodge'),range:70});
   // Wolf Hollow: bones and stumps
-  for(const[x,y]of[[520,940],[680,1060],[560,1090],[700,930]])prop(y-50,()=>bones(x,y),x);
+  for(const[x,y]of[[520,940],[680,1060],[560,1090],[700,930]])sc.props.push({y:-996,x,groundY:y,groundBones:true,draw:()=>{if(onScreen(x,y))bones(x,y)}});
   prop(900,()=>vdraw('stump',470,900,44,'#140e0a',0.3),470);solid(456,892,28,10);
   // Bandit Camp: tents, crates, a fire
   for(const[x,y,c]of[[1760,900,'#6a2a22'],[1950,920,'#5a3a2a'],[1990,1080,'#6a2a22']]){prop(y,()=>tent(x,y,c),x);solid(x-34,y-14,68,14)}
   prop(1010,()=>campfire(1850,1010),1850);solid(1834,1002,32,12);
   prop(1110,()=>vdraw('crates',1720,1110,48,'#140e0a',0.3),1720);solid(1700,1100,40,12);
   prop(950,()=>vdraw('barrels',1650,950,44,'#140e0a',0.3),1650);solid(1630,940,40,12);
+  prop(1180,()=>UPDATE_ART.draw('tw_barricade',0,0,1890,1180,110),1890);solid(1840,1170,100,10);
   // Rootbound Shrine: standing stones round an altar
   for(const[x,y]of[[590,430],[810,430],[560,600],[840,600]]){prop(y,()=>vdraw('stone_wall',x,y,70,'#0a1c10',0.35),x);solid(x-30,y-14,60,14)}
   prop(520,()=>altar(700,520),700);solid(670,498,60,22);
   // Heart Glade: the great tree, and the wall of thorns until the way is opened
   prop(96,heartTree,1300);solid(1230,40,140,56);
   if(!gladeOpen()){sc.gateWall={...GLADE_WALL};sc.walls.push(sc.gateWall);prop(GLADE_WALL.y+GLADE_WALL.h,thornWall,1300)}
+  else prop(GLADE_WALL.y+GLADE_WALL.h,()=>UPDATE_ART.draw('tw_thornwall',3,1,1300,GLADE_WALL.y+GLADE_WALL.h,GLADE_WALL.w),1300);
   // floor effects: ground spikes and their warnings
   sc.props.push({y:-997,draw:drawSpikes});
   // people
   addPeople(sc);
   return sc}
 function openGladeWall(sc){if(!sc||!sc.gateWall)return;sc.walls=sc.walls.filter(w=>w!==sc.gateWall);sc.props=sc.props.filter(p=>p.draw!==thornWall&&!(p.y===GLADE_WALL.y+GLADE_WALL.h));sc.gateWall=null;
+  const opened=G.time;sc.props.push({y:GLADE_WALL.y+GLADE_WALL.h,draw:()=>UPDATE_ART.draw('tw_thornwall',Math.min(3,Math.floor((G.time-opened)*6)),1,1300,GLADE_WALL.y+GLADE_WALL.h,GLADE_WALL.w)});
   burst(1300,400,'#5ad04a',30,220,4,0.6);banner('The thorns part','The way to the Heart Glade is open',2.4)}
 
 /* ---------- the characters you meet ---------- */
@@ -229,6 +247,7 @@ buildVillage=function(){const sc=_bv.apply(this,arguments);
   sc.props.push({y:700,draw:drawWestGate});
   return sc};
 function drawWestGate(){const open=unlocked(),x=64;
+  if(UPDATE_ART.draw('tw_westgate',open?1:0,0,80,700,96)){UPDATE_ART.draw('tw_signs',1,0,136,610,42);if(P&&Math.hypot(P.x-90,P.y-650)<200)label(open?'The Thornwood':'The Thornwood (overgrown)',90,550);return}
   // two mossy posts and a fallen log for a lintel, seen from the village side
   for(const y of[606,700]){shadow(x,y+2,12,5);cx.fillStyle='#4a3424';cx.fillRect(x-8,y-56,16,56);cx.fillStyle='#5a7a3a';cx.fillRect(x-8,y-56,16,6)}
   cx.fillStyle='#5a3e26';cx.fillRect(x-12,602-64,24,108);cx.fillStyle='#6e4c2e';cx.fillRect(x-12,602-64,8,108);cx.fillStyle='#4a7a34';for(let i=0;i<6;i++)cx.fillRect(x-12+(i%2)*14,544+i*16,10,5);
@@ -277,6 +296,8 @@ function tickEnc(sc,dt){
     st.done=true;encCleared(sc,enc)}}
 function encCleared(sc,enc){for(const p of picks)p.mag=true;sfx('win');const tw=T();
   if(enc.id==='camp'&&tw.q2===1&&!tw.camp){tw.camp=true;tw.letter=true;save();xp(120);
+    UPDATE_ART.effect('tw_items',1840,1030,1.2,30,false,3,3);
+    UPDATE_ART.effect('tw_items',1870,1040,1.2,24,false,4,4);
     banner('Teo’s satchel','Among the bandits’ loot: a satchel and an unsent letter. Take them to Mira.',3.4);return}
   banner(['hollow','camp'].includes(enc.id)?'Cleared':'The way is clear','',1.2)}
 
@@ -352,7 +373,7 @@ function think(e,T_,d,dx,dy,ang,reach,dt){
       if(e.cd<=0&&d<200){e.state='wind';e.t=big?0.45:0.35;e.ca=ang}}
     else if(e.state==='wind'){e.t-=dt;if(e.t>0.12)e.ca=ang;e.face=e.ca;if(e.t<=0){e.state='lunge';e.t=0.28;e.done=false}}
     else if(e.state==='lunge'){e.t-=dt;step(e,Math.cos(e.ca),Math.sin(e.ca),big?520:470,dt);if(!e.done&&d<reach+8){e.done=true;hitTarget(e,T_,e.dmg)}if(e.t<=0||e.hw){e.state='rec';e.t=0.45;e.cd=rnd(1.3,2.1)}}
-    else if(e.state==='howl'){e.t-=dt;if(e.t<=0){e.state='move';const n=enemies.filter(o=>!o.dead&&o.type==='wolf'&&o.enc===e.enc).length;
+    else if(e.state==='howl'){e.t-=dt;if(e.t<=0){UPDATE_ART.effect('tw_howl',e.x,e.y-24,.6,150);e.state='move';const n=enemies.filter(o=>!o.dead&&o.type==='wolf'&&o.enc===e.enc).length;
       if(n<5){for(let i=0;i<2;i++){const p=spotNear(e.x,e.y,140);const w=spawnEnemy('wolf',p.x,p.y);w.enc=e.enc}}burst(e.x,e.y-20,'#c8c0a8',16,200);shake(4);sfx('wave')}}
     else{e.t-=dt;step(e,-dx/d,-dy/d,e.spd*0.4,dt);if(e.t<=0)e.state='move'}break}
   case'cutthroat':case'teo':{const duel=e.type==='teo';
@@ -431,6 +452,7 @@ hurtEnemy=function(e,dmg,ang,kb,quiet){if(e&&!e.dead&&IS(e.type)&&RUN&&RUN.wolfb
 const _ke=killEnemy;
 killEnemy=function(e,silent){const was=e&&e.dead;const r=_ke.apply(this,arguments);
   if(!was&&e&&!silent&&RUN&&RUN.wild){const tw=T();
+    if(e.type==='root'&&UPDATE_ART.has('cursed_root')){const at=G.time,sc=G.scene,prop={y:e.y,draw:()=>{if(G.time-at>.65){sc.props=sc.props.filter(p=>p!==prop);return}UPDATE_ART.draw('cursed_root',4,0,e.x,e.y,44)}};sc.props.push(prop)}
     if(e.type==='alpha'){if(typeof HOME!=='undefined')HOME.unlock('alpha');
       if(!tw.alpha){tw.alpha=true;save();if(typeof RELICS!=='undefined')RELICS.drop('fang',e.x,e.y)}}
     if(e.type==='briar')briarSlain(e);
@@ -450,6 +472,22 @@ const SKIN={
   hbandit:{human:{body:'#3a3022',skin:'#7a9a5a',hair:'#2a3a1a',hairStyle:'bald',trim:'#4a7a2a',arm:'#7a9a5a',legs:'#2a2620',eye:'#b8f060'},scale:1.4},
   teo:    {human:LOOK.teo,scale:1.25},
 };
+const GENERATED_SKIN={wolf:['thorn_wolf',.62],alpha:['wolf_alpha',.7],crawler:['bramble_crawler',.7],cutthroat:['bandit_cutthroat',.625],bowman:['bandit_bowman',.625],hbandit:['hollow_bandit',.7],root:['cursed_root',.7],treant:['rotwood_treant',.68],teo:['teo_thorned',.625],briar:['boss_briar',.9]};
+function generatedEnemy(e,fl,moving,wind){const data=GENERATED_SKIN[e.type];if(!data||!UPDATE_ART.has(data[0]))return false;const[name,scale]=data,[cw,ch]=UPDATE_ART.sizes[name],dir=heroDir(e.face);
+  const phase=duration=>Math.min(2,Math.max(0,Math.floor((1-e.t/duration)*3)));
+  let row=dir,col=wind?2:moving?Math.floor(e.anim*6)%2:0;
+  if(e.type==='root'){row=0;col=Math.floor(G.time*5)%4}
+  else if(e.type==='hbandit'&&e.enr)row+=4;
+  else if(dir===0){
+    if(e.type==='wolf'&&e.state==='lunge'){row=4;col=phase(.28)}
+    else if(e.type==='alpha'&&e.state==='howl'){row=4;col=Math.min(1,phase(.8))}
+    else if(e.type==='crawler'&&e.state==='rec'){row=4;col=phase(.7)}
+    else if(['cutthroat','teo'].includes(e.type)&&e.state==='throw'){row=4;col=phase(e.type==='teo'?.5:.45)}
+    else if(e.type==='bowman'&&e.state==='wind'){row=4;col=phase(.6)}
+    else if(e.type==='treant'&&['slam','spikes'].includes(e.state)){row=e.state==='slam'?4:5;col=phase(e.state==='slam'?.9:.8)}
+    else if(e.type==='briar'){if(e.state==='wind'){row=4;col={volley:0,ring:1,summon:2}[e.mv]??0;if(e.mv==='rootall'){row=5;col=phase(1.1)}}else if(e.hp/e.maxHp<=.66){row=e.hp/e.maxHp<=.33?7:6;col=Math.floor(G.time*3)%3}}
+  }
+  UPDATE_ART.draw(name,col,row,e.x,e.y,cw*scale,cx,false,false,fl);return true}
 function drawRoot(e,fl){const x=e.x,y=e.y,p=Math.sin(G.time*3+e.id)*0.5+0.5;shadow(x,y+2,24,8,0.4);
   cx.globalCompositeOperation='lighter';glow(x,y-24,46,'#5ad04a',0.2+p*0.15);cx.globalCompositeOperation='source-over';
   for(let i=0;i<4;i++){const a=-Math.PI/2+(i-1.5)*0.45,len=34+i%2*10;cx.strokeStyle=fl?'#fff':i%2?'#3a2a1a':'#4a3420';cx.lineWidth=9-i;cx.lineCap='round';
@@ -465,27 +503,29 @@ drawEnemy=function(e){
   if(e.elite)glow(x,y-e.r,e.r*3,'#ffcf40',0.3);
   if((e.type==='hbandit'&&e.enr)||e.type==='teo'){cx.globalCompositeOperation='lighter';glow(x,y-20,40,e.type==='teo'?'#5ad04a':'#ff4a2a',0.25);cx.globalCompositeOperation='source-over'}
   const s=SKIN[e.type];
-  if(e.type==='root')drawRoot(e,fl);
+  if(generatedEnemy(e,fl,mv,wind)){}
+  else if(e.type==='root')drawRoot(e,fl);
   else if(s&&s.sheet){const im=fl&&GAME_ART_WHITE[s.sheet]?GAME_ART_WHITE[s.sheet]:tinted(s.sheet,s.tint,s.a);
     if(im){shadow(e.x,e.y+1,e.r,e.r*0.4);artCell(im,wind?2:mv?Math.floor(e.anim*6)%2:0,heroDir(e.face),s.cw,s.ch,x,e.type==='crawler'?y+4:y,s.scale)}
     else{shadow(x,y+1,e.r,e.r*0.4);cx.fillStyle=fl?'#fff':s.tint;cx.beginPath();cx.ellipse(x,y-e.r,e.r,e.r*0.9,0,0,TAU);cx.fill()}
     if(e.type==='briar'){cx.globalCompositeOperation='lighter';glow(x,y-90,60,'#8a2a3a',0.25+Math.sin(G.time*3)*0.08);cx.globalCompositeOperation='source-over';
-      if(e.state==='wind'&&e.mv==='rootall'){cx.strokeStyle='#9ad05a';cx.globalAlpha=0.4+0.4*Math.sin(G.time*20);cx.lineWidth=3;cx.beginPath();cx.ellipse(P.x,P.y,46,20,0,0,TAU);cx.stroke();cx.globalAlpha=1}}}
+    }}
   else if(s&&s.human){human(x,y,Object.assign({},s.human,{face:e.face,moving:mv,walk:e.anim*8,flash:e.flash,scale:s.scale,eye:wind?'#ff4a2a':s.human.eye}));
     if(e.type==='bowman'){cx.strokeStyle='#6a4a2a';cx.lineWidth=2;cx.beginPath();cx.arc(x+Math.cos(e.face)*10,y-22,10,e.face-1.2,e.face+1.2);cx.stroke()}
     else{const hx=x+Math.cos(e.face)*12,hy=y-20+Math.sin(e.face)*6;cx.strokeStyle='#d8dce4';cx.lineWidth=2;cx.beginPath();cx.moveTo(hx,hy);cx.lineTo(hx+Math.cos(e.face)*(e.type==='hbandit'?16:10),hy+Math.sin(e.face)*(e.type==='hbandit'?10:6));cx.stroke()}}
   cx.restore();
   if(!e.boss&&e.hp<e.maxHp&&!sp){const w=Math.round(e.r*2.2/2)*2;cx.fillStyle='rgba(0,0,0,0.7)';cx.fillRect(Math.round(e.x/2)*2-w/2,e.y+6,w,4);cx.fillStyle=e.elite||NAMES[e.type]?'#ffcf40':'#d84a4a';cx.fillRect(Math.round(e.x/2)*2-w/2,e.y+6,Math.round(w*Math.max(0,e.hp/e.maxHp)/2)*2,4)}
-  if(NAMES[e.type]&&!sp)label(NAMES[e.type],e.x,e.y-e.r*2-(e.type==='treant'?70:44),'#f0c060',true);
+  if(NAMES[e.type]&&!sp){const a=GENERATED_SKIN[e.type],h=a&&UPDATE_ART.has(a[0])?UPDATE_ART.sizes[a[0]][1]*a[1]+10:e.r*2+(e.type==='treant'?70:44);label(NAMES[e.type],e.x,e.y-h,'#f0c060',true)}
   if(e.burn>0&&Math.random()<0.3)part(e.x+rnd(-e.r,e.r),e.y-rnd(0,e.r*2),{vy:-50,col:'#ff8a3a',size:3,life:0.35})};
 const _dpj=drawProj;
 drawProj=function(p){
+  if((p.kind==='knife'||p.kind==='thorn')&&UPDATE_ART.has('tw_projectiles')){const a=Math.atan2(p.vy,p.vx),col=((Math.round(a/(Math.PI/2))%4)+4)%4;cx.save();cx.translate(p.x,p.y);cx.rotate(a-col*Math.PI/2);UPDATE_ART.draw('tw_projectiles',col,p.kind==='thorn'?1:0,0,0,22,cx,false,true);cx.restore();return}
   if(p.kind==='knife'){const a=Math.atan2(p.vy,p.vx);cx.strokeStyle='#e8ecf2';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(p.x-Math.cos(a)*9,p.y-Math.sin(a)*9);cx.lineTo(p.x+Math.cos(a)*3,p.y+Math.sin(a)*3);cx.stroke();cx.fillStyle='#5a3a22';cx.fillRect(p.x-Math.cos(a)*11-1,p.y-Math.sin(a)*11-1,3,3);return}
   if(p.kind==='thorn'){const a=Math.atan2(p.vy,p.vx);glow(p.x,p.y,16,'#7ae05a',0.35);cx.fillStyle='#2e4a1e';cx.beginPath();cx.moveTo(p.x+Math.cos(a)*10,p.y+Math.sin(a)*10);cx.lineTo(p.x+Math.cos(a+2.5)*6,p.y+Math.sin(a+2.5)*6);cx.lineTo(p.x+Math.cos(a-2.5)*6,p.y+Math.sin(a-2.5)*6);cx.closePath();cx.fill();cx.fillStyle='#c8f090';cx.fillRect(p.x-1,p.y-1,2,2);return}
   return _dpj.apply(this,arguments)};
 function drawSpikes(){const sc=G.scene;if(!sc.spikes)return;for(const s of sc.spikes){
-  if(s.t>0){const k=1-s.t/s.max;cx.strokeStyle='rgba(150,220,100,0.7)';cx.lineWidth=2;cx.beginPath();cx.ellipse(s.x,s.y,s.r,s.r*0.5,0,0,TAU);cx.stroke();cx.fillStyle=`rgba(120,200,80,${0.15+k*0.25})`;cx.beginPath();cx.ellipse(s.x,s.y,s.r*k,s.r*0.5*k,0,0,TAU);cx.fill()}
-  else{const a=Math.min(1,s.life*3);cx.globalAlpha=a;for(let i=0;i<6;i++){const ax=s.x+Math.cos(i*1.05)*s.r*0.5,ay=s.y+Math.sin(i*1.05)*s.r*0.25;cx.fillStyle=i%2?'#3a5a2a':'#2a4a1e';cx.beginPath();cx.moveTo(ax-5,ay);cx.lineTo(ax,ay-26-(i%3)*6);cx.lineTo(ax+5,ay);cx.closePath();cx.fill()}cx.globalAlpha=1}}}
+  if(s.t>0)continue;
+  cx.save();cx.globalAlpha=Math.min(1,s.life*4);UPDATE_ART.draw('tw_spikes',s.life>.65?2:3,0,s.x,s.y+2,64);cx.restore()}}
 
 /* ---------- rooted: you can still swing; each swing loosens the roots ---------- */
 const _up=updatePlayer;
@@ -495,9 +535,12 @@ updatePlayer=function(dt){if(!(P&&P.rooted>0))return _up.apply(this,arguments);
   const r=_up.apply(this,arguments);
   K.forEach((k,i)=>keys[k]=saved[i]);IN.jx=jx;IN.jy=jy;IN.press.dodge=dodge;
   if(P.atkT>before+0.01){P.rooted-=0.45;burst(P.x,P.y,'#7ab05a',4,90)}
-  P.vx=P.vy=0;if(P.rooted<=0)P.rooted=0;return r};
+  P.vx=P.vy=0;if(P.rooted<=0){P.rooted=0;UPDATE_ART.effect('tw_rooted',P.x,P.y-10,.25,52,false,3)}return r};
 const _dpl=drawPlayer;
-drawPlayer=function(){_dpl.apply(this,arguments);if(!(P&&P.rooted>0))return;const k=Math.min(1,P.rooted/(P.rootMax||1));
+drawPlayer=function(){_dpl.apply(this,arguments);UPDATE_ART.drawEffects();
+  if(P&&RUN?.wolfbane&&P.atkT>0){const a=P.swingAng;cx.save();cx.translate(P.x+Math.cos(a)*28,P.y-22+Math.sin(a)*18);cx.rotate(a+Math.PI/4);UPDATE_ART.draw('tw_wolfbane',Math.floor(G.time*12)%4,0,0,0,22,cx,false,true);cx.restore()}
+  if(!(P&&P.rooted>0))return;
+  if(UPDATE_ART.draw('tw_rooted',Math.min(2,Math.floor(G.time*6)%3),0,P.x,P.y-10,52,cx,false,true))return;const k=Math.min(1,P.rooted/(P.rootMax||1));
   cx.strokeStyle='#3a6a2a';cx.lineWidth=3;for(let i=0;i<5;i++){const a=i/5*TAU+G.time;cx.beginPath();cx.moveTo(P.x+Math.cos(a)*14,P.y+Math.sin(a)*5);cx.quadraticCurveTo(P.x+Math.cos(a)*6,P.y-10*k,P.x+Math.cos(a+0.6)*4,P.y-18*k);cx.stroke()}};
 
 /* ============================== each frame in the woods ============================== */
@@ -512,7 +555,8 @@ update=function(dt){_upd.apply(this,arguments);if(!G.started||G.modal||!P)return
     const sub=c.id==='shrine'&&T().shrine?'The roots are still':c.id==='glade'&&T().briar?'The great tree sleeps':c.sub;banner(c.name,sub,1.8);
     if(c.id==='lodge'&&T().q1===1)setTimeout(()=>ftext(1130,1270,'Speak to the trapper','#ffe08a',15),600)}}
   // the thorn wall's hint, and opening it if the quest starts while you are here
-  if(sc.gateWall){if(gladeOpen())openGladeWall(sc);else if(Math.hypot(P.x-1300,P.y-520)<120&&(!sc.hintT||G.time-sc.hintT>6)){sc.hintT=G.time;ftext(1300,470,'A wall of living thorns bars the way','#c8e890',14)}}
+  if(sc.gateWall){if(gladeOpen())openGladeWall(sc);else if(Math.hypot(P.x-1300,P.y-520)<120&&(!sc.hintT||G.time-sc.hintT>6)){sc.hintT=G.time;const tw=T();ftext(1300,470,'A wall of living thorns bars the way','#c8e890',14);
+    setTimeout(()=>ftext(1300,492,tw.q3===2&&tw.q2===2?'Ask Brother Aldous at the lodge to part it':'Brother Aldous may know how to part it','#eadfc6',12),700)}}
   tickEnc(sc,dt);
   // ground spikes
   for(const s of sc.spikes){if(s.t>0){s.t-=dt;if(s.t<=0){burst(s.x,s.y-10,'#6a8a3a',10,160);if(!P.dead&&Math.hypot(P.x-s.x,P.y-s.y)<s.r+P.r&&P.inv<=0){hurtPlayer(s.dmg,null);if(s.root)rootP(0.9)}}}else s.life-=dt}
@@ -601,19 +645,26 @@ say('maud',['thornwood','west','forest','woods'],S=>S.tw&&S.tw.briar?'The wood b
 
 /* ---------- Teo comes home if you reached him ---------- */
 function teoAtHome(){const tw=T();if(!(tw.briar&&tw.teo==='spared')||!VILLAGE)return;if(VILLAGE.npcs.some(n=>n.id==='teo'))return;
-  const n=mkNpc({id:'teo',name:'Teo',x:1300,y:700,look:LOOK.teoHome,wander:{x:1240,y:680,w:120,h:60},speed:30});VILLAGE.npcs.push(n);VILLAGE.inter.push({npc:n,label:'Talk',name:'Teo',fn:()=>NPCX.hub('teo')})}
+  // he walks the route in villager_routines.js (around the lamppost); the wander box is only a fallback if that file is missing
+  const n=mkNpc({id:'teo',name:'Teo',x:1230,y:610,look:LOOK.teoHome,wander:{x:1230,y:610,w:120,h:40},speed:34});VILLAGE.npcs.push(n);VILLAGE.inter.push({npc:n,label:'Talk',name:'Teo',fn:()=>NPCX.hub('teo')})}
 
 /* ============================== the story: "The Briar's Due" ============================== */
 function storyStep(){const tw=T();
   if(tw.briar)return tw.epilogue?'Complete':'Tell Mira';
   if(tw.q4===1)return'Face the Briar';if(tw.q3===1)return tw.shrine?'Return to Aldous':'Cleanse the shrine';
-  if(tw.q2===1)return tw.letter?'Return to Mira':'Search the camp';if(tw.q1===1)return'Reach the lodge';return tw.q1===2?'Explore':'Not started'}
+  if(tw.q2===1)return tw.letter?'Return to Mira':'Search the camp';if(tw.q1===1)return'Reach the lodge';
+  if(tw.q3===2&&tw.q4===0)return tw.q2===2?'Ask Aldous to part the thorns':'Tell Mira about Teo';
+  if(tw.q1===2&&tw.q2===0)return'Tell Mira';
+  if(tw.q1===2&&tw.q3===0)return'Find Brother Aldous';
+  return tw.q1===2?'Explore':'Not started'}
 window.STORY_JOURNAL=function(){const tw=T(),L=[];
   if(unlocked()&&tw.q1===0)L.push('• Smoke on the West Road: Captain Hale has news from the west gate.');
   if(tw.q1===1)L.push('• Smoke on the West Road: follow the old road into the Thornwood to the Hunter’s Lodge, and speak to whoever keeps the fire.');
   if(tw.q2===1)L.push(tw.letter?'• A Brother’s Trail: take Teo’s satchel and letter to Mira.':'• A Brother’s Trail: clear the Bandit Camp, east of the Hunter’s Lodge.');
   if(tw.q1===2&&tw.q2===0)L.push('• A Brother’s Trail: tell Mira what Wenna heard about a young man in the woods.');
+  if(tw.q1===2&&tw.q3===0)L.push('• Roots of the Curse: find Brother Aldous, the lost pilgrim on the old road between the Trailhead and the lodge.');
   if(tw.q3===1)L.push(tw.shrine?'• Roots of the Curse: tell Brother Aldous the shrine is cleansed.':'• Roots of the Curse: break the three cursed roots at the Rootbound Shrine, north-west of the lodge.');
+  if(tw.q3===2&&tw.q4===0)L.push(tw.q2===2?'• Heart of the Briar: ask Brother Aldous at the lodge to part the wall of thorns to the north.':'• Heart of the Briar: Brother Aldous will part the thorns once Teo’s satchel is with Mira.');
   if(tw.q4===1)L.push('• Heart of the Briar: go north through the parted thorns to the Heart Glade.');
   if(tw.briar&&!tw.epilogue)L.push('• Heart of the Briar: tell Mira what became of Teo.');
   return L};
@@ -634,11 +685,12 @@ window.NPC_EXTRA=function(id){const tw=T(),o=[];
       else{const cap=SAVE.potCap<6;if(cap){SAVE.potCap++;SAVE.potions++}else SAVE.gold+=100;save();xp(150);
         dialog('Mira','…I see. You don’t have to say it. I’d rather know than wonder. Keep his flask. He’d want it carried somewhere that matters.\n\nReceived: '+(cap?'Teo’s flask (+1 draught carried).':'100 crowns.'),[{label:'I’m sorry, Mira.'}],'Merchant')}}))}
   if(id==='aldous'){
+    const part=()=>dialog('Brother Aldous','The boy from the camp walked north, toward the glade. Mother Briar feeds on the cursed. Go with the light. And if you find him, remember he was someone’s brother before he was the wood’s.',[opt('I’ll remember.',()=>{tw.q4=1;save();banner('Heart of the Briar','The thorns to the north have parted',2.6);const sc=G.scene;if(sc&&sc.type==='wild'){openGladeWall(sc);if(tw.teo!=='fought'&&!sc.teoNpc){const n=mkNpc({id:'teo_glade',name:'Teo',x:1300,y:300,look:LOOK.teo,face:Math.PI/2});sc.npcs.push(n);sc.teoNpc=n}}}),{label:'Not yet.'}],'Pilgrim of the First Light');
     if(tw.q3===0)o.push(opt('You look lost, Brother.',()=>dialog('Brother Aldous','Not lost, merely misplaced. The curse doesn’t only climb the Spire, child. It travels through roots. There’s an old shrine north-west of the lodge. Three roots have bored through its stones, and they are feeding the wood. Break them. I’ll wait at the lodge; the trapper makes a fine, terrible tea.',[opt('I’ll break them.',()=>{tw.q3=1;save();banner('Roots of the Curse','Break the roots at the Rootbound Shrine',2.6);
         const sc=G.scene;if(sc&&sc.type==='wild'){const n=sc.npcs.find(x=>x.id==='aldous');if(n){n.wander=null;n.x=1280;n.y=1345;n.tx=n.x;n.ty=n.y}}}),{label:'Not now.'}],'Pilgrim of the First Light')));
     if(tw.q3===1&&tw.shrine)o.push(opt('The shrine is cleansed.',()=>{tw.q3=2;save();SAVE.gold+=100;SAVE.shards+=2;xp(200);sfx('bless');
-      dialog('Brother Aldous','I felt it from here. The wood exhaled.\n\nBut something drank from those roots. The old ones called her Mother Briar. She sits in the Heart Glade, north, behind a wall of thorns. With the shrine cleansed, I can part them.'+(tw.q2===2?'':'\n\nFirst, though: the bandit camp. Someone there matters to someone in Thornwick, I think.')+'\n\nReceived: 100 crowns, 2 iron shards.',[{label:'Thank you, Brother.'}],'Pilgrim of the First Light')}));
-    if(tw.q3===2&&tw.q4===0){if(tw.q2===2)o.push(opt('Part the thorns.',()=>dialog('Brother Aldous','The boy from the camp walked north, toward the glade. Mother Briar feeds on the cursed. Go with the light. And if you find him, remember he was someone’s brother before he was the wood’s.',[opt('I’ll remember.',()=>{tw.q4=1;save();banner('Heart of the Briar','The thorns to the north have parted',2.6);const sc=G.scene;if(sc&&sc.type==='wild'){openGladeWall(sc);if(tw.teo!=='fought'&&!sc.teoNpc){const n=mkNpc({id:'teo_glade',name:'Teo',x:1300,y:300,look:LOOK.teo,face:Math.PI/2});sc.npcs.push(n);sc.teoNpc=n}}}),{label:'Not yet.'}],'Pilgrim of the First Light')));
+      dialog('Brother Aldous','I felt it from here. The wood exhaled.\n\nBut something drank from those roots. The old ones called her Mother Briar. She sits in the Heart Glade, north, behind a wall of thorns. With the shrine cleansed, I can part them.'+(tw.q2===2?'':'\n\nFirst, though: the bandit camp. Someone there matters to someone in Thornwick, I think.')+'\n\nReceived: 100 crowns, 2 iron shards.',tw.q2===2?[opt('Part the thorns.',part),{label:'Not yet.'}]:[{label:'Thank you, Brother.'}],'Pilgrim of the First Light')}));
+    if(tw.q3===2&&tw.q4===0){if(tw.q2===2)o.push(opt('Part the thorns.',part));
       else o.push(opt('What should I do next?',()=>dialog('Brother Aldous','The bandit camp, east of the lodge. Find out who the young man is, and who he belongs to. Then come back to me.',[{label:'I will.'}],'Pilgrim of the First Light')))}}
   return o};
 function wennaShop(){const tw=T();const opts=[
@@ -684,8 +736,10 @@ if(typeof HOME!=='undefined'){
   ])HOME.addTrophy(t);
   // the rug on the cottage floor once it is built
   const _bi=buildInterior;buildInterior=function(id){const sc=_bi.apply(this,arguments);
-    if(id==='home'&&HOME.lvl('rug'))sc.props.push({y:-997,draw:()=>{const x=470,y=410;cx.fillStyle='#6a5a48';cx.beginPath();cx.ellipse(x,y,46,22,0,0,TAU);cx.fill();cx.fillStyle='#8a7a68';cx.beginPath();cx.ellipse(x,y-2,38,16,0,0,TAU);cx.fill();
+    if(id==='home'&&HOME.lvl('rug'))sc.props.push({y:-997,draw:()=>{const x=470,y=410;if(UPDATE_ART.draw('wolf_rug',0,0,x,y,96,cx,false,true))return;cx.fillStyle='#6a5a48';cx.beginPath();cx.ellipse(x,y,46,22,0,0,TAU);cx.fill();cx.fillStyle='#8a7a68';cx.beginPath();cx.ellipse(x,y-2,38,16,0,0,TAU);cx.fill();
       cx.fillStyle='#6a5a48';for(const s of[-1,1]){cx.beginPath();cx.ellipse(x+s*44,y-10,8,5,s*0.5,0,TAU);cx.fill();cx.beginPath();cx.ellipse(x+s*40,y+14,8,5,-s*0.5,0,TAU);cx.fill()}cx.beginPath();cx.ellipse(x+52,y,10,7,0,0,TAU);cx.fill()}});
     return sc}}
 
-return{T,startForay,leaveForay,buildWild,walkable,ENC,CLEAR,NEW,storyStep,openGladeWall}})();
+function restoreAlly(sc,v){ALLY=mkNpc(Object.assign({look:LOOK.teo,ally:true,id:'teo_ally',name:'Teo'},v));sc.npcs.push(ALLY);return ALLY}
+function resumeScene(sc){ALLY=sc.npcs.find(n=>n.id==='teo_ally')||null;const st=sc.enc?.glade;if(st?.phase==='intro'){const enc=ENC.find(e=>e.id==='glade');if(T().teo===null&&sc.teoNpc)teoChoice(sc,enc,st);else beginGladeFight(sc,enc,st)}}
+return{restoreAlly,resumeScene,T,startForay,leaveForay,buildWild,walkable,ENC,CLEAR,NEW,storyStep,openGladeWall}})();

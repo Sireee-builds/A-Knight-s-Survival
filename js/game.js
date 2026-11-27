@@ -18,8 +18,11 @@ const ROMAN=['','I','II','III','IV','V'];
 /* ============================== canvas ============================== */
 const cv=$('c'), mainCx=cv.getContext('2d'); let cx=mainCx; const lc=document.createElement('canvas'), lcx=lc.getContext('2d'); let PXU=1;
 let W=0,H=0,DPR=1,S=1;
+const CAM_ZOOM=0.88;   // camera distance on larger screens: lower shows more of the world and smaller characters
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-  S=Math.max(Math.min(W,H)/(W<H?440:520),Math.max(W,H)/1440);PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));}
+  S=Math.max(Math.min(W,H)/(W<H?440:520),Math.max(W,H)/1440);
+  // on larger screens the camera sits a little further back (12%), so the knight and the world read smaller; phones keep their zoom
+  if(S>1.2)S=Math.max(1.2,S*CAM_ZOOM);PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));}
 addEventListener('resize',resize);resize();
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 
@@ -181,12 +184,15 @@ function pickScreen(title,sub,opts){G.modal=true;pickOpts=opts;$('pick').hidden=
     b.innerHTML=`<div class="ico"></div><div style="min-width:0"><h3></h3><p></p><div class="n"></div></div>`;
     const ic=b.querySelector('.ico');ic.textContent=o.ico||'✦';ic.style.background=o.col||'#e8a33d';ic.style.boxShadow=`0 0 18px ${o.col||'#e8a33d'}88`;
     const bi=BLESS.findIndex(v=>v.name===o.name);if(bi>=0&&GAME_ART.icons_blessings?.naturalWidth){ic.textContent='';ic.style.backgroundColor='transparent';ic.style.backgroundImage='url(assets/art/icons_blessings.png)';ic.style.backgroundSize='500% 300%';ic.style.backgroundPosition=`${bi%5*25}% ${Math.floor(bi/5)*50}%`;ic.style.imageRendering='pixelated';ic.style.boxShadow='none';ic.setAttribute('aria-hidden','true')}
+    const actionIcon={'Mend the Heartstone':0,'Raise a Ballista':1,'Fortify':0}[o.name];
+    if(actionIcon!==undefined&&UPDATE_ART.has('bastion_actions')){ic.textContent='';ic.style.background='transparent url(assets/features/bastion_actions.png) '+actionIcon*100+'% 0/200% 100% no-repeat';ic.style.boxShadow='none';ic.style.width='72px';ic.style.height='72px';ic.style.borderRadius='0';ic.style.imageRendering='pixelated';ic.setAttribute('aria-hidden','true')}
     b.querySelector('h3').textContent=o.name;b.querySelector('p').textContent=o.desc;b.querySelector('.n').textContent=o.note||'';
     b.addEventListener('click',()=>{if(!$('pick').hidden){$('pick').hidden=true;G.modal=false;clearKeys();sfx('bless');o.fn&&o.fn()}});box.appendChild(b)});
 }
 function modalKey(e){
   const n=parseInt(e.key,10);
-  if(!$('dlg').hidden){if(n>=1&&n<=dlgOpts.length)chooseOpt(n-1);else if(e.code==='Escape')chooseOpt(dlgOpts.length-1);return}
+  // Escape picks the option marked cancel, or else the last one (usually "Leave")
+  if(!$('dlg').hidden){if(n>=1&&n<=dlgOpts.length)chooseOpt(n-1);else if(e.code==='Escape'){const ci=dlgOpts.findIndex(o=>o.cancel);chooseOpt(ci>=0?ci:dlgOpts.length-1)}return}
   if(!$('pick').hidden){if(n>=1&&n<=pickOpts.length)$('pickCards').children[n-1].click();return}
   if(!$('pause').hidden&&(e.code==='Escape'||e.code==='KeyP'))togglePause();
   if(!$('summary').hidden&&e.code==='Enter')$('sumBtn').click();
@@ -227,7 +233,10 @@ function computeStats(){
   if(P){P.st=st;const old=P.maxHp||st.maxHp;P.maxHp=st.maxHp;if(st.maxHp>old)P.hp+=st.maxHp-old;P.hp=Math.min(P.hp,P.maxHp)}
   return st;
 }
-function diff(){const a=RUN?RUN.act:1,c=SAVE.curse;return{hp:(1+(a-1)*0.7+(RUN?RUN.room*0.08:0))*(1+c*0.3),dmg:(1+(a-1)*0.3)*(1+c*0.15)}}
+// foes grow with your level too, more slowly than you do: +2.5% health and +1.5% damage per level (x2.2 and x1.7 at level 50)
+const LEVEL_FOE={hp:0.025,dmg:0.015};
+function diff(){const a=RUN?RUN.act:1,c=SAVE.curse,l=Math.max(0,(SAVE.level||1)-1);
+  return{hp:(1+(a-1)*0.7+(RUN?RUN.room*0.08:0))*(1+c*0.3)*(1+l*LEVEL_FOE.hp),dmg:(1+(a-1)*0.3)*(1+c*0.15)*(1+l*LEVEL_FOE.dmg)}}
 
 function newPlayer(x,y){P={x,y,r:13,vx:0,vy:0,face:Math.PI/2,hp:100,maxHp:100,inv:0,flash:0,atkT:0,atkDur:0.26,atkCD:0,combo:0,comboT:0,swingAng:0,swingDone:true,
   dodgeT:0,dvx:0,dvy:0,dodgeCD:0,skillCD:0,skillT:0,skillTick:0,spin:0,walk:0,moving:false,cinderT:0,dead:false};computeStats();P.hp=P.maxHp}
@@ -310,12 +319,12 @@ function tree(x,y,s,hue){
 }
 
 /* ============================== scenes: village ============================== */
-const VW=1600,VH=1300;
+const VW=2400,VH=1500;
 const NORTH_GATE={cx:800,base:112,width:300,wallHeight:74,entryWidth:140};
 /* Sire's village sheet, cut by tools/make_village.py into assets/village/<name>.png */
 const VNAMES=['cottage','inn','forge','shop','chapel','stall','well','shed','fence','fence_side','fence_corner','gate','stone_wall','bridge','cart','crates','barrels','woodpile','trough','bench','tree','pine','bush','stump','crop_bed','flower_box','roof','timber_wall','door','window','chimney','lamp_post','ground_grass','ground_dirt','ground_cobble','decal_flowers'];
 const VIMG={};let VIL_LEFT=VNAMES.length;
-const VPATH={cottage:'bld_cottage',inn:'bld_tavern',forge:'bld_forge',shop:'bld_store',chapel:'bld_chapel',gate:'gate'};
+const VPATH={cottage:'bld_cottage',inn:'bld_tavern_v2',forge:'bld_forge',shop:'bld_store',chapel:'bld_chapel',gate:'gate'};
 const VIL_OK=()=>VIL_LEFT===0&&['ground_grass','ground_dirt','ground_cobble','decal_flowers'].every(n=>VIMG[n]?.naturalWidth>0);
 for(const n of VNAMES){const im=new Image();im.onload=im.onerror=()=>{if(--VIL_LEFT===0&&VILLAGE){VILLAGE.bg=renderVillageBg()}};im.src=VPATH[n]?'assets/art/'+VPATH[n]+'.png':'assets/village/'+n+'.png';VIMG[n]=im}
 const NPC_ART={};
@@ -337,7 +346,7 @@ const BUILD=[
  {id:'forge',name:"Brannoc's Forge",cx:370,by:570,bw:160,spr:'forge',door:0.26,footprint:0.82,icon:'anvil',smoke:0.78,smokeY:0.08,entryBackdrop:[25,79,74,139],fire:[0.77,0.75],windows:[[0.77,0.75,0.10]]},
  {id:'store',name:"Mira's Sundries",cx:1225,by:570,bw:190,spr:'shop',door:0.455,base:0.455,footprint:0.78,icon:'flask'},
  {id:'home',name:'Your Cottage',cx:280,by:1100,bw:142,spr:'cottage',door:0.65,footprint:0.84,icon:'house',smoke:0.79,smokeY:0.10,windows:[[0.30,0.765,0.12]]},
- {id:'tavern',name:'The Drowsy Wyvern',cx:1220,by:1100,bw:172,spr:'inn',door:0.475,base:0.475,footprint:0.78,icon:'mug',smoke:0.73,smokeY:0.10,windows:[[0.276,0.438,0.07],[0.682,0.438,0.07],[0.229,0.756,0.14],[0.714,0.756,0.14]]},
+ {id:'tavern',name:'The Drowsy Wyvern',cx:1220,by:1100,bw:172,spr:'inn',door:0.458,base:0.464,footprint:0.80,icon:'mug',smoke:0.765,smokeY:0.105,windows:[[0.417,0.412,0.15],[0.255,0.787,0.16],[0.734,0.787,0.16],[0.604,0.744,0.035]]},
 ];
 for(const b of BUILD){const H=vh(b.spr,b.bw);b.w=Math.round(b.bw*(b.footprint||0.9));b.x=Math.round(b.cx+((b.base??0.5)-0.5)*b.bw-b.w/2);b.h=Math.round(Math.min(130,H*0.48));b.y=b.by-b.h;
   b.dx=Math.round(b.cx+(b.flip?0.5-b.door:b.door-0.5)*b.bw)}
@@ -392,6 +401,7 @@ function buildVillage(){
   // trees: a pine forest round the edge, a few broadleaf trees, bushes and stumps inside
   const R=mulberry(7);const free=(x,y,r)=>!used.some(u=>x>u[0]-r&&x<u[0]+u[2]+r&&y>u[1]-r&&y<u[1]+u[3]+r);
   const tree2=(x,y,s,kind)=>{const w=(kind==='pine'?62:76)*s;sc.props.push({y,draw:()=>{shadow(x+3,y-2,w*0.34,w*0.1,0.3);vspr(kind,x,y+2,w)}})};
+  if(typeof EASTWARD!=='undefined')EASTWARD.decorateVillage(sc,{prop,occ,tree2});
   for(let x=20;x<VW;x+=46){tree2(x+R()*16,VH-6+R()*10,1+R()*0.25,'pine')}
   for(let y=140;y<VH;y+=48){tree2(16+R()*12,y,1+R()*0.25,'pine');tree2(VW-16-R()*12,y,1+R()*0.25,'pine')}
   for(let y=110;y<VH-60;y+=52){if(y>580&&y<720)continue;tree2(62+R()*14,y+R()*14,0.9+R()*0.2,'pine');tree2(VW-62-R()*14,y+R()*14,0.9+R()*0.2,'pine')}
@@ -439,7 +449,7 @@ function fillInt(g,cell,x,y,w,h,u,ax=0,ay=0){const[sw,sh]=INTERIOR_META[cell],tw
 const IWALL=36,IBACK=90,IDOOR=[320,400];
 function renderInteriorSeamless(d){const k=2,c=mk(IW*k,IH*k),g=c.getContext('2d');g.scale(k,k);g.imageSmoothingEnabled=false;
   const L=IWALL,R=IW-IWALL,T=IBACK,B=IH-IWALL,[d0,d1]=IDOOR,uW=IBACK/128;
-  const face={"Brannoc's Forge":5,"Mira's Sundries":6,"The Drowsy Wyvern":4,"Chapel of First Light":5,"Your Cottage":4}[d.name]??5;
+  const face=d.wallFace??({"Brannoc's Forge":5,"Mira's Sundries":6,"The Drowsy Wyvern":4,"Chapel of First Light":5,"Your Cottage":4}[d.name]??5);
   // floor
   fillInt(g,d.floor==='wood'?0:d.floor==='tile'?2:1,L,T,R-L,IH-T,0.5,L,T);
   if(d.floor==='tile')fillInt(g,3,330,190,60,IH-190,60/128,330,190);
@@ -469,7 +479,7 @@ function renderInteriorBgT(d){if(INT_OK)return renderInteriorSeamless(d);const k
   g.fillStyle='#0e0b10';g.fillRect(0,0,IW,IH);
   tileRect(g,1,()=>d.floor==='wood'?0:d.floor==='tile'?2:1,36,90,IW-72,IH-90,64);
   if(d.floor==='tile')tileRect(g,1,()=>3,330,190,60,IH-190,60);
-  const wall={"Brannoc's Forge":5,"Mira's Sundries":6,"The Drowsy Wyvern":4,"Chapel of First Light":5,"Your Cottage":4}[d.name]??5;
+  const wall=d.wallFace??({"Brannoc's Forge":5,"Mira's Sundries":6,"The Drowsy Wyvern":4,"Chapel of First Light":5,"Your Cottage":4}[d.name]??5);
   tileRect(g,1,()=>wall,36,0,IW-72,90,90);g.fillStyle='rgba(0,0,0,0.35)';g.fillRect(36,84,IW-72,8);
   g.fillStyle='#2a2028';g.fillRect(0,0,36,IH);g.fillRect(IW-36,0,36,IH);g.fillRect(0,IH-36,320,36);g.fillRect(400,IH-36,320,36);
   tileRect(g,1,()=>wall,0,0,36,IH,36);tileRect(g,1,()=>wall,IW-36,0,36,IH,36);tileRect(g,1,()=>wall,0,IH-36,320,36,36);tileRect(g,1,()=>wall,400,IH-36,320,36,36);
@@ -503,7 +513,7 @@ function renderDungeonBgT(w,h,a,isRoom){const k=2,c=mk(w*k,h*k),g=c.getContext('
   }
   // soft light pool in the middle, darker toward the walls
   const vg=g.createRadialGradient(w/2,h/2,Math.min(w,h)*0.2,w/2,h/2,Math.max(w,h)*0.7);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.38)');g.fillStyle=vg;g.fillRect(0,0,w,h);
-  g.strokeStyle=a.glow;g.globalAlpha=0.14;g.lineWidth=3;g.beginPath();g.arc(w/2,h/2,isRoom?150:110,0,TAU);g.stroke();g.beginPath();g.arc(w/2,h/2,isRoom?120:80,0,TAU);g.stroke();g.globalAlpha=1;
+  if(typeof DUNGEON_ART!=='undefined')DUNGEON_ART.drawInlay(g,w,h,a,isRoom);
   if(FLOORS_OK){
     fillCell(g,row,faceCell(row),0,0,w,60,60/128,-4);
     fillCell(g,row,2,0,0,40,h);fillCell(g,row,2,w-40,0,40,h);
@@ -696,6 +706,7 @@ function addFurn(sc,[k,x,y]){
   if(solid)sc.walls.push({x:x-solid[0]/2,y:y-solid[1]/2,w:solid[0],h:solid[1]});
   const under=k==='rug'||k==='window';
   sc.props.push({y:under?-999:y+(solid?solid[1]/2:0),draw:()=>furn(k,x,y)});
+  sc.props[sc.props.length-1].decor={kind:k,x,y,wall:solid?sc.walls[sc.walls.length-1]:null};
 }
 function renderInteriorBg(d){if(INT_OK)return renderInteriorSeamless(d);if(TILES_OK)return renderInteriorBgT(d);const k=2,c=mk(IW*k,IH*k),g=c.getContext('2d');g.scale(k,k);const R=mulberry(d.name.length*31);
   g.fillStyle='#0e0b10';g.fillRect(0,0,IW,IH);
@@ -741,15 +752,22 @@ function pay(g,s=0){SAVE.gold-=g;SAVE.shards-=s;save();sfx('buy')}
 function talkSmith(){
   const opts=[];
   const sw=SAVE.sword,ar=SAVE.armor;
-  if(sw<5){const c=upCost(sw);opts.push({label:`Reforge blade into ${SWORDS[sw+1]} (+5 damage)`,cost:`${c.gold}c${c.shards?' · '+c.shards+' shards':''}`,disabled:!canPay(c.gold,c.shards),fn:()=>{pay(c.gold,c.shards);SAVE.sword++;save();sfx('anvil');talkSmith2(`There. ${SWORDS[SAVE.sword]}. Mind the edge, it bites.`)}})}
+  if(sw<5){const c=upCost(sw);opts.push({label:`Reforge blade into ${SWORDS[sw+1]} (+5 damage)`,cost:`${c.gold}c${c.shards?' · '+c.shards+' shards':''}`,disabled:!canPay(c.gold,c.shards),
+    fn:()=>confirmForge(`Reforge your blade into ${SWORDS[sw+1]}`,c,()=>{SAVE.sword++;save();sfx('anvil');talkSmith2(`There. ${SWORDS[SAVE.sword]}. Mind the edge, it bites.`)})})}
   else opts.push({label:'Your blade is Dawnbreaker. Nothing left to forge.',disabled:true});
-  if(ar<5){const c=upCost(ar);opts.push({label:`Rework armor into ${ARMORS[ar+1]} (+25 health, +4% guard)`,cost:`${c.gold}c${c.shards?' · '+c.shards+' shards':''}`,disabled:!canPay(c.gold,c.shards),fn:()=>{pay(c.gold,c.shards);SAVE.armor++;save();sfx('anvil');talkSmith2(`${ARMORS[SAVE.armor]}. Heavier, but it’ll turn a claw.`)}})}
+  if(ar<5){const c=upCost(ar);opts.push({label:`Rework armor into ${ARMORS[ar+1]} (+25 health, +4% guard)`,cost:`${c.gold}c${c.shards?' · '+c.shards+' shards':''}`,disabled:!canPay(c.gold,c.shards),
+    fn:()=>confirmForge(`Rework your armor into ${ARMORS[ar+1]}`,c,()=>{SAVE.armor++;save();sfx('anvil');talkSmith2(`${ARMORS[SAVE.armor]}. Heavier, but it’ll turn a claw.`)})})}
   else opts.push({label:'Your armor is the Aegis. Nothing left to forge.',disabled:true});
   opts.push({label:'Where do I find iron shards?',fn:()=>talkSmith2('Brutes and elites carry them. The masters of the bastions drop a fistful. Bring me shards and crowns, and I’ll do the rest.')});
   opts.push({label:'Leave the forge'});
   dialog('Brannoc',`${SWORDS[sw]} and ${ARMORS[ar]}. Hm. ${sw+ar<2?'You’ll want better than that down there.':'Decent steel.'} ${goldStr()}`,opts,'Blacksmith');
 }
 function talkSmith2(t){dialog('Brannoc',t,[{label:'Show me the forge again',fn:talkSmith},{label:'Leave the forge'}],'Blacksmith')}
+// reforging costs a lot and can't be undone, so Brannoc asks first; "Not now" comes first so a quick Enter never pays
+function confirmForge(what,c,done){const cost=`${c.gold} crowns${c.shards?` and ${c.shards} iron shard${c.shards>1?'s':''}`:''}`;
+  dialog('Brannoc',`${what} for ${cost}? There’s no taking it back once the hammer falls.`,[
+    {label:'Not now',cancel:true,fn:talkSmith},
+    {label:'Yes, reforge it',cost:`${c.gold}c${c.shards?' · '+c.shards+' shards':''}`,disabled:!canPay(c.gold,c.shards),fn:()=>{if(!canPay(c.gold,c.shards))return talkSmith();pay(c.gold,c.shards);done()}}],'Blacksmith')}
 function talkStore(){
   const opts=[
     {label:`Healing Draught (you carry ${SAVE.potions}/${SAVE.potCap})`,cost:'25c',disabled:!canPay(25)||SAVE.potions>=SAVE.potCap,fn:()=>{pay(25);SAVE.potions++;save();talkStore()}},
@@ -794,7 +812,7 @@ function startRun(){
     SAVE.whet=false;SAVE.stew=false;SAVE.runs++;save();
     newPlayer(0,0);computeStats();P.hp=P.maxHp;
     enterRoom();
-    if(SAVE.dawn){SAVE.dawn=false;save();setTimeout(()=>offerBlessing('The Dawn Prayer answers','Sister Ilse’s blessing travels with you.'),500)}
+    if(SAVE.dawn){const dawnRun=RUN;RUN.pendingDawn=true;SAVE.dawn=false;save();setTimeout(()=>{if(RUN!==dawnRun||!RUN.pendingDawn)return;RUN.pendingDawn=false;offerBlessing('The Dawn Prayer answers','Sister Ilse’s blessing travels with you.')},500)}
   });
 }
 function addBlessing(id){RUN.bc[id]=(RUN.bc[id]||0)+1;RUN.list.push(id);computeStats();if(id==='iron')healP(30);banner(BL[id].name,BL[id].desc,1.8)}
@@ -1068,7 +1086,8 @@ function updatePlayer(dt){
   collideRects(P,sc.walls);P.x=clamp(P.x,14,sc.w-14);P.y=clamp(P.y,14,sc.h-14);
   const travelled=Math.hypot(P.x-startX,P.y-startY);P.moving=travelled>dt*4||P.dodgeT>0;
   // Advance the gait by actual distance, including collision resolution.
-  if(P.moving)P.walk+=travelled*Math.PI/28;
+  // one walk frame per 24 units (was 28), so the feet keep pace with the knight's speed instead of sliding
+  if(P.moving)P.walk+=travelled*Math.PI/24;
 }
 function startSwing(aim){const st=P.st;P.combo=P.comboT>0?(P.combo+1)%3:0;P.comboT=0.65;
   P.atkDur=(P.combo===2?0.34:0.24)/st.atkSpd;P.atkT=P.atkDur;P.atkCD=P.atkDur+0.03/st.atkSpd;P.swingAng=aim;P.face=aim;P.swingDone=false;P.swingDir=P.combo===1?-1:1;
@@ -1229,43 +1248,60 @@ function drawFloorLayer(sc){
   if(sc.type==='siege'&&GAME_ART.dungeon_gate?.naturalWidth){const frame=Math.max(0,3-Math.floor((G.time-(sc.enteredAt??G.time))*7));artCell(GAME_ART.dungeon_gate,frame,0,96,112,sc.w/2,sc.h-2,1.1)}
   // ballista slots
   if(sc.slots)for(const s of sc.slots)if(!s.used){cx.strokeStyle='rgba(201,162,90,0.35)';cx.setLineDash([6,6]);cx.lineWidth=2;cx.beginPath();cx.ellipse(s.x,s.y,22,10,0,0,TAU);cx.stroke();cx.setLineDash([])}
-  for(const h of hazards){const a=Math.min(1,h.life/0.6);cx.globalAlpha=0.45*a;cx.fillStyle='#ff6a2a';cx.beginPath();cx.ellipse(h.x,h.y,h.r,h.r*0.5,0,0,TAU);cx.fill();cx.globalAlpha=1}
-  for(const p of picks){const b=Math.sin(G.time*8+p.x)*2;if(p.type==='gold'){shadow(p.x,p.y+3,5,2,0.3);cx.fillStyle='#f0c040';cx.beginPath();cx.ellipse(p.x,p.y-4+b,5,5,0,0,TAU);cx.fill();cx.fillStyle='#ffe890';cx.fillRect(p.x-1.5,p.y-7+b,2,2)}
-    else if(p.type==='shard'){glow(p.x,p.y-6,24,'#a8c8ff',0.5);cx.fillStyle='#a8c8ff';cx.beginPath();cx.moveTo(p.x,p.y-14+b);cx.lineTo(p.x+5,p.y-6+b);cx.lineTo(p.x,p.y+2+b);cx.lineTo(p.x-5,p.y-6+b);cx.fill()}
+  for(const h of hazards)if(typeof DUNGEON_ART!=='undefined')DUNGEON_ART.cinders(h);
+  for(const p of picks){const b=Math.sin(G.time*8+p.x)*2;if(p.type==='gold'){if(typeof DUNGEON_ART!=='undefined'&&DUNGEON_ART.coin(p))continue;artCell(GAME_ART.pickups,0,0,16,16,p.x,p.y+2,1)}
+    else if(p.type==='shard'){if(typeof DUNGEON_ART!=='undefined'&&DUNGEON_ART.shard(p))continue;artCell(GAME_ART.pickups,1,0,16,16,p.x,p.y+2,1)}
     else{glow(p.x,p.y-6,24,'#8ae07a',0.5);cx.fillStyle='#8ae07a';cx.beginPath();cx.arc(p.x,p.y-6+b,6,0,TAU);cx.fill()}}
   // Combat warning overlays are disabled at the player's request.
 }
 function drawTorch(x,y,col){if(GAME_ART.torch?.naturalWidth){const frame=Math.floor(G.time*9+x)%4,scale=0.55;cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.torch,frame*32,0,32,64,Math.round(x-25*scale),Math.round(y-48*scale),32*scale,64*scale);cx.restore();return}y-=18;cx.fillStyle='#3a2a1a';cx.fillRect(x-3,y+6,6,16);const f=Math.sin(G.time*12+x)*2;cx.fillStyle=col;cx.beginPath();cx.ellipse(x,y+2,5,8+f,0,0,TAU);cx.fill();cx.fillStyle='#fff6c0';cx.beginPath();cx.ellipse(x,y+4,2,4,0,0,TAU);cx.fill()}
 function drawNpc(n){if(n.chicken){const frame=Math.abs(n.vx)+Math.abs(n.vy)<8?Math.floor(G.time*2+n.x)%2:0;shadow(n.x,n.y+1,6,3);if(artCell(NPC_ART.chicken,frame,n.vx<0?0:1,32,32,n.x,n.y,0.7))return;cx.fillStyle='#e8e0d0';cx.beginPath();cx.ellipse(n.x,n.y-6,7,6,0,0,TAU);cx.fill();cx.fillStyle='#d84a3a';cx.fillRect(n.x+(n.vx<0?-5:3),n.y-14,3,3);cx.fillStyle='#e8a33d';cx.fillRect(n.x+(n.vx<0?-8:6),n.y-10,3,2);return}
-  const name=NPC_ART_NAMES[n.name],row=name==='gorm'?0:heroDir(n.face),col=name==='gorm'?Math.floor(G.time*2)%3:n.moving?[1,0,2,0][Math.floor(n.walk/Math.PI)%4]:0;
-  if(NPC_ART[name]?.naturalWidth){shadow(n.x,n.y+1,11,4.5);artCell(NPC_ART[name],col,row,64,96,n.x,n.y,0.625)}else human(n.x,n.y,Object.assign({walk:n.walk,moving:n.moving,face:n.face,scale:n.scale},n.look));
-  const mark=window.RavenArt?.questFrame(n)??-1;window.RavenArt?.drawQuest(n,mark);
-  if(Math.hypot(P.x-n.x,P.y-n.y)<200&&!(G.prompt&&G.prompt.npc===n)){label(n.name,n.x,n.y-(name==='wren'?50:64)-(mark>=0?24:0),'rgba(234,223,198,0.9)',true)}}
+  const name=(n.id==='teo_glade'||n.id==='teo_ally'&&!SAVE.tw?.briar)?'teo_cursed':NPC_ART_NAMES[n.name],row=name==='gorm'?0:heroDir(n.face),col=name==='gorm'?Math.floor(G.time*2)%3:n.moving?[1,0,2,0][Math.floor(n.walk/Math.PI)%4]:0;
+  if(NPC_ART[name]?.naturalWidth){shadow(n.x,n.y+1,11,4.5);artCell(NPC_ART[name],col,row,64,96,n.x,n.y,n.artScale??0.625)}else human(n.x,n.y,Object.assign({walk:n.walk,moving:n.moving,face:n.face,scale:n.scale},n.look));
+  const mark=n.tavernGuest?-1:window.RavenArt?.questFrame(n)??-1;if(!n.tavernGuest)window.RavenArt?.drawQuest(n,mark);
+  if(!n.tavernGuest&&Math.hypot(P.x-n.x,P.y-n.y)<200&&!(G.prompt&&G.prompt.npc===n)){label(n.name,n.x,n.y-(name==='wren'?50:64)-(mark>=0?24:0),'rgba(234,223,198,0.9)',true)}}
 /* ---- hero sprites from Sire's sheets: atlas of 56x48 cells; rows: walk(down,left,right,up), attack x4, roll x4 ---- */
 const HERO_IMG=new Image();let HERO_OK=false,HERO_W=null;
 HERO_IMG.onload=()=>{HERO_OK=true;const c=mk(HERO_IMG.width,HERO_IMG.height),g=c.getContext('2d');g.drawImage(HERO_IMG,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);HERO_W=c};
 HERO_IMG.src='assets/hero_atlas.png';
 const HCW=224,HCH=192,HAX=112,HAY=176,HSC=0.5;
 function heroDir(a){const c=Math.cos(a),s=Math.sin(a);if(Math.abs(c)>Math.abs(s)*1.05)return c<0?1:2;return s<0?3:0}
+/* Which way the knight is drawn facing (0 down, 1 left, 2 right, 3 up). Visual only; P.face still drives gameplay.
+   - near a diagonal it keeps its current facing instead of flickering between two
+   - after a strike it keeps facing the foe until you walk away, instead of snapping back */
+const HERO_VIEW={p:null,dir:0,struck:false};
+const DIR_CENTER=[Math.PI/2,Math.PI,0,-Math.PI/2];
+// snap to the world buffer's pixel grid (PXU world units per buffer pixel), the same grid the camera snaps to
+const snapPx=v=>Math.round(v/PXU)*PXU;
+const angGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+function heroView(){const v=HERO_VIEW;if(v.p!==P){v.p=P;v.dir=heroDir(P.face);v.struck=false}
+  if(P.atkT>0){v.dir=heroDir(P.swingAng);v.struck=true;return v.dir}
+  if(!P.moving)return v.dir;   // standing still: keep facing whatever you last walked toward or struck
+  v.struck=false;const want=heroDir(P.face);
+  if(want!==v.dir&&angGap(P.face,DIR_CENTER[want])<angGap(P.face,DIR_CENTER[v.dir])-0.35)v.dir=want;   // ~20° of hysteresis
+  return v.dir}
 function drawPlayer(){
   if(!HERO_OK)return drawPlayerVec();
   const t=G.time,blink=P.inv>0&&P.dodgeT<=0&&Math.floor(t*20)%2===0&&RUN;
-  let sheet=0,d=heroDir(P.face),col=0,sx=1,sy=1;
-  if(P.dodgeT>0){sheet=2;d=heroDir(Math.atan2(P.dvy,P.dvx));const k=1-P.dodgeT/0.24;col=k<0.25?0:k<0.75?1:2;sx=1.08;sy=0.92}
-  else if(P.atkT>0){sheet=1;d=heroDir(P.swingAng);const k=1-P.atkT/P.atkDur;col=k<0.3?0:k<0.72?1:2;if(k<0.3){sx=1.06;sy=0.95}else if(k<0.6){sx=0.96;sy=1.05}}
+  // Pixel art is drawn at a fixed scale on whole pixels: no squash and stretch, which made the pixels wobble.
+  let sheet=0,d=heroView(),col=0,bob=0;const sx=1,sy=1;
+  if(P.dodgeT>0){sheet=2;d=heroDir(Math.atan2(P.dvy,P.dvx));const k=1-P.dodgeT/0.24;col=k<0.25?0:k<0.75?1:2}
+  else if(P.atkT>0){sheet=1;const k=1-P.atkT/P.atkDur;col=k<0.3?0:k<0.72?1:2}
   else if(P.skillT>0){d=[0,2,3,1][Math.floor(P.spin/1.3)%4];cx.globalAlpha=0.35;cx.strokeStyle='#e8eef8';cx.lineWidth=10;cx.beginPath();cx.ellipse(P.x,P.y-14,P.st.reach*1.3,P.st.reach*0.85,0,0,TAU);cx.stroke();cx.globalAlpha=1}
-  else if(P.moving){col=[1,0,2,0][Math.floor(P.walk/Math.PI)%4];sy=1+Math.abs(Math.sin(P.walk))*0.03}
-  else{sy=1+Math.sin(t*3)*0.018;sx=1-Math.sin(t*3)*0.01}
+  else if(P.moving){col=[1,0,2,0][Math.floor(P.walk/Math.PI)%4];bob=col===0?-1:0}   // a one-pixel rise on the passing step
   // roll afterimages
-  P.trail=P.trail||[];if(P.dodgeT>0&&(!P.trailT||t-P.trailT>0.035)){P.trailT=t;P.trail.push({x:P.x,y:P.y,sheet,d,col,t})}
+  P.trail=P.trail||[];if(P.dodgeT>0&&(!P.trailT||t-P.trailT>0.035)){P.trailT=t;P.trail.push({x:P.x,y:P.y,sheet,d,col,t,weapon:typeof EQUIPPED_KNIGHT!=='undefined'?EQUIPPED_KNIGHT.weaponKey():'sword'})}
   P.trail=P.trail.filter(g=>t-g.t<0.25);
   if(HERO_W)for(const g of P.trail){cx.save();cx.globalAlpha=0.28*(1-(t-g.t)/0.25);cx.globalCompositeOperation='lighter';
-    cx.drawImage(HERO_W,g.col*HCW,(g.sheet*4+g.d)*HCH,HCW,HCH,g.x-HAX*HSC,g.y+2-HAY*HSC,HCW*HSC,HCH*HSC);cx.restore()}
+    const equippedTrail=typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.frame(g.sheet,g.d,g.col,true,g.weapon||'sword');if(equippedTrail){cx.translate(snapPx(g.x),snapPx(g.y+2));EQUIPPED_KNIGHT.draw(equippedTrail,cx,HSC)}else cx.drawImage(HERO_W,g.col*HCW,(g.sheet*4+g.d)*HCH,HCW,HCH,snapPx(g.x)-HAX*HSC,snapPx(g.y+2)-HAY*HSC,HCW*HSC,HCH*HSC);cx.restore()}
   if(G.scene.combat){cx.globalCompositeOperation='lighter';glow(P.x,P.y-22,90,'#ffd8a0',0.1);cx.globalCompositeOperation='source-over'}
   shadow(P.x,P.y+1,13*sx,5);
-  cx.save();if(blink)cx.globalAlpha*=0.45;cx.translate(P.x,P.y+2);cx.scale(sx,sy);
+  cx.save();if(blink)cx.globalAlpha*=0.45;cx.translate(snapPx(P.x),snapPx(P.y+2)+bob);
   cx.imageSmoothingEnabled=false;
-  cx.drawImage(P.flash>0&&HERO_W?HERO_W:HERO_IMG,col*HCW,(sheet*4+d)*HCH,HCW,HCH,-HAX*HSC,-HAY*HSC,HCW*HSC,HCH*HSC);
+  const weaponArt=sheet===1&&typeof GEAR!=='undefined'?'hero_attack_'+GEAR.worn('w').b:null;
+  const alt=weaponArt&&UPDATE_ART.has(weaponArt),im=alt?(P.flash>0?UPDATE_ART.white[weaponArt]:UPDATE_ART.images[weaponArt]):(P.flash>0&&HERO_W?HERO_W:HERO_IMG);
+  const equippedFrame=typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.frame(sheet,d,col,P.flash>0);
+  if(equippedFrame)EQUIPPED_KNIGHT.draw(equippedFrame,cx,HSC);else cx.drawImage(im,col*HCW,(alt?d:sheet*4+d)*HCH,HCW,HCH,-HAX*HSC,-(alt?146:HAY)*HSC,HCW*HSC,HCH*HSC);
   cx.restore();cx.imageSmoothingEnabled=false;
 }
 function drawPlayerVec(){
@@ -1367,36 +1403,16 @@ function drawHUD(){
   const card=document.getElementById('charCard'),topL=card&&!card.hidden?top+card.offsetHeight+10:top;
   const pk=GAME_ART.pickups&&GAME_ART.pickups.naturalWidth?GAME_ART.pickups:null;
   // ---- expedition plaque: health, draughts, spin, ward, blessings ----
-  if(sc.combat||RUN){const top=topL,pw=Math.min(232,W-24),ids=RUN?Object.keys(RUN.bc):[],perRow=Math.floor((pw-20)/24),rows=Math.ceil(ids.length/perRow);
-    const ph=66+(rows?rows*24+4:0);hudPlate(L-2,top,pw,ph);
-    // health: ember fill, a pale trail that drains after a hit, value centred
-    const f=clamp(P.hp/P.maxHp,0,1);HUDG.hp=HUDG.hp==null?f:f>HUDG.hp?f:Math.max(f,HUDG.hp-0.012);
-    const bx=L+8,by=top+9,bw=pw-20,bh=18;hudBar(bx,by,bw,bh,f,HUDG.hp,f<0.3?['#ff7a5a','#c02a22']:['#e0584a','#8e1f1c']);
-    cx.textAlign='center';cx.font=`700 13px ${FONT_P}`;cx.lineWidth=3;cx.strokeStyle='rgba(10,6,8,0.8)';const ht=`${Math.ceil(P.hp)} / ${Math.round(P.maxHp)}`;cx.strokeText(ht,bx+bw/2,by+14);cx.fillStyle='#fff3e6';cx.fillText(ht,bx+bw/2,by+14);
-    // row: draughts, spin dial, ward
-    const ry=top+46;cx.textAlign='left';
-    drawFlask(bx+8,ry+1);cx.font=`700 14px ${FONT_P}`;cx.fillStyle=SAVE.potions?'#d8f0c0':'#7a7068';cx.fillText(`×${SAVE.potions}`,bx+18,ry+6);
-    const sk=Math.max(0,P.skillCD),skMax=P.st&&P.st.skillCD||7,sx=bx+78;
-    cx.fillStyle='rgba(0,0,0,0.5)';cx.beginPath();cx.arc(sx,ry,9,0,TAU);cx.fill();
-    cx.strokeStyle=sk>0?'#8a7a68':'#f0b450';cx.lineWidth=3;cx.beginPath();cx.arc(sx,ry,9,-Math.PI/2,-Math.PI/2+TAU*(1-sk/skMax));cx.stroke();
-    if(sk<=0){cx.fillStyle='rgba(240,180,80,0.25)';cx.beginPath();cx.arc(sx,ry,13+Math.sin(G.time*5)*1.5,0,TAU);cx.fill()}
-    cx.font=`600 13px ${FONT_P}`;cx.fillStyle=sk>0?'#a99c86':'#f0c060';cx.fillText(sk>0?`Spin ${sk.toFixed(1)}s`:(G.touch?'Spin ready':'Spin ready (R)'),sx+14,ry+5);
-    if(SAVE.ward){const ic=GAME_ART.icons_items;const wx=bx+bw-18;if(ic&&ic.naturalWidth){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(ic,0,0,32,32,wx-1,ry-10,20,20);cx.restore()}else{cx.fillStyle='#e8a33d';cx.fillText('Ward',wx-14,ry+5)}}
-    // blessings this run, in rows inside the plaque
-    ids.forEach((id,i)=>{const b=BL[id];if(!b)return;const cxp=bx+9+(i%perRow)*24,cyp=top+70+Math.floor(i/perRow)*24;
-      cx.fillStyle='rgba(0,0,0,0.5)';cx.beginPath();cx.arc(cxp,cyp,10.5,0,TAU);cx.fill();cx.fillStyle=b.col;cx.beginPath();cx.arc(cxp,cyp,9,0,TAU);cx.fill();
-      cx.fillStyle='#1a1208';cx.font=`700 11px ${FONT_P}`;cx.textAlign='center';cx.fillText(b.ico,cxp,cyp+4);
-      if(RUN.bc[id]>1){cx.font=`700 10px ${FONT_P}`;cx.lineWidth=3;cx.strokeStyle='#140f16';cx.strokeText(RUN.bc[id],cxp+8,cyp+10);cx.fillStyle='#fff';cx.fillText(RUN.bc[id],cxp+8,cyp+10)}});
-    cx.textAlign='left'}
+  const statusHeight=(sc.combat||RUN)?HUD_ART.drawStatus(sc,L,topL):0;
   // ---- purse plaque, top right, left of the equipment and pause buttons ----
   {const gold=RUN?Math.floor(RUN.gold):SAVE.gold,sh=RUN?RUN.shards:SAVE.shards;cx.font=`700 15px ${FONT_P}`;
-    const t1=`${gold}`,t2=`${sh}`,tw=Math.max(cx.measureText(t1).width,cx.measureText(t2).width),pw=tw+(RUN?92:48),px=W-112-pw,ph=54;hudPlate(px,top-2,pw,ph);
-    [[0,t1,top+5,'#f6c84a'],[1,t2,top+27,'#b0d0ff']].forEach(([i,t,y,col])=>{if(pk){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(pk,i*16,0,16,16,px+9,y,18,18);cx.restore()}
+    const t1=`${gold}`,t2=`${sh}`,tw=Math.max(cx.measureText(t1).width,cx.measureText(t2).width),pw=tw+(RUN&&W>=640?92:48),px=W-112-pw,ph=54;hudPlate(px,top-2,pw,ph);
+    [[0,t1,top+5,'#f6c84a'],[1,t2,top+27,'#b0d0ff']].forEach(([i,t,y,col])=>{if(UPDATE_ART.has(i?'shard_shimmer':'coin_spin'))UPDATE_ART.draw(i?'shard_shimmer':'coin_spin',0,0,px+18,y+9,20,cx,false,true);else if(pk){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(pk,i*16,0,16,16,px+9,y,18,18);cx.restore()}
       cx.textAlign='left';cx.fillStyle=col;cx.fillText(t,px+32,y+14)});
-    if(RUN){cx.textAlign='right';cx.font=`500 11px ${FONT_P}`;cx.fillStyle='#a99c86';cx.fillText('this run',px+pw-9,top+19);cx.fillText('carried',px+pw-9,top+41)}}
+    if(RUN&&W>=640){cx.textAlign='right';cx.font=`500 11px ${FONT_P}`;cx.fillStyle='#a99c86';cx.fillText('this run',px+pw-9,top+19);cx.fillText('carried',px+pw-9,top+41)}}
   // ---- objective bars: Heartstone (top centre) and boss (bottom) ----
   cx.textAlign='center';
-  if(sc.type==='siege'&&HS){const w=Math.min(320,W*0.5),y=W<560?topL+80:top;hudPlate(W/2-w/2-10,y-2,w+20,44);
+  if(sc.type==='siege'&&HS){const w=Math.min(320,W*0.5),y=W<560?topL+statusHeight+8:top;hudPlate(W/2-w/2-10,y-2,w+20,44);
     cx.font=`700 13px ${FONT_P}`;cx.fillStyle='#7ee8c6';cx.fillText(`Heartstone · wave ${Math.max(1,sc.wave)} of 3`,W/2,y+14);
     const hf=clamp(HS.hp/HS.maxHp,0,1);HUDG.hs=HUDG.hs==null?hf:hf>HUDG.hs?hf:Math.max(hf,HUDG.hs-0.01);hudBar(W/2-w/2,y+21,w,12,hf,HUDG.hs,hf>0.3?['#8af0d0','#2e9a7e']:['#ff8a6a','#b8322a'])}
   const boss=enemies.find(e=>e.boss&&!e.dead);

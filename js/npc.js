@@ -35,7 +35,7 @@ function ev(type,d){M();
   save()}
 
 /* ---------- quests ---------- */
-function count(goal){M();return goal.type==='kill'?(SAVE.killsBy[goal.id]||0):goal.type==='boss'?(SAVE.bosses[goal.id]||0):0}
+function count(goal){M();if(goal.type==='rescue')return SAVE.eastward?.childHome?1:0;return goal.type==='kill'?(SAVE.killsBy[goal.id]||0):goal.type==='boss'?(SAVE.bosses[goal.id]||0):0}
 function activeQuests(){M();const out=[];for(const id in NPC_KB){const def=KB(id).quest;if(!def)continue;const st=SAVE.quests[def.id];if(st&&st.state==='active')out.push({id,def,st})}return out}
 function progress(q){const g=q.def.goal;if(g.type==='reach')return q.st.reached?1:0;return Math.min(g.n,count(g)-q.st.base)}
 function giveReward(r){const got=[];
@@ -54,7 +54,7 @@ function questOption(id){const def=KB(id).quest;if(!def)return null;M();const st
     if(p>=def.goal.n)return{label:'✔ I’ve done what you asked.',fn:()=>{st.state='done';mem(id).rapport+=3;const got=giveReward(def.reward);say(id,def.done+(got?`\n\nReceived: ${got}.`:''),[])}};
     return{label:`About that favour… (${goalText(def.goal,p)})`,fn:()=>say(id,'Still counting on you. '+goalText(def.goal,p)+'.',[])}}
   return null}
-function goalText(g,p){if(g.type==='reach')return p?'reached':'reach '+ACTS[g.id].name;if(g.type==='boss')return p>=g.n?'defeated':'defeat '+EDEF[g.id].name;return `${p} of ${g.n} ${g.id}${g.n>1?'s':''}`}
+function goalText(g,p){if(g.type==='rescue')return p?'Milo is home':'bring Milo home';if(g.type==='reach')return p?'reached':'reach '+ACTS[g.id].name;if(g.type==='boss')return p>=g.n?'defeated':'defeat '+EDEF[g.id].name;return `${p} of ${g.n} ${g.id}${g.n>1?'s':''}`}
 function journal(){const qs=activeQuests(),done=Object.values(M().quests).filter(s=>s.state==='done').length;
   const story=typeof window.STORY_JOURNAL==='function'?window.STORY_JOURNAL():[];   // the Thornwood story (thornwood.js)
   const all=qs.map(q=>`• ${q.def.title} for ${KB(q.id).name}: ${goalText(q.def.goal,progress(q))}${progress(q)>=q.def.goal.n?' (return to them)':''}`).concat(story);
@@ -69,6 +69,7 @@ function factKeys(f){return f.keys||(f.topic?WORLD_TOPICS[f.topic]:[])}
 function scoreFact(n,f){let s=0;for(const k of factKeys(f))if(has(n,k))s+=1+k.split(' ').length;return s}
 function best(id,n){let b=null,bs=0;for(const f of KB(id).facts){const s=scoreFact(n,f);if(s>bs){bs=s;b=f}}return bs?b:null}
 const SHORT={maud:'Maud',hale:'Hale',pell:'Pell',wren:'Wren',brannoc:'Brannoc',mira:'Mira',tobin:'Tobin',gorm:'Gorm',ilse:'Sister Ilse'};
+for(const[id,k]of Object.entries(NPC_KB))SHORT[id]??=k.name.split(' ')[0];
 const ALIAS={maud:['maud','elder'],hale:['hale','captain'],pell:['pell','shepherd'],wren:['wren','girl','child','kid'],brannoc:['brannoc','smith','blacksmith'],mira:['mira','merchant','shopkeeper'],tobin:['tobin','innkeeper'],gorm:['gorm','drunk'],ilse:['ilse','sister','priest','nun']};
 function answer(id,q){const k=KB(id),n=norm(q),m=mem(id);
   if(/^ (hi|hello|hey|greetings|good (morning|evening|day)) /.test(n))return choice(k.voice.greet);
@@ -190,11 +191,11 @@ if(typeof VILLAGE!=='undefined'&&VILLAGE)for(const it of VILLAGE.inter){if(it.np
 const _kill=killEnemy;killEnemy=function(e,silent){const was=e&&e.dead;const r=_kill.apply(this,arguments);if(!was&&!silent&&e&&RUN)ev('kill',e);return r};
 const _enterRoom=enterRoom;enterRoom=function(){const r=_enterRoom.apply(this,arguments);if(RUN)ev('act',RUN.act);return r};
 const _enterSiege=enterSiege;enterSiege=function(){const r=_enterSiege.apply(this,arguments);if(RUN)ev('act',RUN.act);return r};
-const _endRun=endRun;endRun=function(victory,why){const r0=RUN?{act:RUN.act,kills:RUN.kills}:null;const r=_endRun.apply(this,arguments);if(r0)ev('runEnd',{victory,act:r0.act,kills:r0.kills,retreat:!!(why&&why.startsWith('You retreated'))});return r};
+const _endRun=endRun;endRun=function(victory,why){const r0=RUN&&!RUN.rescueChild?{act:RUN.act,kills:RUN.kills}:null;const r=_endRun.apply(this,arguments);if(r0)ev('runEnd',{victory,act:r0.act,kills:r0.kills,retreat:!!(why&&why.startsWith('You retreated'))});return r};
 const _pay=pay;pay=function(){const r=_pay.apply(this,arguments);ev('buy');return r};
 // quest journal: a button in the pause menu, and the J key-free shortcut "N" in the village
 {const col=document.querySelector('#pause .col');if(col){const b=document.createElement('button');b.className='ghost';b.id='journalBtn';b.textContent='Quest journal';b.addEventListener('click',()=>{$('pause').hidden=true;G.modal=false;journal()});col.insertBefore(b,col.children[1])}}
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&!G.modal&&G.started)journal()});
-return{ev,hub,answer,journal,activeQuests}})();
+return{ev,hub,answer,journal,activeQuests,trade:TRADE}})();
 // style for the typed-question box
 {const st=document.createElement('style');st.textContent='.askIn{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border-radius:8px;border:1px solid var(--edge,#6b5a3e);background:#140f18;color:#eadfc6;margin-bottom:2px}.askIn:focus{outline:none;border-color:var(--lantern,#e8a33d)}#dlg .txt{white-space:pre-line}';document.head.appendChild(st)}

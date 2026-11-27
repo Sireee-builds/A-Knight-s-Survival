@@ -35,6 +35,17 @@ const TRAITS={
   greed:{name:'Gilded',txt:'+15% crowns from foes',suf:'of Greed',fx:s=>{s.goldMult*=1.15}},
   storm:{name:'Stormbound',txt:'spin recharges 10% faster',suf:'of Storms',fx:s=>{s.skillCD*=0.9}},
 };
+/* Named Eastward equipment uses the existing weapon animations and forge progression. */
+const NAMED={
+ lantern_sabre:{title:'Lanternwatch Sabre',k:'w',b:'sword',gold:420,shards:3,stats:{dmg:1.12,spd:1.08,reach:1,crit:.04},desc:'112% damage, 108% swing speed, +4% critical chance. A quick watchman’s blade.'},
+ thorn_pike:{title:'Thornwood Pike',k:'w',b:'spear',gold:460,shards:3,stats:{dmg:.98,spd:.82,reach:1.55,crit:.03},desc:'98% damage, 82% swing speed, 155% reach, +3% critical chance. Keep foes at a distance.'},
+ raven_talons:{title:'Raven’s Talons',k:'w',b:'daggers',gold:500,shards:4,stats:{dmg:.74,spd:1.52,reach:.8,crit:.13},desc:'74% damage, 152% swing speed, 80% reach, +13% critical chance. Rapid close cuts.'},
+ hearthbreaker:{title:'Hearthbreaker',k:'w',b:'hammer',gold:560,shards:5,stats:{dmg:1.65,spd:.67,reach:1.08,kb:2.5},desc:'165% damage, 67% swing speed, 108% reach, 250% knockback. Heavy, deliberate blows.'},
+ lantern_cuirass:{title:'Lanternwatch Cuirass',k:'a',b:'heavy',gold:520,shards:4,stats:{hp:45,def:.09,move:-.07},desc:'+45 max health, +9% guard, −7% movement speed. Reinforced watch armor.'},
+ wayfarer_coat:{title:'Wayfarer Coat',k:'a',b:'leather',gold:380,shards:2,stats:{hp:-10,def:-.01,move:.12,dodge:.8},desc:'−10 max health, −1% guard, +12% movement speed; rolls recharge 20% faster.'},
+ ember_vestments:{title:'Emberweave Vestments',k:'a',b:'robe',gold:480,shards:4,stats:{hp:-15,skill:.72,heal:.075},desc:'−15 max health; Spin recharges 28% faster; restore 7.5% health after each hall.'},
+ briar_hauberk:{title:'Briarbound Hauberk',k:'a',b:'thorn',gold:500,shards:4,stats:{hp:15,thorns:25,def:.02},desc:'+15 max health, +2% guard; return 25 thorn damage to attackers.'}
+};
 const cap=()=>30+(typeof HOME!=='undefined'?HOME.packBonus():0);   // the Armory Rack in your cottage adds 20 (home.js)
 const SALVAGE=[{gold:10,shards:0},{gold:25,shards:0},{gold:60,shards:1},{gold:150,shards:2}];
 
@@ -44,10 +55,12 @@ function D(){if(!SAVE.gear||!Array.isArray(SAVE.gear.items))SAVE.gear={items:[],
 const FORGED={w:{uid:null,k:'w',b:'sword',r:0,t:[]},a:{uid:null,k:'a',b:'plate',r:0,t:[]}};
 function worn(k){const g=D(),uid=g[k];return uid?g.items.find(i=>i.uid===uid):FORGED[k]}
 function items(k){return D().items.filter(i=>i.k===k)}
-function base(it){return it.k==='w'?WEAPONS[it.b]:ARMORS_T[it.b]}
+function base(it){const b=it.k==='w'?WEAPONS[it.b]:ARMORS_T[it.b],n=NAMED[it.pattern];return n?Object.assign({},b,n.stats,{desc:n.desc}):b}
+// Only the forged blade and armor (no uid) are named by Brannoc's forge tier. Found gear keeps its own name,
+// so a dropped piece never looks as if it was reforged; the forge tier still powers it (shown on the Equipment screen).
 function name(it){const tier=it.k==='w'?SAVE.sword|0:SAVE.armor|0;
-  let n=it.k==='w'?(it.b==='sword'?SWORDS[tier]:`${TIER[tier]} ${WEAPONS[it.b].noun}`):(it.b==='plate'?ARMORS[tier]:`${TIER[tier]} ${ARMORS_T[it.b].noun}`);
   if(it.title)return it.title;   // named pieces, such as the Briarheart Mail
+  let n=!it.uid?(it.k==='w'?SWORDS[tier]:ARMORS[tier]):it.k==='w'?WEAPONS[it.b].noun:(ARMORS_T[it.b].noun||'Plate Armor');
   if(it.r>=2&&it.t[0])n+=' '+TRAITS[it.t[0]].suf;return n}
 
 /* ---------- stats: weapon and armor type, then traits ---------- */
@@ -71,14 +84,16 @@ function roll(k,minR=0){const r0=Math.random(),r=Math.max(minR,r0<0.5?0:r0<0.8?1
   // traits marked with a zone only roll there (the Thornwood's traits only drop in the Thornwood)
   const pool=Object.keys(TRAITS).filter(t=>(!TRAITS[t].only||TRAITS[t].only===k)&&(!TRAITS[t].zone||(RUN&&RUN.zone===TRAITS[t].zone))),t=[];
   while(t.length<r&&pool.length)t.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-  const g=D();return{uid:'g'+(g.n++),k,b,r,t}}
-function add(it,quiet){const g=D();
+  const g=D(),it={uid:'g'+(g.n++),k,b,r,t};if(r>=2&&Math.random()<.35){const ids=Object.keys(NAMED).filter(id=>NAMED[id].k===k),id=ids[Math.floor(Math.random()*ids.length)],n=NAMED[id];Object.assign(it,{b:n.b,pattern:id,title:n.title})}return it}
+function makeNamed(id){const n=NAMED[id];if(!n)return null;return{uid:'g'+(D().n++),k:n.k,b:n.b,r:2,t:[],pattern:id,title:n.title}}
+function buyNamed(id){const n=NAMED[id],g=D();if(!n||g.items.length>=cap()||!canPay(n.gold,n.shards)||g.items.some(it=>it.pattern===id))return false;pay(n.gold,n.shards);g.items.push(makeNamed(id));window.RavenAvatar?.obtain(g.items[g.items.length-1]);save();sfx('buy');return true}
+function add(it,quiet){window.RavenAvatar?.obtain(it);const g=D();
   if(g.items.length>=cap()){const v=SALVAGE[it.r];SAVE.gold+=v.gold;SAVE.shards+=v.shards;save();
     if(!quiet)banner('Pack full',`${RAR[it.r].name} ${name(it)} salvaged for ${v.gold} crowns.`,2.6);return false}
   g.items.push(it);save();
   if(!quiet){banner(`${RAR[it.r].name} ${it.k==='w'?'weapon':'armor'}`,`${name(it)}. Open Equipment to wear it.`,3);sfx('relic')}
   return true}
-function equip(k,uid){const g=D();g[k]=uid;save();if(P)computeStats()}
+function equip(k,uid){const g=D();g[k]=uid;save();if(P)computeStats();window.RavenAvatar?.refresh()}
 function salvage(uid){const g=D(),it=g.items.find(i=>i.uid===uid);if(!it||g.w===uid||g.a===uid)return null;
   g.items=g.items.filter(i=>i!==it);const v=SALVAGE[it.r];SAVE.gold+=v.gold;SAVE.shards+=v.shards;save();sfx('buy');return v}
 
@@ -95,7 +110,10 @@ const PIX={
 const APAL={plate:{S:'#c9ccd4',B:'#8a92a0',T:'#5a6270',g:'#e8b45a'},leather:{S:'#a87850',B:'#7a5236',T:'#4e3422',g:'#c9a25a'},
   heavy:{S:'#9aa0aa',B:'#6a7180',T:'#3a404c',g:'#f0c060'},thorn:{S:'#8fa07a',B:'#5a6a4a',T:'#3a4a30',g:'#c8d8a0'},robe:{S:'#b8a8d0',B:'#5a4a7a',T:'#3a2e52',g:'#e8b45a'}};
 const ICONS={};
-function icon(it){const key=it.b+'|'+it.r;if(ICONS[key])return ICONS[key];
+function icon(it){if(it.pattern&&UPDATE_ART.has('gear_'+it.pattern)){const key='named|'+it.pattern;if(ICONS[key])return ICONS[key];const c=mk(96,96),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(UPDATE_ART.images['gear_'+it.pattern],0,0,96,96);c.url=c.toDataURL();return ICONS[key]=c}const high=UPDATE_ART.has('ui_gear_icons');if(high||UPDATE_ART.has('gear_icons')){const key=(high?'ui|':'png|')+it.b+'|'+(it.title||'');if(ICONS[key])return ICONS[key];
+  const index=(it.k==='w'?['sword','spear','daggers','hammer','axe']:['plate','leather','heavy','thorn','robe']).indexOf(it.b)+(it.k==='w'?0:5),cell=high?96:32,size=high?96:48,c=mk(size,size),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  if(it.title==='Briarheart Mail'&&UPDATE_ART.has(high?'ui_tw_items':'tw_items'))g.drawImage(UPDATE_ART.images[high?'ui_tw_items':'tw_items'],0,0,cell,cell,0,0,size,size);else g.drawImage(UPDATE_ART.images[high?'ui_gear_icons':'gear_icons'],index%5*cell,Math.floor(index/5)*cell,cell,cell,0,0,size,size);c.url=c.toDataURL();return ICONS[key]=c}
+  const key=it.b+'|'+it.r;if(ICONS[key])return ICONS[key];
   const rows=it.k==='w'?PIX[it.b]:(it.b==='robe'?PIX.robe:PIX.torso).map((r,y)=>it.b==='thorn'&&y===1?'.o.oo..oo.o.':r);
   const pal=it.k==='w'?{o:'#140f16',m:'#eef2f8',M:'#a8b0bc',w:'#7a4e2a',g:'#e8b45a'}:Object.assign({o:'#140f16'},APAL[it.b]);
   if(it.k==='w'&&it.r===3)pal.m='#ffe8a0';if(it.k==='w'&&it.b==='axe')pal.M='#8a909a';
@@ -106,7 +124,7 @@ function icon(it){const key=it.b+'|'+it.r;if(ICONS[key])return ICONS[key];
 /* ---------- drops: a glowing item that drifts to you ---------- */
 let pending=[];
 function drop(it,x,y){const sc=G.scene;if(!sc||!sc.props)return;const r={it,x,y,sx:x,t:0,got:false,sc};pending.push(r);
-  const prop={y,draw:()=>drawDrop(r,prop)};r.prop=prop;sc.props.push(prop);ftext(x,y-40,RAR[it.r].name+' '+(it.k==='w'?'weapon':'armor'),RAR[it.r].col,16);sfx('coin')}
+  const prop={y,draw:()=>drawDrop(r,prop)};r.prop=prop;sc.props.push(prop);ftext(x,y-40,RAR[it.r].name+' '+(it.k==='w'?'weapon':'armor'),RAR[it.r].col,16);sfx('coin');return r}
 function drawDrop(r,prop){if(r.got)return;const dt=Math.min(0.05,Math.max(0,G.time-(r.last||G.time)));r.last=G.time;r.t+=dt;
   if(P&&!G.modal){const d=Math.hypot(P.x-r.x,P.y-r.y);if(r.t>0.6&&d<180){const k=Math.min(1,dt*(d<60?14:5));r.x+=(P.x-r.x)*k;r.y+=(P.y-6-r.y)*k}if(r.t>0.6&&d<26)collect(r)}
   prop.y=r.y;const b=Math.sin(G.time*3+r.sx)*4,c=RAR[r.it.r].col,x=r.x,y=r.y-24+b;
@@ -130,10 +148,14 @@ openChest=function(){const sc=G.scene,c=sc&&sc.chest,was=c&&c.open;const res=_ch
 const _dp=drawPlayer;
 drawPlayer=function(){_dp.apply(this,arguments);if(!P||P.atkT<=0||!P.st)return;
   const it=worn('w'),big=P.combo===2,arc=(big?2.6:2.0)*(P.st.arc||1),prog=1-P.atkT/P.atkDur,e=1-Math.pow(1-prog,3);
+  if(typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.ready())return;
+  if(UPDATE_ART.has('hero_attack_'+it.b))return; // the generated strike frames already contain their own motion streak
   const R=P.st.reach*(big?1.25:1),a0=P.swingAng-P.swingDir*arc/2,a1=P.swingAng+P.swingDir*(-arc/2+arc*e);
   const col=it.r?RAR[it.r].col:'#e8eef8';
   cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=0.32*(1-prog)+0.08;cx.strokeStyle=col;cx.lineCap='round';
   cx.lineWidth=it.b==='hammer'?12:it.b==='daggers'?4:it.b==='spear'?5:8;
   cx.beginPath();cx.arc(P.x,P.y-12,R*0.85,Math.min(a0,a1),Math.max(a0,a1));cx.stroke();cx.restore()};
 
-return{TIER,RAR,WEAPONS,ARMORS:ARMORS_T,TRAITS,get CAP(){return cap()},SALVAGE,D,worn,items,base,name,icon,equip,salvage,preview,add,roll}})();
+function snapshotDrops(){return pending.filter(r=>!r.got&&r.sc===G.scene).map(r=>({it:r.it,x:r.x,y:r.y,sx:r.sx,t:r.t}))}
+function restoreDrops(list){pending=[];for(const v of list){const r=drop(v.it,v.x,v.y);if(r){r.sx=v.sx;r.t=v.t||0;r.last=G.time}}}
+return{snapshotDrops,restoreDrops,TIER,RAR,WEAPONS,ARMORS:ARMORS_T,TRAITS,NAMED,makeNamed,buyNamed,get CAP(){return cap()},SALVAGE,D,worn,items,base,name,icon,equip,salvage,preview,add,roll}})();

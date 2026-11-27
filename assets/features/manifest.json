@@ -1,0 +1,502 @@
+{
+  "cinders": {
+    "cell": [
+      64,
+      48
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "source": "assets/incoming/feature-cinders.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        24,
+        62,
+        46
+      ],
+      [
+        2,
+        20,
+        62,
+        46
+      ],
+      [
+        2,
+        16,
+        62,
+        46
+      ],
+      [
+        2,
+        20,
+        62,
+        46
+      ],
+      [
+        2,
+        22,
+        62,
+        46
+      ],
+      [
+        2,
+        24,
+        62,
+        46
+      ]
+    ]
+  },
+  "bastion_actions": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "source": "assets/incoming/feature-bastion_actions.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        6,
+        9,
+        90,
+        86
+      ],
+      [
+        2,
+        8,
+        94,
+        88
+      ]
+    ]
+  },
+  "tavern_bar": {
+    "cell": [
+      192,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_bar.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        19,
+        2,
+        172,
+        94
+      ]
+    ]
+  },
+  "tavern_color_table": {
+    "cell": [
+      192,
+      128
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_color_table.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        3,
+        2,
+        189,
+        126
+      ]
+    ]
+  },
+  "tavern_dice": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_dice.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        2,
+        2,
+        61,
+        62
+      ],
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        2,
+        2,
+        61,
+        62
+      ]
+    ]
+  },
+  "tavern_bone_dice": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_bone_dice.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        2,
+        2,
+        62,
+        61
+      ],
+      [
+        2,
+        2,
+        62,
+        61
+      ],
+      [
+        2,
+        2,
+        62,
+        61
+      ],
+      [
+        2,
+        2,
+        62,
+        61
+      ],
+      [
+        2,
+        2,
+        62,
+        61
+      ],
+      [
+        2,
+        2,
+        62,
+        61
+      ]
+    ]
+  },
+  "tavern_mugs": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_mugs.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        3,
+        2,
+        61,
+        62
+      ]
+    ]
+  },
+  "tavern_stools": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      2,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_stools.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        2,
+        56,
+        62
+      ],
+      [
+        7,
+        2,
+        56,
+        62
+      ]
+    ]
+  },
+  "tavern_dizzy": {
+    "cell": [
+      64,
+      32
+    ],
+    "grid": [
+      6,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_dizzy.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        2,
+        56,
+        29
+      ],
+      [
+        6,
+        2,
+        58,
+        29
+      ],
+      [
+        7,
+        2,
+        57,
+        30
+      ],
+      [
+        6,
+        3,
+        57,
+        28
+      ],
+      [
+        5,
+        3,
+        58,
+        29
+      ],
+      [
+        6,
+        2,
+        58,
+        29
+      ]
+    ]
+  },
+  "tavern_sign": {
+    "cell": [
+      96,
+      96
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_sign.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        7,
+        2,
+        89,
+        94
+      ]
+    ]
+  },
+  "tavern_button_frames": {
+    "cell": [
+      192,
+      96
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_button_frames.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        8,
+        10,
+        184,
+        94
+      ],
+      [
+        8,
+        10,
+        184,
+        94
+      ],
+      [
+        8,
+        2,
+        184,
+        94
+      ]
+    ]
+  },
+  "tavern_color_roll": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      8,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_color_roll.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        6,
+        4,
+        57,
+        62
+      ],
+      [
+        6,
+        6,
+        57,
+        62
+      ],
+      [
+        7,
+        2,
+        57,
+        62
+      ],
+      [
+        4,
+        4,
+        60,
+        62
+      ],
+      [
+        6,
+        5,
+        58,
+        62
+      ],
+      [
+        6,
+        3,
+        58,
+        62
+      ],
+      [
+        5,
+        6,
+        59,
+        62
+      ],
+      [
+        6,
+        4,
+        57,
+        62
+      ]
+    ]
+  },
+  "tavern_bone_roll": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      8,
+      1
+    ],
+    "source": "assets/incoming/feature-tavern_bone_roll.png",
+    "generator": "image_gen",
+    "frame_bounds": [
+      [
+        8,
+        8,
+        56,
+        62
+      ],
+      [
+        6,
+        5,
+        57,
+        62
+      ],
+      [
+        6,
+        2,
+        58,
+        62
+      ],
+      [
+        7,
+        4,
+        57,
+        62
+      ],
+      [
+        9,
+        11,
+        55,
+        62
+      ],
+      [
+        7,
+        4,
+        56,
+        62
+      ],
+      [
+        7,
+        5,
+        56,
+        62
+      ],
+      [
+        8,
+        8,
+        56,
+        62
+      ]
+    ]
+  }
+}

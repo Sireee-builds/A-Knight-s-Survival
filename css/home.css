@@ -52,3 +52,37 @@
   #hall .hall-header h2{font-size:30px}
   #hall .hall-stats dl{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ---------- Home ledger rows (ledgerLayout() in home.js) ---------- */
+#dlg .lg-purse{display:inline-flex;gap:14px;margin-left:6px;font-weight:700;color:#f0c278;white-space:nowrap}
+#dlg .lg-purse>span,#dlg .lg-amt{display:inline-flex;align-items:center;gap:5px}
+#dlg .lg-cur{width:20px!important;height:20px!important;margin:0!important}
+#dlg .ledger-row{min-height:58px;align-items:center}
+#dlg .lg-amts{display:inline-flex;gap:12px}
+/* the ledger is a long list: let it use more of the screen than a normal conversation */
+body.tavern-ui #dlg:has(.ledger-row){max-height:90svh}
+#dlg .ledger-row .l{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center}
+#dlg .ledger-row .lg-ico{grid-row:1/3;width:40px!important;height:40px!important;margin:0!important;filter:drop-shadow(0 2px 0 #0b080b)}
+#dlg .lg-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-weight:700;font-size:17px;line-height:1.2;color:#f6e2b4}
+#dlg .lg-desc{font-size:14.5px;font-weight:500;line-height:1.3;color:#cdbda2}
+#dlg .lg-pips{display:inline-flex;align-items:center;gap:2px;padding-left:1px}
+#dlg .lg-gem{width:24px!important;height:24px!important;margin:-3px -1px!important}
+#dlg .lg-gem.on{filter:drop-shadow(0 0 3px #e8a33d99)}
+#dlg .lg-pip{width:7px;height:7px;transform:rotate(45deg);border:1px solid #b58a48;background:#140f16}
+#dlg .lg-pip.on{background:#e8a33d;border-color:#ffd690;box-shadow:0 0 5px #e8a33d88}
+#dlg .ledger-row .c{max-width:none!important;white-space:nowrap!important}
+#dlg .lg-cost{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:15px;font-weight:700;color:#f0c278}
+#dlg .lg-amt.short{color:#e88a74}
+#dlg .lg-need{font-size:12px;font-weight:600;color:#d99a86}
+#dlg .lg-built{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid #6f9a5a;background:#1a2816;color:#a9dc8e;font-size:13px;letter-spacing:.02em}
+/* a finished upgrade is information, not a broken button: keep it readable */
+body.tavern-ui #dlg .ledger-row.is-built:disabled{opacity:.88!important;filter:none!important;cursor:default!important}
+body.tavern-ui #dlg .ledger-row.is-built .lg-title{color:#d9c9a8}
+@media(max-width:560px){
+  #dlg .ledger-row .l{grid-template-columns:32px minmax(0,1fr);column-gap:9px}
+  #dlg .ledger-row .lg-ico{width:32px!important;height:32px!important}
+  #dlg .lg-title{font-size:15.5px}
+  #dlg .lg-desc{font-size:13.5px}
+  #dlg .lg-cost{font-size:13.5px}
+  #dlg .lg-purse{display:flex;margin:4px 0 0}
+}
