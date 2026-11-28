@@ -65,6 +65,6 @@ Everything is plain HTML, CSS and JavaScript loaded by `index.html`. There is no
 
 When you change a script or stylesheet, bump the `?v=` version on its links in `index.html` so browsers load the new copy.
 
-`.agents/skills/` holds guides for AI coding agents (and people): `add-feature-module`, `story-chapter`, `verify-game` and `patch-notes-release`. To check the game after a change, run `python3 .agents/skills/verify-game/scripts/check_game.py --browser`.
+`.agents/skills/` holds guides for AI coding agents (and people): `add-feature-module`, `story-chapter`, `combat-and-enemies`, `rpg-balance-and-loot`, `world-npcs-and-dialogue`, `art-audio-and-ui-polish`, `verify-game` and `patch-notes-release`. To check the game after a change, run `python3 .agents/skills/verify-game/scripts/check_game.py --browser`.
 
 The live game is hosted on Netlify (project `a-knights-survival`). It is not linked to this repository: after pushing, upload the game again, with only `index.html`, `.nojekyll`, `js/`, `css/` and `assets/` (the notes, docs and tools are left out).
