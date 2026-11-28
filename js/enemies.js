@@ -179,7 +179,7 @@ let axeT=1.5;
 function tick(dt){
   // floor effects
   for(const r of rings)r.t-=dt;rings=rings.filter(r=>r.t>0&&!(r.e&&r.e.dead&&!r.e.popped));
-  for(const c of clouds){c.life-=dt;c.tick-=dt;if(c.tick<=0){c.tick=0.5;if(Math.hypot(P.x-c.x,P.y-c.y)<c.r+P.r&&P.inv<=0){const keep=P.inv;hurtPlayer(3+RUN.act*2,null);P.inv=Math.min(P.inv,0.2)}}
+  for(const c of clouds){c.life-=dt;c.tick-=dt;if(c.tick<=0){c.tick=0.5;if(!(typeof SUPPLIES!=='undefined'&&SUPPLIES.has('antidote'))&&Math.hypot(P.x-c.x,P.y-c.y)<c.r+P.r&&P.inv<=0){const keep=P.inv;hurtPlayer(3+RUN.act*2,null);P.inv=Math.min(P.inv,0.2)}}
     if(Math.random()<0.2)part(c.x+rnd(-c.r,c.r)*0.6,c.y+rnd(-c.r,c.r)*0.3,{vy:-rnd(15,40),col:'rgba(150,200,90,0.6)',size:4,life:0.7})}
   clouds=clouds.filter(c=>c.life>0);
   // gargoyle wake-up finishes

@@ -16,7 +16,8 @@ const KINDLING_ART=(()=>{
  }
  const gameUpdate=update;update=function(dt){const r=gameUpdate.apply(this,arguments),sc=G.scene;if(sc!==millScene||sc?.walls!==millWalls){syncMill(sc);millScene=sc;millWalls=sc?.walls}return r};
  let pendingBridge=null;
- function bridge(g){if(UPDATE_ART.has('kindling_mill_bridge')){UPDATE_ART.draw('kindling_mill_bridge',0,0,450,396,96,g);return}pendingBridge={g,pixels:g.getImageData(400,282,100,116)};g.fillStyle='#6a4a2a';g.fillRect(405,290,90,104);g.fillStyle='#8a6038';for(let y=292;y<392;y+=9)g.fillRect(407,y,86,6);g.fillStyle='#4a3020';g.fillRect(403,290,4,104);g.fillRect(493,290,4,104)}
+ function bridge(g){if(UPDATE_ART.has('kindling_mill_bridge')){UPDATE_ART.draw('kindling_mill_bridge',0,0,450,396,96,g);return}try{pendingBridge={g,pixels:g.getImageData(400,282,100,116)}}catch(e){pendingBridge=null}   // refused for a local-file canvas
+  g.fillStyle='#6a4a2a';g.fillRect(405,290,90,104);g.fillStyle='#8a6038';for(let y=292;y<392;y+=9)g.fillRect(407,y,86,6);g.fillStyle='#4a3020';g.fillRect(403,290,4,104);g.fillRect(493,290,4,104)}
  addEventListener('updateartload',e=>{if(e.detail==='kindling_mill_bridge'&&pendingBridge){const{g,pixels}=pendingBridge;g.putImageData(pixels,400,282);bridge(g);pendingBridge=null}});
  function clue(id,x,y){UPDATE_ART.draw('kindling_road_clues',['scarf','kindling','ruts'].indexOf(id),0,x,y,30,cx,false,true)}
  const dialogue=dialog;dialog=function(name,text){const r=dialogue.apply(this,arguments),id=name==='Edda the Miller'?'edda':name==='Rook'?'rook':null,portrait=document.querySelector('.npcPortrait');if(id&&portrait&&UPDATE_ART.has('kindling_portrait_'+id)){portrait.hidden=false;portrait.style.backgroundImage='url(assets/kindling_road/portrait_'+id+'.png)';portrait.style.backgroundSize='100% 100%';portrait.style.backgroundPosition='0 0'}

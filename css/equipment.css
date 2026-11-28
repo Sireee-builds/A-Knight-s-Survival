@@ -314,3 +314,6 @@
 
 /* Leave room for the purse and action buttons on small screens. */
 @media(max-width:560px){#charCard{box-sizing:border-box;width:clamp(116px,calc(100vw - 222px),196px);gap:5px;padding:6px}#charCard .cc-badge{width:30px;height:32px}#charCard .cc-lv{font-size:15px}#charCard .cc-pts{font-size:10px;padding:1px 3px}#charCard .cc-xptxt{font-size:10px}}
+
+/* a gear icon shown from its sheet (when the game runs as a local file) sits inside the same padded frame */
+#equip span.eq-gico{display:inline-block;background-origin:content-box;background-clip:content-box;background-repeat:no-repeat}

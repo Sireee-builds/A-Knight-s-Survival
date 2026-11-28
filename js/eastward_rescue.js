@@ -220,7 +220,7 @@ const EASTWARD_RESCUE=(()=>{
   clearWorld();G.scene=build(stage);const[x,y]=ENTRY[stage];P.x=x;P.y=y;P.face=stage===3?Math.PI/2:-Math.PI/2;G.cam.x=x;G.cam.y=y;
   if(G.scene.child&&G.scene.freed){G.scene.child.x=x;G.scene.child.y=y+30}
   banner(['Kindling Wood','Millbrook Crossing','The Quarry Camp','Millbrook at dusk'][stage],['Search for signs of Milo','The old mill on the east road','Rook’s camp','Bring Milo home'][stage],2.2)})}
- function start(){if(!active()||RUN)return;const p=PATH();transition(()=>{RUN={act:1,room:0,gold:0,shards:0,kills:0,bc:{},list:[],t:0,rescueChild:true,zone:'thornwood',miloStage:p.stage,milo:{flags:{}}};newPlayer(0,0);computeStats();
+ function start(){if(!active()||RUN)return;const p=PATH();transition(()=>{RUN={act:1,room:0,gold:0,shards:0,kills:0,bc:{},list:[],t:0,rescueChild:true,zone:'thornwood',miloStage:p.stage,milo:{flags:{}}};if(typeof SUPPLIES!=='undefined')SUPPLIES.begin();newPlayer(0,0);computeStats();
   clearWorld();G.scene=build(p.stage);const[x,y]=p.stage===3?[450,250]:ENTRY[p.stage];P.x=x;P.y=y;P.face=-Math.PI/2;G.cam.x=x;G.cam.y=y;
   banner('The Kindling Road',['Search the Kindling Wood for signs of Milo','Millbrook Crossing, on the east road','The Quarry Camp','Milo is waiting at Edda’s mill'][p.stage],3)})}
 

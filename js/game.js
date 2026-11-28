@@ -113,6 +113,11 @@ const BL=Object.fromEntries(BLESS.map(b=>[b.id,b]));
 
 /* ============================== state ============================== */
 const G={scene:null,time:0,paused:false,modal:false,started:false,fade:0,fadeDir:0,fadeCb:null,shake:0,hitstop:0,banner:null,prompt:null,touch:false};
+// G.modal ("a menu is open: no moving or fighting") is shared by every screen. Two can be open at once, such as the blessing
+// that appears while Equipment is open after a level-up, so closing one must not free the game while another still shows.
+// Turning it off therefore checks what is actually on screen.
+{let modal=false;const showing=()=>!!document.querySelector('.overlay:not([hidden]):not(#title),#dlg:not([hidden])');
+ Object.defineProperty(G,'modal',{get:()=>modal,set:v=>{modal=!!v||showing()},enumerable:true})}
 let P=null, RUN=null, HS=null;
 let enemies=[],projs=[],parts=[],texts=[],picks=[],hazards=[],turrets=[];
 let EID=0;
@@ -180,6 +185,17 @@ function dialog(name,text,opts,sub){
 }
 function chooseOpt(i){const o=dlgOpts[i];if(!o||o.disabled)return;closeDialog();if(o.fn)o.fn()}
 function closeDialog(){$('dlg').hidden=true;G.modal=false;clearKeys()}
+// A HUD button (Bag, Equipment, the character card) was pressed while something else is on screen.
+// A plain message with nothing to decide ("Coming.") is dismissed so the panel opens; a real question or a blessing
+// to choose must be answered first, so it gives a short shake to show why nothing opened.
+function hudReady(){
+  if(!$('pick').hidden){nudge($('pick').querySelector('.inner')||$('pick'));return false}
+  if(!$('dlg').hidden){if(dlgOpts.every(o=>!o.fn&&!o.disabled)){closeDialog();return true}nudge($('dlg'));return false}
+  return true}
+function nudge(el){el.classList.remove('is-nudged');void el.offsetWidth;el.classList.add('is-nudged');sfx('blip');
+  const b=el.querySelector('button:not(:disabled)');if(b)b.focus({preventScroll:true})}
+// Elder Maud calls you over only on a fresh start: not once you've met her, had Captain Hale's briefing or been out at all
+function freshStart(){return !SAVE.metMaud&&!(SAVE.story&&SAVE.story.brief)&&!(SAVE.runs>0)&&!((SAVE.level||1)>1)}
 function clearKeys(){for(const k in keys)keys[k]=false;IN.mouseDown=false;IN.touchAtk=false;IN.press={}}
 let pickOpts=[];
 function pickScreen(title,sub,opts){G.modal=true;pickOpts=opts;$('pick').hidden=false;$('pickTitle').textContent=title;$('pickSub').textContent=sub||'';
@@ -232,7 +248,7 @@ function computeStats(){
     atkSpd:1+0.15*bc('quick'), lifesteal:bc('blood'), crit:Math.min(0.75,0.05+0.1*bc('keen')),
     cinder:bc('cinder'), thorns:15*bc('thorn'), moon:bc('moon'), roomHeal:0.15*bc('wind'),
     move:190*(1+0.12*bc('fleet')), dodgeCD:0.65*Math.pow(0.8,bc('fleet')), skillCD:7*Math.pow(0.75,bc('storm')),
-    burn:bc('kindle'), goldMult:(1+0.35*bc('greed'))*(1+0.2*SAVE.curse), reach:64*(1+0.2*bc('reach'))
+    burn:bc('kindle'), goldMult:(1+0.35*bc('greed'))*(1+0.2*SAVE.curse)*(typeof SUPPLIES!=='undefined'&&SUPPLIES.has('lucky')?1.25:1), reach:64*(1+0.2*bc('reach'))
   };
   if(P){P.st=st;const old=P.maxHp||st.maxHp;P.maxHp=st.maxHp;if(st.maxHp>old)P.hp+=st.maxHp-old;P.hp=Math.min(P.hp,P.maxHp)}
   return st;
@@ -361,6 +377,7 @@ const ROADS=[[[800,40],[800,1200]],[[140,650],[1460,650]],[[220,1135],[1380,1135
 const ROAD_W=58,SQUARE={x:800,y:860,r:150};
 const PATHS=[];for(const r of ROADS)for(let i=1;i<r.length;i++){const[a,b]=[r[i-1],r[i]];PATHS.push([Math.min(a[0],b[0])-ROAD_W/2,Math.min(a[1],b[1])-ROAD_W/2,Math.abs(a[0]-b[0])+ROAD_W,Math.abs(a[1]-b[1])+ROAD_W])}
 let VILLAGE=null;
+const QUEST_MARKS=[];   // [npc, frame] collected while drawing NPCs, drawn after the room
 // the chicken yard south of the lane: fence lines at x0/x1 (sides), top and bottom; gate = centre of the gap in the south fence
 const CHICKEN_PEN={x0:340,x1:704,top:1188,bottom:1374,gate:551,count:10};
 // the farm plot across the north–south road from the chicken yard, same height; gate = centre of the gap in its north fence
@@ -689,7 +706,7 @@ function talkMaud(){
    :['The deeper halls hold worse things than ghouls. Watch for the big brutes. When they lower their heads, roll aside.','A Heartstone is old magic. Let the horde touch it too often and it cracks. Ballistas help, if you can raise them.','Iron shards come from the strong ones: brutes, elites, and the masters of each bastion.','Roll through an attack and it can’t touch you. Your grandfather taught me that, and he never once got hit by a broom.'];
   dialog('Elder Maud',choice(lines),[{label:'Tell me about the Spire again.',fn:()=>{SAVE.metMaud=false;talkMaud()}},{label:'Farewell.'}]);
 }
-function loadout(){const p=[];p.push(`${SAVE.potions} draught${SAVE.potions===1?'':'s'}`);if(SAVE.ward)p.push('a Ward Charm');if(SAVE.whet)p.push('a whetted blade');if(SAVE.stew)p.push('a belly of stew');if(SAVE.dawn)p.push('the Dawn Prayer');return p.join(', ')}
+function loadout(){const p=[];p.push(`${SAVE.potions} draught${SAVE.potions===1?'':'s'}`);if(SAVE.ward)p.push('a Ward Charm');if(SAVE.whet)p.push('a whetted blade');if(SAVE.stew)p.push('a belly of stew');if(SAVE.dawn)p.push('the Dawn Prayer');if(typeof SUPPLIES!=='undefined')p.push(...SUPPLIES.packed());return p.join(', ')}
 function talkHale(){
   dialog('Captain Hale',`The road to the Spire is open, if you’re set on it. You carry ${loadout()}. ${SWORDS[SAVE.sword]} in hand, ${ARMORS[SAVE.armor]} on your back.`,[
     {label:'Set out for Mournhold Spire',fn:startRun},
@@ -796,6 +813,7 @@ function talkStore(){
     {label:`Healing Draught (you carry ${SAVE.potions}/${SAVE.potCap})`,cost:'25c',disabled:!canPay(25)||SAVE.potions>=SAVE.potCap,fn:()=>{pay(25);SAVE.potions++;save();talkStore()}},
     {label:SAVE.ward?'Ward Charm (you carry one)':'Ward Charm: rise again once if you fall',cost:'120c',disabled:!canPay(120)||SAVE.ward>0,fn:()=>{pay(120);SAVE.ward=1;save();talkStore()}},
     {label:SAVE.whet?'Whetstone (blade already whetted)':'Whetstone: +25% damage for your next run',cost:'50c',disabled:!canPay(50)||SAVE.whet,fn:()=>{pay(50);SAVE.whet=true;save();talkStore()}},
+    ...(typeof SUPPLIES!=='undefined'?SUPPLIES.options():[]),
     {label:'Leave the shop'}];
   dialog('Mira',`Draughts, charms, a whetstone or two. Everything you need to come home in one piece. ${goldStr()}`,opts,'Merchant');
 }
@@ -836,6 +854,7 @@ function clearWorld(){enemies=[];projs=[];parts=[];texts=[];picks=[];hazards=[];
 function startRun(){
   transition(()=>{
     RUN={act:1,room:0,gold:0,shards:0,kills:0,bc:{},list:[],whet:SAVE.whet,stew:SAVE.stew,t:0};
+    if(typeof SUPPLIES!=='undefined')SUPPLIES.begin();
     SAVE.whet=false;SAVE.stew=false;SAVE.runs++;save();
     newPlayer(0,0);computeStats();P.hp=P.maxHp;
     enterRoom();
@@ -992,7 +1011,7 @@ function spawnPos(){const sc=G.scene;for(let i=0;i<40;i++){let x,y;
   return{x:sc.w/2,y:120}}
 function enemyTarget(e){if(G.scene.type==='siege'&&HS&&HS.hp>0){const dp=dist(e,P);if(dp<(e.boss?260:170)||e.aggro>0)return P;return HS}return P}
 function hitTarget(e,T,dmg){if(T===P)hurtPlayer(dmg,e);else hurtHS(dmg)}
-function hurtHS(d){if(!HS)return;HS.hp-=d;HS.flash=0.1;ftext(HS.x,HS.y-60,Math.round(d),'#ff8a7a',14);if(HS.hp<=0&&RUN){HS.hp=0;burst(HS.x,HS.y-30,'#68d8b6',40,300,4,0.9);shake(14);sfx('slam');const why='The Heartstone shattered and the horde poured through.';setTimeout(()=>endRun(false,why),1200);G.scene.lost=true}}
+function hurtHS(d){if(!HS)return;d=typeof SUPPLIES!=='undefined'?SUPPLIES.heartstone(d):d;HS.hp-=d;HS.flash=0.1;ftext(HS.x,HS.y-60,Math.round(d),'#ff8a7a',14);if(HS.hp<=0&&RUN){HS.hp=0;burst(HS.x,HS.y-30,'#68d8b6',40,300,4,0.9);shake(14);sfx('slam');const why='The Heartstone shattered and the horde poured through.';setTimeout(()=>endRun(false,why),1200);G.scene.lost=true}}
 function step(e,nx,ny,spd,dt){e.x+=nx*spd*dt;e.y+=ny*spd*dt;e.moving=true}
 function updateEnemy(e,dt){
   e.anim+=dt;e.flash-=dt;e.aggro-=dt;e.moving=false;
@@ -1060,6 +1079,7 @@ function updateBoss(e,T,d,ang,dt){
 }
 function fireRing(e,n,spd,off){for(let i=0;i<n;i++){const a=off+TAU*i/n;projs.push({x:e.x,y:e.y-20,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:8,dmg:e.dmg*0.7,from:'e',life:5,kind:'orb',col:ACTS[RUN.act].glow})}sfx('orb')}
 function hurtEnemy(e,dmg,ang,kb,quiet){if(e.dead)return false;
+  if(typeof SUPPLIES!=='undefined')dmg=SUPPLIES.damage(e,dmg);
   let crit=false;if(!quiet&&Math.random()<P.st.crit){crit=true;dmg*=2}
   dmg=Math.max(1,Math.round(dmg));e.hp-=dmg;e.flash=0.12;e.aggro=3;
   if(kb&&!e.boss){const res=e.type==='brute'||e.elite?0.4:1;e.kx+=Math.cos(ang)*kb*res;e.ky+=Math.sin(ang)*kb*res;if(e.state==='wind'&&e.type!=='brute'&&kb>200){e.state='rec';e.t=0.3}}
@@ -1128,9 +1148,10 @@ function doSwingHit(){const st=P.st,big=P.combo===2;const range=st.reach*(big?1.
 function drinkPotion(){if(SAVE.potions<=0){ftext(P.x,P.y-44,'No draughts left','#a99c86',14);sfx('no');return}if(P.hp>=P.maxHp){ftext(P.x,P.y-44,'Already at full health','#a99c86',14);return}
   SAVE.potions--;save();healP(P.maxHp*0.4);sfx('drink');for(let i=0;i<14;i++)part(P.x+rnd(-14,14),P.y-rnd(0,30),{vy:-rnd(40,100),col:'#8ae07a',size:3,life:0.7})}
 function hurtPlayer(dmg,src){if(P.inv>0||P.dead||!RUN)return;
+  if(typeof SUPPLIES!=='undefined')dmg=SUPPLIES.incoming(dmg,src);
   dmg=Math.max(1,Math.round(dmg*(1-P.st.def)));P.hp-=dmg;P.inv=0.65;P.flash=0.15;shake(7);sfx('hurt');ftext(P.x,P.y-44,'-'+dmg,'#ff6a5a',18);burst(P.x,P.y-16,'#d84a4a',8,160);
   if(src&&src.hp!==undefined&&!src.dead&&P.st.thorns){hurtEnemy(src,P.st.thorns,Math.atan2(src.y-P.y,src.x-P.x),80,true)}
-  if(src){const a=Math.atan2(P.y-src.y,P.x-src.x);P.vx+=Math.cos(a)*220;P.vy+=Math.sin(a)*220}
+  if(src&&Number.isFinite(src.x)&&Number.isFinite(src.y)){const a=Math.atan2(P.y-src.y,P.x-src.x);P.vx+=Math.cos(a)*220;P.vy+=Math.sin(a)*220}
   if(P.hp<=0){P.hp=0;
     if(SAVE.ward>0){SAVE.ward=0;save();P.hp=P.maxHp*0.5;P.inv=2.5;banner('The Ward Charm shatters','You rise again',2);sfx('bless');parts.push({x:P.x,y:P.y,type:'ring',r:160,life:0.5,max:0.5,col:'#e8a33d'});
       for(const e of enemies){const a=Math.atan2(e.y-P.y,e.x-P.x);if(!e.boss){e.kx+=Math.cos(a)*600;e.ky+=Math.sin(a)*600}}}
@@ -1187,7 +1208,7 @@ function updateCombat(dt){
       for(let i=0;i<batch;i++){const q=sc.queue.shift(),p=spawnPos();spawnEnemy(q.type,p.x,p.y,q)}sc.spawnT=1.2}
     if(!sc.queue.length&&alive===0){sc.cleared=true;sc.clearT=1.1;banner('Hall cleared','',1.2);sfx('win');for(const p of picks)p.mag=true;
       if(Math.random()<0.35){sc.chest={x:sc.w/2,y:sc.h/2,open:false};sc.circles.push({x:sc.w/2,y:sc.h/2,r:16});sc.inter.push({x:sc.w/2,y:sc.h/2,label:'Open',name:'Old chest',fn:openChest,range:60})}}}
-  if(sc.type==='room'&&sc.cleared&&sc.clearT>0){sc.clearT-=dt;if(sc.clearT<=0){if(P.st.roomHeal)healP(P.maxHp*P.st.roomHeal);
+  if(sc.type==='room'&&sc.cleared&&sc.clearT>0){sc.clearT-=dt;if(sc.clearT<=0){if(P.st.roomHeal)healP(P.maxHp*P.st.roomHeal);if(typeof SUPPLIES!=='undefined'&&SUPPLIES.has('bandage'))healP(P.maxHp*.15);
       offerBlessing('Choose a blessing','It lasts until you leave the Spire',()=>{sc.door.open=true;sc.walls=sc.walls.filter(w=>w!==sc.door);sfx('door');banner('The way opens','Head through the north door',1.6)})}}
   if(sc.type==='siege'&&!sc.cleared&&!sc.lost){
     if(!sc.waveActive){sc.waveT-=dt;if(sc.waveT<=0&&sc.wave<3)startWave()}
@@ -1204,7 +1225,7 @@ function updateCombat(dt){
   // projectiles
   for(const p of projs){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
     if(p.kind!=='moon'&&pointInWalls(p.x,p.y)){p.life=0;burst(p.x,p.y,p.col||'#ccc',4,90);continue}
-    if(p.from==='e'){if(!P.dead&&Math.hypot(p.x-P.x,p.y-(P.y-14))<p.r+P.r){if(P.inv<=0){hurtPlayer(p.dmg,null);p.life=0}}
+    if(p.from==='e'){if(!P.dead&&Math.hypot(p.x-P.x,p.y-(P.y-14))<p.r+P.r){if(P.inv<=0){hurtPlayer(p.dmg,p.sourceType?{type:p.sourceType}:null);p.life=0}}
       else if(HS&&HS.hp>0&&Math.hypot(p.x-HS.x,p.y-(HS.y-20))<p.r+HS.r){hurtHS(p.dmg);p.life=0}}
     else{for(const e of enemies){if(e.dead||p.hit&&p.hit.has(e.id))continue;if(Math.hypot(p.x-e.x,p.y-(e.y-e.r*0.6))<p.r+e.r){hurtEnemy(e,p.dmg,Math.atan2(p.vy,p.vx),p.kind==='bolt'?60:120);if(p.hit)p.hit.add(e.id);if(!p.pierce&&p.kind!=='moon'){p.life=0;break}}}}}
   projs=projs.filter(p=>p.life>0&&p.x>-50&&p.y>-50&&p.x<sc.w+50&&p.y<sc.h+50);
@@ -1247,7 +1268,10 @@ function render(){
   for(const n of sc.npcs)list.push({y:n.y,draw:()=>drawNpc(n)});
   if(sc.combat){for(const e of enemies)list.push({y:e.y,draw:()=>drawEnemy(e)});for(const t of turrets)list.push({y:t.y,draw:()=>drawTurret(t)});if(sc.chest)list.push({y:sc.chest.y+8,draw:()=>drawChest(sc.chest)})}
   if(!P.dead)list.push({y:P.y,draw:drawPlayer});
-  list.sort((a,b)=>a.y-b.y);for(const it of list)it.draw();
+  list.sort((a,b)=>a.y-b.y);QUEST_MARKS.length=0;for(const it of list)it.draw();
+  // quest marks on top of everything in the room, each with a soft warm glow so it reads against busy art
+  for(const[n,mark]of QUEST_MARKS){const o=window.RavenArt?.questMarker,top=n.y-(NPC_ART_NAMES[n.name]==='wren'?o?.childHeadOffset??45:o?.headOffset??64)-12;
+    cx.globalCompositeOperation='lighter';glow(n.x,top,18,mark===2?'#ffd060':'#e8a33d',0.28);cx.globalCompositeOperation='source-over';window.RavenArt?.drawQuest(n,mark)}
   for(const p of projs)drawProj(p);
   for(const p of parts){const a=Math.max(0,p.life/p.max);if(p.type==='ring'){cx.strokeStyle=p.col;cx.globalAlpha=a;cx.lineWidth=4;cx.beginPath();cx.ellipse(p.x,p.y,p.r*(1.2-a*0.2),p.r*0.6*(1.2-a*0.2),0,0,TAU);cx.stroke();cx.globalAlpha=1;continue}
     cx.globalAlpha=a;cx.fillStyle=p.col;const z=Math.max(2,Math.round(p.size/2)*2);cx.fillRect(Math.round(p.x/2)*2-z/2,Math.round(p.y/2)*2-z/2,z,z)}cx.globalAlpha=1;
@@ -1285,7 +1309,8 @@ function drawTorch(x,y,col){if(GAME_ART.torch?.naturalWidth){const frame=Math.fl
 function drawNpc(n){if(n.chicken){const frame=Math.abs(n.vx)+Math.abs(n.vy)<8?Math.floor(G.time*2+n.x)%2:0;shadow(n.x,n.y+1,6,3);if(artCell(NPC_ART.chicken,frame,n.vx<0?0:1,32,32,n.x,n.y,0.7))return;cx.fillStyle='#e8e0d0';cx.beginPath();cx.ellipse(n.x,n.y-6,7,6,0,0,TAU);cx.fill();cx.fillStyle='#d84a3a';cx.fillRect(n.x+(n.vx<0?-5:3),n.y-14,3,3);cx.fillStyle='#e8a33d';cx.fillRect(n.x+(n.vx<0?-8:6),n.y-10,3,2);return}
   const name=(n.id==='teo_glade'||n.id==='teo_ally'&&!SAVE.tw?.briar)?'teo_cursed':NPC_ART_NAMES[n.name],row=name==='gorm'?0:heroDir(n.face),col=name==='gorm'?Math.floor(G.time*2)%3:n.moving?[1,0,2,0][Math.floor(n.walk/Math.PI)%4]:0;
   if(name==='teo'&&typeof TEO_SPRITE!=='undefined'&&TEO_SPRITE.ready()){shadow(n.x,n.y+1,11,4.5);TEO_SPRITE.draw(n)}else if(NPC_ART[name]?.naturalWidth){shadow(n.x,n.y+1,11,4.5);artCell(NPC_ART[name],col,row,64,96,n.x,n.y,n.artScale??0.625)}else human(n.x,n.y,Object.assign({walk:n.walk,moving:n.moving,face:n.face,scale:n.scale},n.look));
-  const mark=n.tavernGuest?-1:window.RavenArt?.questFrame(n)??-1;if(!n.tavernGuest)window.RavenArt?.drawQuest(n,mark);
+  // quest marks are drawn after the whole room (see render), so a sign, shelf or roof in front never hides them
+  const mark=n.tavernGuest?-1:window.RavenArt?.questFrame(n)??-1;if(mark>=0)QUEST_MARKS.push([n,mark]);
   if(!n.tavernGuest&&Math.hypot(P.x-n.x,P.y-n.y)<200&&!(G.prompt&&G.prompt.npc===n)){label(n.name,n.x,n.y-(name==='wren'?50:64)-(mark>=0?24:0),'rgba(234,223,198,0.9)',true)}}
 /* ---- hero sprites from Sire's sheets: atlas of 56x48 cells; rows: walk(down,left,right,up), attack x4, roll x4 ---- */
 const HERO_IMG=new Image();let HERO_OK=false,HERO_W=null;
@@ -1480,11 +1505,18 @@ let frameDue=0;
 function frame(now){
   if(GFX.fpsCap){const step=1000/GFX.fpsCap;if(frameDue-now>step*2)frameDue=now;if(now<frameDue-1){requestAnimationFrame(frame);return}frameDue=Math.max(frameDue+step,now-step*0.5)}else frameDue=now;
   GFX.frames=(GFX.frames||0)+1;   // counted for the frame-rate meter
-  const dt=Math.min(0.05,(now-last)/1000);last=now;try{update(dt);render();syncTouch()}catch(err){console.error(err)}requestAnimationFrame(frame)}
+  const dt=Math.min(0.05,(now-last)/1000);last=now;try{update(dt);render();syncTouch()}catch(err){console.error(err)}unstick(dt);requestAnimationFrame(frame)}
+// Safety net: if the game is paused for a menu but no menu is on screen (a screen failed to open), free it after a moment
+// so the knight and the HUD buttons never stay locked. The fade into a new game and the cottage editor pause on purpose.
+let stuckT=0;
+function unstick(dt){
+  const onPurpose=!G.started||G.fade>0||G.fadeDir||document.querySelector('.overlay:not([hidden]):not(#title),#dlg:not([hidden]),#fadeVeil.is-on')||(typeof COTTAGE_LAYOUT!=='undefined'&&COTTAGE_LAYOUT.active);
+  if(!G.modal||onPurpose){stuckT=0;return}
+  stuckT+=dt;if(stuckT>0.75){stuckT=0;G.modal=false;clearKeys();console.warn('The game was paused with no menu on screen; it has been freed.')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.started&&!G.modal&&RUN&&GFX.autoPause!==false)togglePause()});
 
 $('startBtn').addEventListener('click',()=>{auInit();$('title').hidden=true;G.started=true;$('pauseBtn').hidden=false;newPlayer(285,1140);enterVillage('home');sfx('bless');
-  if(!SAVE.metMaud){setTimeout(()=>{if(!G.modal)dialog('Elder Maud','Over here, by the well! Come and talk to me before you go anywhere.',[{label:'Coming.'}])},700)}});
+  if(freshStart()){setTimeout(()=>{if(!G.modal&&freshStart())dialog('Elder Maud','Over here, by the well! Come and talk to me before you go anywhere.',[{label:'Coming.'}])},700)}});
 requestAnimationFrame(frame);
 window.__G={G,get P(){return P},get RUN(){return RUN},get enemies(){return enemies},SAVE:()=>SAVE,startRun,enterSiege,enterRoom,advance};
 

@@ -11,7 +11,7 @@
 const ICON={ward:0,whet:1,stew:2,candle:3,dawn:4,sword:5,armor:6,gold:7,shard:8};   // assets/art/icons_items.png, 3x3 grid
 const MAX_LEVEL=50,PTS_PER_LEVEL=3;
 // Append after Thornwood's six trophies so every existing emblem keeps its index.
-HOME.addTrophy({id:'lv50',name:'Legend of Thornwick',desc:'Reach level 50.',gold:300,test:S=>(S.level||1)>=50});
+HOME.addTrophy({id:'lv50',name:'Legend of Thornwick',desc:'Reach level 50.',gold:500,test:S=>(S.level||1)>=50,prog:S=>[S.level||1,50]});
 // diminishing returns: the first SOFT_CAP points in a stat count fully, each point after that counts PAST_CAP
 const SOFT_CAP=25,PAST_CAP=0.5;
 const eff=p=>Math.min(p,SOFT_CAP)+Math.max(0,p-SOFT_CAP)*PAST_CAP;
@@ -146,7 +146,7 @@ function renderChar(){const S=C(),st=P&&P.st?P.st:computeStats(),max=S.level>=MA
 /* ---------- what is available for the chosen slot ---------- */
 /* weapon and armor: what you wear, the forge tier, and the gear in your pack (from gear.js) */
 const GK=s=>s==='sword'?'w':'a';
-const gIcon=it=>`<img class="eq-ico eq-gico" src="${GEAR.icon(it).url}" alt="" style="--rc:${GEAR.RAR[it.r].col}">`;
+const gIcon=it=>{const h=GEAR.html(it,'eq-ico eq-gico'),rc=GEAR.RAR[it.r].col;return /style="/.test(h)?h.replace('style="',`style="--rc:${rc};`):h.replace(/^<(img|span)/,`<$1 style="--rc:${rc}"`)};
 let salvArm=null;   // the item whose Salvage button is waiting for a second press
 let forgeArm=null;  // 'sword' or 'armor' while its Reforge button is waiting for a second press
 let availSel=null;  // the slot the item list was last drawn for, so a redraw keeps its scroll position
@@ -227,7 +227,7 @@ function render(){
   // a redraw must not move the screen under the cursor: remember every scrolled panel and put it back afterwards
   // (the item list itself starts at the top again when you pick a different slot)
   const prevSel=availSel,keep=ov.hidden?[]:[ov,...ov.querySelectorAll('*')].filter(e=>e.scrollTop>0).map(e=>[e,e.scrollTop]);
-  drawHero();C();const R=RL();if(typeof sel==='number'&&R&&sel>=3)sel='sword';renderDoll();renderChar();renderAvail();renderBag();
+  try{drawHero()}catch(e){console.error('Knight preview:',e)}C();const R=RL();if(typeof sel==='number'&&R&&sel>=3)sel='sword';renderDoll();renderChar();renderAvail();renderBag();
   for(const[e,t]of keep)if(e.isConnected&&!(e.id==='equipAvail'&&prevSel!==sel))e.scrollTop=t}
 function refocus(q){const b=ov.querySelector(q);if(b&&!b.disabled)b.focus({preventScroll:true});else $('equipCloseBtn').focus({preventScroll:true})}
 
@@ -265,8 +265,9 @@ function open(){
   forgeArm=null;salvArm=null;availSel=null;
   fromPause=!$('pause').hidden;
   if(fromPause)$('pause').hidden=true;
-  else if(G.modal)return;              // a conversation or menu is already open
-  G.modal=true;render();drawHero();ov.hidden=false;sfx('blip');
+  else if(!hudReady()||G.modal)return;   // a simple message is dismissed; a question or another menu waits
+  // show the screen first and draw it after, so a drawing error can never leave the game paused with nothing on screen
+  ov.hidden=false;G.modal=true;try{render()}catch(e){console.error('Equipment screen:',e)}sfx('blip');
   refocus(`.eq-tile[data-slot="${sel}"]`)}
 function close(){
   if(ov.hidden)return;ov.hidden=true;
@@ -280,7 +281,7 @@ $('equipCloseBtn').addEventListener('click',close);
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if(!ov.hidden){if(e.code==='Escape'||e.code==='KeyI'){e.preventDefault();e.stopImmediatePropagation();close()}return}
-  if(e.code==='KeyI'&&G.started&&$('title').hidden&&(!G.modal||!$('pause').hidden)){e.preventDefault();e.stopImmediatePropagation();open()}
+  if(e.code==='KeyI'&&G.started&&$('title').hidden&&(!G.modal||!$('pause').hidden||!$('dlg').hidden||!$('pick').hidden)){e.preventDefault();e.stopImmediatePropagation();open()}
 },true);
 
 // The icon stays clear; available points remain on the character card and attributes screen.

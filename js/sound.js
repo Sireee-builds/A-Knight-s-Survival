@@ -5,7 +5,7 @@
 
    To use real recordings instead (see ASSETS-NEEDED.md), put the files in assets/audio/sfx/ or assets/audio/music/
    and add their names below, e.g.  sfx:['hit','coin'], music:['village_day'].  Use .ogg files, or change EXT to 'mp3'. */
-const AUDIO_FILES={sfx:[],music:[],EXT:'ogg'};
+const AUDIO_FILES={sfx:['hoe','water','harvest','egg','cluck','crow','cook'],music:[],EXT:'ogg'};   // the farm's recorded sounds (assets/audio/sfx/)
 
 const SOUND=(()=>{
 const PREF_KEY='ravenmoor-audio';

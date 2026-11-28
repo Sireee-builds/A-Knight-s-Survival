@@ -1,0 +1,143 @@
+{
+  "mira_supplies": {
+    "cell": [
+      128,
+      128
+    ],
+    "grid": [
+      10,
+      1
+    ],
+    "source": "assets/incoming/supplies-mira_supplies.png",
+    "frame_bounds": [
+      [
+        18,
+        17,
+        110,
+        111
+      ],
+      [
+        27,
+        10,
+        101,
+        117
+      ],
+      [
+        21,
+        17,
+        107,
+        111
+      ],
+      [
+        23,
+        8,
+        105,
+        120
+      ],
+      [
+        43,
+        7,
+        85,
+        120
+      ],
+      [
+        18,
+        7,
+        110,
+        120
+      ],
+      [
+        12,
+        10,
+        116,
+        117
+      ],
+      [
+        21,
+        11,
+        107,
+        117
+      ],
+      [
+        30,
+        10,
+        97,
+        117
+      ],
+      [
+        23,
+        2,
+        104,
+        126
+      ]
+    ],
+    "prompt": "assets/incoming/supplies-mira_supplies-prompt.txt",
+    "generator": "image_gen"
+  },
+  "mira_shop_backdrop": {
+    "cell": [
+      600,
+      800
+    ],
+    "grid": [
+      1,
+      1
+    ],
+    "source": "assets/incoming/supplies-mira_shop_backdrop.png",
+    "frame_bounds": [
+      [
+        0,
+        0,
+        600,
+        800
+      ]
+    ],
+    "prompt": "assets/incoming/supplies-mira_shop_backdrop-prompt.txt",
+    "generator": "image_gen"
+  },
+  "chapter_badges": {
+    "cell": [
+      64,
+      64
+    ],
+    "grid": [
+      5,
+      1
+    ],
+    "source": "assets/incoming/supplies-chapter_badges.png",
+    "frame_bounds": [
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        3,
+        2,
+        61,
+        62
+      ],
+      [
+        3,
+        2,
+        61,
+        62
+      ]
+    ],
+    "prompt": "assets/incoming/supplies-chapter_badges-prompt.txt",
+    "generator": "image_gen"
+  }
+}

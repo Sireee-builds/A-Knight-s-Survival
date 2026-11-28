@@ -71,42 +71,56 @@ enterRoom=function(){const r=_enterRoom.apply(this,arguments);
 
 /* ---------- trophies ---------- */
 const tk=S=>(S.kills||0)+(RUN?RUN.kills||0:0);
+const bk=(S,type)=>(S.bossKills&&S.bossKills[type])||0;            // times each boss has been beaten
+const heirs=S=>(S.gear&&S.gear.items||[]).filter(i=>i.r===3).length;
+const relicCount=S=>new Set(S.relics||[]).size;
+// prog(S) gives [now, needed] so the Trophy Hall can show how far along an unearned trophy is
 const TR=[
-  {id:'setout', name:'First Steps',          desc:'Set out on your first expedition.',                     gold:20, test:S=>S.runs>=1},
-  {id:'warden', name:'Bone Breaker',         desc:'Defeat the Bone Warden.',                               gold:60},
-  {id:'hexmother',name:'Hex Unwoven',        desc:'Defeat Hexmother Vael.',                                gold:90},
-  {id:'king',   name:'Crownfall',            desc:'Defeat the Hollow King.',                               gold:150},
-  {id:'steady', name:'Steady Hand',          desc:'Defeat a boss without drinking a draught that expedition.',gold:80},
-  {id:'untouched',name:'Untouched',          desc:'Clear a hall without taking a single hit.',              gold:40},
-  {id:'k100',   name:'A Hundred Fallen',     desc:'Slay 100 foes.',                                        gold:50, test:S=>tk(S)>=100},
-  {id:'k1000',  name:'A Thousand Fallen',    desc:'Slay 1,000 foes.',                                      gold:200,test:S=>tk(S)>=1000},
-  {id:'lv10',   name:'Seasoned',             desc:'Reach level 10.',                                       gold:80, test:S=>(S.level||1)>=10},
-  {id:'lv25',   name:'Veteran of the Spire', desc:'Reach level 25.',                                       gold:200,test:S=>(S.level||1)>=25},
-  {id:'heir',   name:'Heirloom',             desc:'Find a piece of Heirloom gear.',                        gold:100,test:S=>!!(S.gear&&S.gear.items&&S.gear.items.some(i=>i.r===3))},
-  {id:'relics5',name:'Collector',            desc:'Find 5 relics.',                                        gold:100,test:S=>(S.relics||[]).length>=5},
-  {id:'master', name:'Brannoc’s Masterwork', desc:'Forge a blade or armor to its highest tier.',           gold:120,test:S=>S.sword>=5||S.armor>=5},
-  {id:'rich',   name:'Full Coffers',         desc:'Hold 1,000 crowns at once.',                            gold:0,  test:S=>S.gold>=1000},
-  {id:'curse3', name:'Thrice Cursed',        desc:'Reach curse tier 3.',                                   gold:250,test:S=>(S.curse||0)>=3},
+  {id:'setout', name:'Well Travelled',       desc:'Set out on 25 expeditions.',                            gold:60, test:S=>(S.runs||0)>=25,prog:S=>[S.runs||0,25]},
+  {id:'warden', name:'Bone Breaker',         desc:'Defeat the Bone Warden 5 times.',                       gold:120,test:S=>bk(S,'warden')>=5,prog:S=>[bk(S,'warden'),5]},
+  {id:'hexmother',name:'Hex Unwoven',        desc:'Defeat Hexmother Vael 3 times.',                        gold:180,test:S=>bk(S,'hexmother')>=3,prog:S=>[bk(S,'hexmother'),3]},
+  {id:'king',   name:'Crownfall',            desc:'Defeat the Hollow King 3 times.',                       gold:300,test:S=>(S.wins||0)>=3,prog:S=>[S.wins||0,3]},
+  {id:'steady', name:'Steady Hand',          desc:'Defeat the Hollow King without drinking a single draught on that expedition.',gold:250},
+  {id:'untouched',name:'Untouched',          desc:'Clear 8 halls in a row without taking a single hit.',   gold:150,test:S=>(S.cleanBest||0)>=8,prog:S=>[S.cleanRun||0,8]},
+  {id:'k100',   name:'Five Hundred Fallen',  desc:'Slay 500 foes.',                                        gold:100,test:S=>tk(S)>=500,prog:S=>[tk(S),500]},
+  {id:'k1000',  name:'Five Thousand Fallen', desc:'Slay 5,000 foes.',                                      gold:400,test:S=>tk(S)>=5000,prog:S=>[tk(S),5000]},
+  {id:'lv10',   name:'Seasoned',             desc:'Reach level 20.',                                       gold:120,test:S=>(S.level||1)>=20,prog:S=>[S.level||1,20]},
+  {id:'lv25',   name:'Veteran of the Spire', desc:'Reach level 35.',                                       gold:250,test:S=>(S.level||1)>=35,prog:S=>[S.level||1,35]},
+  {id:'heir',   name:'Heirloom Hoard',       desc:'Own 3 pieces of Heirloom gear at once.',                gold:200,test:S=>heirs(S)>=3,prog:S=>[heirs(S),3]},
+  {id:'relics5',name:'Collector',            desc:'Find 12 different relics.',                             gold:250,test:S=>relicCount(S)>=12,prog:S=>[relicCount(S),12]},
+  {id:'master', name:'Brannoc’s Masterwork', desc:'Forge both your blade and your armor to their highest tier.',gold:200,test:S=>S.sword>=5&&S.armor>=5,prog:S=>[Math.min(5,S.sword||0)+Math.min(5,S.armor||0),10]},
+  {id:'rich',   name:'Full Coffers',         desc:'Hold 5,000 crowns at once.',                            gold:0,  test:S=>S.gold>=5000,prog:S=>[S.gold||0,5000]},
+  {id:'curse3', name:'Deep in the Curse',    desc:'Reach curse tier 6.',                                   gold:400,test:S=>(S.curse||0)>=6,prog:S=>[S.curse||0,6]},
   {id:'homely', name:'Home Sweet Home',      desc:'Make every improvement to your cottage.',               gold:100,test:()=>allMaxed()},
 ];
 const BY=Object.fromEntries(TR.map(t=>[t.id,t]));
+// a trophy's crowns are paid once per save, even if it is lost to the stricter rules and earned again
 function unlock(id){const S=H();if(S.troph[id])return;const t=BY[id];S.troph[id]=Math.max(1,S.runs||1);
-  if(t.gold)S.gold+=t.gold;save();sfx('win');
-  banner(`Trophy: ${t.name}`,`${t.desc}${t.gold?` +${t.gold} crowns.`:''}`,3);
+  S.trophPaid=S.trophPaid||{};const pay=t.gold&&!S.trophPaid[id];if(pay)S.gold+=t.gold;S.trophPaid[id]=true;save();sfx('win');
+  banner(`Trophy: ${t.name}`,`${t.desc}${pay?` +${t.gold} crowns.`:''}`,3);
   if(G.scene&&G.scene.id==='home')rebuildHome()}
-function check(){const S=H();for(const t of TR)if(t.test&&!S.troph[t.id]&&t.test(S))unlock(t.id)}
-// boss kills, and a boss beaten without a draught
+// once per save: trophies won under the old, easier rules are taken back unless they meet the new ones
+const RULES=2,EVENT_ONLY_REVOKE=['steady'];
+function migrate(S){if(S.trophyRules>=RULES)return;S.trophPaid=S.trophPaid||{};
+  for(const t of TR)if(S.troph[t.id]){S.trophPaid[t.id]=true;
+    if(EVENT_ONLY_REVOKE.includes(t.id)||(t.test&&!t.test(S)))delete S.troph[t.id]}
+  S.trophyRules=RULES;save()}
+function check(){const S=H();migrate(S);for(const t of TR)if(t.test&&!S.troph[t.id]&&t.test(S))unlock(t.id)}
+// boss kills are counted; the Hollow King beaten without a draught earns Steady Hand
 const _kill=killEnemy;
 killEnemy=function(e,silent){const was=e&&e.dead;const r=_kill.apply(this,arguments);
-  if(!was&&!silent&&e&&e.boss&&RUN){if(BY[e.type])unlock(e.type);if(!RUN.drank)unlock('steady')}return r};
+  if(!was&&!silent&&e&&e.boss&&RUN){const S=H();S.bossKills=S.bossKills||{};S.bossKills[e.type]=(S.bossKills[e.type]||0)+1;
+    if(BY[e.type]&&!BY[e.type].test)unlock(e.type);
+    if(e.type==='king'&&!RUN.drank)unlock('steady');check()}return r};
 const _drink=drinkPotion;
 drinkPotion=function(){const before=SAVE.potions;const r=_drink.apply(this,arguments);if(RUN&&SAVE.potions<before)RUN.drank=true;return r};
-// taking a hit marks the hall as touched
+// taking a hit marks the hall as touched and breaks the run of clean halls
 const _hurt=hurtPlayer;
-hurtPlayer=function(){const hp=P?P.hp:0;const r=_hurt.apply(this,arguments);if(P&&P.hp<hp&&G.scene)G.scene.hurt=true;return r};
+hurtPlayer=function(){const hp=P?P.hp:0;const r=_hurt.apply(this,arguments);if(P&&P.hp<hp&&G.scene){G.scene.hurt=true;SAVE.cleanRun=0}return r};
 // watch for cleared halls and stat-based feats
 setInterval(()=>{if(!G.started)return;const sc=G.scene;
-  if(sc&&sc.type==='room'&&sc.cleared&&!sc.trophyChecked){sc.trophyChecked=true;if(!sc.hurt)unlock('untouched')}
+  if(sc&&sc.type==='room'&&sc.cleared&&!sc.trophyChecked){sc.trophyChecked=true;
+    if(!sc.hurt){SAVE.cleanRun=(SAVE.cleanRun||0)+1;SAVE.cleanBest=Math.max(SAVE.cleanBest||0,SAVE.cleanRun)}else SAVE.cleanRun=0}
   check()},400);
 
 /* ---------- the trophy hall panel ---------- */
@@ -127,7 +141,10 @@ function renderHall(){const S=H(),got=TR.filter(t=>S.troph[t.id]).length;
   $('hallProgress').innerHTML=`<span>${got} of ${TR.length} trophies</span><span class="hall-bar"><i style="width:${got/TR.length*100}%"></i></span>`;
   $('hallGrid').innerHTML=TR.map((t,i)=>{const on=!!S.troph[t.id];
     return `<div class="hall-t${on?' is-on':''}">${UPDATE_ART.has('trophy_shield')?'<span class="hall-shield has-art" aria-hidden="true">'+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_shield')?'ui_trophy_shield':'trophy_shield',on?1:0,'trophy-base')+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_icons')?'ui_trophy_icons':'trophy_icons',i,'trophy-emblem')+'</span>':'<span class="hall-shield" aria-hidden="true"></span>'}<div class="hall-txt"><div class="hall-name">${esc(t.name)}</div><div class="hall-desc">${esc(t.desc)}</div>
-      <div class="hall-meta">${on?`Earned on expedition ${S.troph[t.id]}`:(t.gold?`Reward: ${t.gold} crowns`:'Not yet earned')}</div></div></div>`}).join('')}
+      <div class="hall-meta">${on?`Earned on expedition ${S.troph[t.id]}`:progLine(t,S)}</div></div></div>`}).join('')}
+function progLine(t,S){const parts=[];
+  if(t.prog){const[n,need]=t.prog(S);parts.push(`${Math.min(n,need).toLocaleString()} / ${need.toLocaleString()}`)}
+  parts.push(t.gold&&!(S.trophPaid&&S.trophPaid[t.id])?`Reward: ${t.gold} crowns`:'Not yet earned');return parts.join(' · ')}
 function openHall(){if(!$('hall').hidden||G.modal)return;check();G.modal=true;renderHall();ov.hidden=false;sfx('blip');$('hallCloseBtn').focus({preventScroll:true})}
 function closeHall(){if(ov.hidden)return;ov.hidden=true;G.modal=false;clearKeys()}
 $('hallCloseBtn').addEventListener('click',closeHall);

@@ -80,7 +80,7 @@ const HERO=(()=>{
    if(typeof snapCamera==='function')snapCamera();                             // the village fills the screen as the veil lifts
    setTimeout(()=>{veil.classList.remove('show-text');veil.style.transitionDuration=toGame+'ms';veil.classList.remove('is-on');
     setTimeout(()=>{G.modal=false;clearKeys();banner('Thornwick','Welcome home, '+who,2.6);
-     if(!SAVE.metMaud&&$('dlg').hidden)setTimeout(()=>{if(!G.modal)dialog('Elder Maud',`Over here, by the well, ${SAVE.heroName}! Come and talk to me before you go anywhere.`,[{label:'Coming.'}])},500)},toGame)},hold)},toBlack)}
+     if(freshStart()&&$('dlg').hidden)setTimeout(()=>{if(!G.modal&&freshStart())dialog('Elder Maud',`Over here, by the well, ${SAVE.heroName}! Come and talk to me before you go anywhere.`,[{label:'Coming.'}])},500)},toGame)},hold)},toBlack)}
 
  /* ---------- the name on the character card ---------- */
  const card=$('charCard'),main=card?.querySelector('.cc-main');let nameEl=null;

@@ -1,0 +1,96 @@
+/* The shop screen (js/shop.js): shopkeeper on the left; tabs, item cards and a buy bar on the right */
+#shop{z-index:42;padding:12px;background:radial-gradient(ellipse 70% 60% at 50% 45%,#09070cb3,#09070ce6);touch-action:pan-y}
+body.tavern-ui #shop.overlay:not(#title){background:radial-gradient(ellipse 70% 60% at 50% 45%,#09070cb3,#09070ce6)}
+/* one fixed size for every shop and every state: switching tabs, choosing items or a reply never resizes it */
+#shop .shop-panel{box-sizing:border-box;width:min(1000px,100%);max-width:none;height:min(680px,calc(100svh - 24px));max-height:none;display:grid;grid-template-columns:236px minmax(0,1fr);gap:20px;padding:20px 22px;text-align:left;color:#eadfc6;overflow:hidden}
+
+/* the shopkeeper */
+#shop .shop-keeper{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;padding-right:18px;border-right:1px solid #a7834b40}
+/* Mira's shop: her shelves fill the whole left column, top to bottom. A soft shade keeps them behind the portrait,
+   and her words and purse sit on small dark cards so they stay easy to read over the shelves. */
+#shop.is-mira .shop-keeper{position:relative;margin:-20px 0 -20px -22px;padding:20px 18px 20px 22px;border-right:1px solid #a7834b66;
+  background:linear-gradient(180deg,#100b1226 0%,#100b1240 40%,#100b1273 70%,#100b12a6 100%),url('../assets/supplies/mira_shop_backdrop.png') center/cover no-repeat,#100b12}
+#shop.is-mira .shop-keeper h2,#shop.is-mira .shop-sub{text-shadow:0 2px 0 #0b070d,0 0 10px #0b070d}
+#shop.is-mira .shop-sub{color:#cbbda4}
+#shop.is-mira .shop-say{margin:0;padding:10px 12px;background:#120c14d9;border:1px solid #a7834b4d;box-shadow:0 4px 12px #0008}
+#shop.is-mira .shop-purse{margin-top:auto;padding:10px 12px;background:#120c14e0;border:1px solid #a7834b4d;box-shadow:0 4px 12px #0008}
+#shop.is-mira .shop-portrait{box-shadow:inset 0 0 0 1px #00000080,0 6px 18px #000a}
+#shop .shop-chapter-badge{position:absolute;right:6px;top:6px;width:24px;height:24px;image-rendering:auto;filter:drop-shadow(0 1px 0 #000)}
+/* a supply that waits on a later chapter: dimmed and greyed, with its chapter seal */
+#shop .shop-card.is-off.is-locked{opacity:.9}
+#shop .shop-card.is-locked .shop-ico{filter:grayscale(1) brightness(.55)}
+#shop .shop-card.is-locked .shop-title{color:#8f8576}
+#shop .shop-card.is-locked .shop-price{color:#b09a74;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+/* already packed for the next trip */
+#shop .shop-card.is-off.is-packed{opacity:1;border-color:#5f7a3e!important}#shop .shop-card.is-packed .shop-title{color:#eddfc4}
+#shop .shop-card.is-packed .shop-price{color:#a8d07a}
+#shop .shop-card.is-packed::after{content:'✓';position:absolute;right:7px;top:5px;font:700 15px 'Pixelify Sans',monospace;color:#a8d07a;text-shadow:0 1px #000}
+/* the shopkeeper's words and answers share the space above the purse, and scroll there if a reply is long */
+#shop .shop-talk{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#6b5236 #120e16}
+#shop .shop-portrait{width:100%;aspect-ratio:1/1;border:8px solid transparent;border-image:var(--ui-idle,none) 16/8px;background-color:#170f16;background-repeat:no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 0 1px #00000080}
+#shop .shop-portrait.is-empty{background:radial-gradient(circle at 50% 40%,#3a2a1c,#170f16)}
+#shop h2{margin:6px 0 0;font:700 28px var(--display);color:#e9bc75;text-shadow:0 2px #140f16;line-height:1.1}
+#shop .shop-sub{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a99c86}
+#shop .shop-say{margin:8px 0 0;font-size:15.5px;line-height:1.45;color:#eadfc6}
+#shop .shop-answers{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+#shop .shop-answers:empty{display:none}
+#shop .shop-answers button{min-height:40px;padding:4px 10px;font-size:15px;text-align:left}
+#shop .shop-answers button span{float:right;color:#f0c278;font-size:13px}
+#shop .shop-purse{margin-top:auto;display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid #a7834b33;font-size:14px;color:#d8cab5}
+#shop .shop-purse span{display:flex;align-items:center;gap:8px}#shop .shop-purse b{color:#f0c060;font-variant-numeric:tabular-nums}
+#shop .shop-coin{width:20px;height:20px;display:inline-block;image-rendering:pixelated}
+
+/* tabs and the grid */
+#shop .shop-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#shop .shop-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#shop .shop-tabs{display:flex;gap:6px;flex-wrap:wrap}
+#shop .shop-tabs[hidden]{display:none}
+#shop .shop-tabs button{min-height:42px;padding:4px 16px;font-size:16px}
+body.tavern-ui #shop .shop-tabs button[aria-pressed="true"]{--button-rim:var(--ui-hover);--button-wood:var(--ui-red-wood);color:#ffe0a0!important}
+#shop .shop-close{margin-left:auto;min-height:42px;padding:4px 16px;font-size:15px}
+#shop .shop-grid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;align-content:start;padding:2px 4px 4px 2px;scrollbar-width:thin;scrollbar-color:#6b5236 #120e16}
+#shop .shop-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:124px;padding:10px 6px 9px;border:1px solid #4d3e2b!important;border-radius:0!important;background:#120d14!important;background-image:linear-gradient(#180f17eb,#180f17eb),var(--ui-wood)!important;box-shadow:inset 0 1px #b58a4820!important;color:#eadfc6!important;cursor:pointer;text-align:center;font:inherit}
+#shop .shop-card:hover{border-color:#a7834b!important}
+#shop .shop-card.is-sel{border-color:#ffd27a!important;background-image:linear-gradient(#3a221fe8,#21131bea),var(--ui-wood)!important;box-shadow:0 0 0 1px #ffd27a,0 0 14px #e8a33d55!important}
+#shop .shop-card.is-off{opacity:.5}
+#shop .shop-card:focus-visible{outline:2px solid #ffe3a5;outline-offset:2px}
+#shop .shop-ico{display:grid;place-items:center;width:52px;height:52px}
+#shop .shop-ico b{display:grid;place-items:center;width:44px;height:44px;border:1px solid #6b5236;background:#21151d;color:#e9bc75;font:700 22px var(--display)}
+#shop .shop-ico-img,#shop .shop-ico img{display:block;width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
+#shop .shop-title{font-size:14.5px;line-height:1.2;color:#eddfc4}
+#shop .shop-price{margin-top:auto;font:600 13px 'Pixelify Sans',monospace;color:#f0c278}
+#shop .shop-empty{color:#a99c86;font-style:italic}
+
+/* the selected item and the buy button */
+#shop .shop-bar{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:14px;margin-top:12px;padding:10px 14px;border:1px solid #69472e;background:#110c13;height:84px;overflow:hidden}
+#shop .shop-bar-txt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#shop .shop-bar-ico .shop-ico-img,#shop .shop-bar-ico img{width:44px;height:44px}
+#shop .shop-bar-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#shop .shop-bar-txt b{font:700 18px var(--display);color:#f0c060}
+#shop .shop-bar-txt span{font-size:14px;line-height:1.35;color:#d8cab5}
+#shop .shop-bar-txt em{font-style:normal;font-size:13px;color:#e89a80}
+#shop .shop-qty{display:flex;align-items:center;border:1px solid #6b5236;background:#170f16}
+#shop .shop-qty button{width:36px;min-height:36px;padding:0;border:0!important;border-image:none!important;background:none!important;color:#f1dcaf!important;font-size:20px;box-shadow:none!important}
+#shop .shop-qty output{min-width:30px;text-align:center;font:600 16px 'Pixelify Sans',monospace;color:#f1dcaf}
+#shop .shop-total{font:600 16px 'Pixelify Sans',monospace;color:#f0c278;white-space:nowrap}
+#shop .shop-buy{min-width:120px;min-height:48px;padding:6px 18px;font-size:17px}
+#shop .shop-done{position:absolute;margin-top:-64px;right:30px;padding:3px 10px;background:#2a3a1c;color:#cfe89a;font-size:13px}
+#shop .shop-more{display:none}
+#shop .shop-more button{min-height:38px;padding:3px 12px;font-size:14px}
+
+@media(max-width:760px){
+  #shop{padding:8px}
+  #shop .shop-panel{grid-template-columns:1fr;gap:12px;padding:14px 12px;height:calc(100svh - 16px);overflow-y:auto}
+  #shop .shop-talk{flex:none;max-height:120px}
+  #shop.is-mira .shop-keeper{margin:0;padding:10px}
+  #shop .shop-keeper{display:grid;grid-template-columns:72px 1fr;column-gap:12px;padding:0 0 10px;border-right:0;border-bottom:1px solid #a7834b40}
+  #shop .shop-portrait{grid-row:1/4;width:72px}
+  #shop .shop-say,#shop .shop-answers,#shop .shop-purse{grid-column:1/-1}
+  #shop .shop-purse{flex-direction:row;gap:16px;margin-top:6px}
+  #shop .shop-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));overflow:visible}
+  #shop .shop-card{min-height:112px}
+  #shop .shop-bar{flex-wrap:wrap}#shop .shop-buy{flex:1}
+}
+
+/* Mira's supply icons and chapter seals are high-resolution sheets: scale them down smoothly (pixelated scaling would drop detail) */
+.update-art-icon[style*="assets/supplies/"]{image-rendering:auto!important}

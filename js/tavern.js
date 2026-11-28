@@ -104,7 +104,7 @@ const TAVERN=(()=>{
   sc.props=sc.props.filter(p=>p.y!==212);sc.walls=sc.walls.filter(w=>!(w.x===150&&w.y===182&&w.w===110&&w.h===30));
   sc.props.push({y:212,draw:()=>UPDATE_ART.draw('tavern_bar',0,0,205,212,190)});sc.walls.push({x:120,y:188,w:170,h:24});
   sc.props.push({y:330,draw:()=>UPDATE_ART.draw('tavern_color_table',0,0,490,330,164)});sc.walls.push({x:425,y:285,w:130,h:45});
-  sc.props.push({y:72,draw:()=>UPDATE_ART.draw('tavern_sign',0,0,200,72,44)});
+  sc.props.push({y:72,draw:()=>UPDATE_ART.draw('tavern_sign',0,0,330,72,44)});   // on the open wall right of the bar, clear of Tobin's name and quest mark
   for(const[x,y,c]of [[152,250,0],[250,250,0],[460,355,1],[520,355,1]]){sc.props.push({y,draw:()=>UPDATE_ART.draw('tavern_stools',c,0,x,y,25)});sc.walls.push({x:x-8,y:y-7,w:16,h:7})}
   for(const it of sc.inter){if(it.name==='Old Tobin')it.fn=drinkMenu;if(it.name==='Gorm the Drunk')it.fn=gormMenu}
   sc.inter.push({x:205,y:235,label:'Order',name:'Tobin’s bar',fn:drinkMenu,range:78},{x:490,y:385,label:'Play',name:'The dice table',fn:open,range:78});sc.props.push({y:331,draw:drawTableDice});syncGuests(sc);return sc};

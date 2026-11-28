@@ -215,6 +215,7 @@ function addPeople(sc){const tw=T();
 function startForay(){
   transition(()=>{const tw=T();tw.forays++;
     RUN={act:1,room:0,gold:0,shards:0,kills:0,bc:{},list:[],whet:false,stew:false,t:0,wild:true,zone:ZONE,wolfbane:tw.wolfbane>0};
+    if(typeof SUPPLIES!=='undefined')SUPPLIES.begin();
     tw.wolfbane=0;save();
     newPlayer(0,0);computeStats();P.hp=P.maxHp;
     G.scene=buildWild();clearWorld();P.x=1200;P.y=2300;P.face=-Math.PI/2;G.cam.x=P.x;G.cam.y=P.y;
@@ -239,7 +240,7 @@ enterVillage=function(at){const r=_ev.apply(this,arguments);
   teoAtHome();return r};
 function fireMenu(id){const sc=G.scene,used=sc.fires[id];
   const opts=[];
-  opts.push(used?{label:'You have already rested here on this foray.',disabled:true}:{label:'Rest by the fire (heal half your health)',fn:()=>{sc.fires[id]=true;healP(P.maxHp*0.5);sfx('drink')}});
+  opts.push(used?{label:'You have already rested here on this foray.',disabled:true}:{label:typeof SUPPLIES!=='undefined'&&SUPPLIES.has('rations')?'Rest by the fire (heal fully)':'Rest by the fire (heal half your health)',fn:()=>{sc.fires[id]=true;healP(P.maxHp*(typeof SUPPLIES!=='undefined'&&SUPPLIES.has('rations')?1:0.5));sfx('drink')}});
   if(id==='trail')opts.push({label:'Walk back to Thornwick',fn:()=>leaveForay('You walked back to Thornwick with what you carried.')});
   for(const f of EXT.fireOpts)opts.push(...f(id));
   opts.push({label:'Move on'});
@@ -363,7 +364,7 @@ const IS=t=>t in NEW;
 const NAMES={alpha:'Wolf Alpha',treant:'Rotwood Treant',teo:'Teo, half-thorned'};
 // rooted: you cannot walk or roll for a moment; striking breaks free faster. Rootwalker gear makes you immune
 function hasTrait(t){if(typeof GEAR==='undefined')return false;return GEAR.worn('w').t.includes(t)||GEAR.worn('a').t.includes(t)}
-function rootP(t){if(!P||P.dead||hasTrait('rootwalk'))return;if(!(P.rooted>0))ftext(P.x,P.y-56,'Rooted!','#9ad05a',16);P.rooted=Math.max(P.rooted||0,t);P.rootMax=Math.max(P.rooted,P.rootMax||0)}
+function rootP(t){if(!P||P.dead||hasTrait('rootwalk')||typeof SUPPLIES!=='undefined'&&SUPPLIES.has('thornproof'))return;if(!(P.rooted>0))ftext(P.x,P.y-56,'Rooted!','#9ad05a',16);P.rooted=Math.max(P.rooted||0,t);P.rootMax=Math.max(P.rooted,P.rootMax||0)}
 function spike(x,y,dmg,root){G.scene.spikes.push({x,y,t:0.75,max:0.75,r:30,dmg,root,hit:false,life:1.1})}
 function fan(e,ang,n,spread,spd){for(let i=0;i<n;i++){const a=ang+(i-(n-1)/2)*spread;projs.push({x:e.x,y:e.y-20,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:7,dmg:e.dmg*0.8,from:'e',life:3,kind:'thorn'})}sfx('shoot')}
 function thornRing(e,n,R,spd){const gap=rnd(TAU);for(let i=0;i<n;i++){const a=TAU*i/n;if(Math.abs(angDiff(a,gap))<0.5)continue;
@@ -398,7 +399,7 @@ function think(e,T_,d,dx,dy,ang,reach,dt){
   case'bowman':
     if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>320)step(e,dx/d,dy/d,e.spd,dt);else if(d<190)step(e,-dx/d,-dy/d,e.spd,dt);else step(e,-dy/d*e.side,dx/d*e.side,e.spd*0.6,dt);
       if(e.hw)e.side*=-1;if(e.cd<=0&&d<460){e.state='wind';e.t=0.6}}
-    else if(e.state==='wind'){e.face=ang;e.t-=dt;if(e.t<=0){e.state='move';e.cd=rnd(1.8,2.6);projs.push({x:e.x+Math.cos(ang)*14,y:e.y-14+Math.sin(ang)*14,vx:Math.cos(ang)*330,vy:Math.sin(ang)*330,r:5,dmg:e.dmg,from:'e',life:2,kind:'arrow'});sfx('shoot')}}
+    else if(e.state==='wind'){e.face=ang;e.t-=dt;if(e.t<=0){e.state='move';e.cd=rnd(1.8,2.6);projs.push({x:e.x+Math.cos(ang)*14,y:e.y-14+Math.sin(ang)*14,vx:Math.cos(ang)*330,vy:Math.sin(ang)*330,r:5,dmg:e.dmg,from:'e',life:2,kind:'arrow',sourceType:e.type});sfx('shoot')}}
     break;
   case'crawler':
     if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>reach+10)step(e,dx/d,dy/d,e.spd,dt);if(e.hw)step(e,-dy/d*e.side,dx/d*e.side,e.spd,dt);if(d<reach+18&&e.cd<=0){e.state='wind';e.t=0.5}}
@@ -577,7 +578,7 @@ update=function(dt){_upd.apply(this,arguments);if(!G.started||G.modal||!P)return
 /* ---------- forest light: dusk under the canopy, darker at night, fireflies ---------- */
 const FC=document.createElement('canvas'),fg=FC.getContext('2d');
 const FLIES=[];for(let i=0;i<40;i++)FLIES.push({x:rnd(MW),y:rnd(MH),a:rnd(TAU),s:rnd(0.5,1.5)});
-function forestLight(){const sc=G.scene;if(!sc||sc.type!=='wild')return;const n=night(),darkness=VILLAGE_LIFE.dark();
+function forestLight(){const sc=G.scene;if(!sc||sc.type!=='wild')return;const n=night(),darkness=typeof SUPPLIES!=='undefined'&&SUPPLIES.has('glowcap')?Math.min(.3,VILLAGE_LIFE.dark()):VILLAGE_LIFE.dark();
   if(FC.width!==Math.ceil(W)||FC.height!==Math.ceil(H)){FC.width=Math.ceil(W);FC.height=Math.ceil(H)}
   fg.globalCompositeOperation='source-over';fg.clearRect(0,0,FC.width,FC.height);fg.fillStyle=`rgba(${Math.round(8-4*darkness)},${Math.round(20-10*darkness)},${Math.round(12+10*darkness)},${(.28+.34*darkness)*EXT.dim()})`;fg.fillRect(0,0,FC.width,FC.height);
   fg.globalCompositeOperation='destination-out';
@@ -748,5 +749,5 @@ if(typeof HOME!=='undefined'){
 
 function restoreAlly(sc,v){ALLY=mkNpc(Object.assign({look:LOOK.teo,ally:true,id:'teo_ally',name:'Teo'},v));sc.npcs.push(ALLY);return ALLY}
 function resumeScene(sc){ALLY=sc.npcs.find(n=>n.id==='teo_ally')||null;const st=sc.enc?.glade;if(st?.phase==='intro'){const enc=ENC.find(e=>e.id==='glade');if(T().teo===null&&sc.teoNpc)teoChoice(sc,enc,st);else beginGladeFight(sc,enc,st)}}
-return{restoreAlly,resumeScene,T,startForay,leaveForay,buildWild,walkable,ENC,CLEAR,NEW,storyStep,openGladeWall,
+return{wennaShop,restoreAlly,resumeScene,T,startForay,leaveForay,buildWild,walkable,ENC,CLEAR,NEW,storyStep,openGladeWall,
   EXT,ROADS,MW,MH,tinted,vdraw,spotNear,fireMenu,campfire,night,think,rootP,spike,fan,LOOK}})();

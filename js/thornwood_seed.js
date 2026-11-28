@@ -433,5 +433,5 @@ const SOS=(()=>{
   const st=storyStep()||(T().q1?TW.storyStep():'');g.fillStyle='#2a1c10';g.font=`600 ${Math.max(12,Math.round(mw/46))}px "Alegreya Sans", sans-serif`;
   g.fillText(`The Thornwood${st?'  ·  Next: '+st:''}`,vw/2,y0+mh-10);g.font='12px "Alegreya Sans", sans-serif';g.fillStyle='rgba(42,28,16,.75)';g.fillText('Tab, Esc or tap to close',vw/2,y0+mh+4);
   g.restore();return r};
- return{S:Q,step:storyStep,FIRES,toggleMap,cleanse,findSeed,freeBram,hunterTalk,startWell,readLog,mossTalk,get mapOpen(){return mapOpen}};
+ return{S:Q,step:storyStep,FIRES,toggleMap,cleanse,findSeed,freeBram,hunterTalk,startWell,readLog,mossTalk,moonShop,get mapOpen(){return mapOpen}};
 })();
