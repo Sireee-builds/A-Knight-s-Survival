@@ -10,8 +10,17 @@ const PLAYER_AVATAR=(()=>{
  function unlocked(id){return free.includes(id)||(SAVE.avatarUnlocks||[]).includes(id)}
  function selected(){sync();return SAVE.avatarChoice}
  function source(id){if(id==='equipped')id=EQUIPPED_KNIGHT.weaponKey();if(id==='beginner'||id.startsWith('armor_'))return{im:UPDATE_ART.images['avatar_'+id.replace('armor_','')],cw:128,ch:128,col:0,ax:64,ay:116,small:true};if(id==='sword')return{im:HERO_IMG,cw:224,ch:192,col:1,ax:112,ay:176};return EQUIPPED_KNIGHT.frame(0,0,0,false,id)}
+ // Each sheet draws the knight at its own spot and size (weapons and capes shift it), so every portrait has its own crop,
+ // measured from the art: the head centred, the same space above the helmet, and the figure the same size in every portrait.
+ // [x, y, w, h] in the frame's own cell. (Measured offline: reading pixels at run time is refused when the game runs as a local file.)
+ const CROP={sword:[78,56,78,80],beginner:[37,31,55,56],armor_leather:[37,32,54,55],armor_heavy:[39,31,55,56],armor_robe:[37,34,53,54],armor_thorn:[39,33,53,55],
+  spear:[195,162,83,85],daggers:[187,164,81,84],hammer:[186,165,81,84],axe:[199,165,81,83],lantern_sabre:[182,164,82,84],thorn_pike:[195,161,83,85],raven_talons:[187,165,81,84],hearthbreaker:[188,164,82,84]};
  function portrait(canvas,id){const f=source(id),g=canvas.getContext('2d');g.clearRect(0,0,canvas.width,canvas.height);if(!f?.im||!(f.im.naturalWidth||f.im.width))return false;
-  const w=f.small?52:78,h=f.small?56:80,x=f.ax-w/2,y=f.ay-(f.small?87:120);g.imageSmoothingEnabled=false;g.drawImage(f.im,(f.col||0)*f.cw+x,y,w,h,0,0,canvas.width,canvas.height);return true}
+  const key=id==='equipped'?EQUIPPED_KNIGHT.weaponKey():id;
+  const[x,y,w,h]=CROP[key]||(f.small?[f.ax-26,f.ay-87,52,56]:[f.ax-39,f.ay-120,78,80]);
+  // keep the crop's shape: fit it into the square canvas, centred
+  const s=Math.min(canvas.width/w,canvas.height/h),dw=w*s,dh=h*s;
+  g.imageSmoothingEnabled=false;g.drawImage(f.im,(f.col||0)*f.cw+x,y,w,h,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);return true}
  function paintHud(){const id=selected(),actual=id==='equipped'?EQUIPPED_KNIGHT.weaponKey():id,key=id+'|'+actual;const c=$('playerAvatarCanvas');if(!c)return;if(lastPaint!==key&&portrait(c,id))lastPaint=key;const name=choices.find(c=>c.id===id).name;$('playerAvatarBtn').title='Change avatar: '+name;$('playerAvatarBtn').setAttribute('aria-label','Change player avatar: '+name)}
  const ov=document.createElement('div');ov.id='avatarPicker';ov.className='overlay';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','avatarTitle');
  ov.innerHTML='<section class="box plaque avatar-panel"><header><div><p class="avatar-kicker">Your portrait</p><h2 id="avatarTitle">Choose your avatar</h2></div><button type="button" id="avatarClose" class="ghost" aria-label="Close avatar picker">Close</button></header><p class="avatar-help">Find or buy equipment to unlock its portrait. Once unlocked, it stays yours.</p><div class="avatar-grid"></div><p id="avatarStatus" role="status"></p></section>';

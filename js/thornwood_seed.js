@@ -11,9 +11,14 @@
    game draws placeholders from art it already has. Per-foray state lives in RUN.sos so a saved session resumes cleanly. */
 const SOS=(()=>{
  const {T,EXT,ROADS,CLEAR,ENC}=TW;
- const SOS_DEF={seed:0,moss:0,petals:[],lantern:false,token:false,hunterSeen:false,bram:null,wennaGift:false,tower:0,log:false,cleansed:false,aldousEpi:false,mossEpi:false,found:[],fires:['trail']};
+ const SOS_DEF={seed:0,moss:0,petals:[],lantern:false,token:false,hunterSeen:false,bram:null,wennaGift:false,told:false,tower:0,log:false,cleansed:false,aldousEpi:false,mossEpi:false,found:[],fires:['trail']};
  // story state, with any missing fields filled in (older or partial saves)
- const Q=()=>{const tw=T(),o=tw.sos??={};for(const k in SOS_DEF)if(!(k in o))o[k]=Array.isArray(SOS_DEF[k])?SOS_DEF[k].slice():SOS_DEF[k];return o};
+ const Q=()=>{const tw=T(),o=tw.sos??={};for(const k in SOS_DEF)if(!(k in o))o[k]=Array.isArray(SOS_DEF[k])?SOS_DEF[k].slice():SOS_DEF[k];
+  // the seed waits for Chapter 3 and for Brother Aldous: a seed picked up too early (the Briar used to drop it) goes back to the roots
+  if(o.seed===1&&!o.told&&!SAVE.story?.towerLead)o.seed=0;return o};
+ // the Heart Tree's seed can only be found once Aldous has told you about it (after Chapter 3)
+ const seedOpen=()=>typeof MAIN_STORY==='undefined'||MAIN_STORY.seedOpen();
+ const ROOTS={x:1300,y:250,label:'Search',name:'The Heart Tree’s roots',range:90,fn:()=>findSeed()};
  const R=()=>RUN.sos??={enc:{},rested:{},talk:{},well:null};
  const night=()=>TW.night();
  const xp=n=>{if(typeof EQUIPMENT!=='undefined'&&EQUIPMENT.gainXp)EQUIPMENT.gainXp(n)};
@@ -103,9 +108,8 @@ const SOS=(()=>{
   prop(sc,WELL.y,()=>drawWell(),WELL.x);solid(sc,WELL.x-56,WELL.y-34,112,40);
   sc.inter.push({x:WELL.x,y:WELL.y+40,label:'Approach',name:'The Moonwell',range:80,fn:()=>wellTalk(sc)});
   if(!mistOpen()){sc.mistWall={...MIST};sc.walls.push(sc.mistWall);prop(sc,MIST.y+MIST.h,()=>drawMist(sc),MIST.x+75)}
-  // the Heart Tree's seed, for saves that beat Briar before this update
-  // the main story (main_story.js) opens this in Chapter 4, after Milo's rescue and Captain Hale's report
-  if(T().briar&&!s.seed&&(typeof MAIN_STORY==='undefined'||MAIN_STORY.seedOpen()))sc.inter.push({x:1300,y:250,label:'Search',name:'The Heart Tree’s roots',range:90,fn:()=>findSeed()});
+  // the Heart Tree's seed: Chapter 4, once Brother Aldous has told you what the Briar left behind
+  if(T().briar&&!s.seed&&seedOpen())sc.inter.push({...ROOTS});
   // Bram, home at the lodge
   if(s.bram==='freed'){const n=mkNpc({id:'bram',name:'Bram',x:1265,y:1300,look:LOOKS.bram,face:Math.PI/2});sc.npcs.push(n);sc.inter.push({npc:n,label:'Talk',name:'Bram',range:80,fn:()=>bramTalk()})}
   for(const id of['mistfen','tower','ridge','moonwell'])campfireAt(sc,id);
@@ -132,16 +136,15 @@ const SOS=(()=>{
   cx.fillStyle='#3a6a3a';cx.fillRect(p.x-1,p.y-14,2,14);if(picked)return;
   if(open){cx.save();cx.globalCompositeOperation='lighter';glow(p.x,p.y-16,26,'#a8d8ff',.35+.1*Math.sin(G.time*3+p.x));cx.restore();cx.fillStyle='#d8ecff';for(let i=0;i<5;i++){const a=i/5*TAU;cx.fillRect(p.x+Math.cos(a)*4-2,p.y-16+Math.sin(a)*4-2,4,4)}}
   else{cx.fillStyle='#8aa8a0';cx.fillRect(p.x-2,p.y-20,4,6)}}
- function drawFog(){const t=G.time;cx.save();
+ function drawFog(){if(mistOpen())return;const t=G.time;cx.save();
   if(has('fog')){for(let i=0;i<5;i++){const x=2650+((i*170+t*12)%560),y=880+i*80;cx.globalAlpha=.35;draw('fog',0,0,x,y,220)}cx.restore();return}
   for(let i=0;i<7;i++){const x=2620+((i*130+t*10)%600),y=860+i*60+Math.sin(t*.3+i)*10;const gr=cx.createRadialGradient(x,y,4,x,y,120);gr.addColorStop(0,'rgba(200,220,215,.13)');gr.addColorStop(1,'rgba(200,220,215,0)');cx.fillStyle=gr;cx.fillRect(x-120,y-60,240,120)}cx.restore()}
  function drawWell(){const s=Q(),x=WELL.x,y=WELL.y;shadow(x+2,y-2,60,14,.36);
   if(!draw('moonwell',s.cleansed?1:0,0,x,y+10,150)){vspr('well',x,y+6,110);if(!s.cleansed){cx.strokeStyle='#1a1410';cx.lineWidth=4;for(let i=0;i<5;i++){cx.beginPath();cx.moveTo(x-40+i*20,y-30);cx.quadraticCurveTo(x-30+i*18,y-70,x-50+i*25,y-60);cx.stroke()}}}
   cx.save();cx.globalCompositeOperation='lighter';glow(x,y-30,s.cleansed?110:60,s.cleansed?'#a8d8ff':'#6a3a7a',s.cleansed?.35+.08*Math.sin(G.time*2):.18);cx.restore()}
- function drawMist(sc){if(!sc.mistWall&&!sc.mistOpening)return;const k=sc.mistOpening?Math.min(3,Math.floor((G.time-sc.mistOpening)*5)):Math.floor(G.time*3)%4;
-  if(draw('mist_wall',k,sc.mistOpening?1:0,MIST.x+75,MIST.y+MIST.h,190))return;
-  const fade=sc.mistOpening?Math.max(0,1-(G.time-sc.mistOpening)):1;cx.save();
-  for(let i=0;i<9;i++){const x=MIST.x+10+i*17+Math.sin(G.time+i)*6,y=MIST.y+30+(i%3)*40;const gr=cx.createRadialGradient(x,y,4,x,y,60);gr.addColorStop(0,`rgba(190,220,255,${.3*fade})`);gr.addColorStop(1,'rgba(190,220,255,0)');cx.fillStyle=gr;cx.fillRect(x-60,y-60,120,120)}cx.restore()}
+ function drawMist(sc){if(!sc.mistWall)return;const k=Math.floor(G.time*3)%4;
+  if(draw('mist_wall',k,0,MIST.x+75,MIST.y+MIST.h,190))return;
+  cx.save();for(let i=0;i<9;i++){const x=MIST.x+10+i*17+Math.sin(G.time+i)*6,y=MIST.y+30+(i%3)*40;const gr=cx.createRadialGradient(x,y,4,x,y,60);gr.addColorStop(0,'rgba(190,220,255,.3)');gr.addColorStop(1,'rgba(190,220,255,0)');cx.fillStyle=gr;cx.fillRect(x-60,y-60,120,120)}cx.restore()}
  function drawHunterStanding(){const x=HUNTER.x,y=HUNTER.y;
   if(has('antlered_hunter')){const[cw]=UPDATE_ART.sizes.sos_antlered_hunter;draw('antlered_hunter',Math.floor(G.time*2)%2,0,x,y,cw*SHEETS.hunter[1]);return}
   drawHunterBody(x,y,Math.PI/2,false,false)}
@@ -166,12 +169,11 @@ const SOS=(()=>{
   dialog(f.name,{mistfen:'Damp wood, stubborn flames. The fog keeps its distance.',tower:'Someone stacked this fire inside the ruin’s shelter, long ago.',ridge:'Wind off the ridge feeds the flames. Wolf tracks circle it, then turn away.',moonwell:Q().cleansed?'The fire burns blue-white beside the clear water.':'The pilgrims’ old fire ring. It still takes a spark.'}[id],opts)}
 
  /* ---------- Q5: the Black Seed ---------- */
- function findSeed(){const s=Q();if(s.seed)return;s.seed=1;save();sfx('relic');
+ function findSeed(){const s=Q();if(s.seed||!seedOpen())return;s.seed=1;save();sfx('relic');
   dialog('The Black Seed','Among the Heart Tree’s roots lies a seed the size of a plum, black as a wet stone, with red veins that pulse slowly, like something breathing in its sleep.\n\nIt is warm. It should not be warm.\n\nReceived: the Black Seed.',[{label:'Take it to Brother Aldous.'}]);
   banner('The Seed of Sorrow','Show the Black Seed to Brother Aldous at the lodge',3)}
  const ke=killEnemy;killEnemy=function(e,silent){const was=e&&e.dead,r=ke.apply(this,arguments);
   if(!was&&e&&!silent&&RUN?.wild){
-   if(e.type==='briar'&&!Q().seed)setTimeout(()=>{if(RUN?.wild&&!G.modal)findSeed();else setTimeout(findSeed,2500)},5200);
    if(e.type==='hunter'){Q().bram='fought';save();xp(400);RUN.gold+=120;setTimeout(()=>dialog('Stag Ridge','The antler mask splits down the middle. Beneath it is a tired, weathered face, and the green drains out of its eyes.\n\n“Tell Wen…” he breathes. “Tell her I kept the snares oiled.”\n\nThen Stag Ridge is very quiet.',[{label:'I’ll tell her.'}],'Bram'),1600)}
    if(e.wellFoe)wellCheck()}
   return r};
@@ -238,7 +240,7 @@ const SOS=(()=>{
   // the blocked roads east: a hint when you reach them, and they clear the moment Aldous sends you on
   if(sc.eastGates?.length){if(eastOpen()){sc.walls=sc.walls.filter(w=>!sc.eastGates.some(g=>g.w===w));sc.eastGates=[];sc.props=sc.props.filter(p=>!p.gate);banner('The way east is clear','Wenna cleared the fallen trees. Old Moss waits in the Mistfen.',3);sfx('door')}
    else for(const gt of sc.eastGates){const[hx,hy]=gt.hint;if(Math.hypot(P.x-hx,P.y-hy)<110&&(!gt.t||G.time-gt.t>6)){gt.t=G.time;ftext(hx,hy-50,'Fallen trees and brambles block the road east','#c8e890',14);
-    setTimeout(()=>ftext(hx,hy-30,T().briar?'Show Brother Aldous what the Heart Tree left behind':'The deep wood waits until the Briar’s Due is settled','#eadfc6',12),700)}}}
+    setTimeout(()=>ftext(hx,hy-30,Q().seed>=1?'Show Brother Aldous what the Heart Tree left behind':'The deep wood is not ready for you yet','#eadfc6',12),700)}}}
   // areas found, for the forest map
   for(const c of CLEAR)if(!s.found.includes(c.id)&&Math.hypot(P.x-c.x,P.y-c.y)<c.r*.8){s.found.push(c.id);save()}
   // the hunter shows himself the first time you reach the ridge
@@ -247,7 +249,7 @@ const SOS=(()=>{
    for(let i=0;i<3;i++){const q=TW.spotNear(2700,2150,240);spawnEnemy('wolf',q.x,q.y)}}
   if(hunterWaiting()&&!R().talk.hunter&&Math.hypot(P.x-HUNTER.x,P.y-HUNTER.y)<170)hunterTalk(sc);
   // the mist parts for the lantern, once Bram's fate is settled
-  if(sc.mistWall&&mistOpen()&&Math.hypot(P.x-(MIST.x+75),P.y-(MIST.y+75))<260){sc.walls=sc.walls.filter(w=>w!==sc.mistWall);sc.mistWall=null;sc.mistOpening=G.time;sfx('bless');banner('The mist parts','The lantern’s light opens the Moonwell road',2.4)}
+  if(sc.mistWall&&mistOpen()&&Math.hypot(P.x-(MIST.x+75),P.y-(MIST.y+75))<260){sc.walls=sc.walls.filter(w=>w!==sc.mistWall);sc.mistWall=null;sfx('bless');banner('The mist parts','The lantern’s light opens the Moonwell road',2.4)}
   else if(sc.mistWall&&Math.hypot(P.x-(MIST.x+75),P.y-(MIST.y+75))<200&&(!sc.mistHint||G.time-sc.mistHint>6)){sc.mistHint=G.time;ftext(MIST.x+75,MIST.y-10,s.lantern?'The lantern flickers. Something on Stag Ridge still holds the mist.':'A wall of glowing mist. It will not let you through.','#d8ecff',13)}
   // the Moonwell's waves
   const st=R().well;if(st&&st.phase==='break'){st.t-=dt;if(st.t<=0){st.phase='fight';spawnWave(st.wave)}}
@@ -351,6 +353,11 @@ const SOS=(()=>{
  /* ---------- what the people of the wood and the village say ---------- */
  const extra=window.NPC_EXTRA;window.NPC_EXTRA=function(id){const o=extra?extra(id)||[]:[],s=Q(),opt=(label,fn)=>({label,fn});
   if(id==='aldous'){
+   if(T().briar&&!s.seed&&!s.told&&SAVE.story?.towerLead)o.push(opt('Captain Hale sent me. What did the Briar leave behind?',()=>{s.told=true;save();xp(80);sfx('bless');
+    // already in the wood: the roots can be searched on this foray
+    if(inWild()&&!G.scene.inter.some(i=>i.name===ROOTS.name))G.scene.inter.push({...ROOTS});
+    banner('The Seed of Sorrow','Search the Heart Tree’s roots in the Heart Glade, where the Briar fell',3);
+    dialog('Brother Aldous','You came. Good. Sit, if you can stand the mud.\n\nSince the Briar fell, I have heard something under the Heart Glade. A slow beat, like a heart that has not been told it stopped. The roots there are still warm.\n\nShe left something behind. A seed, I think: whatever was left of her hunger, curled up small and waiting.\n\nGo back to the Heart Glade, where you struck her down. Search the Heart Tree’s roots and bring me what you find. Do not hold it longer than you must.',[{label:'I’ll search the roots.'}],'Pilgrim of the First Light')}));
    if(s.seed===1)o.push(opt('The Heart Tree dropped this seed.',()=>{s.seed=2;save();xp(120);banner('Lights in the Mistfen','Find Old Moss in the marsh east of the Bandit Camp',3);
     dialog('Brother Aldous','Put it down. Gently. …Light preserve us. That is the Briar’s heart, or what her hunger left of it. If it touches soil, she grows again, and hungrier.\n\nThere is a spring the old pilgrims called the Moonwell, at the forest’s far edge. Water that remembers the light. Plant the seed there, and the well will drown the curse in it.\n\nBut the road is lost in mist. There is a hermit in the Mistfen, east of the bandits’ camp. Old Moss. If anyone remembers the way, he does.',[{label:'Old Moss. The Mistfen.'}],'Pilgrim of the First Light')}));
    if(s.cleansed&&!s.aldousEpi)o.push(opt('The Moonwell is clear.',()=>{s.aldousEpi=true;save();xp(150);SAVE.gold+=150;save();
@@ -380,13 +387,13 @@ const SOS=(()=>{
  function storyStep(){const s=Q(),tw=T();if(!tw.briar)return null;
   if(s.cleansed)return s.aldousEpi?'Complete':'Tell Brother Aldous';
   if(R0().well)return'Hold the Moonwell';
-  if(s.seed===0)return typeof MAIN_STORY!=='undefined'&&!MAIN_STORY.seedOpen()?null:'Search the Heart Tree’s roots';if(s.seed===1)return'Show the seed to Aldous';
+  if(s.seed===0)return seedOpen()?'Search the Heart Tree’s roots':SAVE.story?.towerLead?'Speak to Brother Aldous':null;if(s.seed===1)return'Show the seed to Aldous';
   if(s.moss===0)return'Find Old Moss in the Mistfen';if(s.moss===1)return s.petals.length>=3?'Bring the petals to Old Moss':`Pick moonpetals at night (${s.petals.length}/3)`;
   if(!s.bram)return s.hunterSeen?(s.token?'Face the Antlered Hunter':'Tell Wenna about the masked hunter'):'Cross Stag Ridge';
   return'Plant the seed in the Moonwell'}
  const R0=()=>RUN?.sos||{};
  const journal=window.STORY_JOURNAL;window.STORY_JOURNAL=function(){const L=journal?journal():[],s=Q(),st=storyStep();
-  if(st&&st!=='Complete'){const help={'Search the Heart Tree’s roots':'search the roots of the great tree in the Heart Glade.','Show the seed to Aldous':'show the Black Seed to Brother Aldous at the Hunter’s Lodge.',
+  if(st&&st!=='Complete'){const help={'Speak to Brother Aldous':'ask Brother Aldous at the Hunter’s Lodge what the Briar left behind.','Search the Heart Tree’s roots':'search the Heart Tree’s roots in the Heart Glade, where the Briar fell.','Show the seed to Aldous':'show the Black Seed to Brother Aldous at the Hunter’s Lodge.',
    'Find Old Moss in the Mistfen':'find Old Moss in the Mistfen, the marsh east of the Bandit Camp.','Bring the petals to Old Moss':'bring the three moonpetals to Old Moss.',
    'Tell Wenna about the masked hunter':'tell Wenna about the masked hunter on Stag Ridge.','Face the Antlered Hunter':'face the Antlered Hunter on Stag Ridge, with Wenna’s carved antler.',
    'Cross Stag Ridge':'the Moonwell road runs past Stag Ridge, south-east of the Trailhead.','Plant the seed in the Moonwell':'plant the Black Seed in the Moonwell, past the mist on the Stag Ridge road.',
@@ -397,7 +404,8 @@ const SOS=(()=>{
   return L};
  if(window.RavenArt){const qf=RavenArt.questFrame;RavenArt.questFrame=function(n){const s=Q();let f=-1;
   if(G.prompt&&G.prompt.npc===n)return-1;
-  if(n.name==='Brother Aldous'&&(s.seed===1||(s.cleansed&&!s.aldousEpi)))f=2;
+  if(n.name==='Brother Aldous'&&T().briar&&!s.seed&&!s.told&&SAVE.story?.towerLead)f=0;
+  else if(n.name==='Brother Aldous'&&(s.seed===1||(s.cleansed&&!s.aldousEpi)))f=2;
   else if(n.name==='Old Moss'){if(s.seed===2&&s.moss===0)f=0;else if(s.moss===1)f=s.petals.length>=3?2:1}
   else if(n.name==='Wenna the Trapper'&&((s.hunterSeen&&!s.bram&&!s.token)||(s.bram&&!s.wennaGift)))f=s.bram?2:0;
   if(f>=0)return GAME_ART.quest_marks?.naturalWidth?f:-1;return qf.apply(this,arguments)}}

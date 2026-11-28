@@ -371,17 +371,18 @@ const BUILD=[
 for(const b of BUILD){const H=vh(b.spr,b.bw);b.w=Math.round(b.bw*(b.footprint||0.9));b.x=Math.round(b.cx+((b.base??0.5)-0.5)*b.bw-b.w/2);b.h=Math.round(Math.min(130,H*0.48));b.y=b.by-b.h;
   b.dx=Math.round(b.cx+(b.flip?0.5-b.door:b.door-0.5)*b.bw)}
 // roads as polylines (drawn soft-edged); the square is a cobbled circle round the well
-const ROADS=[[[800,40],[800,1200]],[[140,650],[1460,650]],[[220,1135],[1380,1135]],[[390,330],[390,380],[800,380]],
+const ROADS=[[[800,40],[800,1200]],[[56,652],[140,650],[1460,650]],[[220,1135],[1380,1135]],[[390,330],[390,380],[800,380]],
  [[BUILD[1].dx,570],[BUILD[1].dx,650]],[[BUILD[2].dx,570],[BUILD[2].dx,650]],
  [[BUILD[3].dx,BUILD[3].by],[BUILD[3].dx,1135]],[[BUILD[4].dx,BUILD[4].by],[BUILD[4].dx,1135]]];
 const ROAD_W=58,SQUARE={x:800,y:860,r:150};
 const PATHS=[];for(const r of ROADS)for(let i=1;i<r.length;i++){const[a,b]=[r[i-1],r[i]];PATHS.push([Math.min(a[0],b[0])-ROAD_W/2,Math.min(a[1],b[1])-ROAD_W/2,Math.abs(a[0]-b[0])+ROAD_W,Math.abs(a[1]-b[1])+ROAD_W])}
 let VILLAGE=null;
 const QUEST_MARKS=[];   // [npc, frame] collected while drawing NPCs, drawn after the room
-// the chicken yard south of the lane: fence lines at x0/x1 (sides), top and bottom; gate = centre of the gap in the south fence
-const CHICKEN_PEN={x0:340,x1:704,top:1188,bottom:1374,gate:551,count:10};
+// the chicken yard south of the lane: fence lines at x0/x1 (sides), top and bottom; gate = centre of the gap in the north fence, on the lane
+// (both gates are two fence panels wide, so they are easy to walk through)
+const CHICKEN_PEN={x0:340,x1:704,top:1188,bottom:1374,gate:521,count:10};
 // the farm plot across the north–south road from the chicken yard, same height; gate = centre of the gap in its north fence
-const FARM_PLOT={x0:884,x1:1188,top:1188,bottom:1374,gate:1035};
+const FARM_PLOT={x0:884,x1:1188,top:1188,bottom:1374,gate:1005};
 // the noticeboard of recommended quests: on the south lane in front of the cottage meadow, where every walk from home passes
 const QUEST_BOARD_AT={x:540,y:1090,width:64};
 function buildVillage(){
@@ -416,14 +417,16 @@ function buildVillage(){
   // the meadow beside the cottage keeps only its fence; the noticeboard (quest_board.js) stands in front of it, on the lane
   for(let x=440;x<=620;x+=60)prop('fence',x,948,62,{depth:10,shadow:false});
   occ(QUEST_BOARD_AT.x-40,QUEST_BOARD_AT.y-110,80,124);
-  // chicken pen by the south lane: a big yard (CHICKEN_PEN) fenced on every side, with a gate gap in the south fence
+  // chicken pen by the south lane: a big yard (CHICKEN_PEN) fenced on every side, with its gate in the north fence, opening onto the lane
   {const P_=CHICKEN_PEN;occ(P_.x0-14,P_.top-30,P_.x1-P_.x0+28,P_.bottom-P_.top+44);   // keep random trees out of the yard
-   for(let x=P_.x0+31;x<=P_.x1-31;x+=60)prop('fence',x,P_.top,62,{depth:10,shadow:false});
+   for(let x=P_.x0+31;x<=P_.x1-31;x+=60)if(Math.abs(x-P_.gate)>40)prop('fence',x,P_.top,62,{depth:10,shadow:false});
    for(let y=P_.top+74;y<=P_.bottom;y+=56){prop('fence_side',P_.x0,y,22,{depth:60,shadow:false});prop('fence_side',P_.x1,y,22,{depth:60,shadow:false})}
-   for(let x=P_.x0+31;x<=P_.x1-31;x+=60)if(Math.abs(x-P_.gate)>40)prop('fence',x,P_.bottom+10,62,{depth:10,shadow:false});
+   for(let x=P_.x0+31;x<=P_.x1-31;x+=60)prop('fence',x,P_.bottom+10,62,{depth:10,shadow:false});
    prop('trough',(P_.x0+P_.x1)/2-70,1262,56,{depth:12});prop('trough',(P_.x0+P_.x1)/2+90,1318,56,{depth:12})}
   // the farm plot (FARM_PLOT), across the road from the chickens: fenced now, planted in the farm update.
   // Its gate faces the south lane. Nothing else is placed inside it.
+  // the walk between the two yards stays open (no trees), so the farm and the coop are a straight walk from the crossroads
+  occ(CHICKEN_PEN.x1+10,CHICKEN_PEN.top-40,FARM_PLOT.x0-CHICKEN_PEN.x1-20,FARM_PLOT.bottom-FARM_PLOT.top+120);
   {const F=FARM_PLOT;occ(F.x0-14,F.top-30,F.x1-F.x0+28,F.bottom-F.top+44);
    for(let x=F.x0+31;x<=F.x1-31;x+=60)if(Math.abs(x-F.gate)>40)prop('fence',x,F.top,62,{depth:10,shadow:false});
    for(let y=F.top+74;y<=F.bottom;y+=56){prop('fence_side',F.x0,y,22,{depth:60,shadow:false});prop('fence_side',F.x1,y,22,{depth:60,shadow:false})}
@@ -443,8 +446,12 @@ function buildVillage(){
   // so every other tree in the village keeps its place
   for(let y=140;y<VH;y+=48){const wx=16+R()*12,ws=1+R()*0.25;if(y<560||y>820)tree2(wx,y,ws,'pine');tree2(VW-16-R()*12,y,1+R()*0.25,'pine')}
   for(let y=110;y<VH-60;y+=52){if(y>580&&y<720)continue;const wx=62+R()*14,wy=y+R()*14,ws=0.9+R()*0.2;if(y<720||y>820)tree2(wx,wy,ws,'pine');tree2(VW-62-R()*14,y+R()*14,0.9+R()*0.2,'pine')}
-  // two pines stand just behind the west gate, so it reads as the trail into the forest rather than a door on the grass
+  // Keep the gate passage clear, but frame its south edge with the forest again.
   tree2(26,596,1.12,'pine');tree2(150,584,0.92,'pine');sc.walls.push({x:141,y:574,w:18,h:10});
+  tree2(12,700,0.92,'pine');tree2(178,770,1.02,'pine');tree2(10,825,0.98,'pine');
+  sc.walls.push({x:170,y:760,w:16,h:10});
+  // the forest closes again under the gate: rows of pines whose tops (about 100 px above the trunk) start just below it
+  for(const[x,y,s]of[[30,806,1.0],[84,812,0.98],[150,800,0.95],[16,850,1.08],[62,858,1.0],[112,856,0.95],[40,900,1.05],[92,906,0.96]]){tree2(x,y,s,'pine');sc.walls.push({x:x-9,y:y-10,w:18,h:10})}
   occ(0,0,100,VH);occ(VW-100,0,100,VH);occ(0,VH-90,VW,90);
   const inner=[];for(let i=0;i<600&&inner.length<16;i++){const x=120+R()*(VW-240),y=150+R()*(VH-260);if(!free(x,y,34))continue;if(inner.some(t=>Math.hypot(t[0]-x,t[1]-y)<130))continue;inner.push([x,y]);occ(x-20,y-50,40,50)}
   inner.forEach(([x,y],i)=>{const k=i%4;if(k<2){tree2(x,y,0.95+R()*0.3,k?'pine':'tree');sc.walls.push({x:x-9,y:y-10,w:18,h:10})}else if(k===2)prop('bush',x,y,52,{depth:12});else prop('stump',x,y,44,{depth:12})});
@@ -820,6 +827,7 @@ function talkStore(){
 function talkTavern(){
   dialog('Old Tobin','Sit, sit. Fire’s warm and the stew’s warmer. '+goldStr(),[
     {label:SAVE.stew?'Hearty Stew (already full)':'Hearty Stew: +25 max health for your next run',cost:'30c',disabled:!canPay(30)||SAVE.stew,fn:()=>{pay(30);SAVE.stew=true;save();dialog('Old Tobin','Eat it all, now. Every last turnip.',[{label:'Thanks, Tobin.'}],'Innkeeper')}},
+    ...(window.FARM_KITCHEN?[window.FARM_KITCHEN()]:[]),
     {label:'Heard any rumors?',fn:()=>dialog('Old Tobin',choice(['They say the Hexmother was a healer once, here in Thornwick. Folk don’t like to talk about it.','A ballista beside the Heartstone fires on its own. Old dwarven work. Raise one when you can.','The Hollow King has no face under that crown. Gorm swears he saw it. Gorm swears a lot of things.','Brutes charge in a straight line. They don’t turn well. Step aside and hit them while they’re dizzy.','Archers loose when you stand still. Keep moving.']),[{label:'Another rumor',fn:talkTavern},{label:'Leave the tavern'}],'Innkeeper')},
     {label:'Leave the tavern'}],'Innkeeper');
 }

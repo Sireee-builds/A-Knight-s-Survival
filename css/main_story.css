@@ -19,6 +19,8 @@
 #chronicle .chron-ch h3{margin:0;flex:1;min-width:0;font:700 20px var(--display);color:#eddfc4}
 #chronicle .chron-state{font-size:12.5px;color:#a99c86;white-space:nowrap}
 #chronicle .chron-teaser{margin:4px 0 0;font-size:13.5px;line-height:1.35;color:#b4aba0;font-style:italic}
+#chronicle .chron-rec{display:block;margin-top:3px;font-style:normal;font-size:12.5px;letter-spacing:.04em;color:#c9a25a}
+#chronicle .chron-rec.is-under{color:#e8806a}
 #chronicle .chron-lock{margin:8px 0 0;font-size:13px;color:#8f867c}
 #chronicle .chron-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
 #chronicle .chron-steps li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.35;color:#b4aba0}

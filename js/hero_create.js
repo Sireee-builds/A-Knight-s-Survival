@@ -73,7 +73,7 @@ const HERO=(()=>{
 
  /* ---------- the fade into the game ---------- */
  const slow=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- function fadeIn(who,startGame){veil.querySelector('.fv-name').textContent=who;veil.querySelector('.fv-sub').textContent='Chapter 1 · The Spire Wakes';
+ function fadeIn(who,startGame){veil.querySelector('.fv-name').textContent=who;const ch=typeof MAIN_STORY!=='undefined'&&MAIN_STORY.current?MAIN_STORY.current():null;veil.querySelector('.fv-sub').textContent=ch?`Chapter ${ch.n} · ${ch.title}`:'Chapter 1 · The Spire Wakes';
   const r=slow(),toBlack=r?150:700,hold=r?600:1500,toGame=r?200:1300;
   veil.style.transitionDuration=toBlack+'ms';veil.classList.add('is-on');
   setTimeout(()=>{veil.classList.add('show-text');startGame();G.modal=true;   // the game starts under the veil; no input until it lifts

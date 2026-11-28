@@ -96,7 +96,7 @@ const TAVERN=(()=>{
  function drinkMenu(){dialog('The Drowsy Wyvern',tipsy?'The room has a pleasant wobble. A cup of water will clear your head.':'Tobin sets a tankard on the oak counter. “Ale, cider, or something for the road?”',[
   {label:'House ale · a foaming tankard',cost:'8 crowns',disabled:!canPay(8),fn:()=>drink(1,8)},
   {label:'Spiced cider · stronger than it looks',cost:'12 crowns',disabled:!canPay(12),fn:()=>drink(2,12)},
-  {label:'Water · clear your head',fn:water},{label:'Join the dice table',fn:open},{label:'Stew and village rumors',fn:talkTavern},{label:'Talk with Tobin',fn:()=>NPCX.hub('tobin')},{label:'Step away'}],'Tobin’s bar');$('dlgName').insertAdjacentHTML('afterbegin',UPDATE_ART.icon('tavern_mugs',tipsy?1:0,'tavern-menu-mug'))}
+  {label:'Water · clear your head',fn:water},{label:'Join the dice table',fn:open},...(window.FARM_KITCHEN?[window.FARM_KITCHEN()]:[]),{label:'Stew and village rumors',fn:talkTavern},{label:'Talk with Tobin',fn:()=>NPCX.hub('tobin')},{label:'Step away'}],'Tobin’s bar');$('dlgName').insertAdjacentHTML('afterbegin',UPDATE_ART.icon('tavern_mugs',tipsy?1:0,'tavern-menu-mug'))}
  function gormMenu(){dialog('Gorm the Drunk','“Color dice, or high and low? Sit down. Tobin promises these dice are honest.”',[{label:'Play at the table',fn:open},{label:'Talk with Gorm',fn:()=>NPCX.hub('gorm')},{label:'Not this round.'}],'At the dice table')}
  INTERIORS.tavern.furn=INTERIORS.tavern.furn.filter(f=>!(f[0]==='table'&&f[1]===470&&f[2]===290));
  const originalFurn=furn;furn=function(k,x,y){if(k==='hearth'&&G.scene?.id==='tavern'&&COTTAGE_ART.hearth(x,y))return;return originalFurn.apply(this,arguments)};

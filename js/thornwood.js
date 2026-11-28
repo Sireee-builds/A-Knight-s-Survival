@@ -273,11 +273,12 @@ const ENC=[
   {id:'road1',x:1200,y:1820,trig:230,spread:170,waves:()=>[['wolf','wolf','crawler'].concat(night()?['wolf']:[])]},
   {id:'road2',x:1200,y:1640,trig:250,spread:170,waves:()=>[['cutthroat','bowman','cutthroat']]},
   {id:'hollowPath',x:880,y:1150,trig:210,spread:130,waves:()=>[W_('wolf',3)]},
-  {id:'campPath',x:1530,y:1150,trig:210,spread:130,waves:()=>[['cutthroat','bowman']]},
+  // the bandits only gather at their camp (and on its path) once Brother Aldous has sent you there, and leave once it is broken
+  {id:'campPath',x:1530,y:1150,trig:210,spread:130,waves:()=>[['cutthroat','bowman']],cond:()=>T().q2===1&&!T().camp},
   {id:'shrinePath',x:640,y:770,trig:210,spread:120,waves:()=>[['crawler','crawler','wolf']]},
   {id:'hollow',x:600,y:1000,trig:240,spread:180,waves:()=>[W_('wolf',night()?6:4),['alpha','wolf','wolf']]},
-  {id:'camp',x:1850,y:1000,trig:280,spread:200,
-    waves:()=>T().q2===1&&!T().camp?[['cutthroat','cutthroat','bowman'],['hbandit','cutthroat','bowman','bowman'],['hbandit','hbandit',{type:'cutthroat',elite:true}]]:[['cutthroat','bowman','hbandit']]},
+  {id:'camp',x:1850,y:1000,trig:280,spread:200,cond:()=>T().q2===1&&!T().camp,
+    waves:()=>[['cutthroat','cutthroat','bowman'],['hbandit','cutthroat','bowman','bowman'],['hbandit','hbandit',{type:'cutthroat',elite:true}]]},
   {id:'shrine',x:700,y:520,trig:240,special:'shrine',cond:()=>!T().shrine},
   {id:'glade',x:1300,y:230,trig:210,special:'glade',cond:()=>T().q4===1&&!T().briar},
 ];
@@ -351,12 +352,12 @@ const NEW={
   wolf:     {hp:26, spd:170,r:11,dmg:8, gold:2},
   cutthroat:{hp:34, spd:115,r:12,dmg:10,gold:4},
   bowman:   {hp:28, spd:80, r:12,dmg:9, gold:3},
-  crawler:  {hp:40, spd:52, r:13,dmg:9, gold:2},
+  crawler:  {hp:56, spd:65, r:13,dmg:12,gold:2},
   hbandit:  {hp:95, spd:72, r:16,dmg:15,gold:6},
   alpha:    {hp:320,spd:160,r:17,dmg:16,gold:30},
-  root:     {hp:150,spd:0,  r:20,dmg:0, gold:4},
-  treant:   {hp:560,spd:42, r:26,dmg:20,gold:40},
-  teo:      {hp:280,spd:110,r:14,dmg:13,gold:0},
+  root:     {hp:180,spd:0,  r:20,dmg:0, gold:4},
+  treant:   {hp:700,spd:52, r:26,dmg:25,gold:40},
+  teo:      {hp:400,spd:145,r:14,dmg:17,gold:0},
   briar:    {hp:1150,spd:58,r:28,dmg:14,gold:150,boss:true,name:'Old Mother Briar',moves:[]},
 };
 Object.assign(EDEF,NEW);
@@ -385,16 +386,16 @@ function think(e,T_,d,dx,dy,ang,reach,dt){
     else{e.t-=dt;step(e,-dx/d,-dy/d,e.spd*0.4,dt);if(e.t<=0)e.state='move'}break}
   case'cutthroat':case'teo':{const duel=e.type==='teo';
     e.dcd=(e.dcd||0)-dt;
-    if(P&&P.atkT>0&&d<110&&e.dcd<=0&&e.state!=='slash'){e.dcd=duel?1.1:1.6;const s=Math.random()<0.5?-1:1;e.kx+=-dy/d*s*420;e.ky+=dx/d*s*420;burst(e.x,e.y,'rgba(200,190,170,0.6)',6,120)}
-    if(e.state==='move'){e.cd-=dt;e.face=ang;e.kc=(e.kc??(duel?4:0))-dt;
+    if(P&&P.atkT>0&&d<110&&e.dcd<=0&&e.state!=='slash'){e.dcd=duel?0.85:1.6;const s=Math.random()<0.5?-1:1;e.kx+=-dy/d*s*420;e.ky+=dx/d*s*420;burst(e.x,e.y,'rgba(200,190,170,0.6)',6,120)}
+    if(e.state==='move'){e.cd-=dt;e.face=ang;e.kc=(e.kc??(duel?2.8:0))-dt;
       if(duel){if(d>reach+16)step(e,dx/d,dy/d,e.spd,dt);else step(e,-dy/d*e.side,dx/d*e.side,e.spd*0.5,dt);
-        if(e.kc<=0&&d>120){e.kc=7;e.state='throw';e.t=0.5}else if(e.cd<=0&&d<reach+30){e.state='slash';e.t=0.32;e.combo=(e.combo||0)+1}}
+        if(e.kc<=0&&d>120){e.kc=4.5;e.state='throw';e.t=0.36}else if(e.cd<=0&&d<reach+30){e.state='slash';e.t=0.27;e.combo=(e.combo||0)+1}}
       else{if(d<reach+16&&e.cd<=0){e.state='slash';e.t=0.3}
         else{if(d>230)step(e,dx/d,dy/d,e.spd,dt);else if(d<140)step(e,-dx/d,-dy/d,e.spd,dt);else step(e,-dy/d*e.side,dx/d*e.side,e.spd*0.6,dt);
           if(e.hw)e.side*=-1;if(e.cd<=0&&d<380){e.state='throw';e.t=0.45}}}}
-    else if(e.state==='throw'){e.face=ang;e.t-=dt;if(e.t<=0){fan(e,ang,duel?3:1,0.18,380);for(const p of projs.slice(-(duel?3:1)))p.kind='knife';e.state='move';e.cd=rnd(1.6,2.4)}}
+    else if(e.state==='throw'){e.face=ang;e.t-=dt;if(e.t<=0){fan(e,ang,duel?3:1,0.18,380);for(const p of projs.slice(-(duel?3:1)))p.kind='knife';e.state='move';e.cd=duel?rnd(1.1,1.5):rnd(1.6,2.4)}}
     else if(e.state==='slash'){e.face=ang;e.t-=dt;if(e.t<=0){if(d<reach+34)hitTarget(e,T_,e.dmg);e.kx+=Math.cos(ang)*160;e.ky+=Math.sin(ang)*160;
-      if(duel&&e.combo%2===1){e.t=0.26;e.combo++;return}e.state='rec';e.t=0.5;e.cd=duel?0.9:1.3}}
+      if(duel&&e.combo%2===1){e.t=0.22;e.combo++;return}e.state='rec';e.t=duel?0.36:0.5;e.cd=duel?0.8:1.3}}
     else{e.t-=dt;if(e.t<=0)e.state='move'}break}
   case'bowman':
     if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>320)step(e,dx/d,dy/d,e.spd,dt);else if(d<190)step(e,-dx/d,-dy/d,e.spd,dt);else step(e,-dy/d*e.side,dx/d*e.side,e.spd*0.6,dt);
@@ -402,8 +403,8 @@ function think(e,T_,d,dx,dy,ang,reach,dt){
     else if(e.state==='wind'){e.face=ang;e.t-=dt;if(e.t<=0){e.state='move';e.cd=rnd(1.8,2.6);projs.push({x:e.x+Math.cos(ang)*14,y:e.y-14+Math.sin(ang)*14,vx:Math.cos(ang)*330,vy:Math.sin(ang)*330,r:5,dmg:e.dmg,from:'e',life:2,kind:'arrow',sourceType:e.type});sfx('shoot')}}
     break;
   case'crawler':
-    if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>reach+10)step(e,dx/d,dy/d,e.spd,dt);if(e.hw)step(e,-dy/d*e.side,dx/d*e.side,e.spd,dt);if(d<reach+18&&e.cd<=0){e.state='wind';e.t=0.5}}
-    else if(e.state==='wind'){e.t-=dt;if(e.t<=0){e.state='rec';e.t=0.7;e.cd=1.6;if(d<reach+30){const hp=P.hp;hitTarget(e,T_,e.dmg);if(P.hp<hp)rootP(1.0)}}}   // only a bite that lands roots you
+    if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>reach+10)step(e,dx/d,dy/d,e.spd,dt);if(e.hw)step(e,-dy/d*e.side,dx/d*e.side,e.spd,dt);if(d<reach+18&&e.cd<=0){e.state='wind';e.t=0.44}}
+    else if(e.state==='wind'){e.t-=dt;if(e.t<=0){e.state='rec';e.t=0.6;e.cd=1.4;if(d<reach+30){const hp=P.hp;hitTarget(e,T_,e.dmg);if(P.hp<hp)rootP(1.15)}}}   // only a bite that lands roots you
     else{e.t-=dt;if(e.t<=0)e.state='move'}break;
   case'hbandit':{if(!e.enr&&e.hp<e.maxHp*0.4){e.enr=true;ftext(e.x,e.y-e.r-30,'Enraged','#ff6a4a',14);burst(e.x,e.y-20,'#ff6a4a',12,180)}
     const sp=e.enr?1.6:1;
@@ -412,15 +413,15 @@ function think(e,T_,d,dx,dy,ang,reach,dt){
     else{e.t-=dt;if(e.t<=0)e.state='move'}break}
   case'root':
     e.x=e.ax??e.x;e.y=e.ay??e.y;e.kx=e.ky=0;e.face=Math.PI/2;e.cd-=dt;
-    if(e.cd<=0){e.cd=rnd(5.5,7);if(enemies.filter(o=>!o.dead&&o.type==='crawler'&&o.enc===e.enc).length<4){const p=spotNear(e.x,e.y+20,70);const c=spawnEnemy('crawler',p.x,p.y);c.enc=e.enc;burst(e.x,e.y-10,'#5ad04a',10,140)}}
+    if(e.cd<=0){e.cd=rnd(4.8,6);if(enemies.filter(o=>!o.dead&&o.type==='crawler'&&o.enc===e.enc).length<4){const p=spotNear(e.x,e.y+20,70);const c=spawnEnemy('crawler',p.x,p.y);c.enc=e.enc;burst(e.x,e.y-10,'#5ad04a',10,140)}}
     return 'still';
   case'treant':
     if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>reach+20)step(e,dx/d,dy/d,e.spd,dt);
-      if(e.cd<=0){if(d<160){e.state='slam';e.t=0.9}else if(d<460){e.state='spikes';e.t=0.8}}}
+      if(e.cd<=0){if(d<160){e.state='slam';e.t=0.8}else if(d<460){e.state='spikes';e.t=0.72}}}
     else if(e.state==='slam'){e.t-=dt;if(e.t<=0){const R=120;sfx('slam');shake(9);parts.push({x:e.x,y:e.y,type:'ring',r:R,life:0.35,max:0.35,col:'#9ad05a'});
       for(let i=0;i<20;i++){const a=rnd(TAU);part(e.x+Math.cos(a)*rnd(R),e.y+Math.sin(a)*rnd(R)*0.6,{vy:-rnd(40,110),col:'rgba(120,100,60,0.7)',size:5,life:0.6})}
-      if(Math.hypot(P.x-e.x,P.y-e.y)<R+P.r&&P.inv<=0){hitTarget(e,T_,e.dmg*1.3);rootP(0.8)}e.state='rec';e.t=1;e.cd=2.2}}
-    else if(e.state==='spikes'){e.t-=dt;if(e.t<=0){spike(P.x,P.y,e.dmg,true);for(let i=0;i<2;i++)spike(P.x+rnd(-70,70),P.y+rnd(-50,50),e.dmg,false);e.state='rec';e.t=0.6;e.cd=2.4}}
+      if(Math.hypot(P.x-e.x,P.y-e.y)<R+P.r&&P.inv<=0){hitTarget(e,T_,e.dmg*1.3);rootP(0.8)}e.state='rec';e.t=0.85;e.cd=1.9}}
+    else if(e.state==='spikes'){e.t-=dt;if(e.t<=0){spike(P.x,P.y,e.dmg,true);for(let i=0;i<2;i++)spike(P.x+rnd(-70,70),P.y+rnd(-50,50),e.dmg,false);e.state='rec';e.t=0.55;e.cd=2.1}}
     else{e.t-=dt;if(e.t<=0)e.state='move'}break;
   case'briar':{const f=e.hp/e.maxHp,ph=f>0.66?1:f>0.33?2:3;
     if(ph!==e.ph){const first=e.ph===undefined;e.ph=ph;if(!first){banner(ph===2?'The Briar stirs':'The Briar takes root',ph===2?'Thorns close in. Find the gap.':'She roots the glade. Roll as the ring flashes, or strike the vines to break free.',2.4);shake(8)}}
@@ -479,7 +480,8 @@ const SKIN={
   hbandit:{human:{body:'#3a3022',skin:'#7a9a5a',hair:'#2a3a1a',hairStyle:'bald',trim:'#4a7a2a',arm:'#7a9a5a',legs:'#2a2620',eye:'#b8f060'},scale:1.4},
   teo:    {human:LOOK.teo,scale:1.25},
 };
-const GENERATED_SKIN={wolf:['thorn_wolf',.62],alpha:['wolf_alpha',.7],crawler:['bramble_crawler',.7],cutthroat:['bandit_cutthroat',.625],bowman:['bandit_bowman',.625],hbandit:['hollow_bandit',.7],root:['cursed_root',.7],treant:['rotwood_treant',.68],teo:['teo_thorned',.625],briar:['boss_briar',.9]};
+// Match visible body height across regular foes; the alpha keeps a larger silhouette.
+const GENERATED_SKIN={wolf:['thorn_wolf',1.15],alpha:['wolf_alpha',.8],crawler:['bramble_crawler',.7],cutthroat:['bandit_cutthroat',.9],bowman:['bandit_bowman',.7],hbandit:['hollow_bandit',.68],root:['cursed_root',.7],treant:['rotwood_treant',.68],teo:['teo_thorned',1.05],briar:['boss_briar',.9]};
 function generatedEnemy(e,fl,moving,wind){const data=GENERATED_SKIN[e.type];if(!data||!UPDATE_ART.has(data[0]))return false;const[name,scale]=data,[cw,ch]=UPDATE_ART.sizes[name],dir=heroDir(e.face);
   const phase=duration=>Math.min(2,Math.max(0,Math.floor((1-e.t/duration)*3)));
   let row=dir,col=wind?2:moving?Math.floor(e.anim*6)%2:0;
@@ -656,36 +658,47 @@ function teoAtHome(){const tw=T();if(!(tw.briar&&tw.teo==='spared')||!VILLAGE)re
   const n=mkNpc({id:'teo',name:'Teo',x:1230,y:610,look:LOOK.teoHome,wander:{x:1230,y:610,w:120,h:40},speed:34});VILLAGE.npcs.push(n);VILLAGE.inter.push({npc:n,label:'Talk',name:'Teo',fn:()=>NPCX.hub('teo')})}
 
 /* ============================== the story: "The Briar's Due" ============================== */
+// One thread at a time: Wenna, then Brother Aldous and the shrine, then (sent by Aldous) the bandit camp and Teo's
+// satchel for Mira, then back to Aldous to part the thorns, the Briar, and Mira again.
 function storyStep(){const tw=T();
   if(tw.briar)return tw.epilogue?'Complete':'Tell Mira';
-  if(tw.q4===1)return'Face the Briar';if(tw.q3===1)return tw.shrine?'Return to Aldous':'Cleanse the shrine';
-  if(tw.q2===1)return tw.letter?'Return to Mira':'Search the camp';if(tw.q1===1)return'Reach the lodge';
-  if(tw.q3===2&&tw.q4===0)return tw.q2===2?'Ask Aldous to part the thorns':'Tell Mira about Teo';
-  if(tw.q1===2&&tw.q2===0)return'Tell Mira';
-  if(tw.q1===2&&tw.q3===0)return'Find Brother Aldous';
-  return tw.q1===2?'Explore':'Not started'}
+  if(tw.q4===1)return'Face the Briar';
+  if(tw.q1===0)return unlocked()?'Talk to Captain Hale':'Not started';
+  if(tw.q1===1)return'Reach the lodge';
+  if(tw.q3===0)return'Find Brother Aldous';
+  if(tw.q3===1)return tw.shrine?'Return to Aldous':'Cleanse the shrine';
+  if(tw.q2===0)return'Ask Aldous about the camp';
+  if(tw.q2===1)return tw.letter?'Bring the satchel to Mira':'Clear the bandit camp';
+  return'Ask Aldous to part the thorns'}
 window.STORY_JOURNAL=function(){const tw=T(),L=[];
-  if(unlocked()&&tw.q1===0)L.push('• Smoke on the West Road: Captain Hale has news from the west gate.');
-  if(tw.q1===1)L.push('• Smoke on the West Road: follow the old road into the Thornwood to the Hunter’s Lodge, and speak to whoever keeps the fire.');
-  if(tw.q2===1)L.push(tw.letter?'• A Brother’s Trail: take Teo’s satchel and letter to Mira.':'• A Brother’s Trail: clear the Bandit Camp, east of the Hunter’s Lodge.');
-  if(tw.q1===2&&tw.q2===0)L.push('• A Brother’s Trail: tell Mira what Wenna heard about a young man in the woods.');
-  if(tw.q1===2&&tw.q3===0)L.push('• Roots of the Curse: find Brother Aldous, the lost pilgrim on the old road between the Trailhead and the lodge.');
-  if(tw.q3===1)L.push(tw.shrine?'• Roots of the Curse: tell Brother Aldous the shrine is cleansed.':'• Roots of the Curse: break the three cursed roots at the Rootbound Shrine, north-west of the lodge.');
-  if(tw.q3===2&&tw.q4===0)L.push(tw.q2===2?'• Heart of the Briar: ask Brother Aldous at the lodge to part the wall of thorns to the north.':'• Heart of the Briar: Brother Aldous will part the thorns once Teo’s satchel is with Mira.');
-  if(tw.q4===1)L.push('• Heart of the Briar: go north through the parted thorns to the Heart Glade.');
-  if(tw.briar&&!tw.epilogue)L.push('• Heart of the Briar: tell Mira what became of Teo.');
+  if(tw.briar){if(!tw.epilogue)L.push('• Heart of the Briar: tell Mira what became of Teo.');return L}
+  if(tw.q4===1){L.push('• Heart of the Briar: go north through the parted thorns to the Heart Glade.');return L}
+  if(tw.q1===0){if(unlocked())L.push('• Smoke on the West Road: Captain Hale has news from the west gate.');return L}
+  if(tw.q1===1){L.push('• Smoke on the West Road: follow the old road into the Thornwood to the Hunter’s Lodge, and speak to whoever keeps the fire.');return L}
+  if(tw.q3===0)L.push('• Roots of the Curse: find Brother Aldous, the lost pilgrim on the old road between the Trailhead and the lodge.');
+  else if(tw.q3===1)L.push(tw.shrine?'• Roots of the Curse: tell Brother Aldous at the lodge that the shrine is cleansed.':'• Roots of the Curse: break the three cursed roots at the Rootbound Shrine, north-west of the lodge.');
+  else if(tw.q2===0)L.push('• A Brother’s Trail: ask Brother Aldous at the lodge about the young man at the bandit camp.');
+  else if(tw.q2===1)L.push(tw.letter?'• A Brother’s Trail: take Teo’s satchel and letter to Mira in Thornwick.':'• A Brother’s Trail: clear the Bandit Camp, east of the Hunter’s Lodge.');
+  else L.push('• Heart of the Briar: ask Brother Aldous at the lodge to part the wall of thorns to the north.');
+  // an older save may have taken Mira's camp quest before the shrine: keep it listed too
+  if(tw.q3<2&&tw.q2===1)L.push(tw.letter?'• A Brother’s Trail: take Teo’s satchel and letter to Mira in Thornwick.':'• A Brother’s Trail: clear the Bandit Camp, east of the Hunter’s Lodge.');
   return L};
 function opt(label,fn){return{label,fn}}
+// Brother Aldous sends you to the bandit camp. The camp's bandits only gather once you have this quest, so if you are in the
+// forest now and the camp was emptied earlier on this foray, it fills again for you.
+function campQuest(){const tw=T();if(tw.q2!==0)return;tw.q2=1;save();banner('A Brother’s Trail','Clear the Bandit Camp, east of the Hunter’s Lodge',2.8);
+  const sc=G.scene;if(sc&&sc.type==='wild'&&sc.enc){for(const id of['camp','campPath'])if(sc.enc[id]&&sc.enc[id].done)delete sc.enc[id]}}
 window.NPC_EXTRA=function(id){const tw=T(),o=[];
   if(id==='hale'&&unlocked()&&tw.q1===0)o.push(opt('Smoke on the west road?',()=>dialog('Captain Hale','Smoke on the west road. Three nights now. Someone’s living in the Thornwood, and Thornwick stopped going there before you were born. Take the west gate, follow the old road north, and find out who lit that fire.',[opt('I’ll go.',()=>{tw.q1=1;save();banner('Smoke on the West Road','Take the west gate into the Thornwood',2.6)}),{label:'Not yet.'}],'Captain of the North Gate')));
   if(id==='wenna'){
     if(tw.q1===1)o.push(opt('I followed your smoke from Thornwick.',()=>{tw.q1=2;save();SAVE.gold+=40;xp(80);sfx('bless');
-      dialog('Wenna the Trapper','Easy. Lower the sword. Name’s Wenna. Tell your captain the smoke’s mine, and the howling isn’t.\n\nWhile you’re here: there’s bandits in the old camp east of the lodge. One of them’s young, shouts for his sister at night. Says she sells draughts in Thornwick. And there’s a pilgrim lost on the road who won’t stop talking about roots. Hear him out.\n\nReceived: 40 crowns.',[{label:'I’ll look into it.'}],'Trapper of the Thornwood')}));
+      dialog('Wenna the Trapper','Easy. Lower the sword. Name’s Wenna. Tell your captain the smoke’s mine, and the howling isn’t.\n\nIf you want to know what’s wrong with this wood, there’s a pilgrim on the old road, back toward the Trailhead. Brother Aldous. Won’t stop talking about roots. Hear him out first; he knows more than I do.\n\nAnd stay clear of the old camp east of here until you know what you’re walking into.\n\nReceived: 40 crowns.',[{label:'I’ll find the pilgrim.',fn:()=>banner('Roots of the Curse','Find Brother Aldous on the old road',2.6)}],'Trapper of the Thornwood')}));
     o.push(opt('Let’s trade.',wennaShop))}
   if(id==='mira'){
-    if(tw.q1===2&&tw.q2===0)o.push(opt('I heard of a young man in the Thornwood.',()=>dialog('Mira','A young man? Asking for his sister? …Teo. He went into the Crypts, everyone said he— No. Don’t tell me what everyone said. The bandit camp, you said? Bring me anything of his. Bring me him, if you can.',[opt('I’ll find him.',()=>{tw.q2=1;save();banner('A Brother’s Trail','Clear the Bandit Camp in the Thornwood',2.6)}),{label:'Not yet.'}],'Merchant')));
+    // normally Brother Aldous sends you to the camp; this is only a way in if the shrine is done and you came here first
+    if(tw.q3===2&&tw.q2===0)o.push(opt('I heard of a young man in the Thornwood.',()=>dialog('Mira','A young man? Asking for his sister? …Teo. He went into the Crypts, everyone said he— No. Don’t tell me what everyone said. The bandit camp, you said? Bring me anything of his. Bring me him, if you can.',[opt('I’ll find him.',()=>{tw.q2=1;save();banner('A Brother’s Trail','Clear the Bandit Camp in the Thornwood',2.6)}),{label:'Not yet.'}],'Merchant')));
     if(tw.q2===1&&tw.letter)o.push(opt('I found Teo’s satchel.',()=>{tw.q2=2;save();SAVE.gold+=80;SAVE.shards+=1;xp(150);sfx('bless');
-      dialog('Mira','That’s his satchel. I did that stitching. And this letter…\n\n“Mira. I found the cure, or the cure found me. It’s in my hands now, green and growing. Don’t come looking.”\n\n…Find him. Please. Show him this. He’ll listen to his own words, if not mine.\n\nReceived: 80 crowns, 1 iron shard.',[{label:'I’ll bring him home.'}],'Merchant')}));
+      dialog('Mira','That’s his satchel. I did that stitching. And this letter…\n\n“Mira. I found the cure, or the cure found me. It’s in my hands now, green and growing. Don’t come looking.”\n\n…Find him. Please. Show him this. He’ll listen to his own words, if not mine.\n\nBrother Aldous can open the way north, you said? Then go back to him. Bring my brother home.\n\nReceived: 80 crowns, 1 iron shard.',[{label:'I’ll bring him home.',fn:()=>banner('Heart of the Briar','Ask Brother Aldous at the lodge to part the thorns',2.8)}],'Merchant')}));
     if(tw.briar&&!tw.epilogue)o.push(opt('About Teo…',()=>{tw.epilogue=true;
       if(tw.teo==='spared'){const ward=!SAVE.ward;if(ward)SAVE.ward=1;SAVE.gold+=120;save();xp(150);sfx('win');
         dialog('Mira','He walked in the door. Thinner. Green round the edges. But him. He’s sleeping in the back, and he made me promise to give you this.\n\nReceived: 120 crowns'+(ward?', a Ward Charm.':'.'),[{label:'Look after him.'}],'Merchant')}
@@ -696,9 +709,12 @@ window.NPC_EXTRA=function(id){const tw=T(),o=[];
     if(tw.q3===0)o.push(opt('You look lost, Brother.',()=>dialog('Brother Aldous','Not lost, merely misplaced. The curse doesn’t only climb the Spire, child. It travels through roots. There’s an old shrine north-west of the lodge. Three roots have bored through its stones, and they are feeding the wood. Break them. I’ll wait at the lodge; the trapper makes a fine, terrible tea.',[opt('I’ll break them.',()=>{tw.q3=1;save();banner('Roots of the Curse','Break the roots at the Rootbound Shrine',2.6);
         const sc=G.scene;if(sc&&sc.type==='wild'){const n=sc.npcs.find(x=>x.id==='aldous');if(n){n.wander=null;n.x=1280;n.y=1345;n.tx=n.x;n.ty=n.y}}}),{label:'Not now.'}],'Pilgrim of the First Light')));
     if(tw.q3===1&&tw.shrine)o.push(opt('The shrine is cleansed.',()=>{tw.q3=2;save();SAVE.gold+=100;SAVE.shards+=2;xp(200);sfx('bless');
-      dialog('Brother Aldous','I felt it from here. The wood exhaled.\n\nBut something drank from those roots. The old ones called her Mother Briar. She sits in the Heart Glade, north, behind a wall of thorns. With the shrine cleansed, I can part them.'+(tw.q2===2?'':'\n\nFirst, though: the bandit camp. Someone there matters to someone in Thornwick, I think.')+'\n\nReceived: 100 crowns, 2 iron shards.',tw.q2===2?[opt('Part the thorns.',part),{label:'Not yet.'}]:[{label:'Thank you, Brother.'}],'Pilgrim of the First Light')}));
-    if(tw.q3===2&&tw.q4===0){if(tw.q2===2)o.push(opt('Part the thorns.',part));
-      else o.push(opt('What should I do next?',()=>dialog('Brother Aldous','The bandit camp, east of the lodge. Find out who the young man is, and who he belongs to. Then come back to me.',[{label:'I will.'}],'Pilgrim of the First Light')))}}
+      dialog('Brother Aldous','I felt it from here. The wood exhaled.\n\nBut something drank from those roots. The old ones called her Mother Briar. She sits in the Heart Glade, north, behind a wall of thorns. With the shrine cleansed, I can part them.'+(tw.q2===2?'':'\n\nFirst, though: the bandit camp, east of here. Wenna hears a young man there at night, shouting for his sister in Thornwick. The curse is in his hands now. Find out who he is, and bring back anything of his.')+'\n\nReceived: 100 crowns, 2 iron shards.',
+        tw.q2===2?[opt('Part the thorns.',part),{label:'Not yet.'}]:tw.q2===1?[{label:'I’m on it.'}]:[opt('I’ll go to the camp.',campQuest)],'Pilgrim of the First Light')}));
+    if(tw.q3===2&&tw.q4===0){
+      if(tw.q2===2)o.push(opt('Part the thorns.',part));
+      else if(tw.q2===0)o.push(opt('Tell me about the young man at the camp.',()=>dialog('Brother Aldous','Wenna hears him at night, shouting for his sister in Thornwick. The curse is in his hands now. Go to the bandit camp, east of the lodge. Find out who he is, and bring back anything of his.',[opt('I’ll go to the camp.',campQuest),{label:'Not yet.'}],'Pilgrim of the First Light')));
+      else o.push(opt('What should I do next?',()=>dialog('Brother Aldous',tw.letter?'You found something of his? Then it belongs with his sister in Thornwick before it belongs with me. Take it to Mira, then come back, and I will part the thorns.':'The bandit camp, east of the lodge. Find out who the young man is, and who he belongs to. Then come back to me.',[{label:'I will.'}],'Pilgrim of the First Light')))}}
   return o};
 function wennaShop(){const tw=T();const opts=[
   {label:`Healing draught (you carry ${SAVE.potions} of ${SAVE.potCap})`,cost:'25c',disabled:!canPay(25)||SAVE.potions>=SAVE.potCap,fn:()=>{pay(25);SAVE.potions++;save();wennaShop()}},
@@ -711,8 +727,8 @@ if(window.RavenArt){const qf=RavenArt.questFrame;RavenArt.questFrame=function(n)
   if(G.prompt&&G.prompt.npc===n)return-1;
   if(n.name==='Captain Hale'&&unlocked()&&tw.q1===0)s=0;
   else if(n.name==='Wenna the Trapper'&&tw.q1===1)s=2;
-  else if(n.name==='Mira'){if(tw.q1===2&&tw.q2===0)s=0;else if(tw.q2===1)s=tw.letter?2:1;else if(tw.briar&&!tw.epilogue)s=2}
-  else if(n.name==='Brother Aldous'){if(tw.q3===0)s=0;else if(tw.q3===1)s=tw.shrine?2:1;else if(tw.q3===2&&tw.q4===0&&tw.q2===2)s=0}
+  else if(n.name==='Mira'){if(tw.q2===1&&tw.letter)s=2;else if(tw.briar&&!tw.epilogue)s=2}
+  else if(n.name==='Brother Aldous'){if(tw.q1===2&&tw.q3===0)s=0;else if(tw.q3===1)s=tw.shrine?2:1;else if(tw.q3===2&&tw.q4===0&&(tw.q2===0||tw.q2===2))s=0}
   if(s>=0)return GAME_ART.quest_marks&&GAME_ART.quest_marks.naturalWidth?s:-1;
   return qf.apply(this,arguments)}}
 

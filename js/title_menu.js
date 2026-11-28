@@ -53,7 +53,9 @@ const TITLE_MENU=(()=>{
 
  // a new game opens character creation first (hero_create.js); its "Begin" presses the start button for real
  let bypass=false;
- start.addEventListener('click',e=>{if(bypass){bypass=false;return}if(hasProgress()||typeof HERO==='undefined')return;
+ // (a save without a name, from before names existed or left unnamed, asks for one too; the save itself is kept)
+ const named=()=>!!String(SAVE.heroName||'').trim();
+ start.addEventListener('click',e=>{if(bypass){bypass=false;return}if((hasProgress()&&named())||typeof HERO==='undefined')return;
   e.preventDefault();e.stopImmediatePropagation();HERO.show(()=>{bypass=true;start.click()})},true);
 
  refresh();

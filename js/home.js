@@ -170,6 +170,7 @@ buildInterior=function(id){const sc=_bi.apply(this,arguments);if(id!=='home')ret
   sc.inter.push({x:300,y:115,label:'View',name:'Trophy display',fn:openHall,range:92});
   // trophy shields on the back wall, two rows of eight
   sc.props.push({y:-998,draw:drawWall});
+  sc.props.push({y:125,draw:drawChimney});   // after the fireplace (and the walls), before anyone standing in the room
   if(lvl('rack'))addFurn(sc,['rack',640,220]);
   if(lvl('herbs')){for(let i=0;i<lvl('herbs');i++){const x=200+i*60,y=440;sc.walls.push({x:x-24,y:y-12,w:48,h:14});sc.props.push({y,draw:()=>planter(x,y)})}}
   if(lvl('dummy')){const x=640,y=420;sc.walls.push({x:x-10,y:y-8,w:20,h:10});sc.props.push({y,draw:()=>dummy(x,y,lvl('dummy'))})}
@@ -188,21 +189,38 @@ function drawLedger(x,y){
   cx.save();cx.imageSmoothingEnabled=false;cx.translate(left+16.5*s,top+8*s);cx.transform(1,0,lean/6,1,0,0);cx.globalAlpha=.9+flicker*.08;
   cx.drawImage(im,14,2,5,6,-2.5*s,-flameH,5*s,flameH);cx.restore();
 }
-function drawWall(){const S=H(),per=12,gap=32;
- UPDATE_ART.draw('home_trophy_panel',0,0,294,87,408);
- TR.forEach((t,i)=>{const row=Math.floor(i/per),count=Math.min(per,TR.length-row*per),x=294+(i%per-(count-1)/2)*gap,y=32+row*35,on=!!S.troph[t.id];
-  if(UPDATE_ART.has('trophy_shield')){
-   // only an earned trophy glows: a warm light behind its gold shield, breathing slowly
-   if(on){cx.save();cx.globalCompositeOperation='lighter';glow(x,y+3,26,'#f0b450',0.2+0.06*Math.sin(G.time*1.6+i*0.7));cx.restore()}
-   UPDATE_ART.draw('trophy_shield',on?1:0,0,x,y+14,32);
-   // a locked trophy shows its emblem only as a dim grey silhouette
-   cx.save();if(!on){if('filter' in cx)cx.filter='grayscale(1) brightness(0.55)';cx.globalAlpha=.55}
-   UPDATE_ART.draw('trophy_icons',i%8,Math.floor(i/8),x,y+1,22,cx,false,true);cx.restore();return}
-  cx.fillStyle='#1a1214';cx.fillRect(x-1,y-12,2,4);   // the peg
-  cx.beginPath();cx.moveTo(x-10,y-8);cx.lineTo(x+10,y-8);cx.lineTo(x+10,y+2);cx.quadraticCurveTo(x+10,y+10,x,y+14);cx.quadraticCurveTo(x-10,y+10,x-10,y+2);cx.closePath();
-  cx.fillStyle=on?'#6e4c22':'rgba(20,14,16,0.55)';cx.fill();cx.lineWidth=1.5;cx.strokeStyle=on?'#e8c88a':'rgba(120,96,64,0.5)';cx.stroke();
-  if(on){cx.fillStyle='#f0b450';cx.beginPath();cx.moveTo(x,y-3);cx.lineTo(x+4,y+2);cx.lineTo(x,y+7);cx.lineTo(x-4,y+2);cx.closePath();cx.fill();
-    cx.globalCompositeOperation='lighter';glow(x,y+2,14,'#f0b450',0.15);cx.globalCompositeOperation='source-over'}})}
+/* The trophy wall. Two rows of twelve on the panel; any more hang on the chimney above the fireplace.
+   The shields and emblems only change when a trophy is earned, so they are painted once into a cached picture
+   (the grey of a locked emblem uses a canvas filter, which is far too slow to run for every shield on every frame).
+   Each frame draws that picture, plus the breathing glow behind earned shields. */
+const WALL={x0:60,y0:-24,w:600,h:150,k:3},CHIMNEY=[[545,36],[575,36]];
+const wallCache={},wallKey={};
+function shieldSpots(){const per=12,gap=32,inPanel=Math.min(TR.length,per*2);
+ return TR.map((t,i)=>{if(i>=inPanel){const c=CHIMNEY[(i-inPanel)%CHIMNEY.length];return{x:c[0],y:c[1]+Math.floor((i-inPanel)/CHIMNEY.length)*35,chimney:true}}
+  const row=Math.floor(i/per),count=Math.min(per,inPanel-row*per);return{x:294+(i%per-(count-1)/2)*gap,y:32+row*35}})}
+function paintShield(g,i,x,y,on){
+ if(UPDATE_ART.has('trophy_shield')){UPDATE_ART.draw('trophy_shield',on?1:0,0,x,y+14,32,g);
+  g.save();if(!on){if('filter' in g)g.filter='grayscale(1) brightness(0.55)';g.globalAlpha=.55}
+  UPDATE_ART.draw('trophy_icons',i%8,Math.floor(i/8),x,y+1,22,g,false,true);g.restore();return}
+ g.fillStyle='#1a1214';g.fillRect(x-1,y-12,2,4);
+ g.beginPath();g.moveTo(x-10,y-8);g.lineTo(x+10,y-8);g.lineTo(x+10,y+2);g.quadraticCurveTo(x+10,y+10,x,y+14);g.quadraticCurveTo(x-10,y+10,x-10,y+2);g.closePath();
+ g.fillStyle=on?'#6e4c22':'rgba(20,14,16,0.55)';g.fill();g.lineWidth=1.5;g.strokeStyle=on?'#e8c88a':'rgba(120,96,64,0.5)';g.stroke();
+ if(on){g.fillStyle='#f0b450';g.beginPath();g.moveTo(x,y-3);g.lineTo(x+4,y+2);g.lineTo(x,y+7);g.lineTo(x-4,y+2);g.closePath();g.fill()}}
+// the cached picture of the panel and every shield, repainted only when a trophy is earned or new art arrives
+function wallPicture(chimney=false){const S=H(),key=TR.map(t=>S.troph[t.id]?1:0).join('')+['home_trophy_panel','trophy_shield','trophy_icons'].map(n=>UPDATE_ART.has(n)?1:0).join('');
+const id=chimney?'chimney':'panel';
+ if(wallCache[id]&&key===wallKey[id])return wallCache[id];wallKey[id]=key;
+ const c=wallCache[id]||mk(WALL.w*WALL.k,WALL.h*WALL.k),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+ g.imageSmoothingEnabled=false;g.setTransform(WALL.k,0,0,WALL.k,-WALL.x0*WALL.k,-WALL.y0*WALL.k);
+ if(!chimney)UPDATE_ART.draw('home_trophy_panel',0,0,294,87,408,g);
+ const spots=shieldSpots();TR.forEach((t,i)=>{if(!!spots[i].chimney===chimney)paintShield(g,i,spots[i].x,spots[i].y,!!S.troph[t.id])});
+ wallCache[id]=c;return c}
+addEventListener('updateartload',()=>{for(const k in wallKey)wallKey[k]=''});
+function wallGlow(chimney){const S=H(),spots=shieldSpots();
+ TR.forEach((t,i)=>{if(!!spots[i].chimney!==chimney||!S.troph[t.id])return;const{x,y}=spots[i];cx.save();cx.globalCompositeOperation='lighter';glow(x,y+3,26,'#f0b450',0.2+0.06*Math.sin(G.time*1.6+i*0.7));cx.restore()})}
+function drawWall(){wallGlow(false);const c=wallPicture(false);cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(c,WALL.x0,WALL.y0,WALL.w,WALL.h);cx.restore()}
+// the shields on the chimney are drawn after the fireplace, so they hang on its stonework
+function drawChimney(){if(!shieldSpots().some(s=>s.chimney))return;wallGlow(true);const c=wallPicture(true);cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(c,WALL.x0,WALL.y0,WALL.w,WALL.h);cx.restore()}
 function planter(x,y){if(UPDATE_ART.draw('herb_planter',Math.floor(G.time*2)%2,0,x,y+2,52))return;shadow(x,y+2,26,6,0.3);cx.fillStyle='#5a3a22';cx.fillRect(x-24,y-12,48,14);cx.fillStyle='#7a5432';cx.fillRect(x-24,y-14,48,4);
   cx.fillStyle='#3a2a1a';cx.fillRect(x-21,y-10,42,4);
   for(let i=0;i<6;i++){const sx=x-18+i*7,h=8+((i*37)%7),sway=Math.sin(G.time*2+i)*1.2;cx.strokeStyle=i%2?'#7fbf6a':'#5a9a4a';cx.lineWidth=2;cx.beginPath();cx.moveTo(sx,y-10);cx.lineTo(sx+sway,y-10-h);cx.stroke();

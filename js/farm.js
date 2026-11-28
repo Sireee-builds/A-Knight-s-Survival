@@ -62,8 +62,10 @@ const FARM=(()=>{
 
  /* ---------- where things stand ---------- */
  const B=FARM_PLOT,PEN=CHICKEN_PEN;
- const bed=i=>{const c=i%COLS,r=Math.floor(i/COLS);return{x:916+c*40,y:1204+r*40,cx:936+c*40,cy:1224+r*40}};
- const WATER={x:938,y:1362},CRATE={x:1118,y:1364},BARREL={x:986,y:1360},CROW_GUARD={x:1160,y:1362},SIGN={x:1214,y:1208};
+ // beds are 40 wide with a 6-pixel strip of grass between them, so each reads as its own plot (6 x 46 - 6 = 270, centred in the fence)
+ const PITCH=46,BX=(FARM_PLOT.x0+FARM_PLOT.x1)/2-(COLS*PITCH-6)/2;
+ const bed=i=>{const c=i%COLS,r=Math.floor(i/COLS),x=BX+c*PITCH,y=1206+r*PITCH;return{x,y,cx:x+20,cy:y+20}};
+ const WATER={x:938,y:1362},CRATE={x:1104,y:1366},BARREL={x:986,y:1360},CROW_GUARD={x:1160,y:1362},SIGN={x:1214,y:1208};
  const COOP={x:412,y:1352},FEEDER={x:650,y:1234};
  const NESTS=[{x:478,y:1358},{x:504,y:1358},{x:530,y:1358},{x:604,y:1358},{x:630,y:1358}];
 
@@ -137,11 +139,18 @@ const FARM=(()=>{
    {label:'That’s all.',cancel:true}],'Merchant')}
  const needText=m=>Object.entries(m.needs).map(([k,n])=>`${n} ${plural(k,n)}`).join(', ');
  const canCook=m=>Object.entries(m.needs).every(([k,n])=>has(k,n));
- function kitchen(){const f=F();
-  dialog('Tobin',(f.meal?`You’ve already got ${MEAL[f.meal].name.toLowerCase()} packed. Cook something else and I’ll swap it.\n\n`:'')+'Bring me what you grow and I’ll cook it up for the road. One meal at a time, mind. You eat it when you set out, and it keeps you going until you’re home.',[
-   ...MEALS.map(m=>({label:m.name,cost:`${needText(m)} · ${m.does}`,disabled:!canCook(m),fn:()=>{for(const[k,n]of Object.entries(m.needs))f.items[k]-=n;f.meal=m.id;sfx('cook');save();
+ // what Tobin can cook right now, shown on his bar menu so you see your choices at once
+ const cookable=()=>MEALS.filter(canCook);
+ const cookLine=()=>{const ready=cookable();return ready.length?`ready: ${ready.map(m=>m.name).join(', ')}`:'bring him eggs and crops'};
+ const kitchenOption=()=>({label:F().meal?`Cook with my harvest (packed: ${MEAL[F().meal].name.toLowerCase()})`:'Cook with my harvest',cost:cookLine(),fn:kitchen});
+ function kitchen(){const f=F(),ready=cookable();
+  // the meals you can cook now come first, so the choice is right at the top
+  const order=[...ready,...MEALS.filter(m=>!ready.includes(m))];
+  dialog('Tobin',(f.meal?`You’ve already got ${MEAL[f.meal].name.toLowerCase()} packed. Cook something else and I’ll swap it.\n\n`:'')+(ready.length?`With what you’ve brought, I can make ${ready.length===1?'one thing':ready.length+' things'}: ${ready.map(m=>m.name.toLowerCase()).join(', ')}.`:'You haven’t brought enough for any of my dishes yet. Each one shows what it needs.')+' One meal at a time, mind. You eat it when you set out, and it keeps you going until you’re home.',[
+   ...order.map(m=>({label:m.name,cost:`${needText(m)} · ${m.does}`,disabled:!canCook(m),fn:()=>{for(const[k,n]of Object.entries(m.needs))f.items[k]-=n;f.meal=m.id;sfx('cook');save();
     dialog('Tobin',`One ${m.name.toLowerCase()}, wrapped and ready. It’ll be in your pack when you set out: ${m.does}.`,[{label:'Thanks, Tobin.'}],'The Drowsy Wyvern')}})),
    {label:'Not today.',cancel:true}],'The Drowsy Wyvern')}
+ window.FARM_KITCHEN=kitchenOption;   // Tobin's bar menu (tavern.js) and his counter (game.js) list this
  NPCX.trade.mira.push({label:'Do you sell seeds?',fn:seedShop});
  NPCX.trade.tobin.push({label:'Could you cook with my harvest?',fn:kitchen});
 
@@ -170,7 +179,8 @@ const FARM=(()=>{
 
  /* ---------- drawing ---------- */
  function drawBed(i){const p=F().plots[i],b=bed(i),o=open(i);
-  if(!p.s){if(o&&near()){cx.strokeStyle='rgba(60,40,20,0.35)';cx.setLineDash([3,3]);cx.strokeRect(b.x+2.5,b.y+2.5,35,35);cx.setLineDash([])}return}
+  // an untilled bed: a faint patch of worn ground with a border, so the separate plots show even before you dig them
+  if(!p.s){if(o){cx.fillStyle='rgba(90,62,34,0.16)';cx.fillRect(b.x+2,b.y+2,36,36);cx.strokeStyle=near()?'rgba(60,40,20,0.5)':'rgba(60,40,20,0.28)';cx.setLineDash([3,3]);cx.strokeRect(b.x+2.5,b.y+2.5,35,35);cx.setLineDash([])}return}
   const frame=p.crop&&!p.dead&&!ripe(p)&&p.watered?2:p.crop&&(p.grown||0)===0&&!p.dead?3:1;
   if(!UPDATE_ART.has('farm_farm_soil')){cx.fillStyle=frame===2?'#4a2e1c':'#7a5434';cx.fillRect(b.x+1,b.y+1,38,38);return}
   draw('farm_soil',frame,0,b.cx,b.y+40,40)}
@@ -189,7 +199,7 @@ const FARM=(()=>{
   for(let i=0;i<BEDS;i++){const b=bed(i);
    sc.props.push({y:b.y-30,draw:()=>drawBed(i)});
    sc.props.push({y:b.y+38,draw:()=>drawCrop(i)});
-   const it={x:b.cx,y:b.cy,range:24,fn:()=>{if(action(i))useBed(i)}};
+   const it={x:b.cx,y:b.cy,range:28,fn:()=>{if(action(i))useBed(i)}};
    Object.defineProperty(it,'label',{get:()=>action(i)||'Locked'});Object.defineProperty(it,'name',{get:()=>open(i)?bedName(i):'Locked bed'});
    sc.inter.push(it)}
   sc.props.push({y:B.bottom,draw:drawCrow});
@@ -197,8 +207,9 @@ const FARM=(()=>{
   const solid=(x,y,w,h)=>sc.walls.push({x,y,w,h});
   sc.props.push({y:WATER.y,draw:()=>{shadow(WATER.x,WATER.y-2,22,5,0.25);vspr('trough',WATER.x,WATER.y,46)}});solid(WATER.x-20,WATER.y-10,40,10);
   sc.inter.push({x:WATER.x,y:WATER.y+6,label:'Refill',name:'Watering can',range:40,fn:useWater});
-  sc.props.push({y:CRATE.y,draw:()=>{shadow(CRATE.x,CRATE.y-2,18,4,0.25);if(!draw('ship_crate',Object.keys(F().shipped).length?1:0,0,CRATE.x,CRATE.y,40)){cx.fillStyle='#6a4a2a';cx.fillRect(CRATE.x-16,CRATE.y-26,32,26)}}});solid(CRATE.x-16,CRATE.y-10,32,10);
-  sc.inter.push({x:CRATE.x,y:CRATE.y+6,label:'Ship',name:'Shipping crate',range:40,fn:useCrate});
+  // the shipping crate is drawn large (80 wide) so it is easy to spot from the gate
+  sc.props.push({y:CRATE.y,draw:()=>{shadow(CRATE.x,CRATE.y-2,36,8,0.3);if(!draw('ship_crate',Object.keys(F().shipped).length?1:0,0,CRATE.x,CRATE.y,80)){cx.fillStyle='#6a4a2a';cx.fillRect(CRATE.x-26,CRATE.y-42,52,42)}if(P&&Math.hypot(P.x-CRATE.x,P.y-CRATE.y)<170)label('Shipping crate',CRATE.x,CRATE.y-74,'#eadfc6',true)}});solid(CRATE.x-32,CRATE.y-16,64,16);
+  sc.inter.push({x:CRATE.x,y:CRATE.y+8,label:'Ship',name:'Shipping crate',range:48,fn:useCrate});
   sc.props.push({y:SIGN.y,draw:()=>{if(!draw('farm_sign',0,0,SIGN.x,SIGN.y,34))vspr('lamp_post',SIGN.x,SIGN.y,10)}});solid(SIGN.x-5,SIGN.y-6,10,6);
   sc.inter.push({x:SIGN.x,y:SIGN.y+8,label:'Read',name:'Your farm',range:46,fn:useSign});
   sc.props.push({y:CROW_GUARD.y,draw:()=>{if(lvl('scarecrow'))draw('scarecrow',Math.floor(G.time*0.8)%2,0,CROW_GUARD.x,CROW_GUARD.y,32)}});

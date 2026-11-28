@@ -29,20 +29,28 @@ const MAIN_STORY=(()=>{
    ['Reach the Drowned Crypts','Reach the Drowned Crypts, the Spire’s second act',()=>reachedCrypts()||tw().q1>0],
    ['Tell Hale about the tracks','Tell Captain Hale about the tracks in the Crypts',()=>!!ms().tracksTold||tw().q1>0]]},
   {n:2,title:'The Briar’s Due',teaser:'Smoke on the west road, and a forest that has learned to hunger.',steps:[
+   // one thread at a time: Aldous and the shrine, then (from Aldous) the bandit camp and Teo's satchel for Mira,
+   // then back to Aldous to part the thorns. A step's wording follows where you are inside it.
    ['Meet Wenna at the lodge','Follow the smoke to the Hunter’s Lodge and meet Wenna',()=>tw().q1>=2],
-   ['Bring Teo’s letter to Mira','Clear the Bandit Camp and bring Teo’s satchel and letter to Mira',()=>tw().q2>=2],
-   ['Cleanse the Rootbound Shrine','Break the Rootbound Shrine’s cursed roots for Brother Aldous',()=>tw().q3>=2],
-   ['Defeat Old Mother Briar','Defeat Old Mother Briar in the Heart Glade',()=>!!tw().briar],
+   [()=>tw().q3===0?'Find Brother Aldous':tw().shrine?'Return to Brother Aldous':'Break the shrine’s roots',
+    ()=>tw().q3===0?'Find Brother Aldous, the lost pilgrim on the old road between the Trailhead and the lodge':tw().shrine?'Tell Brother Aldous at the Hunter’s Lodge that the shrine is cleansed':'Break the three cursed roots at the Rootbound Shrine, north-west of the lodge',()=>tw().q3>=2],
+   [()=>tw().letter?'Bring Teo’s satchel to Mira':tw().q2===1?'Clear the Bandit Camp':'Ask Aldous about the camp',
+    ()=>tw().letter?'Take Teo’s satchel and letter to Mira in Thornwick':tw().q2===1?'Clear the Bandit Camp, east of the Hunter’s Lodge':'Ask Brother Aldous at the lodge about the young man at the bandit camp',()=>tw().q2>=2],
+   [()=>tw().q4>=1?'Defeat Old Mother Briar':'Ask Aldous to part the thorns',
+    ()=>tw().q4>=1?'Go north through the parted thorns and defeat Old Mother Briar in the Heart Glade':'Ask Brother Aldous at the lodge to part the wall of thorns to the north',()=>!!tw().briar],
    ['Tell Mira about Teo','Tell Mira what became of Teo',()=>!!tw().epilogue]]},
   {n:3,title:'The Kindling Road',teaser:'The bandits who fled the Thornwood went east, and a boy did not come home.',steps:[
    ['Ask Hale for news','Ask Captain Hale for news from the roads',()=>!!ms().eastWarn||!!quest('nessa_milo')],
    ['Speak to Nessa in Eastward','Speak to Nessa in Eastward about her son Milo',()=>!!quest('nessa_milo')],
-   ['Free Milo at the Quarry Camp','Follow the Kindling Road to the Quarry Camp and free Milo',miloFree],
-   ['Bring Milo home','Lead Milo home across Edda’s bridge',()=>!!ea().childHome],
+   ['Search the bandit camps','Break the three bandit camps on the Kindling Road and search each one for a clue',()=>(ea().path?.clues||[]).length>=3||!!ea().path?.badge||miloFree()],
+   ['Cross Edda’s bridge','Clear the bandits off Edda’s bridge at Millbrook Crossing and speak to Edda',()=>!!ea().path?.badge||miloFree()],
+   ['Free Milo at the Quarry Camp','Break Rook’s camp in the old quarry, across the river, and free Milo',miloFree],
+   ['Bring Milo home','Lead Milo home over Edda’s bridge and down to the East Lane',()=>!!ea().childHome],
    ['Return to Nessa','Return to Nessa',()=>quest('nessa_milo')?.state==='done'],
    ['Report to Captain Hale','Tell Captain Hale what the Quarry Camp revealed',()=>!!ms().towerLead||(sos().seed||0)>=1]]},
   {n:4,title:'The Seed of Sorrow',teaser:'The Briar left something behind, and every root bends the same way.',steps:[
-   ['Search the Heart Tree’s roots','Search the Heart Tree’s roots in the Heart Glade',()=>(sos().seed||0)>=1],
+   ['Speak to Brother Aldous','Ask Brother Aldous at the Hunter’s Lodge what the Briar left behind',()=>!!sos().told||(sos().seed||0)>=1],
+   ['Search the Heart Tree’s roots','Search the Heart Tree’s roots in the Heart Glade, where the Briar fell',()=>(sos().seed||0)>=1],
    ['Show the seed to Aldous','Show the Black Seed to Brother Aldous at the Hunter’s Lodge',()=>(sos().seed||0)>=2],
    ['Read the watchtower log','Clear the Ruined Watchtower and read the watch-log',()=>!!sos().log],
    ['Make the Moonpetal Lantern','Bring Old Moss three moonpetals picked at night in the Mistfen',()=>!!sos().lantern],
@@ -61,18 +69,21 @@ const MAIN_STORY=(()=>{
  const complete=c=>c.steps.every(s=>s[2]());
  function current(){for(const c of CHAPTERS)if(!complete(c))return c;return null}
  const nextStep=c=>c&&c.steps.find(s=>!s[2]());
+ const L=(s,i)=>typeof s[i]==='function'?s[i]():s[i];   // a step's short label (0) or full text (1)
  const allDone=()=>!current();
  // a chapter is open when the one before it is complete, or when an older save already started it
  const STARTED={1:()=>true,2:()=>tw().q1>0,3:()=>!!quest('nessa_milo'),4:()=>(sos().seed||0)>=1,5:()=>!!ms().council};
  const open=n=>n<=1||STARTED[n]()||CHAPTERS.slice(0,n-1).every(complete);
  const westOpen=()=>open(2);
  const kindlingOpen=()=>!!ms().eastWarn||!!quest('nessa_milo');
- const seedOpen=()=>!!ms().towerLead||(sos().seed||0)>=1;
+ // the seed only appears once Chapter 3 is done and Brother Aldous has told you about it
+ const seedOpen=()=>(!!ms().towerLead&&!!sos().told)||(sos().seed||0)>=1;
  const finaleReady=()=>!!ms().council&&!ms().kingBroken;
  // where the player should go for the current step
- function hint(){const c=current();if(!c)return'The main story is complete. More chapters are coming soon.';const s=nextStep(c),t=s[1];
+ function hint(){const c=current();if(!c)return'The main story is complete. More chapters are coming soon.';const s=nextStep(c),t=L(s,1);
   if(c.n===3&&s===c.steps[1]&&slotsFull())return t+' (finish one of your three quests first)';
-  if(c.n===4&&s===c.steps[3]&&(sos().petals||[]).length)return t+` (${sos().petals.length} of 3 picked)`;
+  if(c.n===3&&s===c.steps[2])return t+` (${(ea().path?.clues||[]).length} of 3 found)`;
+  if(c.n===4&&s===c.steps[4]&&(sos().petals||[]).length)return t+` (${sos().petals.length} of 3 picked)`;
   return t}
 
  /* ---------- Captain Hale carries the story between chapters ---------- */
@@ -81,7 +92,7 @@ const MAIN_STORY=(()=>{
   if(!m.brief&&(SAVE.runs||0)===0)return'brief';
   if(reachedCrypts()&&tw().q1===0)return'tracks';
   if(c&&c.n===3&&!kindlingOpen()&&complete(CHAPTERS[1]))return'east';
-  if(c&&c.n===3&&quest('nessa_milo')?.state==='done'&&!seedOpen())return'tower';
+  if(c&&c.n===3&&quest('nessa_milo')?.state==='done'&&!m.towerLead&&!((sos().seed||0)>=1))return'tower';
   if(c&&c.n===5&&!m.council&&CHAPTERS.slice(0,4).every(complete))return'council';
   return null}
  const allies=()=>({teo:tw().teo==='spared',bram:sos().bram==='freed',rook:ea().path?.rook==='spared'});
@@ -95,8 +106,8 @@ const MAIN_STORY=(()=>{
   if(kind==='east')say('The Briar is dead and Mira has her answer. You did well.\n\nBut not every thorn was in that wood. The bandits who scattered from the Thornwood camp went east, and they’ve joined a man called Rook. He stood this wall with me for nine years before he ran.\n\nAnd this morning Nessa, the baker from Eastward, was at my gate in tears. Her boy Milo went out for kindling and didn’t come back. I don’t like those two things happening in the same week.',
    [{label:'I’ll go to Nessa.',fn:()=>{m.eastWarn=true;save();xp(80);sfx('bless');banner('Chapter 3: The Kindling Road','Speak to Nessa in Eastward',3)}}]);
   if(kind==='tower'){const rook=ea().path?.rook;
-   say((rook==='spared'?'Rook told me everything, standing at this gate with his helmet in his hands. Someone paid his band to keep travellers out of the north-east Thornwood, near our old watchtower.':rook==='fought'?'We found a roster on Rook’s body. Names, wages, and a line about guarding the north-east Thornwood, near our old watchtower.':'The men from the Quarry Camp had orders to keep travellers out of the north-east Thornwood, near our old watchtower.')+'\n\nWe pulled back from that tower in the first year of the curse. And Brother Aldous sent word: the roots in the Heart Glade are still warm. The Briar is dead, but something she left behind is not.\n\nGo back to the Heart Glade. Search the Heart Tree’s roots. Then find out what is in that tower.',
-    [{label:'Back to the Heart Glade.',fn:()=>{m.towerLead=true;save();xp(120);sfx('bless');banner('Chapter 4: The Seed of Sorrow','Search the Heart Tree’s roots in the Heart Glade',3)}}])}
+   say((rook==='spared'?'Rook told me everything, standing at this gate with his helmet in his hands. Someone paid his band to keep travellers out of the north-east Thornwood, near our old watchtower.':rook==='fought'?'We found a roster on Rook’s body. Names, wages, and a line about guarding the north-east Thornwood, near our old watchtower.':'The men from the Quarry Camp had orders to keep travellers out of the north-east Thornwood, near our old watchtower.')+'\n\nWe pulled back from that tower in the first year of the curse. And Brother Aldous sent word from the Hunter’s Lodge. The Briar is dead, he says, but something she left behind is not, and he will not put it in a letter.\n\nGo to the lodge and hear him out. Then find out what is in that tower.',
+    [{label:'I’ll go to Brother Aldous.',fn:()=>{m.towerLead=true;save();xp(120);sfx('bless');banner('Chapter 4: The Seed of Sorrow','Speak to Brother Aldous at the Hunter’s Lodge',3)}}])}
   if(kind==='council'){const a=allies(),with_=[a.teo&&'Teo',a.bram&&'Bram',a.rook&&'Rook'].filter(Boolean);
    say('Dace’s watch-log. Aldous’s seed. Every root in that forest bent toward one place, and it was never the Briar. It was the Spire. The Hollow King is the heart of this curse, and every victory we have had only sent it somewhere else.\n\nBut the Moonwell is clear, and its light is the one thing the curse fears. Carry it up the Spire. Break the King while he is weak, and this time he stays broken.\n\n'+(with_.length?`You won’t climb alone. ${with_.join(with_.length>2?', ':' and ').replace(/, (?=[^,]*$)/,' and ')} ${with_.length>1?'are':'is'} waiting at the gate. They’ll guard your back the whole way up.`:'Nobody else from those roads is coming. It will be you and the light. It will be enough.'),
     [{label:'To the Hollow Throne.',fn:()=>{m.council=true;save();xp(150);sfx('bless');banner('Chapter 5: The Hollow Throne','Climb the Spire and break the Hollow King',3.4)}}])}}
@@ -128,7 +139,7 @@ const MAIN_STORY=(()=>{
   return e};
  const end=endRun;endRun=function(victory){const fin=RUN?.finale,r=end.apply(this,arguments);
   if(victory&&fin&&!ms().kingBroken){ms().kingBroken=true;ms().epiPending=true;save()}
-  const c=current();if(fin||c){try{const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td>';tr.children[0].textContent='Main story';tr.children[1].textContent=ms().kingBroken&&fin&&victory?'The Hollow King is broken':c?`Chapter ${c.n}: ${nextStep(c)[0]}`:'Complete';$('sumTable')?.appendChild(tr)}catch(e){}}
+  const c=current();if(fin||c){try{const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td>';tr.children[0].textContent='Main story';tr.children[1].textContent=ms().kingBroken&&fin&&victory?'The Hollow King is broken':c?`Chapter ${c.n}: ${L(nextStep(c),0)}`:'Complete';$('sumTable')?.appendChild(tr)}catch(e){}}
   return r};
  function epilogue(){const m=ms(),a=allies();m.epiPending=false;m.epilogue=true;SAVE.gold+=600;SAVE.shards+=5;save();xp(2000);sfx('win');
   const lines=[a.teo?'Teo walked the last hall at your side. Mira closes the shop early now, every evening, so the two of them can eat together.':'Mira keeps Teo’s flask on the shelf behind the counter. She says the shop feels less empty than it did.',
@@ -159,8 +170,8 @@ const MAIN_STORY=(()=>{
   $('chronProgress').innerHTML=`<span>${c?`Chapter ${c.n}: ${esc(hint())}`:'The main story is complete'}</span><span class="chron-count">${done} of ${CHAPTERS.length} chapters</span><span class="chron-bar"><i style="width:${done/CHAPTERS.length*100}%"></i></span>`;
   $('chronList').innerHTML=CHAPTERS.map(ch=>{const isDone=complete(ch),isCur=ch===c,locked=!isDone&&!open(ch.n),
     state=isDone?'Complete':isCur||!locked?`${doneSteps(ch)} of ${ch.steps.length}`:'<span class="chron-lock-ico" aria-hidden="true"></span>Locked';
-    const steps=locked?`<p class="chron-lock">Finish Chapter ${ch.n-1} to begin.</p>`:`<ol class="chron-steps">${ch.steps.map(s=>{const d=s[2](),now=!d&&isCur&&s===nextStep(ch);return`<li class="${d?'is-done':now?'is-now':''}"><span class="chron-tick" aria-hidden="true"></span><span>${esc(s[1])}</span>${d?'<span class="sr">(done)</span>':now?'<span class="sr">(current)</span>':''}</li>`}).join('')}</ol>`;
-    return`<section class="chron-ch${isDone?' is-done':''}${isCur?' is-cur':''}${locked?' is-locked':''}"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state">${state}</span></header><p class="chron-teaser">${esc(ch.teaser)}</p>${steps}</section>`}).join('')
+    const steps=locked?`<p class="chron-lock">Finish Chapter ${ch.n-1} to begin.</p>`:`<ol class="chron-steps">${ch.steps.map(s=>{const d=s[2](),now=!d&&isCur&&s===nextStep(ch);return`<li class="${d?'is-done':now?'is-now':''}"><span class="chron-tick" aria-hidden="true"></span><span>${esc(L(s,1))}</span>${d?'<span class="sr">(done)</span>':now?'<span class="sr">(current)</span>':''}</li>`}).join('')}</ol>`;
+    return`<section class="chron-ch${isDone?' is-done':''}${isCur?' is-cur':''}${locked?' is-locked':''}"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state">${state}</span></header><p class="chron-teaser">${esc(ch.teaser)}${typeof CHAPTER_SCALING!=='undefined'&&CHAPTER_SCALING.recommended(ch.n)?`<span class="chron-rec${(SAVE.level||1)<CHAPTER_SCALING.recommended(ch.n)?' is-under':''}">Recommended level ${CHAPTER_SCALING.recommended(ch.n)}</span>`:''}</p>${steps}</section>`}).join('')
    +COMING.map(ch=>`<section class="chron-ch is-soon"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state"><span class="chron-lock-ico" aria-hidden="true"></span>Coming soon</span></header><p class="chron-teaser">New lands, new people and new stories are on the way.</p></section>`).join('');
   const cur=$('chronList').querySelector('.is-cur');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest'})}
  let active=false;
@@ -178,11 +189,11 @@ const MAIN_STORY=(()=>{
   line.addEventListener('click',e=>{e.stopPropagation();if(typeof auInit==='function')auInit();openPanel()})}
  let lastKey='';
  function tick(){const c=current(),m=ms();
-  if(line){const k=c?c.n+'|'+nextStep(c)[0]:'done';if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent=c?`Ch. ${c.n}`:'Story';line.querySelector('.cc-story-t').textContent=c?nextStep(c)[0]:'Complete · more soon';
+  if(line){const k=c?c.n+'|'+L(nextStep(c),0):'done';if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent=c?`Ch. ${c.n}`:'Story';line.querySelector('.cc-story-t').textContent=c?L(nextStep(c),0):'Complete · more soon';
    line.setAttribute('aria-label',c?`Main story, chapter ${c.n}, ${c.title}: ${hint()}. Open the Chronicle`:'Main story complete. Open the Chronicle')}}
   const n=c?c.n:CHAPTERS.length+1;
   if(m.seenCh===undefined){m.seenCh=n;save()}
-  else if(n>m.seenCh&&G.started&&!G.modal&&!G.banner){m.seenCh=n;save();if(c&&c.n>1)banner(`Chapter ${c.n}: ${c.title}`,nextStep(c)[1],3.2)}
+  else if(n>m.seenCh&&G.started&&!G.modal&&!G.banner){m.seenCh=n;save();if(c&&c.n>1)banner(`Chapter ${c.n}: ${c.title}`,L(nextStep(c),1),3.2)}
   if(m.epiPending&&G.started&&G.scene?.type==='village'&&!G.modal&&!RUN&&$('dlg').hidden)epilogue()}
  setInterval(tick,500);
 
