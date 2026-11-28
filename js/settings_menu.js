@@ -5,6 +5,8 @@ const SETTINGS=(()=>{
  const KEY='ks-settings-v1';
  const DEF={quality:'high',fpsCap:0,showFps:false,camera:'normal',brightness:100,shake:'full',hitPause:true,damageNumbers:true,
   textSize:'normal',storyTracker:true,autoPause:true,bgMute:true,touch:'auto'};
+ // a system that asks for reduced motion starts with lighter screen shake (the player can still change it)
+ try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)DEF.shake='reduced'}catch(e){}
  const st=Object.assign({},DEF);try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
  const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
  const QUALITY={high:{dprCap:2,parts:1},balanced:{dprCap:1.5,parts:0.7},smooth:{dprCap:1,parts:0.4}};

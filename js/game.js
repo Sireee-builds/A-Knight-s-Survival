@@ -273,9 +273,11 @@ function pointInWalls(x,y){for(const w of G.scene.walls)if(x>w.x&&x<w.x+w.w&&y>w
 function inRect(o,r){return o.x>r.x&&o.x<r.x+r.w&&o.y>r.y&&o.y<r.y+r.h}
 
 /* ============================== drawing helpers ============================== */
-function shadow(x,y,rx,ry,a=0.35){cx.fillStyle=`rgba(0,0,0,${a})`;cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,TAU);cx.fill()}
+// world-space culling: only while drawing the world buffer, skip shapes that are wholly off screen
+function inView(x,y,m){return cx!==lcx||(Math.abs(x-G.camR.x)<lc.width*PXU/2+m&&Math.abs(y-G.camR.y)<lc.height*PXU/2+m)}
+function shadow(x,y,rx,ry,a=0.35){if(!inView(x,y,rx+ry))return;cx.fillStyle=`rgba(0,0,0,${a})`;cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,TAU);cx.fill()}
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
-function glow(x,y,r,col,a=0.5){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');cx.globalAlpha=a;cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2);cx.globalAlpha=1}
+function glow(x,y,r,col,a=0.5){if(!inView(x,y,r))return;const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');cx.globalAlpha=a;cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2);cx.globalAlpha=1}
 /* humanoid: 3/4 top-down villager or hero */
 /* ---- pixel sprites: hand-authored grids, one letter per pixel, colors from a palette ---- */
 const SPR=new Map();
@@ -355,7 +357,7 @@ for(const n of ['ghoul','wisp','skeleton_archer','brute','hexer','boss_warden','
 const ENEMY_ART={ghoul:['ghoul',64,64,0.75],wisp:['wisp',24,24,1.1],archer:['skeleton_archer',64,96,0.7],brute:['brute',128,160,0.575],hexer:['hexer',64,96,0.625],warden:['boss_warden',96,128,1],hexmother:['boss_hexmother',96,128,0.95],king:['boss_king',96,128,1]};
 function artCell(im,col,row,cw,ch,x,y,scale=1){if(!im||!(im.naturalWidth||im.width))return false;cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(im,col*cw,row*ch,cw,ch,Math.round(x-cw*scale/2),Math.round(y-(ch-2)*scale),cw*scale,ch*scale);cx.restore();return true}
 // draw a village sprite: bottom-centre at (x,y), given world width; height keeps the art's proportions
-function vspr(n,x,y,w,flip=false,g=cx){const im=VIMG[n];if(!im||!im.naturalWidth)return 0;const h=w*im.naturalHeight/im.naturalWidth;
+function vspr(n,x,y,w,flip=false,g=cx){const im=VIMG[n];if(!im||!im.naturalWidth)return 0;const h=w*im.naturalHeight/im.naturalWidth;if(g===lcx&&!inView(x,y-h/2,w+h))return h;
   const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.save();g.translate(Math.round(x*2)/2,Math.round(y*2)/2);if(flip)g.scale(-1,1);g.drawImage(im,-w/2,-h,w,h);g.restore();g.imageSmoothingEnabled=sm;return h}
 const VDIM={"barrels":[173,139],"bench":[188,113],"bridge":[196,142],"bush":[166,115],"cart":[200,157],"chimney":[90,136],"cottage":[211,217],"crates":[158,143],"crop_bed":[199,146],"decal_flowers":[128,128],"door":[137,146],"fence":[211,89],"fence_corner":[197,155],"fence_side":[73,186],"flower_box":[160,111],"forge":[208,222],"gate":[199,136],"ground_cobble":[95,89],"ground_dirt":[106,84],"ground_grass":[90,83],"inn":[227,221],"lamp_post":[93,160],"pine":[148,208],"roof":[180,133],"shed":[173,209],"stall":[198,187],"stone_wall":[197,99],"stump":[172,118],"timber_wall":[180,123],"tree":[193,207],"trough":[179,96],"well":[165,208],"window":[112,101],"woodpile":[175,150],"chapel":[230,270]};
 Object.assign(VDIM,{cottage:[160,144],forge:[192,144],inn:[192,160],shop:[256,192],chapel:[224,256],gate:[320,160]});
@@ -1092,7 +1094,7 @@ function hurtEnemy(e,dmg,ang,kb,quiet){if(e.dead)return false;
   dmg=Math.max(1,Math.round(dmg));e.hp-=dmg;e.flash=0.12;e.aggro=3;
   if(kb&&!e.boss){const res=e.type==='brute'||e.elite?0.4:1;e.kx+=Math.cos(ang)*kb*res;e.ky+=Math.sin(ang)*kb*res;if(e.state==='wind'&&e.type!=='brute'&&kb>200){e.state='rec';e.t=0.3}}
   ftext(e.x,e.y-e.r-18,crit?dmg+'!':dmg,crit?'#ffd23a':quiet?'#ff9a4a':'#fff',crit?20:quiet?12:15);
-  if(!quiet){burst(e.x,e.y-e.r*0.8,e.type==='wisp'?'#bfe8ff':'#d84a4a',crit?10:6,crit?220:160,3,0.35);sfx(crit?'crit':'hit');
+  if(!quiet){burst(e.x,e.y-e.r*0.8,e.type==='wisp'?'#bfe8ff':'#d84a4a',crit?10:6,crit?220:160,3,0.35);sfx(crit?'crit':'hit');if(crit){G.hitstop=Math.max(G.hitstop,0.06);shake(4)}
     if(P.st.lifesteal)healP(P.st.lifesteal);if(P.st.burn){e.burn=2.2;e.burnT=0.45}}
   if(e.hp<=0)killEnemy(e);return true}
 function killEnemy(e,silent){if(e.dead)return;e.dead=true;
@@ -1152,12 +1154,12 @@ function doSwingHit(){const st=P.st,big=P.combo===2;const range=st.reach*(big?1.
     if(d<6||Math.abs(angDiff(P.swingAng,a))<arc/2){hurtEnemy(e,st.dmg*(big?1.7:1),a,(big?300:150)*kb);hit=true}}
   for(const p of projs){if(p.from!=='e')continue;const dx=p.x-P.x,dy=p.y-(P.y-12),d=Math.hypot(dx,dy);if(d<range+6&&Math.abs(angDiff(P.swingAng,Math.atan2(dy,dx)))<arc/2){p.life=0;burst(p.x,p.y,'#fff',5,120);hit=true}}
   if(big&&st.moon){projs.push({x:P.x+Math.cos(P.swingAng)*20,y:P.y-12+Math.sin(P.swingAng)*20,vx:Math.cos(P.swingAng)*560,vy:Math.sin(P.swingAng)*560,r:20,dmg:st.dmg*(0.6+0.4*st.moon),from:'p',life:0.6,kind:'moon',hit:new Set(),ang:P.swingAng})}
-  if(hit){G.hitstop=big?0.07:0.035;shake(big?5:2.5)}}
+  if(hit){G.hitstop=Math.max(G.hitstop,big?0.07:0.035);shake(big?5:2.5)}}
 function drinkPotion(){if(SAVE.potions<=0){ftext(P.x,P.y-44,'No draughts left','#a99c86',14);sfx('no');return}if(P.hp>=P.maxHp){ftext(P.x,P.y-44,'Already at full health','#a99c86',14);return}
   SAVE.potions--;save();healP(P.maxHp*0.4);sfx('drink');for(let i=0;i<14;i++)part(P.x+rnd(-14,14),P.y-rnd(0,30),{vy:-rnd(40,100),col:'#8ae07a',size:3,life:0.7})}
 function hurtPlayer(dmg,src){if(P.inv>0||P.dead||!RUN)return;
   if(typeof SUPPLIES!=='undefined')dmg=SUPPLIES.incoming(dmg,src);
-  dmg=Math.max(1,Math.round(dmg*(1-P.st.def)));P.hp-=dmg;P.inv=0.65;P.flash=0.15;shake(7);sfx('hurt');ftext(P.x,P.y-44,'-'+dmg,'#ff6a5a',18);burst(P.x,P.y-16,'#d84a4a',8,160);
+  dmg=Math.max(1,Math.round(dmg*(1-P.st.def)));P.hp-=dmg;P.inv=0.65;P.flash=0.15;G.hurt=0.3;shake(7);sfx('hurt');ftext(P.x,P.y-44,'-'+dmg,'#ff6a5a',18);burst(P.x,P.y-16,'#d84a4a',8,160);
   if(src&&src.hp!==undefined&&!src.dead&&P.st.thorns){hurtEnemy(src,P.st.thorns,Math.atan2(src.y-P.y,src.x-P.x),80,true)}
   if(src&&Number.isFinite(src.x)&&Number.isFinite(src.y)){const a=Math.atan2(P.y-src.y,P.x-src.x);P.vx+=Math.cos(a)*220;P.vy+=Math.sin(a)*220}
   if(P.hp<=0){P.hp=0;
@@ -1203,7 +1205,7 @@ function update(dt){
   // camera
   const tx=P.x,ty=P.y-14;G.cam.x=lerp(G.cam.x,tx,Math.min(1,dt*8));G.cam.y=lerp(G.cam.y,ty,Math.min(1,dt*8));
   const vw=W/S,vh=H/S;G.cam.x=sc.w<vw?sc.w/2:clamp(G.cam.x,vw/2,sc.w-vw/2);G.cam.y=sc.h<vh?sc.h/2:clamp(G.cam.y,vh/2-60,sc.h-vh/2);
-  G.shake=Math.max(0,G.shake-dt*30);
+  G.shake=Math.max(0,G.shake-dt*30);if(G.hurt>0)G.hurt=Math.max(0,G.hurt-dt);
   IN.press={};
 }
 function advance(){if(G.scene.type==='room'){RUN.room++;if(RUN.room>=3)enterSiege();else enterRoom()}else if(G.scene.type==='siege'){RUN.act++;RUN.room=0;enterRoom()}}
@@ -1297,6 +1299,8 @@ function render(){
   if(sc.combat){const q=w2s(P.x,P.y);const g=cx.createRadialGradient(q.x,q.y,Math.min(W,H)*0.25,q.x,q.y,Math.max(W,H)*0.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(5,3,8,0.6)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
   else if(sc.type==='village'){cx.fillStyle='rgba(60,40,90,0.12)';cx.fillRect(0,0,W,H)}
   if(P.dead||(P.hp<P.maxHp*0.25&&sc.combat)){cx.fillStyle=`rgba(140,0,0,${0.12+Math.sin(G.time*6)*0.05})`;cx.fillRect(0,0,W,H)}
+  // a brief red edge when you are hit
+  if(G.hurt>0&&sc.combat){const q=w2s(P.x,P.y),g=cx.createRadialGradient(q.x,q.y,Math.min(W,H)*0.3,q.x,q.y,Math.max(W,H)*0.7);g.addColorStop(0,'rgba(150,0,0,0)');g.addColorStop(1,`rgba(150,0,0,${(0.32*G.hurt/0.3).toFixed(3)})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
   drawHUD();
   if(G.fade>0){cx.fillStyle=`rgba(10,8,13,${G.fade})`;cx.fillRect(0,0,W,H)}
 }

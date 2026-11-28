@@ -1,14 +1,14 @@
 /* The pause menu, regrouped so it stays short. Other files still add their own buttons (with their own actions);
    this file, loaded last, moves them into place:
      Resume                                  (big)
-     Bag · Equipment · Journal · Chronicle · Friends   (small tiles with their keys; Forest map joins in the Thornwood)
+     Bag · Equipment · Journal · Chronicle · Friends   (small tiles with their keys; Forest map or Road map joins out in the wild)
      Settings · How to Play
      Retreat to Thornwick (only on an expedition) · Save and quit to title
    Relics is left out: the relic slots on the Equipment screen do the same job. */
 const PAUSE_MENU=(()=>{
  const box=document.querySelector('#pause .box'),col=box?.querySelector('.col');if(!box||!col)return null;
  const byText=t=>[...col.querySelectorAll('button')].find(b=>b.textContent.trim()===t);
- const QUICK=[['Bag',byText('Bag'),'B'],['Equipment',$('equipPauseBtn'),'I'],['Journal',$('journalBtn'),'N'],['Chronicle',$('chronicleBtn'),'C'],['Friends',$('friendsBtn'),''],['Forest map',$('forestMapBtn'),'Tab']];
+ const QUICK=[['Bag',byText('Bag'),'B'],['Equipment',$('equipPauseBtn'),'I'],['Journal',$('journalBtn'),'N'],['Chronicle',$('chronicleBtn'),'C'],['Friends',$('friendsBtn'),''],['Forest map',$('forestMapBtn'),'Tab'],['Road map',$('roadMapBtn'),'Tab']];
  const quick=document.createElement('div');quick.className='pause-quick';quick.setAttribute('role','group');quick.setAttribute('aria-label','Your things');
  for(const[label,b,key]of QUICK){if(!b)continue;b.classList.add('pause-tile');b.classList.remove('big');b.textContent='';
   const l=document.createElement('span');l.className='pause-tile-l';l.textContent=label;b.append(l);

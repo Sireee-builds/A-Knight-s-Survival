@@ -50,7 +50,7 @@
  reduce.addEventListener('change',()=>{choice=null;sync()});document.addEventListener('visibilitychange',sync);
  new MutationObserver(sync).observe(title,{attributes:true,attributeFilter:['hidden']});
  document.getElementById('startBtn').addEventListener('click',stop);
- Promise.all([load('base','title-motion-base.png'),load('cape','title-cape.png'),load('clouds','title-clouds.png')]).then(()=>{
+ Promise.all([load('base','title-motion-base.webp'),load('cape','title-cape.png'),load('clouds','title-clouds.png')]).then(()=>{
   for(const l of lamps){const c=document.createElement('canvas');c.width=l.w;c.height=l.h;c.getContext('2d').drawImage(images.base,l.x,l.y,l.w,l.h,0,0,l.w,l.h);l.tile=c}
   ready=true;render(0);canvas.hidden=false;sync();
  }).catch(()=>{failed=true;canvas.hidden=true;if(toggle)toggle.hidden=true;stop()});

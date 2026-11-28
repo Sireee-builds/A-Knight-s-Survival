@@ -1,4 +1,0 @@
-Pixel art game sprite sheet in the same style as my existing Ravenmoor art: 16-bit SNES-era pixel art, top-down three-quarter view, dark medieval fantasy, muted earthy palette with warm torch-orange and cold teal accents, crisp 1-pixel dark outline, hard pixel edges with no anti-aliasing or blur, consistent light from the top-left. Transparent background (PNG with alpha). No text, no labels, no grid lines, no drop shadow on the ground. Each frame evenly spaced in a neat grid, same size and same baseline in every frame.
-Farm palette: rich tilled-soil browns, fresh leaf greens and warm harvest yellows and oranges, slightly brighter and friendlier than the dungeon, matching a cosy village cottage garden.
-A small wooden signpost with a blank plank and a carved vegetable shape on it, no letters.
-Use the attached game art only as a style and palette reference. Preserve exact subject order and frame count. Keep transparent gaps between frames.

@@ -31,4 +31,11 @@ SYNC_DONE
 
 # Raw generated image sources and prompts (about 150 MB). The game uses the packed copies in
 # assets/updates, assets/ui, assets/eastward and the other asset folders; these stay local for repacking.
+# The originals that were once committed are kept on the art-sources branch.
 assets/incoming/
+assets/source/
+
+# Unused name-screen backdrop made by another tool (the game uses hero_creation_archway.webp)
+assets/title/hero_creation_backdrop.png
+assets/title/hero_creation_backdrop_source.png
+assets/title/hero_creation_backdrop.prompt.txt

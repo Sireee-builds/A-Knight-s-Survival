@@ -401,6 +401,10 @@ const EASTWARD_RESCUE=(()=>{
   if(e.code==='Tab'&&$('dlg').hidden){e.preventDefault();e.stopImmediatePropagation();mapOpen=!mapOpen;G.modal=mapOpen||!$('pause').hidden||!$('dlg').hidden;clearKeys()}
   else if(mapOpen&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();mapOpen=false;G.modal=false;clearKeys()}},true);
  addEventListener('pointerdown',e=>{if(mapOpen){e.preventDefault();e.stopImmediatePropagation();mapOpen=false;G.modal=false;clearKeys()}},true);
+ // touch screens have no Tab key: the pause menu offers the same map while you are on the road
+ {const anchor=$('resumeBtn');if(anchor){const btn=document.createElement('button');btn.type='button';btn.id='roadMapBtn';btn.className=anchor.className.replace(/ui-button/,'').trim()||'ghost';btn.textContent='Road map';btn.hidden=true;anchor.insertAdjacentElement('afterend',btn);
+  btn.addEventListener('click',()=>{if(!RUN?.rescueChild||!G.scene?.kroad)return;$('pause').hidden=true;mapOpen=true;G.modal=true;clearKeys()});
+  new MutationObserver(()=>{btn.hidden=!(RUN?.rescueChild&&G.scene?.kroad)}).observe($('pause'),{attributes:true,attributeFilter:['hidden']})}}
  const rw=render;render=function(){const r=rw.apply(this,arguments);if(!mapOpen||!G.scene?.kroad)return r;const vw=innerWidth,vh=innerHeight,found=D().found||[],p=PATH();
   const mh=Math.min(vh*.84,vw*.9*MH/MW),mw=mh*MW/MH,x0=(vw-mw)/2,y0=(vh-mh)/2,k=mw/MW,g=mainCx;g.save();g.setTransform(DPR,0,0,DPR,0,0);
   g.fillStyle='rgba(8,6,10,.72)';g.fillRect(0,0,vw,vh);g.fillStyle='#d8c49a';g.fillRect(x0-14,y0-14,mw+28,mh+28);g.strokeStyle='#6a4a2a';g.lineWidth=3;g.strokeRect(x0-14,y0-14,mw+28,mh+28);

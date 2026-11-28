@@ -31,7 +31,7 @@ Press **C** to open the Chronicle. The chapters are played in order, and each on
 1. **The Spire Wakes**: Captain Hale's briefing, your first expedition, and Teo's tracks in the Drowned Crypts.
 2. **The Briar's Due** (level 5): the Thornwood. Help Wenna and Brother Aldous, clear the bandit camp, take Teo's satchel to Mira, then face the Briar.
 3. **The Kindling Road** (level 12): Nessa's son Milo is missing. Search three bandit camps for clues, clear the toll-takers off Edda's bridge, hold the Quarry Camp against five waves, defeat Rook the Deserter, then walk Milo home.
-4. **The Seed of Sorrow** (level 20): Brother Aldous tells you of the seed the Briar left behind, and you follow it into the deep Thornwood.
+4. **The Seed of Sorrow** (level 17): Brother Aldous tells you of the seed the Briar left behind, and you follow it into the deep Thornwood.
 5. **The Hollow Throne**: the final climb of the Spire. Teo, Bram and Rook each lend you a boon if you spared them. An epilogue follows.
 
 Chapters 6 and 7 are coming soon. Arriving in an area below its recommended level shows a warning, and enemies grow much stronger in later chapters.
@@ -61,6 +61,6 @@ Everything is plain HTML, CSS and JavaScript loaded by `index.html`. There is no
   - `sound.js` – music and sound effects, all generated in code with Web Audio.
 - `css/` – page, HUD and menu styles; `css/ui_theme.css` holds the shared oak, brass and burgundy theme.
 - `assets/` – all art and fonts, stored locally. Several folders have their own README with sources and details.
-- `tools/` – Python scripts used to rebuild the sprite and tile atlases (needs Python 3 with Pillow and NumPy: `pip install pillow numpy`).
+- `tools/` – Python scripts used to rebuild the sprite and tile atlases (needs Python 3 with Pillow and NumPy: `pip install pillow numpy`). Some read the original art sheets in `assets/source/`, which are not shipped with the game; they are kept on the `art-sources` branch.
 
 When you change a script or stylesheet, bump the `?v=` version on its links in `index.html` so browsers load the new copy.

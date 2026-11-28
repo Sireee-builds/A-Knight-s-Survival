@@ -29,7 +29,7 @@ function C(){if(!SAVE.level)SAVE.level=1;if(!SAVE.xp)SAVE.xp=0;if(!SAVE.pts)SAVE
   SAVE.attr=Object.assign({str:0,vit:0,agi:0,foc:0},SAVE.attr||{});return SAVE}
 const need=L=>60+L*L*12;   // XP from level L to L+1: 72, 108, 168 … 1260 at level 10
 const spent=()=>{const a=C().attr;return a.str+a.vit+a.agi+a.foc};
-function xpFor(e){return Math.max(1,Math.round((e.maxHp||10)/(e.boss?5:6)*(e.elite?1.5:1)))}
+function xpFor(e){return Math.max(1,Math.round((e.maxHp||10)/(e.boss?5:6)*(e.elite?1.5:1)*(e.xpMult||1)))}   // xpMult: chapter bonus (chapter_scaling.js)
 function gainXp(n,x,y){const S=C();if(S.level>=MAX_LEVEL)return;
   n=Math.max(1,Math.round(n*(typeof HOME!=='undefined'?HOME.xpMult():1)));   // the Training Dummy in your cottage (home.js)
   S.xp+=n;
