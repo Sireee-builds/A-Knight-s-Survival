@@ -22,10 +22,12 @@ const style=document.createElement('style');style.textContent='.npcPortrait{floa
   +'@media(max-width:560px){.npcPortrait{width:72px;height:72px;border-width:8px;border-image-width:8px;margin:0 12px 8px 0}}'
   +'.relicIcon{display:inline-block;flex:none;width:24px;height:24px;margin-right:8px;vertical-align:middle;background-image:url(assets/art/relics.png);background-size:700% 200%;image-rendering:pixelated}#dlg .opts{clear:both}';document.head.append(style);
 function iconFor(index){const el=document.createElement('span');el.className='relicIcon';el.setAttribute('aria-hidden','true');el.style.backgroundPosition=`${index%7*100/6}% ${Math.floor(index/7)*100}%`;return el}
+// the sharp 96px relic icons (ui_relics, the same as the Equipment screen), or the old 32px sheet if they aren't loaded
+function addRelicIcon(el,i){const h=typeof UPDATE_ART!=='undefined'&&UPDATE_ART.icon('ui_relics',i);if(h)el.insertAdjacentHTML('afterbegin',h);else el.prepend(iconFor(i))}
 const previousDialog=dialog;
 dialog=function(name,text,options,sub){previousDialog.apply(this,arguments);const p=names.indexOf(name);portrait.hidden=p<0||!GAME_ART.portraits?.naturalWidth;if(p>=0)portrait.style.backgroundPosition=`${p*100/8}% 0`;
- if(typeof RELICS!=='undefined'&&GAME_ART.relics?.naturalWidth){const title=RELICS.LIST.findIndex(r=>r.name===name);if(title>=0)$('dlgName').prepend(iconFor(title));
-  [...$('dlgOpts').querySelectorAll('.l')].forEach(label=>{const i=RELICS.LIST.findIndex(r=>label.textContent===r.name||label.textContent.endsWith('for '+r.name));if(i>=0)label.prepend(iconFor(i))})}
+ if(typeof RELICS!=='undefined'&&GAME_ART.relics?.naturalWidth){const title=RELICS.LIST.findIndex(r=>r.name===name);if(title>=0&&title<14)addRelicIcon($('dlgName'),title);
+  [...$('dlgOpts').querySelectorAll('.l')].forEach(label=>{const i=RELICS.LIST.findIndex(r=>label.textContent===r.name||label.textContent.endsWith('for '+r.name));if(i>=0&&i<14)addRelicIcon(label,i)})}
 };
 window.RavenArt={questFrame,drawQuest,questMarker};
 })();

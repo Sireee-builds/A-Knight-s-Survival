@@ -461,8 +461,8 @@ const _ke=killEnemy;
 killEnemy=function(e,silent){const was=e&&e.dead;const r=_ke.apply(this,arguments);
   if(!was&&e&&!silent&&RUN&&RUN.wild){const tw=T();
     if(e.type==='root'&&UPDATE_ART.has('cursed_root')){const at=G.time,sc=G.scene,prop={y:e.y,draw:()=>{if(G.time-at>.65){sc.props=sc.props.filter(p=>p!==prop);return}UPDATE_ART.draw('cursed_root',4,0,e.x,e.y,44)}};sc.props.push(prop)}
-    if(e.type==='alpha'){if(typeof HOME!=='undefined')HOME.unlock('alpha');
-      if(!tw.alpha){tw.alpha=true;save();if(typeof RELICS!=='undefined')RELICS.drop('fang',e.x,e.y)}}
+    // the Pack Breaker trophy now needs the Mutated Wolf Alpha (js/mutated_alpha.js), which counts these kills
+    if(e.type==='alpha'&&!e.mutated){if(!tw.alpha){tw.alpha=true;save();if(typeof RELICS!=='undefined')RELICS.drop('fang',e.x,e.y)}}
     if(e.type==='briar')briarSlain(e);
     if(e.type==='teo')ftext(e.x,e.y-50,'Teo falls','#e8c0a0',16)}
   return r};
@@ -751,7 +751,7 @@ if(typeof HOME!=='undefined'){
   HOME.addUpgrade({id:'rug',name:'Wolf Pelt Rug',max:1,cost:[{g:200}],desc:()=>'Move 5% faster, always.',req:()=>!!(SAVE.tw&&SAVE.tw.alpha)});
   for(const t of[
     {id:'tw_lodge', name:'Into the Thornwood', desc:'Reach the Hunter’s Lodge and meet Wenna.',gold:30, test:S=>!!(S.tw&&S.tw.q1===2)},
-    {id:'alpha',    name:'Pack Breaker',       desc:'Defeat the Wolf Alpha.',                 gold:60},
+    {id:'alpha',    name:'Pack Breaker',       desc:'Defeat the Wolf Alpha 10 times, then the Mutated Wolf Alpha it becomes.',gold:120,test:S=>!!(S.tw&&S.tw.malpha),prog:S=>[Math.min(10,(S.tw&&S.tw.alphaKills)||0),10]},
     {id:'tw_shrine',name:'Root and Branch',    desc:'Cleanse the Rootbound Shrine.',          gold:80, test:S=>!!(S.tw&&S.tw.shrine)},
     {id:'briar',    name:'Briar’s End',        desc:'Defeat Old Mother Briar.',               gold:150},
     {id:'tw_spared',name:'A Sister’s Brother', desc:'Bring Teo home.',                        gold:80, test:S=>!!(S.tw&&S.tw.briar&&S.tw.teo==='spared')},

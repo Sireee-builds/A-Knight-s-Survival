@@ -10,7 +10,7 @@
   const portrait=document.querySelector('.npcPortrait');
   if(portrait){portrait.style.backgroundImage='';portrait.style.backgroundSize=''}
   const r=previous.apply(this,arguments);
-  if(name==='Wolf-Fang Charm')$('dlgName').insertAdjacentHTML('afterbegin',UPDATE_ART.icon('relic_fang',0));
+  if(name==='Wolf-Fang Charm')$('dlgName').insertAdjacentHTML('afterbegin',(UPDATE_ART.icon('ui_relic_fang',0)||UPDATE_ART.icon('relic_fang',0)));
   const names=['Wenna the Trapper','Brother Aldous','Teo'],p=names.indexOf(name);
   if(portrait&&p>=0&&UPDATE_ART.has('portraits_tw')){
    const idx=p===2&&SAVE.tw?.briar&&SAVE.tw?.teo==='spared'?3:p;
@@ -19,7 +19,7 @@
   for(const el of $('dlgOpts').querySelectorAll('.l')){
    let icon='';const label=el.textContent;
    if(name==='Home ledger'){const i=HOME.UP.findIndex(u=>label.includes(u.name));if(i>=0)icon=UPDATE_ART.icon('home_upgrades',i)}
-   else if(/Wolf-Fang Charm/i.test(label))icon=UPDATE_ART.icon('relic_fang',0);
+   else if(/Wolf-Fang Charm/i.test(label))icon=(UPDATE_ART.icon('ui_relic_fang',0)||UPDATE_ART.icon('relic_fang',0));
    else if(/Wolfbane oil/i.test(label))icon=UPDATE_ART.icon('tw_items',1);
    else if(/fur lining/i.test(label))icon=UPDATE_ART.icon('tw_items',2);
    else if(/satchel/i.test(label))icon=UPDATE_ART.icon('tw_items',3);

@@ -1,18 +1,20 @@
 ---
 name: art-audio-and-ui-polish
-description: Follow the pixel-art asset pipeline, Web Audio sound synthesis, and tavern UI / mobile touch standards in A Knight's Survival. Covers tools/ pack and validate scripts, manifest.json, binary alpha and nearest-neighbor scaling, sound.js buses and sfx, css/ui_theme.css oak-and-brass styling, touch ergonomics, and reduced motion. Use when adding art, sounds, menus, or HUD elements.
+description: Follow the asset pipeline for the game's own generated art, Web Audio sound synthesis, and tavern UI / mobile touch standards in A Knight's Survival. Covers tools/ pack and validate scripts, manifest.json, high-resolution packing with smooth edges, sound.js buses and sfx, css/ui_theme.css oak-and-brass styling, touch ergonomics, and reduced motion. Use when adding art, sounds, menus, or HUD elements.
 ---
 
 # Art, audio, and UI polish
 
-## 1. Pixel-art pipeline
+## 1. Art pipeline
 
-- **Never hand-draw raw pixel art inside pack scripts.** Scripts in `tools/` (`pack_*.py`, `import_generated_asset.py`, `validate_*.py`) mechanically slice, normalize, and validate PNGs using Python 3 + Pillow + NumPy.
-- **Packing rules**:
-  - Nearest-neighbor scaling only (no bilinear blur).
-  - Binary alpha (`alpha >= 160 -> 255`, else `0` with RGB cleared to `0`).
-  - Shared scale and common feet baseline across all frames of a character animation sheet.
+- **The game's art is generated for it (by Codex) and packed by scripts.** Never hand-draw art inside pack scripts. Scripts in `tools/` (`pack_*.py`, `import_generated_asset.py`, `validate_*.py`) slice, clean, normalize and validate PNGs using Python 3 + Pillow + NumPy. To bring in a new batch, follow the `import-generated-art` skill.
+- **Packing rules for new art**:
+  - Pack at high resolution: each cell about 2-4x the size the piece is drawn in the world (`UPDATE_ART.draw(name, col, row, x, y, width)` scales it), so it stays sharp at the close camera and on high-density screens.
+  - Resize with a high-quality filter (Lanczos) and keep smooth, anti-aliased alpha edges. There is no pixel-only rule: there's no need for nearest-neighbour scaling or binary alpha.
+  - Remove the generation background (usually magenta) completely, including the coloured fringe on edges.
+  - Use one shared scale and a common feet baseline across all frames of an animation sheet, so nothing jumps between frames.
   - Every asset folder keeps a `manifest.json` describing cell sizes and grids.
+- Older sheets packed with nearest-neighbour scaling and binary alpha stay as they are; replace them only when new art for them is made.
 - **Repo hygiene**: raw generated sources live in `assets/source/` or `assets/incoming/` (both git-ignored; archived on the `art-sources` branch). Never commit raw sources or ship them to Netlify.
 - **Graceful loading in JS**: always load images with `onerror` fallbacks and check `im && im.complete && im.naturalWidth > 0` before drawing (see `js/enemies.js`), so a missing PNG falls back cleanly instead of throwing.
 
