@@ -19,14 +19,14 @@ const EQUIPPED_KNIGHT=(()=>{
   const id=f.key.slice(9,f.key.lastIndexOf('_')),state=f.key.slice(f.key.lastIndexOf('_')+1);
   const k=state==='attack'?ATTACK_SCALE:1,dx=state==='walk'?Math.round((WALK_DX[id]?.[f.dir*3+f.col]||0)*scale):0,s=scale*k;
   g.drawImage(f.im,f.col*f.cw,f.dir*f.ch,f.cw,f.ch,dx-f.ax*s,-f.ay*s,f.cw*s,f.ch*s);return true}
- const previewBounds={};
- function drawPreview(c){const f=frame(0,0,0);if(!f)return false;const g=c.getContext('2d');let b=previewBounds[f.key];
-  if(!b){// crop to the drawn knight. Reading pixels back is refused when the game is opened as a local file (a "tainted" canvas),
-   // so then the whole first frame is used instead of failing (that failure used to leave the Equipment screen unopened and the game locked)
-   try{const scratch=mk(448,384),s=scratch.getContext('2d');s.drawImage(f.im,0,0,448,384,0,0,448,384);const a=s.getImageData(0,0,448,384).data;let x0=448,y0=384,x1=0,y1=0;for(let y=0;y<384;y++)for(let x=0;x<448;x++)if(a[(y*448+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}b=x1>x0&&y1>y0?[x0,y0,x1,y1]:[0,0,f.cw,f.ch]}
-   catch(e){b=[0,0,Math.min(448,f.cw||448),Math.min(384,f.ch||384)]}
-   previewBounds[f.key]=b}
-  const[x0,y0,x1,y1]=b,s=Math.min((c.width-12)/(x1-x0),(c.height-12)/(y1-y0));g.clearRect(0,0,c.width,c.height);g.save();g.imageSmoothingEnabled=false;g.drawImage(f.im,x0,y0,x1-x0,y1-y0,(c.width-(x1-x0)*s)/2,(c.height-(y1-y0)*s)/2,(x1-x0)*s,(y1-y0)*s);g.restore();return true;
+ // First front-facing walk frame bounds from the equipped-knight atlas manifest.
+ // Fixed bounds keep the preview full-sized even when local-file canvas reads are blocked.
+ const PREVIEW_BOUNDS={spear:[192,169,272,290],daggers:[183,171,261,290],hammer:[172,172,262,291],axe:[185,172,276,290],
+  lantern_sabre:[169,171,265,291],thorn_pike:[190,168,273,289],raven_talons:[178,172,269,291],hearthbreaker:[166,171,265,291]};
+ function drawPreview(c){const id=weaponKey(),f=frame(0,0,0);if(!f)return false;const g=c.getContext('2d');
+  const b=PREVIEW_BOUNDS[id]||[0,0,f.cw,f.ch],pad=8,x0=Math.max(0,b[0]-pad),y0=Math.max(0,b[1]-pad),x1=Math.min(f.cw,b[2]+pad),y1=Math.min(f.ch,b[3]+pad);
+  const w=x1-x0,h=y1-y0,s=Math.min((c.width-12)/w,(c.height-12)/h);g.clearRect(0,0,c.width,c.height);g.save();g.imageSmoothingEnabled=false;
+  g.drawImage(f.im,x0,y0,w,h,(c.width-w*s)/2,(c.height-h*s)/2,w*s,h*s);g.restore();return true;
  }
  return{weapons,states,weaponKey,ready,frame,draw,drawPreview};
 })();

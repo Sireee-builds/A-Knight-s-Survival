@@ -75,6 +75,7 @@ ov.innerHTML=`<div class="box plaque">
         <div class="eq-hero"><canvas id="equipHero" width="200" height="260" aria-hidden="true"></canvas></div>
       </div>
       <div class="eq-levelbox" id="equipLevel"></div>
+      <div id="equipRunWrap" hidden><h3>Blessings this expedition</h3><div class="equip-list" id="equipRun"></div></div>
     </section>
     <section class="eq-col eq-col-stats" aria-labelledby="equipStatsTitle">
       <h3 id="equipStatsTitle">Attributes</h3>
@@ -85,7 +86,6 @@ ov.innerHTML=`<div class="box plaque">
       <div id="equipAvail"></div>
       <div class="eq-bag">
         <h3>Carried</h3><div class="eq-carried" id="equipCarried"></div>
-        <div id="equipRunWrap" hidden><h3>Blessings this expedition</h3><div class="equip-list" id="equipRun"></div></div>
         <div class="equip-purse" id="equipPurse"></div>
       </div>
     </section>
@@ -130,7 +130,7 @@ function renderChar(){const S=C(),st=P&&P.st?P.st:computeStats(),max=S.level>=MA
   const rows=ATTR.map((a,i)=>`<div class="eq-attr eq-attr-${a.id}">${UPDATE_ART.icon('ui_stat_icons',i)||UPDATE_ART.icon('stat_icons',i)||'<span class="eq-attr-gem" aria-hidden="true"></span>'}<div class="eq-attr-txt"><span class="eq-attr-name">${a.name}</span><span class="eq-attr-fx">${a.fx}</span></div>
     <span class="eq-attr-val">${S.attr[a.id]}</span><button type="button" class="eq-plus" data-attr="${a.id}" aria-label="Add a point to ${a.name}"${S.pts>0?'':' disabled'}>+</button></div>`).join('');
   $('equipLevel').innerHTML=`
-    <div class="eq-level"><span class="eq-lvbadge" aria-hidden="true"><b>${S.level}</b></span><span class="eq-lv">Level ${S.level}</span><span class="eq-xp-txt">${max?'Highest level':`${S.xp} / ${nx} XP`}</span></div>
+    <div class="eq-level"><span class="eq-lvbadge${S.level>=10?' is-double':''}" aria-hidden="true"><b>${S.level}</b></span><span class="eq-lv">Level ${S.level}</span><span class="eq-xp-txt">${max?'Highest level':`${S.xp} / ${nx} XP`}</span></div>
     <div class="eq-xpbar" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="${nx}" aria-valuenow="${max?nx:S.xp}"><i style="width:${max?100:Math.min(100,S.xp/nx*100)}%"></i></div>
     <div class="eq-points${S.pts?' has':''}">${S.pts?`${S.pts} stat point${S.pts>1?'s':''} to spend`:'Defeat foes in the Spire to earn XP.'}</div>`;
   $('equipChar').innerHTML=`
