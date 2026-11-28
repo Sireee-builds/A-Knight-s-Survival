@@ -165,31 +165,31 @@ The knight has no special farming animation: when farming, the knight stands sti
 ## Checklist
 
 Must have:
-- [ ] `farm_soil.png`
-- [ ] `crops.png`
-- [ ] `farm_items.png`
-- [ ] `seed_packets.png`
-- [ ] `meals.png`
-- [ ] `coop.png`
-- [ ] `nest.png`
-- [ ] `feeder.png`
-- [ ] `ship_crate.png`
-- [ ] `farm_tools.png`
+- [x] `farm_soil.png`
+- [x] `crops.png`
+- [x] `farm_items.png`
+- [x] `seed_packets.png`
+- [x] `meals.png`
+- [x] `coop.png`
+- [x] `nest.png`
+- [x] `feeder.png`
+- [x] `ship_crate.png`
+- [x] `farm_tools.png`
 
 Nice to have:
-- [ ] `scarecrow.png`
-- [ ] `rain_barrel.png`
-- [ ] `farm_sign.png`
-- [ ] `crow.png`
-- [ ] `fx_farm.png`
-- [ ] `chicken_v2.png`
-- [ ] `farm_plot_border.png`
+- [x] `scarecrow.png`
+- [x] `rain_barrel.png`
+- [x] `farm_sign.png`
+- [x] `crow.png`
+- [x] `fx_farm.png`
+- [x] `chicken_v2.png`
+- [x] `farm_plot_border.png`
 
 Sounds (`assets/audio/sfx/`):
-- [ ] `hoe.ogg`
-- [ ] `water.ogg`
-- [ ] `harvest.ogg`
-- [ ] `egg.ogg`
-- [ ] `cluck.ogg`
-- [ ] `crow.ogg`
-- [ ] `cook.ogg`
+- [x] `hoe.ogg`
+- [x] `water.ogg`
+- [x] `harvest.ogg`
+- [x] `egg.ogg`
+- [x] `cluck.ogg`
+- [x] `crow.ogg`
+- [x] `cook.ogg`
