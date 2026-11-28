@@ -1,6 +1,9 @@
 /* Drawing-only replacements for The Kindling Road. Story flags, walls and saves stay owned by the rescue module. */
 const KINDLING_ART=(()=>{
- const specs={npc_edda:[64,96,3,4],npc_rook:[64,96,3,4],npc_bandit:[64,96,3,4],portrait_edda:[96,96,1,1],portrait_rook:[96,96,1,1],rook_foe:[64,96,3,5],mill:[192,192,1,1],mill_wheel:[64,64,12,8],mill_bridge:[96,112,1,1],road_clues:[32,32,3,1],road_items:[32,32,2,1]};
+ const specs={npc_edda:[64,96,3,4],npc_rook:[64,96,3,4],npc_bandit:[64,96,3,4],portrait_edda:[96,96,1,1],portrait_rook:[96,96,1,1],rook_foe:[64,96,3,5],mill:[192,192,1,1],mill_wheel:[64,64,12,8],mill_bridge:[96,112,1,1],road_clues:[32,32,3,1],road_items:[32,32,2,1],
+  // the Quarry Camp and the Charcoal Pits (tools/pack_quarry_charcoal.py), packed at 2-4x their drawn size
+  quarry_floor:[256,256,2,1],quarry_cliff:[384,320,3,1],quarry_rocks:[192,160,4,1],quarry_blocks:[192,160,3,1],quarry_winch:[256,320,1,1],rook_tent:[320,256,1,1],
+  charcoal_kiln:[256,256,4,1],charcoal_smoke:[96,128,6,1],charcoal_props:[128,128,4,1],soot_ground:[256,256,1,1]};
  for(const[name,d]of Object.entries(specs))UPDATE_ART.register('kindling_'+name,d.slice(0,2),d.slice(2),'assets/kindling_road/'+name+'.png');
  for(const[name,id]of [['Edda the Miller','edda'],['Rook','rook'],['Bandit','bandit']]){NPC_ART_NAMES[name]=id;NPC_ART[id]=UPDATE_ART.images['kindling_npc_'+id]}
  const millLayout={x:230,y:400,width:150,footprint:{x:160,y:385,w:150,h:15},wheel:{x:278,y:360,width:60},secondsPerTurn:8};

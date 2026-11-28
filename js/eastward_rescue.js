@@ -101,6 +101,11 @@ const EASTWARD_RESCUE=(()=>{
  /* ---------- the ground, drawn once ---------- */
  let BG=null;
  let artRefresh=null;addEventListener('updateartload',()=>{clearTimeout(artRefresh);artRefresh=setTimeout(()=>{BG=null;if(G.scene?.kroad){BG=renderBg();G.scene.bg=BG}},150)});
+ // a round patch of tiled ground, fading out at the edge (drawn once into the baked background)
+ function groundPatch(g,name,x,y,inner,outer,alpha){const s=outer*2,c=mk(s,s),q=c.getContext('2d');
+  if(!UPDATE_ART.tile(q,'kindling_'+name,0,0,0,s,s))return false;
+  const m=q.createRadialGradient(outer,outer,inner,outer,outer,outer);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');
+  q.globalCompositeOperation='destination-in';q.fillStyle=m;q.fillRect(0,0,s,s);g.save();g.globalAlpha=alpha;g.drawImage(c,x-outer,y-outer);g.restore();return true}
  function renderBg(){const c=mk(MW,MH),g=c.getContext('2d');g.imageSmoothingEnabled=false;const R=mulberry(57);
   if(UPDATE_ART.has('tw_floor')){for(let y=0;y<MH;y+=64)for(let x=0;x<MW;x+=64)UPDATE_ART.draw('tw_floor',(x/64+y/64*5)%3,0,x+32,y+64,64,g)}else{g.fillStyle='#3d5a32';g.fillRect(0,0,MW,MH)}
   if(UPDATE_ART.has('tw_thicket'))for(let y=0;y<MH;y+=128)for(let x=0;x<MW;x+=128)if(!walkable(x+64,y+64,130)&&!inRiver(x+64,y+64))UPDATE_ART.draw('tw_thicket',0,0,x+64,y+128,128,g);
@@ -114,9 +119,9 @@ const EASTWARD_RESCUE=(()=>{
   for(const cl of CLEAR){mg.beginPath();mg.arc(cl.x,cl.y,cl.r*0.55,0,TAU);mg.fill()}
   lg.globalCompositeOperation='destination-in';lg.drawImage(mc,0,0);g.drawImage(lc,0,0);
   for(const cl of CLEAR){const gr=g.createRadialGradient(cl.x,cl.y,0,cl.x,cl.y,cl.r*1.1);gr.addColorStop(0,'rgba(240,220,150,0.09)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(cl.x-cl.r*1.2,cl.y-cl.r*1.2,cl.r*2.4,cl.r*2.4)}
-  // the Charcoal Pits are black with soot; the quarry floor is pale stone
-  {const gr=g.createRadialGradient(1650,2730,20,1650,2730,230);gr.addColorStop(0,'rgba(20,16,14,.55)');gr.addColorStop(1,'rgba(20,16,14,0)');g.fillStyle=gr;g.fillRect(1400,2480,500,500)}
-  {const gr=g.createRadialGradient(1900,560,40,1900,560,330);gr.addColorStop(0,'rgba(170,160,140,.32)');gr.addColorStop(1,'rgba(170,160,140,0)');g.fillStyle=gr;g.fillRect(1560,220,680,680)}
+  // the Charcoal Pits are black with soot; the quarry floor is pale cut stone
+  if(!groundPatch(g,'soot_ground',1650,2730,100,235,.92)){const gr=g.createRadialGradient(1650,2730,20,1650,2730,230);gr.addColorStop(0,'rgba(20,16,14,.55)');gr.addColorStop(1,'rgba(20,16,14,0)');g.fillStyle=gr;g.fillRect(1400,2480,500,500)}
+  if(!groundPatch(g,'quarry_floor',1900,560,170,320,1)){const gr=g.createRadialGradient(1900,560,40,1900,560,330);gr.addColorStop(0,'rgba(170,160,140,.32)');gr.addColorStop(1,'rgba(170,160,140,0)');g.fillStyle=gr;g.fillRect(1560,220,680,680)}
   if(UPDATE_ART.has('tw_decals'))for(let i=0;i<700;i++){const x=R()*MW,y=R()*MH;if(!walkable(x,y,80)||inRiver(x,y,10))continue;const frame=R()<.55?(i%2):2+i%6;UPDATE_ART.draw('tw_decals',frame,0,x,y,frame<2?18:16,g)}
   paintRiver(g);
   // Edda's bridge
@@ -166,6 +171,7 @@ const EASTWARD_RESCUE=(()=>{
   const prop=(y,draw,x)=>sc.props.push({y,draw:x===undefined?draw:()=>{if(onScreen(x,y))draw()}});
   const solid=(x,y,w,h)=>{const r={x,y,w,h};sc.walls.push(r);return r};
   const tree=(x,y,f=0,w=100)=>{prop(y,()=>{shadow(x+3,y-2,w*.22,w*.07,.32);UPDATE_ART.draw('tw_pines',f,0,x,y,w)},x);solid(x-12,y-15,24,18)};
+  const K=(n,f,x,y,w)=>UPDATE_ART.draw('kindling_'+n,f,0,x,y,w);   // Kindling Road art (kindling_art.js)
   // trees along the roads, drawn live so you can walk in front of and behind them
   for(const t of EDGE){const{x,y,r}=t;prop(y,()=>{shadow(x+3,y-2,22,7,0.3);if(r<0.72)TW.vdraw('pine',x,y+4,58+r*24,'#0e2414',0.38,r<0.35);else TW.vdraw('tree',x,y+4,72+r*20,'#0e2414',0.38,r<0.88)},x)}
   // the East Lane: the way home, and a signpost
@@ -176,11 +182,18 @@ const EASTWARD_RESCUE=(()=>{
   prop(2420,()=>{shadow(782,2418,40,7,.3);UPDATE_ART.draw('tw_logs',0,0,780,2420,82)},780);solid(746,2412,68,8);
   // campfires: rest once each trip
   campfire(sc,'cross','Crossroads fire',1420,2150);campfire(sc,'mill','Mill fire',1880,1740);
+  // the overgrown way north: until all three clues are found, trees close the road from the crossroads to Millbrook Crossing
+  if(p.clues.length<3)northBlock(sc,prop,solid);
   // the three bandit camps
   campArt(sc,'camp1',[[330,1720,'#5a3a2a'],[520,1710,'#6a2a22'],[290,1870,'#6a2a22']],[[480,1880,'crates'],[580,1800,'woodpile']]);
   campArt(sc,'camp2',[[1560,2640,'#4a3a32'],[1760,2650,'#4a3a32']],[[1560,2800,'barrels'],[1750,2810,'crates']]);
   campArt(sc,'camp3',[[2600,2070,'#5a3a2a'],[2810,2080,'#6a2a22']],[[2600,2240,'cart'],[2800,2230,'barrels']]);
-  for(const[x,y]of[[1500,2620],[1800,2620],[1640,2860]]){prop(y,()=>{shadow(x,y,26,8,.4);cx.fillStyle='#1a1614';cx.beginPath();cx.ellipse(x,y-4,26,9,0,0,TAU);cx.fill();cx.save();cx.globalCompositeOperation='lighter';glow(x,y-6,30,'#ff7a3a',.18+.06*Math.sin(G.time*3+x));cx.restore();if(Math.random()<.08)part(x+rnd(-14,14),y-10,{vy:-rnd(30,60),vx:rnd(-6,6),col:'rgba(120,110,100,.5)',size:4,life:1})},x);solid(x-24,y-10,48,12)}
+  // the Charcoal Pits: smouldering kilns (glow loop, each out of step), smoke, sacks and tools
+  for(const[x,y]of[[1475,2690],[1830,2700],[1640,2860]]){const ph=x*.013;
+   prop(y,()=>{if(UPDATE_ART.has('kindling_charcoal_kiln')){shadow(x,y-2,44,11,.4);const t=Math.floor(G.time*2.2+ph*4)%6;K('charcoal_kiln',[0,1,2,3,2,1][t],x,y+6,104);
+     K('charcoal_smoke',Math.floor(G.time*5+ph*6)%6,x+2,y-40,56);K('charcoal_smoke',Math.floor(G.time*5+ph*6+3)%6,x-6,y-58,48);if(Math.random()<.12)part(x+rnd(-12,12),y-46,{vy:-rnd(30,60),vx:rnd(-8,8),col:'rgba(150,140,130,.55)',size:5,life:1.4});cx.save();cx.globalCompositeOperation='lighter';glow(x,y-24,34,'#ff7a3a',.1+.05*Math.sin(G.time*3+x));cx.restore()}
+    else{shadow(x,y,26,8,.4);cx.fillStyle='#1a1614';cx.beginPath();cx.ellipse(x,y-4,26,9,0,0,TAU);cx.fill();cx.save();cx.globalCompositeOperation='lighter';glow(x,y-6,30,'#ff7a3a',.18+.06*Math.sin(G.time*3+x));cx.restore();if(Math.random()<.08)part(x+rnd(-14,14),y-10,{vy:-rnd(30,60),vx:rnd(-6,6),col:'rgba(120,110,100,.5)',size:4,life:1})}},x);solid(x-38,y-14,76,14)}
+  for(const[x,y,f]of[[1495,2800,0],[1545,2740,1],[1760,2875,2],[1825,2790,3]]){prop(y,()=>{shadow(x,y-2,20,6,.3);K('charcoal_props',f,x,y,50)},x);solid(x-18,y-10,36,10)}
   for(const c of CAMPS){const k=CAMP_CLUE[c];
    prop(k.y-1,()=>{if(p.camps.includes(c)&&!p.clues.includes(k.id)){KINDLING_ART.clue(k.id,k.x,k.y);cx.save();cx.globalCompositeOperation='lighter';glow(k.x,k.y-6,26,'#f0d890',0.2+0.1*Math.sin(G.time*3+k.x));cx.restore()}},k.x);
    sc.inter.push({x:k.x,y:k.y,label:'Search',name:k.name,range:60,fn:()=>searchCamp(sc,c)})}
@@ -189,9 +202,13 @@ const EASTWARD_RESCUE=(()=>{
   prop(1760,()=>{shadow(1661,1758,24,7,.32);vspr('crates',1660,1760,46)},1660);solid(1640,1750,40,12);
   if(!p.toll){sc.walls.push({...BAR});prop(BAR.y+14,()=>{if(sc.walls.some(isBar))UPDATE_ART.draw('tw_barricade',0,0,BAR.x+45,BAR.y+18,110)},BAR.x+45)}
   person(sc,'edda','Edda the Miller',EDDA.x,EDDA.y,EDDA_LOOK,()=>talkEdda(sc));
-  // the Quarry Camp: pale stone, tents, the cage
-  for(const[x,y,i]of[[1640,420,0],[2160,420,1],[1620,700,1],[2180,700,0],[1760,260,0],[2050,260,1]]){prop(y,()=>{shadow(x+2,y-2,30,8,.32);UPDATE_ART.draw('tw_stones',i,0,x,y,70)},x);solid(x-28,y-12,56,12)}
-  for(const[x,y,c]of[[1720,500,'#5a3a2a'],[2080,500,'#6a2a22']]){prop(y,()=>TW.tent?TW.tent(x,y,c):UPDATE_ART.draw('tw_tents',c==='#5a3a2a'?0:1,0,x,y,90),x);solid(x-34,y-14,68,14)}
+  // the Quarry Camp: a rock face behind Milo's cage, rubble and cut stone on the rim, Rook's tent and the hoist
+  for(const[x,y,f]of[[1700,250,1],[1900,232,0],[2100,250,2]]){prop(y,()=>{if(!K('quarry_cliff',f,x,y,200))UPDATE_ART.draw('tw_stones',f%2,0,x,y,70)},x);solid(x-92,y-34,184,34)}
+  for(const[x,y,n,f]of[[1640,420,'quarry_rocks',0],[2160,420,'quarry_blocks',0],[1620,700,'quarry_rocks',1],[2180,700,'quarry_blocks',2],[1800,720,'quarry_rocks',3],[2010,280,'quarry_blocks',1]]){
+   prop(y,()=>{shadow(x+2,y-2,30,8,.3);if(!K(n,f,x,y,84))UPDATE_ART.draw('tw_stones',f%2,0,x,y,70)},x);solid(x-30,y-12,60,12)}
+  prop(500,()=>TW.tent?TW.tent(1720,500,'#5a3a2a'):UPDATE_ART.draw('tw_tents',0,0,1720,500,90),1720);solid(1686,486,68,14);
+  prop(500,()=>{if(!K('rook_tent',0,2080,500,150))UPDATE_ART.draw('tw_tents',1,0,2080,500,90)},2080);solid(2020,484,120,16);
+  prop(630,()=>{shadow(2150,628,40,9,.3);K('quarry_winch',0,2150,630,108)},2150);solid(2108,616,84,14);
   prop(660,()=>TW.campfire(1900,660),1900);solid(1884,652,32,12);
   sc.freed=!!D().childFreed;const cage={x:CAGE.x-45,y:CAGE.y-45,w:90,h:40};sc.cageWall=cage;
   if(!sc.freed&&p.stage<3)sc.walls.push(cage);
@@ -216,13 +233,25 @@ const EASTWARD_RESCUE=(()=>{
    RUN.miloHome=true;endRun(false,'You brought Milo safely home to his family.');return}
   dialog('Road to Eastward',p.stage>=3?'Milo is still waiting at Edda’s mill. Head back to Thornwick anyway? Your progress on the road is kept.':'Head back to Thornwick? Broken camps stay broken, and your clues are kept.',[{label:'Return and prepare',fn:()=>endRun(false,'You retreated to prepare for Milo’s rescue.')},{label:'Keep going'}])}
 
+ // the trees across the road north: a line across the road between the crossroads and the mill clearings
+ const NB={x:1622,y:1997,ux:.857,uy:.514};
+ function northBlock(sc,prop,solid){const walls=[];
+  for(let s=-120;s<=120;s+=20)walls.push(solid(NB.x+NB.ux*s-16,NB.y+NB.uy*s-16,32,32));
+  sc.northBlock={walls};
+  for(let i=0,s=-112;s<=112;s+=32,i++){const x=Math.round(NB.x+NB.ux*s+(i%2?6:-6)),y=Math.round(NB.y+NB.uy*s+(i%2?10:0)),f=i%3;
+   prop(y,()=>{if(!sc.northBlock)return;shadow(x+3,y-2,24,8,.32);UPDATE_ART.draw('tw_pines',f,0,x,y,104)},x)}
+  prop(NB.y+60,()=>{if(sc.northBlock&&P&&Math.hypot(P.x-NB.x,P.y-NB.y)<200)label('Overgrown: search all three bandit camps first',NB.x,NB.y-120,'#eadfc6',true)},NB.x)}
+ function openNorth(sc){if(!sc?.northBlock)return;const gone=sc.northBlock.walls;sc.walls=sc.walls.filter(w=>!gone.includes(w));sc.northBlock=null;
+  for(let s=-100;s<=100;s+=50)burst(NB.x+NB.ux*s,NB.y+NB.uy*s-30,'#6a8a3a',10,180)}
+
  /* ---------- stage 0: the three camps ---------- */
  function searchCamp(sc,c){const p=PATH(),k=CAMP_CLUE[c];
   if(!p.camps.includes(c)){dialog(k.name,'The bandits are watching this camp. Drive them out first.',[{label:'Ready your blade.'}]);return}
   const first=!p.clues.includes(k.id);if(first){p.clues.push(k.id);save();xp(120);sfx('relic')}
   const n=p.clues.length;
   dialog(k.name,k.text+(first?`\n\nClues found: ${n} of 3.`:''),[{label:n>=3?'To Millbrook Crossing.':'Find the other camps.'}]);
-  if(first&&n>=3&&p.stage<1){p.stage=1;save();setTimeout(()=>banner('Millbrook Crossing','The clues all point to Edda’s bridge, north of the crossroads',3),400)}
+  if(first&&n>=3)openNorth(sc);
+  if(first&&n>=3&&p.stage<1){p.stage=1;save();setTimeout(()=>banner('Millbrook Crossing','The trees part on the road north of the crossroads. The clues all point to Edda’s bridge',3),400)}
   else if(first)setTimeout(()=>banner(`Clue ${n} of 3`,'The other camps may know more',2.2),400)}
 
  /* ---------- stage 1: Edda's bridge ---------- */
@@ -402,7 +431,7 @@ const EASTWARD_RESCUE=(()=>{
   else if(mapOpen&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();mapOpen=false;G.modal=false;clearKeys()}},true);
  addEventListener('pointerdown',e=>{if(mapOpen){e.preventDefault();e.stopImmediatePropagation();mapOpen=false;G.modal=false;clearKeys()}},true);
  // touch screens have no Tab key: the pause menu offers the same map while you are on the road
- {const anchor=$('resumeBtn');if(anchor){const btn=document.createElement('button');btn.type='button';btn.id='roadMapBtn';btn.className=anchor.className.replace(/ui-button/,'').trim()||'ghost';btn.textContent='Road map';btn.hidden=true;anchor.insertAdjacentElement('afterend',btn);
+ {const anchor=$('resumeBtn');if(anchor){const btn=document.createElement('button');btn.type='button';btn.id='roadMapBtn';btn.className=anchor.className.replace(/\bui-button\b/,'').trim()||'ghost';btn.textContent='Road map';btn.hidden=true;anchor.insertAdjacentElement('afterend',btn);
   btn.addEventListener('click',()=>{if(!RUN?.rescueChild||!G.scene?.kroad)return;$('pause').hidden=true;mapOpen=true;G.modal=true;clearKeys()});
   new MutationObserver(()=>{btn.hidden=!(RUN?.rescueChild&&G.scene?.kroad)}).observe($('pause'),{attributes:true,attributeFilter:['hidden']})}}
  const rw=render;render=function(){const r=rw.apply(this,arguments);if(!mapOpen||!G.scene?.kroad)return r;const vw=innerWidth,vh=innerHeight,found=D().found||[],p=PATH();
