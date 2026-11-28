@@ -2,7 +2,7 @@
 
 A 2D medieval hack and slash for desktop and mobile browsers. Name your knight, live in the village of Thornwick, climb the Spire and follow the story through five chapters. There is no build step, and the game needs no internet once it is downloaded.
 
-**Play online:** https://sireee-builds.github.io/A-Knight-s-Survival/
+**Play online:** https://a-knights-survival.netlify.app
 
 **Play offline:** download the repository and double-click `index.html` (Chrome, Edge or Firefox).
 
@@ -64,3 +64,5 @@ Everything is plain HTML, CSS and JavaScript loaded by `index.html`. There is no
 - `tools/` – Python scripts used to rebuild the sprite and tile atlases (needs Python 3 with Pillow and NumPy: `pip install pillow numpy`). Some read the original art sheets in `assets/source/`, which are not shipped with the game; they are kept on the `art-sources` branch.
 
 When you change a script or stylesheet, bump the `?v=` version on its links in `index.html` so browsers load the new copy.
+
+The live game is hosted on Netlify (project `a-knights-survival`). It is not linked to this repository: after pushing, upload the game again, with only `index.html`, `.nojekyll`, `js/`, `css/` and `assets/` (the notes, docs and tools are left out).
