@@ -22,7 +22,7 @@ function ensure(){if(bus||!AU.ctx)return !!bus;const c=AU.ctx;
   const dl=c.createDelay(1);dl.delayTime.value=0.33;const fb=c.createGain();fb.gain.value=0.28;const wet=c.createGain();wet.gain.value=0.22;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;
   const musIn=c.createGain();musIn.connect(musG);musIn.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(musG);
   bus={master,sfx:sfxG,mus:musG,musIn,amb:ambG};applyVol();return true}
-function applyVol(){if(!bus)return;const t=AU.ctx.currentTime;bus.sfx.gain.setTargetAtTime(AU.on?pref.sfx:0,t,0.05);bus.mus.gain.setTargetAtTime(AU.on?pref.music*0.9:0,t,0.3);bus.amb.gain.setTargetAtTime(AU.on?pref.sfx*0.8:0,t,0.3)}
+function applyVol(){if(!bus)return;const t=AU.ctx.currentTime;bus.master.gain.setTargetAtTime(1.8*(pref.master??1),t,0.05);bus.sfx.gain.setTargetAtTime(AU.on?pref.sfx:0,t,0.05);bus.mus.gain.setTargetAtTime(AU.on?pref.music*0.9:0,t,0.3);bus.amb.gain.setTargetAtTime(AU.on?pref.sfx*0.8:0,t,0.3)}
 
 /* sound effects go through the sfx bus (same sounds as before, now with a volume control) */
 tone=function(f,d,type='square',v=0.06,slide=0,delay=0,out){if(!AU.ctx||!AU.on||!ensure())return;try{const t=AU.ctx.currentTime+delay;const o=AU.ctx.createOscillator(),g=AU.ctx.createGain();
@@ -168,4 +168,4 @@ addEventListener('keydown',e=>{if(e.code==='KeyM'&&G.started&&!(document.activeE
 // start audio on the very first touch or key, as browsers require
 for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{auInit();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();ensure()},{passive:true});
 
-return{startTrack,TRACKS,pref,applyVol,wanted}})();
+return{startTrack,TRACKS,pref,applyVol,wanted,savePref,FILES}})();

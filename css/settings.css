@@ -63,3 +63,73 @@
 #settings dt{color:#b4aba0}
 @media(max-width:560px){#settings .settings-header h2{font-size:32px}#settings .box{padding:22px 20px 22px}}
 @media(prefers-reduced-motion:reduce){#settings .ghost{transition:none}}
+
+/* ---- The full settings list (js/settings_menu.js) ---- */
+/* the panel: a fixed header, and the list scrolls beneath it */
+#settings .box{width:min(800px,100%);max-width:none;height:min(860px,calc(100svh - 24px));max-height:none;display:flex;flex-direction:column;overflow:hidden;text-align:left}
+#settings .settings-header,#settings .settings-rule{flex:none}
+#settings .settings-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;padding:2px 8px 4px 2px;scrollbar-width:thin;scrollbar-color:#6b5236 #120e16}
+/* each group is an inset card with its name on top */
+#settings .set-sec{margin:0 0 14px;padding:4px 16px 6px;border:1px solid #4d3e2b;background:#110e16cc;box-shadow:inset 0 2px 10px #0006}
+body.tavern-ui #settings .set-sec{border-color:#69472e;background-color:var(--ui-inset);background-image:linear-gradient(#180f17eb,#180f17eb),var(--ui-wood);box-shadow:inset 0 1px #b58a4820}
+#settings .set-sec h3{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:0 0 8px;border-bottom:1px solid #a7834b44;font-size:21px}
+#settings .set-sec h3::before{content:"";flex:none;width:8px;height:8px;transform:rotate(45deg);background:#e8a33d;box-shadow:0 0 0 2px #1c1621,0 0 0 3px #a7834b}
+#settings .set-row{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:6px 24px;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff0f}
+#settings .set-row:last-child{border-bottom:0}
+#settings .set-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+#settings .set-label{font-size:17px;font-weight:600;color:#eddfc4}
+#settings .set-desc{font-size:13.5px;line-height:1.4;color:#a99c86}
+#settings .set-ctl{display:flex;justify-content:flex-end;min-width:0}
+/* sliders: a brass-filled groove with a gold knob */
+#settings .set-slide{display:flex;align-items:center;gap:12px;width:100%}
+#settings .set-slide input{--p:50%;flex:1;min-width:0;height:28px;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+#settings .set-slide input::-webkit-slider-runnable-track{height:8px;border:1px solid #5b4a33;border-radius:4px;background:linear-gradient(90deg,#c9802c,#ffd27a var(--p),#120e16 var(--p));box-shadow:inset 0 1px 3px #000a}
+#settings .set-slide input::-moz-range-track{height:6px;border:1px solid #5b4a33;border-radius:4px;background:#120e16}
+#settings .set-slide input::-moz-range-progress{height:6px;border-radius:4px;background:linear-gradient(90deg,#c9802c,#ffd27a)}
+#settings .set-slide input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border:2px solid #2a1d12;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff1c8,#e8a33d 60%,#a8631f);box-shadow:0 0 0 1px #a7834b,0 2px 4px #000a}
+#settings .set-slide input::-moz-range-thumb{width:16px;height:16px;border:2px solid #2a1d12;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff1c8,#e8a33d 60%,#a8631f);box-shadow:0 0 0 1px #a7834b,0 2px 4px #000a}
+#settings .set-slide output{flex:none;min-width:52px;padding:3px 6px;text-align:center;border:1px solid #4d3e2b;background:#0d0b12;font:600 14px 'Pixelify Sans',monospace;color:#f1dcaf;font-variant-numeric:tabular-nums}
+#settings .set-slide input:focus-visible{outline:2px solid #edba64;outline-offset:3px}
+/* segmented choices */
+#settings .set-seg{display:flex;gap:6px;width:100%}
+#settings .set-seg-btn{flex:1;min-width:0;min-height:40px;padding:4px 6px;font-size:15px}
+#settings .set-seg-btn[aria-checked="true"]{color:#ffe0a0!important}
+body.tavern-ui #settings .set-seg-btn{border-width:6px!important;border-image-width:6px!important}
+body.tavern-ui #settings .set-seg-btn[aria-checked="true"]{--button-rim:var(--ui-hover);--button-wood:var(--ui-red-wood)}
+body:not(.tavern-ui) #settings .set-seg-btn{border:1px solid #5b4a33;background:#1b1624cc;color:#d6ccbb}
+body:not(.tavern-ui) #settings .set-seg-btn[aria-checked="true"]{border-color:#e8a33d;background:#3a2418}
+/* on/off switches */
+#settings .set-toggle{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:4px 4px;border:0;background:none;color:#d6ccbb;font-size:15px;cursor:pointer;box-shadow:none}
+#settings .set-knob{position:relative;width:46px;height:24px;border:1px solid #6b5236;border-radius:12px;background:#120e16;box-shadow:inset 0 2px 6px #000a;transition:background .15s}
+#settings .set-knob::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#8f867c;transition:transform .15s,background .15s}
+#settings .set-toggle[aria-pressed="true"] .set-knob{background:#5a3a18;border-color:#e8a33d}
+#settings .set-toggle[aria-pressed="true"] .set-knob::after{transform:translateX(22px);background:#f0c060;box-shadow:0 0 8px #e8a33daa}
+#settings .set-toggle[aria-pressed="true"] .set-on{color:#f0c060}
+#settings .set-on{min-width:26px;text-align:left}
+#settings .set-toggle:focus-visible{outline:2px solid #edba64;outline-offset:3px}
+#settings .set-foot{display:flex;justify-content:center;margin:4px 0 6px}
+#settings .set-foot button{min-height:44px;padding:6px 18px;font-size:16px}
+@media(max-width:680px){
+  #settings .box{padding:18px 14px 16px;height:calc(100svh - 16px)}
+  #settings .set-sec{padding:2px 12px 4px}
+  #settings .set-row{grid-template-columns:1fr;gap:8px}
+  #settings .set-ctl{justify-content:stretch}
+  #settings .set-toggle{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){#settings .set-knob,#settings .set-knob::after{transition:none}}
+
+/* frame-rate counter */
+#fpsMeter{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));z-index:13;padding:2px 6px;border-radius:2px;background:#0b0910b3;color:#9fe0a0;font:600 12px 'Pixelify Sans',monospace;pointer-events:none}
+#fpsMeter[hidden]{display:none}
+/* the story tracker can be hidden */
+body.hide-story-track #charCard .cc-story{display:none}
+/* larger text for dialogue, menus and the journal */
+body[data-text-size="large"] #dlg .txt{font-size:20.5px}
+body[data-text-size="large"] #dlg .opt{font-size:19.5px!important}
+body[data-text-size="large"] :is(#chronicle,#questBoard,#howto) :is(p,li,dd,.set-desc){font-size:16px}
+body[data-text-size="larger"] #dlg .txt{font-size:23px}
+body[data-text-size="larger"] #dlg .opt{font-size:22px!important}
+body[data-text-size="larger"] :is(#chronicle,#questBoard,#howto) :is(p,li,dd){font-size:17.5px}
+body[data-text-size="large"] #settings .set-desc{font-size:15px}
+body[data-text-size="larger"] #settings .set-desc{font-size:16px}
+body[data-text-size="larger"] #settings .set-label{font-size:19px}

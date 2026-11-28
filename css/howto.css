@@ -1,0 +1,43 @@
+/* How to Play (js/howto.js): one wide panel, every control and the whole guide visible without folding */
+#howto{z-index:44;padding:12px;touch-action:pan-y;background:radial-gradient(ellipse 70% 60% at 50% 40%,#1c1524f0,#0b0910fa)}
+#howto .howto-panel{box-sizing:border-box;width:min(1180px,100%);max-width:none;text-align:left;height:min(860px,calc(100svh - 24px));display:flex;flex-direction:column;overflow:hidden;padding:20px 26px 22px;color:#eadfc6}
+#howto .howto-header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px}
+#howto .howto-header h2{margin:0;font-size:36px;color:#e9bc75;text-shadow:0 2px #140f16}
+#howto #howtoCloseBtn{flex:none;min-height:44px;padding:5px 16px;font-size:16px}
+#howto .howto-rule{flex:none;display:flex;align-items:center;gap:10px;width:min(320px,75%);margin:6px auto 12px}
+#howto .howto-rule::before,#howto .howto-rule::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#a7834b00,#a7834b)}
+#howto .howto-rule::after{background:linear-gradient(90deg,#a7834b,#a7834b00)}
+#howto .howto-rule span{width:9px;height:9px;transform:rotate(45deg);background:#e8a33d;box-shadow:0 0 0 2px #1c1621,0 0 0 3px #a7834b,0 0 12px #e8a33daa}
+#howto .howto-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6b5236 #120e16;padding-right:6px}
+#howto h3{display:flex;align-items:center;gap:10px;margin:4px 0 12px;padding-bottom:8px;border-bottom:1px solid #a7834b44;font:700 22px var(--display);color:#d9b878}
+#howto h3::before{content:"";flex:none;width:8px;height:8px;transform:rotate(45deg);background:#e8a33d;box-shadow:0 0 0 2px #1c1621,0 0 0 3px #a7834b}
+#howto h4{margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #a7834b33;font:700 18px var(--display);color:#f0c060}
+
+/* controls: keycaps in a grid, touch notes beside them */
+#howto .howto-controls-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,280px);gap:14px;align-items:start}
+#howto .howto-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#howto .howto-key{display:grid;grid-template-columns:minmax(118px,auto) minmax(0,1fr);gap:4px 12px;align-items:center;padding:8px 10px;border:1px solid #3d3124;background:#110e16cc}
+#howto .howto-key dt{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0}
+#howto .howto-key dd{margin:0;font-size:15px;line-height:1.3;color:#eddfc4}
+#howto kbd{display:inline-block;min-width:16px;padding:2px 7px 3px;text-align:center;border:1px solid #8a6a3c;border-bottom-width:3px;border-radius:3px;background:linear-gradient(180deg,#2c2331,#1d1722);color:#f1dcaf;font:600 14px 'Pixelify Sans',monospace}
+#howto .howto-dash{color:#a99c86}
+#howto .howto-alt{flex-basis:100%;font-size:12px;color:#a99c86}
+#howto .howto-touch{padding:12px 14px;border:1px solid #4d3e2b;background:#110e16cc}
+#howto .howto-touch ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.35;color:#d8cab5}
+
+/* the guide: cards in columns */
+#howto .howto-guide{margin-top:22px}
+#howto .howto-cards{columns:3 300px;column-gap:12px}
+#howto .howto-touch h4{border-bottom:0;padding-bottom:0}
+#howto .howto-card{break-inside:avoid;margin:0 0 12px;padding:12px 14px;border:1px solid #4d3e2b;background:#110e16cc}
+#howto .howto-card p{margin:0 0 7px;font-size:14.5px;line-height:1.45;color:#d8cab5}
+#howto .howto-card p:last-child{margin-bottom:0}
+body.tavern-ui #howto :is(.howto-key,.howto-touch,.howto-card){border-color:#69472e;background-color:var(--ui-inset);background-image:linear-gradient(#180f17eb,#180f17eb),var(--ui-wood);box-shadow:inset 0 1px #b58a4820}
+@media(max-width:900px){#howto .howto-controls-grid{grid-template-columns:1fr}}
+@media(max-width:620px){
+  #howto{padding:8px}
+  #howto .howto-panel{padding:14px 12px 14px;height:calc(100svh - 16px)}
+  #howto .howto-header h2{font-size:28px}
+  #howto .howto-keys{grid-template-columns:1fr}
+  #howto .howto-key{grid-template-columns:minmax(104px,auto) minmax(0,1fr)}
+}

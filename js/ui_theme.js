@@ -5,7 +5,7 @@ const GAME_UI=(()=>{
  function blessingIcon(el,label){const i=BLESS.findIndex(b=>label.startsWith(b.name));if(i>=0&&i<19)illustration(el,i<15?'ui_blessings':'ui_abilities',i<15?i:i-15)}
  function decorate(root){
   const buttons=root.matches?.('button')?[root]:[];if(root.querySelectorAll)buttons.push(...root.querySelectorAll('button'));
-  for(const b of buttons){if(b.id==='charCard'||b.classList.contains('eq-tile')||b.classList.contains('cc-avatar')||b.classList.contains('cc-main')||b.classList.contains('cc-story'))continue;b.classList.add('ui-button');if(b.classList.contains('card')||b.classList.contains('eq-choice'))b.classList.add('ui-choice');if(b.closest('#pickCards')){const icon=b.querySelector('.ico'),label=b.querySelector('h3')?.textContent;if(icon&&label)blessingIcon(icon,label)}}
+  for(const b of buttons){if(b.id==='charCard'||b.classList.contains('eq-tile')||b.classList.contains('cc-avatar')||b.classList.contains('cc-main')||b.classList.contains('cc-story')||b.classList.contains('set-toggle'))continue;b.classList.add('ui-button');if(b.classList.contains('card')||b.classList.contains('eq-choice'))b.classList.add('ui-choice');if(b.closest('#pickCards')){const icon=b.querySelector('.ico'),label=b.querySelector('h3')?.textContent;if(icon&&label)blessingIcon(icon,label)}}
   const panels=root.matches?.('.box.plaque,#dlg,#pick .inner')?[root]:[];if(root.querySelectorAll)panels.push(...root.querySelectorAll('.box.plaque,#dlg,#pick .inner'));for(const p of panels)p.classList.add('ui-panel');
   const icons=root.matches?.('.eq-bico')?[root]:[];if(root.querySelectorAll)icons.push(...root.querySelectorAll('.eq-bico'));for(const icon of icons){const label=icon.parentElement.querySelector('b')?.textContent;if(label)blessingIcon(icon,label)}
  }

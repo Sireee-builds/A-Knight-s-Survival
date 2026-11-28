@@ -52,7 +52,7 @@ const SESSION_SAVE=(()=>{
  const makeSnapshot=capture;
  capture=function(){const s=makeSnapshot();if(s){s.enemies=clone(enemies);s.projs=clone(projs);s.picks=clone(picks);s.hazards=clone(hazards);s.turrets=clone(turrets)}return s};
  const updateGame=update;update=function(dt){const r=updateGame.apply(this,arguments);if(G.started&&!restoring&&G.time-lastWrite>=1)flush();return r};
- $('startBtn').addEventListener('click',e=>{if(!valid(SAVE.session))return;const s=clone(SAVE.session);e.preventDefault();e.stopImmediatePropagation();auInit();$('title').hidden=true;$('titleControls').open=false;G.started=true;$('pauseBtn').hidden=false;restore(s)},true);
+ $('startBtn').addEventListener('click',e=>{if(!valid(SAVE.session))return;const s=clone(SAVE.session);e.preventDefault();e.stopImmediatePropagation();auInit();$('title').hidden=true;G.started=true;$('pauseBtn').hidden=false;restore(s)},true);
  if(valid(SAVE.session)){$('startBtn').textContent='Continue';$('startBtn').setAttribute('aria-label','Continue game')}
  $('sumBtn').addEventListener('click',e=>{if(!summaryReturn)return;e.stopImmediatePropagation();const at=summaryReturn;summaryReturn=null;endingRun=null;$('summary').hidden=true;G.modal=false;clearKeys();transition(()=>{newPlayer(0,0);enterVillage(at==='trail'?undefined:at);if(at==='trail'){P.x=2280;P.y=665;G.cam.x=P.x;G.cam.y=P.y}})},true);
  addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('beforeunload',flush);

@@ -1,6 +1,6 @@
 /* Local title entry and shared settings. Settings preserve the pause state. */
 (()=>{'use strict';
- const title=$('title'),controls=$('titleControls'),settings=$('settings');
+ const title=$('title'),settings=$('settings');   // How to Play now has its own screen (howto.js)
  let returnTo=null,fromPause=false,previousModal=false;
  function openSettings(){
   if(!settings.hidden)return;
@@ -10,7 +10,7 @@
  }
  function closeSettings(){
   if(settings.hidden)return;
-  settings.hidden=true;controls.open=false;G.modal=previousModal;clearKeys();
+  settings.hidden=true;G.modal=previousModal;clearKeys();
   if(fromPause)$('pause').hidden=false;
   if(returnTo?.isConnected)returnTo.focus({preventScroll:true});
  }
@@ -30,5 +30,5 @@
   }
  },true);
  title.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')enableTouch()});
- document.getElementById('startBtn').addEventListener('click',()=>{controls.open=false;clearKeys()});
+ document.getElementById('startBtn').addEventListener('click',()=>clearKeys());
 })();

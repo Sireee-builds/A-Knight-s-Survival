@@ -8,21 +8,24 @@
 <meta name="description" content="A Knight's Survival — descend the cursed Spire, defend the Heartstone, and return to Thornwick. A local pixel art action RPG.">
 <link rel="icon" type="image/png" href="assets/title/knights-survival-logo-cutout.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/title.css">
-<link rel="stylesheet" href="css/settings.css">
-<link rel="stylesheet" href="css/equipment.css">
-<link rel="stylesheet" href="css/home.css">
-<link rel="stylesheet" href="css/tavern.css">
-<link rel="stylesheet" href="css/summary.css">
-<link rel="stylesheet" href="css/ui_theme.css">
+<link rel="stylesheet" href="css/style.css?v=20261128i">
+<link rel="stylesheet" href="css/title.css?v=20261128i">
+<link rel="stylesheet" href="css/settings.css?v=20261128i">
+<link rel="stylesheet" href="css/equipment.css?v=20261128i">
+<link rel="stylesheet" href="css/home.css?v=20261128i">
+<link rel="stylesheet" href="css/tavern.css?v=20261128i">
+<link rel="stylesheet" href="css/summary.css?v=20261128i">
+<link rel="stylesheet" href="css/ui_theme.css?v=20261128i">
 
-<link rel="stylesheet" href="css/cottage_layout.css">
-<link rel="stylesheet" href="css/player_avatar.css?v=2">
-<link rel="stylesheet" href="css/quest_board.css">
-<link rel="stylesheet" href="css/main_story.css">
+<link rel="stylesheet" href="css/cottage_layout.css?v=20261128i">
+<link rel="stylesheet" href="css/player_avatar.css?v=20261128i">
+<link rel="stylesheet" href="css/quest_board.css?v=20261128i">
+<link rel="stylesheet" href="css/main_story.css?v=20261128i">
+<link rel="stylesheet" href="css/hero_create.css?v=20261128i">
+<link rel="stylesheet" href="css/howto.css?v=20261128i">
+<link rel="stylesheet" href="css/pause.css?v=20261128i">
 </head>
-<body>
+<body class="tavern-ui">
 <canvas id="c"></canvas>
 
 <div id="touch" hidden>
@@ -47,9 +50,20 @@
       <div class="title-rule" aria-hidden="true"><span></span></div>
       <p class="title-intro">Defend the Heartstone. Return to Thornwick<br class="wide-break"> with the spoils of the dark.</p>
       <div class="title-actions">
-        <button class="big title-start" id="startBtn"><span class="title-start-label">Enter Thornwick</span></button>
-        <button type="button" class="title-settings" id="titleSettingsBtn" aria-haspopup="dialog" aria-controls="settings">Settings</button>
+        <button class="big title-start ui-button" id="startBtn">New Game</button>
+        <p class="title-save" id="titleSaveInfo" hidden></p>
+        <nav class="title-menu" aria-label="Main menu">
+          <button type="button" class="title-menu-btn title-settings ui-button" id="titleNewBtn" hidden>New Game</button>
+          <button type="button" class="title-menu-btn title-settings ui-button" id="titleHelpBtn" aria-haspopup="dialog" aria-controls="howto">How to Play</button>
+          <button type="button" class="title-menu-btn title-settings ui-button" id="titleSettingsBtn" aria-haspopup="dialog" aria-controls="settings">Settings</button>
+          <button type="button" class="title-menu-btn title-settings ui-button" id="titleCreditsBtn" aria-haspopup="dialog" aria-controls="credits">Credits</button>
+        </nav>
       </div>
+      <script>
+        /* Show the right menu from the very first frame, before the game's scripts load (title_menu.js refines it later). */
+        (function(){try{var s=JSON.parse(localStorage.getItem('ravenmoor-save-v1')||'null')||{};
+          if(s.metMaud||(s.runs||0)>0||(s.level||1)>1||s.session){document.getElementById('startBtn').textContent='Continue';document.getElementById('titleNewBtn').hidden=false}}catch(e){}})();
+      </script>
     </div>
   </div>
 </div>
@@ -58,23 +72,7 @@
   <div class="box plaque">
     <div class="settings-header"><h2 id="settingsTitle">Settings</h2><button type="button" class="ghost" id="settingsCloseBtn" aria-label="Close settings">Back</button></div>
     <div class="title-rule settings-rule" aria-hidden="true"><span></span></div>
-    <h3>Audio</h3>
-    <div class="settings-audio"><button type="button" class="ghost" id="soundBtn">Sound: on</button></div>
-      <details class="settings-controls" id="titleControls">
-        <summary>How to play</summary>
-        <div class="title-control-panel">
-          <dl id="helpKeys">
-            <div><dt><kbd>WASD</kbd></dt><dd>Move</dd></div>
-            <div><dt><kbd>J</kbd> / click</dt><dd>Strike</dd></div>
-            <div><dt><kbd>Space</kbd></dt><dd>Roll</dd></div>
-            <div><dt><kbd>R</kbd> / right-click</dt><dd>Spin</dd></div>
-            <div><dt><kbd>Q</kbd></dt><dd>Drink a draught</dd></div>
-            <div><dt><kbd>E</kbd></dt><dd>Talk or interact</dd></div>
-            <div><dt><kbd>Esc</kbd></dt><dd>Pause</dd></div>
-          </dl>
-          <p class="touch-guide"><strong>On touch screens</strong><br>Drag the left side to move. Tap anywhere to strike, and hold to keep swinging. Use the buttons on the right to roll, spin and drink.</p>
-        </div>
-      </details>
+    <div class="settings-body" id="settingsBody"></div>
   </div>
 </div>
 
@@ -114,58 +112,63 @@
   </div>
 </div>
 
-<script src="js/combat_geometry.js"></script>
-<script src="js/game.js"></script>
-<script src="js/update_art.js"></script>
-<script src="js/cottage_art.js"></script>
-<script src="js/ui_art.js"></script>
-<script src="js/hud_art.js"></script>
-<script src="js/dungeon_art.js"></script>
-<script src="js/feature_art.js"></script>
-<script src="js/npc_data.js"></script>
-<script src="js/chat_data.js"></script>
-<script src="js/eastward_data.js"></script>
-<script src="js/npc.js"></script>
-<script src="js/relics.js"></script>
-<script src="js/gear.js"></script>
-<script src="js/weapon_art.js"></script>
-<script src="js/expansion_art.js"></script>
-<script src="js/title.js"></script>
-<script src="js/title_motion.js"></script>
-<script src="js/enemies.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/village.js"></script>
-<script src="js/home.js"></script>
-<script src="js/thornwood.js"></script>
-<script src="js/thornwood_seed.js"></script>
-<script src="js/touch_tap.js"></script>
-<script src="js/equipment.js"></script>
-<script src="js/update_art_ui.js"></script>
-<script src="js/tavern.js"></script>
-<script src="js/summary_ui.js"></script>
-<script src="js/ui_theme.js"></script>
-<script src="js/eastward.js"></script>
-<script src="js/villager_routines.js"></script>
-<script src="js/cottage_layout.js"></script>
-<script src="js/kindling_art.js"></script>
-<script src="js/eastward_rescue.js"></script>
-<script src="js/endless.js"></script>
-<script src="js/resident_homes.js"></script>
-<script src="js/equipped_knight.js"></script>
-<script src="js/hero_spin.js"></script>
-<script src="js/player_avatar.js"></script>
-<script src="js/teo_sprite.js"></script>
-<script src="js/quest_board.js"></script>
-<script src="js/portrait_catalog.js"></script>
-<script src="js/story_portraits.js"></script>
-<script src="js/seed_art_layout.js"></script>
-<script src="js/seed_monsters.js"></script>
-<link rel="stylesheet" href="css/bag.css">
-<script src="js/bag.js"></script>
-<script src="js/gift_art.js"></script>
-<script src="js/enemy_deaths.js"></script>
-<script src="js/levelup_fx.js"></script>
-<script src="js/main_story.js"></script>
-<script src="js/session_save.js"></script>
+<script src="js/combat_geometry.js?v=20261128i"></script>
+<script src="js/game.js?v=20261128i"></script>
+<script src="js/update_art.js?v=20261128i"></script>
+<script src="js/cottage_art.js?v=20261128i"></script>
+<script src="js/ui_art.js?v=20261128i"></script>
+<script src="js/hud_art.js?v=20261128i"></script>
+<script src="js/dungeon_art.js?v=20261128i"></script>
+<script src="js/feature_art.js?v=20261128i"></script>
+<script src="js/npc_data.js?v=20261128i"></script>
+<script src="js/chat_data.js?v=20261128i"></script>
+<script src="js/eastward_data.js?v=20261128i"></script>
+<script src="js/npc.js?v=20261128i"></script>
+<script src="js/relics.js?v=20261128i"></script>
+<script src="js/gear.js?v=20261128i"></script>
+<script src="js/weapon_art.js?v=20261128i"></script>
+<script src="js/expansion_art.js?v=20261128i"></script>
+<script src="js/title.js?v=20261128i"></script>
+<script src="js/title_motion.js?v=20261128i"></script>
+<script src="js/enemies.js?v=20261128i"></script>
+<script src="js/sound.js?v=20261128i"></script>
+<script src="js/settings_menu.js?v=20261128i"></script>
+<script src="js/village.js?v=20261128i"></script>
+<script src="js/home.js?v=20261128i"></script>
+<script src="js/thornwood.js?v=20261128i"></script>
+<script src="js/thornwood_seed.js?v=20261128i"></script>
+<script src="js/touch_tap.js?v=20261128i"></script>
+<script src="js/equipment.js?v=20261128i"></script>
+<script src="js/update_art_ui.js?v=20261128i"></script>
+<script src="js/tavern.js?v=20261128i"></script>
+<script src="js/summary_ui.js?v=20261128i"></script>
+<script src="js/ui_theme.js?v=20261128i"></script>
+<script src="js/eastward.js?v=20261128i"></script>
+<script src="js/villager_routines.js?v=20261128i"></script>
+<script src="js/cottage_layout.js?v=20261128i"></script>
+<script src="js/kindling_art.js?v=20261128i"></script>
+<script src="js/eastward_rescue.js?v=20261128i"></script>
+<script src="js/endless.js?v=20261128i"></script>
+<script src="js/resident_homes.js?v=20261128i"></script>
+<script src="js/equipped_knight.js?v=20261128i"></script>
+<script src="js/hero_spin.js?v=20261128i"></script>
+<script src="js/player_avatar.js?v=20261128i"></script>
+<script src="js/teo_sprite.js?v=20261128i"></script>
+<script src="js/quest_board.js?v=20261128i"></script>
+<script src="js/portrait_catalog.js?v=20261128i"></script>
+<script src="js/story_portraits.js?v=20261128i"></script>
+<script src="js/seed_art_layout.js?v=20261128i"></script>
+<script src="js/seed_monsters.js?v=20261128i"></script>
+<link rel="stylesheet" href="css/bag.css?v=20261128i">
+<script src="js/bag.js?v=20261128i"></script>
+<script src="js/gift_art.js?v=20261128i"></script>
+<script src="js/enemy_deaths.js?v=20261128i"></script>
+<script src="js/levelup_fx.js?v=20261128i"></script>
+<script src="js/main_story.js?v=20261128i"></script>
+<script src="js/session_save.js?v=20261128i"></script>
+<script src="js/howto.js?v=20261128i"></script>
+<script src="js/hero_create.js?v=20261128i"></script>
+<script src="js/title_menu.js?v=20261128i"></script>
+<script src="js/pause_menu.js?v=20261128i"></script>
 </body>
 </html>

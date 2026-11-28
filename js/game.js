@@ -19,10 +19,14 @@ const ROMAN=['','I','II','III','IV','V'];
 const cv=$('c'), mainCx=cv.getContext('2d'); let cx=mainCx; const lc=document.createElement('canvas'), lcx=lc.getContext('2d'); let PXU=1;
 let W=0,H=0,DPR=1,S=1;
 const CAM_ZOOM=0.88;   // camera distance on larger screens: lower shows more of the world and smaller characters
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+// player settings that the engine reads (settings_menu.js fills these from the Settings screen)
+//   dprCap: highest pixel density drawn (lower = smoother on slow machines), parts: share of particles kept,
+//   zoom: camera distance multiplier, fpsCap: 0 for no limit
+const GFX={dprCap:2,parts:1,zoom:1,fpsCap:0};
+function resize(){DPR=Math.min(GFX.dprCap,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   S=Math.max(Math.min(W,H)/(W<H?440:520),Math.max(W,H)/1440);
   // on larger screens the camera sits a little further back (12%), so the knight and the world read smaller; phones keep their zoom
-  if(S>1.2)S=Math.max(1.2,S*CAM_ZOOM);PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));}
+  if(S>1.2)S=Math.max(1.2,S*CAM_ZOOM);S*=GFX.zoom;PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));}
 addEventListener('resize',resize);resize();
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 
@@ -147,7 +151,7 @@ addEventListener('pointermove',e=>{
 });
 const endPtr=e=>{if(e.pointerId===IN.jid){IN.jid=null;IN.jActive=false;IN.jx=IN.jy=0}if(e.pointerType==='mouse'&&e.button===0)IN.mouseDown=false};
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
-function enableTouch(){if(G.touch)return;G.touch=true;IN.mouse=false;$('touch').hidden=false;$('helpKeys').hidden=true}
+function enableTouch(){if(G.touch)return;G.touch=true;IN.mouse=false;$('touch').hidden=false;const hk=$('helpKeys');if(hk)hk.hidden=true}
 function bindBtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();auInit();b.classList.add('on');down()});
   const u=e=>{b.classList.remove('on');up&&up()};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('pointerleave',u);
   b.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -205,12 +209,12 @@ function togglePause(){
 }
 $('pauseBtn').addEventListener('click',togglePause);
 $('resumeBtn').addEventListener('click',togglePause);
-$('soundBtn').addEventListener('click',()=>{AU.on=!AU.on;$('soundBtn').textContent='Sound: '+(AU.on?'on':'off')});
+$('soundBtn')?.addEventListener('click',()=>{AU.on=!AU.on;$('soundBtn').textContent='Sound: '+(AU.on?'on':'off')});   // the Settings screen (settings_menu.js) now has volume sliders instead
 $('abandonBtn').addEventListener('click',()=>{const b=$('abandonBtn');if(!b.dataset.c){b.dataset.c='1';b.textContent='Tap again to retreat (you keep your loot)';return}
   $('pause').hidden=true;G.modal=false;endRun(false,'You retreated to Thornwick with what you carried.')});
 
 /* ============================== effects ============================== */
-function part(x,y,o){parts.push(Object.assign({x,y,vx:0,vy:0,life:0.5,max:0.5,col:'#fff',size:3,grav:0,type:'dot',drag:3},o));const p=parts[parts.length-1];p.max=p.life;return p}
+function part(x,y,o){if(GFX.parts<1&&Math.random()>GFX.parts)return Object.assign({x,y,life:0,max:0},o);parts.push(Object.assign({x,y,vx:0,vy:0,life:0.5,max:0.5,col:'#fff',size:3,grav:0,type:'dot',drag:3},o));const p=parts[parts.length-1];p.max=p.life;return p}
 function burst(x,y,col,n=10,spd=160,size=3,life=0.45){for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(spd*0.3,spd);part(x,y,{vx:Math.cos(a)*s,vy:Math.sin(a)*s,col,size:rnd(size*0.6,size*1.3),life:rnd(life*0.6,life*1.2)})}}
 function ftext(x,y,txt,col='#fff',size=16){texts.push({x:x+rnd(-6,6),y,txt:String(txt),col,size,t:0.8,vy:-55})}
 function shake(a){G.shake=Math.max(G.shake,a)}
@@ -359,6 +363,10 @@ const PATHS=[];for(const r of ROADS)for(let i=1;i<r.length;i++){const[a,b]=[r[i-
 let VILLAGE=null;
 // the chicken yard south of the lane: fence lines at x0/x1 (sides), top and bottom; gate = centre of the gap in the south fence
 const CHICKEN_PEN={x0:340,x1:704,top:1188,bottom:1374,gate:551,count:10};
+// the farm plot across the north–south road from the chicken yard, same height; gate = centre of the gap in its north fence
+const FARM_PLOT={x0:884,x1:1188,top:1188,bottom:1374,gate:1035};
+// the noticeboard of recommended quests: on the south lane in front of the cottage meadow, where every walk from home passes
+const QUEST_BOARD_AT={x:540,y:1090,width:64};
 function buildVillage(){
   const sc={type:'village',w:VW,h:VH,combat:false,walls:[],circles:[],props:[],inter:[],zones:[],npcs:[],label:'Thornwick'};
   const used=[];const occ=(x,y,w,h)=>used.push([x,y,w,h]);
@@ -381,22 +389,28 @@ function buildVillage(){
   prop('cart',650,200,74,{depth:18});prop('crates',560,150,44,{depth:14});
   // forge yard
   const forge=BUILD.find(b=>b.id==='forge'),home=BUILD.find(b=>b.id==='home'),tavern=BUILD.find(b=>b.id==='tavern');
-  prop('woodpile',forge.cx+forge.bw/2+38,560,64,{depth:16});prop('barrels',forge.cx-forge.bw/2-27,575,46,{depth:14});prop('trough',150,660,56,{depth:12});
+  prop('woodpile',forge.cx+forge.bw/2+38,560,64,{depth:16});prop('barrels',forge.cx-forge.bw/2-27,575,46,{depth:14});prop('trough',205,598,56,{depth:12});   // beside the forge yard, off the west road
   // market by the store
   prop('stall',1010,575,96,{depth:24});prop('crates',1370,585,44,{depth:14});prop('barrels',1080,600,44,{depth:12});
   // chapel garden
   prop('flower_box',300,350,44,{depth:10});prop('flower_box',480,350,44,{depth:10});
   // your cottage: shed, farm plot with crop beds and a fence
-  occ(178,874,78,120); // noticeboard beside the shed
   prop('shed',135,1000,78,{depth:30});prop('flower_box',home.cx-0.2*home.bw,home.by+12,38,{depth:10,dy:2});
-  for(const[x,y] of [[480,1010],[580,1010],[480,1080],[580,1080]])prop('crop_bed',x,y,64,{depth:18});
+  // the meadow beside the cottage keeps only its fence; the noticeboard (quest_board.js) stands in front of it, on the lane
   for(let x=440;x<=620;x+=60)prop('fence',x,948,62,{depth:10,shadow:false});
+  occ(QUEST_BOARD_AT.x-40,QUEST_BOARD_AT.y-110,80,124);
   // chicken pen by the south lane: a big yard (CHICKEN_PEN) fenced on every side, with a gate gap in the south fence
   {const P_=CHICKEN_PEN;occ(P_.x0-14,P_.top-30,P_.x1-P_.x0+28,P_.bottom-P_.top+44);   // keep random trees out of the yard
    for(let x=P_.x0+31;x<=P_.x1-31;x+=60)prop('fence',x,P_.top,62,{depth:10,shadow:false});
    for(let y=P_.top+74;y<=P_.bottom;y+=56){prop('fence_side',P_.x0,y,22,{depth:60,shadow:false});prop('fence_side',P_.x1,y,22,{depth:60,shadow:false})}
    for(let x=P_.x0+31;x<=P_.x1-31;x+=60)if(Math.abs(x-P_.gate)>40)prop('fence',x,P_.bottom+10,62,{depth:10,shadow:false});
    prop('trough',(P_.x0+P_.x1)/2-70,1262,56,{depth:12});prop('trough',(P_.x0+P_.x1)/2+90,1318,56,{depth:12})}
+  // the farm plot (FARM_PLOT), across the road from the chickens: fenced now, planted in the farm update.
+  // Its gate faces the south lane. Nothing else is placed inside it.
+  {const F=FARM_PLOT;occ(F.x0-14,F.top-30,F.x1-F.x0+28,F.bottom-F.top+44);
+   for(let x=F.x0+31;x<=F.x1-31;x+=60)if(Math.abs(x-F.gate)>40)prop('fence',x,F.top,62,{depth:10,shadow:false});
+   for(let y=F.top+74;y<=F.bottom;y+=56){prop('fence_side',F.x0,y,22,{depth:60,shadow:false});prop('fence_side',F.x1,y,22,{depth:60,shadow:false})}
+   for(let x=F.x0+31;x<=F.x1-31;x+=60)prop('fence',x,F.bottom+10,62,{depth:10,shadow:false})}
   // tavern yard
   prop('barrels',tavern.cx+tavern.bw/2+29,1110,46,{depth:14});prop('crates',tavern.cx-tavern.bw/2-26,1100,42,{depth:12});prop('bench',1450,830,60,{depth:12});
   prop('cart',1430,720,72,{depth:18,flip:true});
@@ -408,8 +422,12 @@ function buildVillage(){
   const tree2=(x,y,s,kind)=>{const w=(kind==='pine'?62:76)*s;sc.props.push({y,draw:()=>{shadow(x+3,y-2,w*0.34,w*0.1,0.3);vspr(kind,x,y+2,w)}})};
   if(typeof EASTWARD!=='undefined')EASTWARD.decorateVillage(sc,{prop,occ,tree2});
   for(let x=20;x<VW;x+=46){tree2(x+R()*16,VH-6+R()*10,1+R()*0.25,'pine')}
-  for(let y=140;y<VH;y+=48){tree2(16+R()*12,y,1+R()*0.25,'pine');tree2(VW-16-R()*12,y,1+R()*0.25,'pine')}
-  for(let y=110;y<VH-60;y+=52){if(y>580&&y<720)continue;tree2(62+R()*14,y+R()*14,0.9+R()*0.2,'pine');tree2(VW-62-R()*14,y+R()*14,0.9+R()*0.2,'pine')}
+  // the outer pines leave an opening for the Thornwood's west gate (thornwood.js); the random numbers are still drawn,
+  // so every other tree in the village keeps its place
+  for(let y=140;y<VH;y+=48){const wx=16+R()*12,ws=1+R()*0.25;if(y<560||y>820)tree2(wx,y,ws,'pine');tree2(VW-16-R()*12,y,1+R()*0.25,'pine')}
+  for(let y=110;y<VH-60;y+=52){if(y>580&&y<720)continue;const wx=62+R()*14,wy=y+R()*14,ws=0.9+R()*0.2;if(y<720||y>820)tree2(wx,wy,ws,'pine');tree2(VW-62-R()*14,y+R()*14,0.9+R()*0.2,'pine')}
+  // two pines stand just behind the west gate, so it reads as the trail into the forest rather than a door on the grass
+  tree2(26,596,1.12,'pine');tree2(150,584,0.92,'pine');sc.walls.push({x:141,y:574,w:18,h:10});
   occ(0,0,100,VH);occ(VW-100,0,100,VH);occ(0,VH-90,VW,90);
   const inner=[];for(let i=0;i<600&&inner.length<16;i++){const x=120+R()*(VW-240),y=150+R()*(VH-260);if(!free(x,y,34))continue;if(inner.some(t=>Math.hypot(t[0]-x,t[1]-y)<130))continue;inner.push([x,y]);occ(x-20,y-50,40,50)}
   inner.forEach(([x,y],i)=>{const k=i%4;if(k<2){tree2(x,y,0.95+R()*0.3,k?'pine':'tree');sc.walls.push({x:x-9,y:y-10,w:18,h:10})}else if(k===2)prop('bush',x,y,52,{depth:12});else prop('stump',x,y,44,{depth:12})});
@@ -663,7 +681,7 @@ function lamp(x,y){shadow(x,y+1,6,3);cx.fillStyle='#2a2422';cx.fillRect(x-2,y-46
 /* ============================== NPC dialog ============================== */
 function talkMaud(){
   if(!SAVE.metMaud){SAVE.metMaud=true;save();
-    dialog('Elder Maud','You’re up. Good. The Spire of Mournhold woke the same night you did, and every dusk its curse crawls a little closer to Thornwick.',[
+    dialog('Elder Maud','You’re up'+(SAVE.heroName?', '+SAVE.heroName:'')+'. Good. The Spire of Mournhold woke the same night you did, and every dusk its curse crawls a little closer to Thornwick.',[
       {label:'What do I do about it?',fn:()=>dialog('Elder Maud','Go out the north gate. Captain Hale will see you off. Fight down through the Spire’s halls. At the end of each depth stands an old bastion with a Heartstone. Hold it while the horde comes, and the curse can’t reach us.',[
         {label:'And if I fall?',fn:()=>dialog('Elder Maud','Then the Spire spits you back out at our gate, as it does all its guests. Keep whatever crowns and iron shards you carried. Brannoc turns shards into steel, Mira sells draughts, and Sister Ilse knows things I don’t.',[{label:'I’ll be ready.'}])}])},
       {label:'Later, Elder.'}]);return}
@@ -805,8 +823,12 @@ function enterVillage(at){
   let x=285,y=1140;
   if(at==='gate'){x=800;y=150}else if(at&&INTERIORS[at]){const b=BUILD.find(b=>b.id===at);x=b.dx;y=b.by+36}
   if(!P)newPlayer(x,y);P.x=x;P.y=y;P.face=Math.PI/2;P.vx=P.vy=0;P.dead=false;P.dodgeT=0;P.atkT=0;P.skillT=0;
-  G.scene.lock=true;G.cam.x=x;G.cam.y=y;
+  G.scene.lock=true;G.cam.x=x;G.cam.y=y;snapCamera();
 }
+// put the camera on the player at once, kept inside the scene's edges (the same limits update() applies every frame),
+// so an arrival seen while the game is paused (a fade, a dialogue) never shows the empty space past the map
+function snapCamera(){const sc=G.scene;if(!sc||!P)return;const vw=W/S,vh=H/S;
+  G.cam.x=sc.w<vw?sc.w/2:clamp(P.x,vw/2,sc.w-vw/2);G.cam.y=sc.h<vh?sc.h/2:clamp(P.y-14,vh/2-60,sc.h-vh/2)}
 function enterInterior(id){G.scene=buildInterior(id);clearWorld();P.x=IW/2;P.y=IH-70;P.face=-Math.PI/2;G.scene.lock=true;sfx('door')}
 function clearWorld(){enemies=[];projs=[];parts=[];texts=[];picks=[];hazards=[];turrets=[];HS=null}
 
@@ -1453,8 +1475,13 @@ function syncTouch(){if(!G.touch)return;const sc=G.scene,combat=sc&&sc.combat&&!
 
 /* ============================== loop ============================== */
 let last=performance.now();
-function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;try{update(dt);render();syncTouch()}catch(err){console.error(err)}requestAnimationFrame(frame)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.started&&!G.modal&&RUN)togglePause()});
+// a frame-rate limit draws on a fixed schedule (one frame every 1000/cap ms), so it holds the cap on 60, 120 or 144 Hz screens
+let frameDue=0;
+function frame(now){
+  if(GFX.fpsCap){const step=1000/GFX.fpsCap;if(frameDue-now>step*2)frameDue=now;if(now<frameDue-1){requestAnimationFrame(frame);return}frameDue=Math.max(frameDue+step,now-step*0.5)}else frameDue=now;
+  GFX.frames=(GFX.frames||0)+1;   // counted for the frame-rate meter
+  const dt=Math.min(0.05,(now-last)/1000);last=now;try{update(dt);render();syncTouch()}catch(err){console.error(err)}requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.started&&!G.modal&&RUN&&GFX.autoPause!==false)togglePause()});
 
 $('startBtn').addEventListener('click',()=>{auInit();$('title').hidden=true;G.started=true;$('pauseBtn').hidden=false;newPlayer(285,1140);enterVillage('home');sfx('bless');
   if(!SAVE.metMaud){setTimeout(()=>{if(!G.modal)dialog('Elder Maud','Over here, by the well! Come and talk to me before you go anywhere.',[{label:'Coming.'}])},700)}});

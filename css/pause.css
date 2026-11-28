@@ -1,0 +1,29 @@
+/* The pause menu (js/pause_menu.js): a compact plaque over the dimmed, still-visible game */
+body.tavern-ui #pause.overlay:not(#title),#pause{padding:12px;background:radial-gradient(ellipse 60% 70% at 50% 50%,#09070c99,#09070c55 70%,#09070c33);backdrop-filter:blur(1.5px) saturate(.85);-webkit-backdrop-filter:blur(1.5px) saturate(.85)}
+body.tavern-ui #pause .box{box-sizing:border-box;width:min(520px,100%);max-width:none;padding:22px 24px 20px;text-align:center}
+body.tavern-ui #pause h2{margin:0;font-size:38px;line-height:1.05;text-shadow:0 2px #140f16,0 0 20px #e8a33d33}
+body.tavern-ui #pause .why{margin:4px 0 0;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+#pause .col::before{content:"";display:block;width:min(240px,70%);height:2px;margin:2px auto 6px;background:linear-gradient(90deg,#a7834b00,#a7834b,#a7834b00)}
+body.tavern-ui #pause .col{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+body.tavern-ui #pause #resumeBtn{min-height:56px;font-size:21px}
+
+/* small tiles for your things, with their keys */
+#pause .pause-quick{display:flex;gap:6px}
+#pause .pause-quick>[hidden]{display:none}
+body.tavern-ui #pause .pause-quick .ui-button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:4px 1px;font-size:13.5px;border-width:6px!important;border-image-width:6px!important}
+#pause .pause-tile-l{line-height:1.1}
+#pause .pause-tile kbd{min-width:14px;padding:0 5px 1px;border:1px solid #8a6a3c;border-bottom-width:2px;border-radius:3px;background:#1d1722;color:#f1dcaf;font:600 12px 'Pixelify Sans',monospace;line-height:1.4;text-shadow:none}
+
+/* Settings and How to Play side by side */
+#pause .pause-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.tavern-ui #pause .pause-pair .ui-button{min-height:46px;font-size:17px}
+
+/* the ways out, quieter, under a thin rule */
+#pause .pause-foot{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid #a7834b33}
+#pause .pause-foot [hidden]{display:none}
+body.tavern-ui #pause .pause-foot .ui-button{min-height:40px;padding:4px 12px;font-size:15px;--button-wood:none;background-image:none!important;background-color:#1a121acc!important;color:#d6ccbb!important}
+body.tavern-ui #pause .pause-foot .ui-button:hover:not(:disabled){background-color:#2a1a1ccc!important;color:#f6d7a0!important}
+body.tavern-ui #pause #abandonBtn[data-c="1"],body.tavern-ui #pause #pauseQuitBtn[data-c="1"]{background-color:#4a1c1ccc!important;color:#ffd6a0!important}
+#pause .pause-tile-l{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:460px){#pause .pause-quick{display:grid;grid-template-columns:repeat(3,1fr)}body.tavern-ui #pause .box{padding:18px 14px 16px}}
+@media(max-height:620px){body.tavern-ui #pause h2{font-size:30px}body.tavern-ui #pause #resumeBtn{min-height:46px}body.tavern-ui #pause .pause-quick .ui-button{min-height:48px}}

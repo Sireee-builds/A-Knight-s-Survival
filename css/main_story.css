@@ -1,6 +1,6 @@
 /* The main story: the Chronicle panel and the current step under the character card (js/main_story.js) */
 #chronicle{z-index:40;padding:12px;touch-action:pan-y;background:radial-gradient(ellipse 70% 60% at 50% 40%,#1c1524e6,#0b0910f2)}
-#chronicle .box{position:relative;box-sizing:border-box;width:min(820px,100%);max-width:none;height:min(780px,calc(100svh - 24px));display:flex;flex-direction:column;overflow:hidden;padding:22px 26px}
+#chronicle .box{position:relative;box-sizing:border-box;width:min(820px,100%);max-width:none;text-align:left;height:min(780px,calc(100svh - 24px));display:flex;flex-direction:column;overflow:hidden;padding:22px 26px}
 #chronicle .chron-header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px}
 #chronicle .chron-header h2{margin:0;font-size:34px;color:#e9bc75;text-shadow:0 2px #140f16}
 #chronicle #chronicleCloseBtn{flex:none;padding:5px 12px;min-height:42px;font-size:16px}

@@ -1,0 +1,69 @@
+/* Character creation (js/hero_create.js) and the fade into the game */
+#heroCreate{z-index:46;padding:12px;touch-action:pan-y;background:radial-gradient(ellipse 70% 60% at 50% 40%,#1c1524f0,#0b0910fa)}
+#heroCreate .hc-panel{box-sizing:border-box;width:min(860px,100%);max-width:none;text-align:left;max-height:calc(100svh - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:22px 28px 26px;color:#eadfc6}
+#heroCreate .hc-header{text-align:center}
+#heroCreate .hc-kicker{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#a99c86}
+#heroCreate h2{margin:2px 0 0;font-size:36px;color:#e9bc75;text-shadow:0 2px #140f16}
+#heroCreate .hc-rule{display:flex;align-items:center;gap:10px;width:min(300px,75%);margin:10px auto 18px}
+#heroCreate .hc-rule::before,#heroCreate .hc-rule::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#a7834b00,#a7834b)}
+#heroCreate .hc-rule::after{background:linear-gradient(90deg,#a7834b,#a7834b00)}
+#heroCreate .hc-rule span{width:9px;height:9px;transform:rotate(45deg);background:#e8a33d;box-shadow:0 0 0 2px #1c1621,0 0 0 3px #a7834b,0 0 12px #e8a33daa}
+#heroCreate .hc-body{display:grid;grid-template-columns:minmax(220px,320px) minmax(300px,1fr);gap:28px;align-items:center}
+
+/* the knight on a lantern-lit plinth */
+#heroCreate .hc-stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+#heroCreate .hc-plinth{position:relative;box-sizing:border-box;width:100%;max-width:320px;aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;border:1px solid #4d3e2b;
+  background:radial-gradient(ellipse 55% 45% at 50% 42%,#e8a33d38,#e8a33d00 70%),radial-gradient(ellipse 46% 10% at 50% 83%,#00000088,#0000 70%),linear-gradient(180deg,#1b1420,#110c14);box-shadow:inset 0 2px 14px #000a}
+#heroCreate .hc-plinth::after{content:"";position:absolute;left:22%;right:22%;bottom:12%;height:9%;border-radius:50%;border:2px solid #a7834b66;background:radial-gradient(ellipse,#3a2a1c,#1a1218);z-index:0}
+#heroCreate #hcHero{position:relative;z-index:1;width:100%;height:auto;image-rendering:pixelated;margin-top:-6%}
+#heroCreate .hc-turn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+#heroCreate .hc-arrow{flex:none;width:44px;min-width:44px;min-height:44px;padding:0;font-size:26px;line-height:1}
+#heroCreate .hc-plate{flex:1;min-width:0;padding:6px 10px;text-align:center;font:700 19px var(--display);color:#f0c060;text-shadow:0 2px #140f16;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-top:1px solid #a7834b55;border-bottom:1px solid #a7834b55}
+
+/* the form */
+#heroCreate .hc-form{display:flex;flex-direction:column;min-width:0}
+#heroCreate .hc-lead{margin:0 0 16px;font-size:16px;line-height:1.45;color:#d8cab5}
+#heroCreate .hc-titles{margin:0 0 16px;padding:0;border:0}
+#heroCreate legend,#heroCreate .hc-label{padding:0;margin:0 0 7px;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#a99c86}
+#heroCreate .hc-seg{display:flex;gap:8px;flex-wrap:wrap}
+#heroCreate .hc-seg-btn{flex:1;min-width:92px;min-height:44px;padding:6px 10px;font-size:16px}
+#heroCreate .hc-seg-btn[aria-checked="true"]{color:#ffe0a0!important}
+body.tavern-ui #heroCreate .hc-seg-btn[aria-checked="true"]{--button-rim:var(--ui-hover);--button-wood:var(--ui-red-wood)}
+#heroCreate .hc-name-row{display:flex;gap:8px}
+#heroCreate .hc-input{flex:1;min-width:0;min-height:48px;box-sizing:border-box;padding:8px 12px;border:1px solid #a17c45;border-radius:0;background:#140f16;color:#f0e1c6;
+  font:600 20px var(--body);box-shadow:inset 0 2px 8px #000a;touch-action:manipulation}
+#heroCreate .hc-input::placeholder{color:#7d7060;font-weight:400}
+#heroCreate .hc-input:focus-visible{outline:2px solid #ffe3a5;outline-offset:2px}
+#heroCreate .hc-input[aria-invalid="true"]{border-color:#d86a4a}
+#heroCreate .hc-dice{flex:none;min-height:48px;padding:6px 14px;font-size:16px}
+#heroCreate .hc-hint{margin:7px 0 0;font-size:13px;color:#8f867c}
+#heroCreate .hc-err{min-height:20px;margin:6px 0 0;font-size:14px;color:#f08a6a}
+#heroCreate .hc-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:14px}
+#heroCreate .hc-actions button{min-height:50px;padding:8px 18px;font-size:17px}
+#heroCreate #hcBegin{min-width:210px}
+@media(max-width:760px){
+  #heroCreate{padding:8px}
+  #heroCreate .hc-panel{padding:16px 14px 18px}
+  #heroCreate h2{font-size:30px}
+  #heroCreate .hc-body{grid-template-columns:1fr;gap:16px}
+  #heroCreate .hc-plinth{max-width:230px}
+  #heroCreate .hc-actions{flex-direction:column-reverse}
+  #heroCreate .hc-actions button{width:100%}
+}
+@media(max-height:560px) and (orientation:landscape){#heroCreate .hc-plinth{max-width:200px}#heroCreate .hc-rule{margin:6px auto 10px}#heroCreate h2{font-size:28px}}
+
+/* the name on the character card */
+#charCard .cc-name{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 12.5px var(--body);color:#eadfc6;line-height:1.1}
+#charCard .cc-name[hidden]{display:none}
+@media(max-width:560px){#charCard .cc-name{font-size:10.5px}}
+
+/* the fade: black, then the knight's name, then the village */
+#fadeVeil{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#07050a;
+  opacity:0;pointer-events:none;transition:opacity 700ms ease}
+#fadeVeil.is-on{opacity:1;pointer-events:auto}
+#fadeVeil .fv-name,#fadeVeil .fv-sub{opacity:0;transform:translateY(6px);transition:opacity 600ms ease,transform 600ms ease;text-align:center;padding:0 16px}
+#fadeVeil .fv-name{font:700 clamp(30px,6vw,52px) var(--display);color:#e9bc75;text-shadow:0 3px #140f16,0 0 24px #e8a33d55}
+#fadeVeil .fv-sub{font-size:clamp(14px,2.4vw,18px);letter-spacing:.1em;text-transform:uppercase;color:#a99c86}
+#fadeVeil.show-text .fv-name,#fadeVeil.show-text .fv-sub{opacity:1;transform:none}
+#fadeVeil.show-text .fv-sub{transition-delay:200ms}
+@media(prefers-reduced-motion:reduce){#fadeVeil .fv-name,#fadeVeil .fv-sub{transform:none;transition:opacity 150ms}}

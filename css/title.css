@@ -101,3 +101,55 @@
   #title .title-tag{font-size:23px;margin-bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){#title .title-copy,#title .title-glow{animation:none}#title .title-start,#title .title-settings{transition:none}}
+
+/* Main menu (js/title_menu.js): the big Continue / New Game button, a line about the save, then a row of menu buttons */
+#title .title-actions{flex-direction:column;align-items:center;gap:0}
+#title .title-start{width:min(520px,100%);min-width:0}
+#title .title-save{margin:10px 0 0;font-size:14.5px;line-height:1.3;color:var(--title-muted);text-align:center}
+#title .title-save[hidden]{display:none}
+/* all the menu buttons sit in one row under the main button, sharing its width */
+#title .title-menu{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;margin-top:14px;width:min(520px,100%)}
+#title .title-menu-btn{flex:1 1 0;justify-content:center;min-width:0;padding-inline:8px;font-size:15.5px;white-space:nowrap}
+#title .title-menu-btn[hidden]{display:none}
+#title .title-menu-btn::before{content:none}
+@media(max-width:900px){
+  #title .title-actions{align-items:stretch}
+  #title .title-start{min-width:0}
+  #title .title-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:none;margin-top:14px}
+  #title .title-menu-btn{width:100%;min-width:0;margin:0;font-size:15px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  #title .title-actions{align-items:center}
+  #title .title-start{min-width:240px}
+  #title .title-save{margin-top:6px;font-size:13px}
+  #title .title-menu{margin-top:10px;gap:8px}
+  #title .title-menu-btn{min-width:104px;min-height:40px;font-size:14px}
+}
+@media(max-height:680px) and (min-width:901px){#title .title-menu{margin-top:12px}}
+@media(min-width:901px) and (max-width:1180px){#title .title-menu{gap:6px}#title .title-menu-btn{padding-inline:4px;font-size:14px}}
+/* shorter desktop windows: tighten the column so the whole menu fits without scrolling */
+@media(max-height:900px) and (min-width:901px){
+  #title .title-layout{padding-block:28px}
+  #title .title-logo{width:auto;max-width:min(520px,100%);max-height:min(250px,30svh);margin-inline:auto}
+  #title h1{margin-bottom:18px}
+  #title .title-tag{margin-bottom:12px}
+  #title .title-intro{margin-bottom:22px;font-size:17.5px}
+  #title .title-rule{margin-bottom:12px}
+}
+
+/* New game confirmation and credits */
+.title-panel{z-index:45;padding:12px;background:radial-gradient(ellipse 70% 60% at 50% 40%,#1c1524e6,#0b0910f2)}
+.title-panel .box{box-sizing:border-box;width:min(520px,100%);max-width:none;padding:24px 26px;text-align:center;color:#eadfc6}
+.title-panel h2{margin:0;font-size:32px;color:#e9bc75;text-shadow:0 2px #140f16}
+.title-panel .title-rule{display:flex;align-items:center;gap:10px;width:min(260px,75%);margin:10px auto 16px}
+.title-panel .title-rule::before,.title-panel .title-rule::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#a7834b00,#a7834b)}
+.title-panel .title-rule::after{background:linear-gradient(90deg,#a7834b,#a7834b00)}
+.title-panel .title-rule span{width:9px;height:9px;transform:rotate(45deg);background:#e8a33d;box-shadow:0 0 0 2px #1c1621,0 0 0 3px #a7834b,0 0 12px #e8a33daa}
+.title-panel-text{margin:0 0 18px;font-size:16px;line-height:1.45;color:#d8cab5}
+.title-panel-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.title-panel-actions button{min-width:150px;min-height:46px;padding:8px 16px;font-size:16px}
+.credits-list{margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.credits-list dt{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#a99c86}
+.credits-list dd{margin:2px 0 0;font-size:16px;color:#eddfc4}
+.credits-thanks{font-style:italic;color:#e8b45a}
+@media(max-width:560px){.title-panel .box{padding:18px 14px}.title-panel h2{font-size:26px}.title-panel-actions{flex-direction:column}.title-panel-actions button{width:100%}}

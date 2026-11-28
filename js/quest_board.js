@@ -1,6 +1,7 @@
 /* The shed's local noticeboard recommends existing quests without accepting or paying them. */
 const QUEST_BOARD=(()=>{
- const at={x:215,y:970,width:64};UPDATE_ART.register('quest_board',[128,160],[1,1],'assets/village_life/quest_board.png');
+ // the board's spot is set in game.js (QUEST_BOARD_AT), on the lane by the cottage
+ const at=typeof QUEST_BOARD_AT!=='undefined'?QUEST_BOARD_AT:{x:215,y:970,width:64};UPDATE_ART.register('quest_board',[128,160],[1,1],'assets/village_life/quest_board.png');
  const levels={tobin:1,pell:1,wren:2,hale:3,brannoc:3,nessa:4,mira:4,ilse:7,maud:10};
  const places={maud:'Elder Maud walks beside the well in the central square. At night, visit her in the chapel.',hale:'Captain Hale patrols the north gate. Follow the main road north.',pell:'Pell walks the lane east of the square. At night, visit him in the tavern.',wren:'Wren plays near the central square. At night, visit the chapel.',brannoc:'Brannoc works inside the forge, north-west of the central square.',mira:'Mira is inside her sundries shop, north-east of the central square.',tobin:'Tobin tends the Drowsy Wyvern, east along the southern lane.',ilse:'Sister Ilse is inside the chapel in the north-west of the village.',nessa:'Nessa lives in the first northern cottage in Eastward. Follow the north lane east. At night, enter the bakery cottage.'};
  function progress(def,st){const g=def.goal;if(!st)return 0;if(g.type==='reach')return st.reached?1:0;const count=g.type==='rescue'?(SAVE.eastward?.childHome?1:0):g.type==='kill'?(SAVE.killsBy?.[g.id]||0):(SAVE.bosses?.[g.id]||0);return Math.max(0,Math.min(g.n,count-(st.base||0)))}
