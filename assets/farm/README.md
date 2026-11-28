@@ -6,6 +6,13 @@ Each selected original is in `assets/incoming/farm-<name>.png`, beside its exact
 
 The packer uses one scale per sheet, nearest neighbour resizing, binary alpha, centered icons, and aligned bottom baselines. It extends generated soil texture through the source's ragged transparent rim and matches opposite edge pixels so every 64 × 64 soil tile is opaque and seamless. This is mechanical cleanup of the generated artwork.
 
+Revised after review (28 November 2026). These notes replace the soil description above.
+
+- **Crops, sign and plot border** are cut by finding each drawn object in the source, not by slicing it into equal parts. Equal slicing put pieces of neighbouring plants into the wrong frames, and clipped the tops of tall ones. Small loose pieces, such as a leaf or a petal, join the nearest whole object.
+- **The sign** was generated as four near-identical copies. The first copy is used, so the cell holds one signpost.
+- **Soil tiles** are cut from inside each generated tile's dark, ragged outline (10% in from its solid edge). Each edge is then blended into the texture just past the opposite edge (14 px). The tile repeats with no seam and no rim.
+- **The validator** now also checks for stray pieces in a frame, more than one object in a sign or border cell, soil seams, and soil rims.
+
 No requested file was substituted. The 8 × 6 crop sheet is dense, so its growth stages are small at native resolution; the packed frames remain individually visible.
 
 ## Rebuild and check

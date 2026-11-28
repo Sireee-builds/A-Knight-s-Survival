@@ -8,9 +8,20 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from pack_farm_art import ROOT, SPECS
+from pack_farm_art import OBJECT_SHEETS, ROOT, SPECS, _labels
 
 AUDIO = ("hoe", "water", "harvest", "egg", "cluck", "crow", "cook")
+SINGLE_OBJECT = {"farm_sign", "farm_plot_border"}   # cells that must hold exactly one object
+
+
+def _pieces(frame: np.ndarray) -> list[int]:
+    """Sizes of the separate pieces in a frame, largest first (2 px cracks inside one object are ignored)."""
+    lab, count = _labels(frame[:, :, 3] > 0)
+    return sorted((int((lab == i).sum()) for i in range(1, count + 1)), reverse=True)
+
+
+def _brightness(a: np.ndarray) -> float:
+    return float((0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]).mean())
 
 
 def validate() -> None:
@@ -53,15 +64,31 @@ def validate() -> None:
                 errors.append(f"{name}: frame {index} baseline {box[3]}")
             if placement == "center" and abs((box[0] + box[2]) - cw) > 2:
                 errors.append(f"{name}: frame {index} off center")
+            if name in OBJECT_SHEETS:
+                sizes = _pieces(np.array(frame))
+                stray = [s for s in sizes[1:] if s < sizes[0] * 0.08]
+                if stray:
+                    errors.append(f"{name}: frame {index} has {len(stray)} stray piece(s) of {stray} px")
+                if name in SINGLE_OBJECT and len([s for s in sizes if s >= sizes[0] * 0.15]) > 1:
+                    errors.append(f"{name}: frame {index} holds more than one object")
         if placement == "tile":
             for col in range(cols):
                 tile = pixels[:, col * cw : (col + 1) * cw]
-                if not np.array_equal(tile[:, 0], tile[:, -1]):
-                    errors.append(f"{name}: tile {col} horizontal edges differ")
-                if not np.array_equal(tile[0], tile[-1]):
-                    errors.append(f"{name}: tile {col} vertical edges differ")
+                rgb = tile[:, :, :3].astype(float)
                 if not (tile[:, :, 3] == 255).all():
                     errors.append(f"{name}: tile {col} has transparent pixels")
+                # it repeats without a seam: crossing the wrap-around edge changes colour no more than a normal step
+                normal_x = np.abs(rgb[:, 1:] - rgb[:, :-1]).mean()
+                normal_y = np.abs(rgb[1:] - rgb[:-1]).mean()
+                if np.abs(rgb[:, 0] - rgb[:, -1]).mean() > normal_x * 1.6 + 4:
+                    errors.append(f"{name}: tile {col} shows a seam between its left and right edges")
+                if np.abs(rgb[0] - rgb[-1]).mean() > normal_y * 1.6 + 4:
+                    errors.append(f"{name}: tile {col} shows a seam between its top and bottom edges")
+                # no darker (or lighter) rim: the outer 3 px look like the middle
+                rim = np.concatenate([rgb[:3].reshape(-1, 3), rgb[-3:].reshape(-1, 3), rgb[:, :3].reshape(-1, 3), rgb[:, -3:].reshape(-1, 3)])
+                centre = _brightness(rgb[8:-8, 8:-8])
+                if abs(_brightness(rim) - centre) > centre * 0.2:
+                    errors.append(f"{name}: tile {col} has a rim ({_brightness(rim):.0f} vs centre {centre:.0f})")
         print(f"art: {name}")
     for name in AUDIO:
         path = ROOT / "assets/audio/sfx" / f"{name}.ogg"
