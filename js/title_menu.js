@@ -23,10 +23,11 @@ const TITLE_MENU=(()=>{
   <div class="title-panel-actions"><button type="button" class="ghost" id="newGameKeep">Keep my save</button><button type="button" class="big" id="newGameErase">Erase and start over</button></div>`);
  const creditsOv=panel('credits','Credits',`<dl class="credits-list">
   <div><dt>Created by</dt><dd>Sire</dd></div>
-  <div><dt>Game design and original art</dt><dd>Sire, with generated artwork made from Sire’s designs</dd></div>
-  <div><dt>Music and sound</dt><dd>Composed in code with the Web Audio API</dd></div>
+  <div><dt>Game design and original art</dt><dd>Sire</dd></div>
+  <div><dt>Generated artwork</dt><dd>Made from Sire’s designs with Codex and ChatGPT, by OpenAI</dd></div>
+  <div><dt>Music and sound</dt><dd>Composed in code with the Web Audio API, with recorded farm sounds</dd></div>
   <div><dt>Fonts</dt><dd>Grenze Gotisch, Pixelify Sans and Alegreya Sans, under the SIL Open Font License</dd></div>
-  <div><dt>Built with help from</dt><dd>Claude, by Anthropic</dd></div>
+  <div><dt>Built with help from</dt><dd>Claude, by Anthropic · Codex, by OpenAI · Antigravity, by Google</dd></div>
  </dl><p class="title-panel-text credits-thanks">Thank you for playing.</p>
  <div class="title-panel-actions"><button type="button" class="ghost" id="creditsClose">Back</button></div>`);
  let openOv=null,returnTo=null;
