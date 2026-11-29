@@ -79,9 +79,10 @@ const TAVERN=(()=>{
   const motion=rollMotion||ambient,kind=motion?.mode||worldResult.mode,faces=motion?.faces||worldResult.faces,elapsed=motion?Math.max(0,(performance.now()-motion.start)/motion.duration):1;
   for(let i=0;i<3;i++){
    const u=reduced.matches?1:clamp((elapsed-i*.045)/(1-i*.045),0,1),endX=462+i*30,endY=[280,289,281][i],ease=1-Math.pow(1-u,3),x=427+i*7+(endX-427-i*7)*ease,bounce=Math.abs(Math.sin(u*Math.PI*3.2))*(1-u)*11,y=240+(endY-240)*ease-bounce;
-   cx.save();cx.translate(x,y);if(u<.86&&!reduced.matches)cx.rotate(Math.sin(u*14+i)*.2*(1-u));
-   if(motion&&u<.86&&!reduced.matches)UPDATE_ART.draw(kind==='color'?'tavern_color_roll':'tavern_bone_roll',Math.floor(u*18+i*2)%8,0,0,0,15,cx,false,true);
-   else UPDATE_ART.draw(kind==='color'?'tavern_dice':'tavern_bone_dice',faces[i],0,0,0,15,cx,false,true);cx.restore();
+   // drawn at the die's real position (rotating about it), so the art's off-screen check sees where it really is
+   cx.save();if(u<.86&&!reduced.matches){cx.translate(x,y);cx.rotate(Math.sin(u*14+i)*.2*(1-u));cx.translate(-x,-y)}
+   if(motion&&u<.86&&!reduced.matches)UPDATE_ART.draw(kind==='color'?'tavern_color_roll':'tavern_bone_roll',Math.floor(u*18+i*2)%8,0,x,y,15,cx,false,true);
+   else UPDATE_ART.draw(kind==='color'?'tavern_dice':'tavern_bone_dice',faces[i],0,x,y,15,cx,false,true);cx.restore();
   }
  }
  const updateGame=update;update=function(dt){const result=updateGame.apply(this,arguments);if(!G.started||G.scene?.id!=='tavern')return result;maybeRotate();syncGuests(G.scene);

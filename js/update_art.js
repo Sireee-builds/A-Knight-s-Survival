@@ -9,7 +9,8 @@ for(const name of available)loadImage(name,'assets/updates/'+name+'.png');
 function register(name,cell,grid,src){if(images[name])return;sizes[name]=[...cell,...grid];available.push(name);loadImage(name,src)}
 const has=name=>!!images[name]?.naturalWidth;
 function draw(name,col,row,x,y,width,g=cx,flip=false,center=false,flash=false){const im=flash?white[name]:images[name],d=sizes[name];if(!im||!(im.naturalWidth||im.width)||!d)return false;const[cw,ch]=d,height=width*ch/cw;
- if(g===lcx&&typeof inView==='function'&&!inView(x,y,width+height))return true;
+ // skip art far off screen; art drawn at 0,0 is placed by the caller's translate, so its x,y say nothing about where it is
+ if(g===lcx&&(x||y)&&typeof inView==='function'&&!inView(x,y,width+height))return true;
  g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x*2)/2,Math.round(y*2)/2);if(flip)g.scale(-1,1);g.drawImage(im,col*cw,row*ch,cw,ch,-width/2,center?-height/2:-height,width,height);g.restore();return true}
 function tile(g,name,col,x,y,w,h,scale=.5){if(!has(name))return false;const[cw,ch]=sizes[name],tw=cw*scale,th=ch*scale;g.save();g.imageSmoothingEnabled=false;g.beginPath();g.rect(x,y,w,h);g.clip();for(let yy=Math.floor(y/th)*th;yy<y+h;yy+=th)for(let xx=Math.floor(x/tw)*tw;xx<x+w;xx+=tw)g.drawImage(images[name],col*cw,0,cw,ch,xx,yy,tw,th);g.restore();return true}
 function icon(name,index,extra=''){const d=sizes[name];if(!has(name)||!d)return'';const cols=d[2],rows=d[3],posX=cols===1?0:index%cols*100/(cols-1),posY=rows===1?0:Math.floor(index/cols)*100/(rows-1);return '<span class="update-art-icon '+extra+'" aria-hidden="true" style="background-image:url('+images[name].src+');background-size:'+cols*100+'% '+rows*100+'%;background-position:'+posX+'% '+posY+'%"></span>'}
