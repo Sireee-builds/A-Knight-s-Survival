@@ -26,7 +26,7 @@ const SOS=(()=>{
 
  /* ---------- art: Codex's files when they exist, placeholders until then ---------- */
  const ART={npc_moss:[64,96,3,4],npc_bram:[64,96,3,4],portrait_moss:[96,96,1,1],portrait_bram:[96,96,1,1],portrait_hunter:[96,96,1,1],
-  boglight:[48,48,4,5],drowned_bandit:[64,96,3,5],mire_crawler:[64,64,3,6],antlered_hunter:[128,160,3,8],stag_spirit:[128,96,4,1],rotheart:[128,160,3,6],
+  boglight:[48,48,4,5],drowned_bandit:[64,96,3,5],mire_crawler:[64,64,3,6],rotheart:[128,160,3,6],
   moss_hut:[192,192,1,1],marsh_pool:[128,128,1,1],reeds:[64,80,3,1],moonpetal:[48,48,3,1],fog:[256,128,1,1],watchtower:[192,256,1,1],ruin_stones:[64,64,4,1],
   watch_desk:[64,48,1,1],ridge_rocks:[128,96,3,1],antler_totem:[64,112,1,1],moonwell:[192,160,2,1],moon_stones:[64,112,2,1],mist_wall:[192,128,4,2],
   campfire_marker:[32,32,2,1],seed_items:[32,32,6,1],seed_relic:[32,32,1,1],bram_knives:[32,32,1,1],forest_map_frame:[512,384,1,1]};
@@ -146,7 +146,7 @@ const SOS=(()=>{
   if(draw('mist_wall',k,0,MIST.x+75,MIST.y+MIST.h,190))return;
   cx.save();for(let i=0;i<9;i++){const x=MIST.x+10+i*17+Math.sin(G.time+i)*6,y=MIST.y+30+(i%3)*40;const gr=cx.createRadialGradient(x,y,4,x,y,60);gr.addColorStop(0,'rgba(190,220,255,.3)');gr.addColorStop(1,'rgba(190,220,255,0)');cx.fillStyle=gr;cx.fillRect(x-60,y-60,120,120)}cx.restore()}
  function drawHunterStanding(){const x=HUNTER.x,y=HUNTER.y;
-  if(has('antlered_hunter')){const[cw]=UPDATE_ART.sizes.sos_antlered_hunter;draw('antlered_hunter',Math.floor(G.time*2)%2,0,x,y,cw*SHEETS.hunter[1]);return}
+  if(typeof HUNTER_BOSS!=='undefined'&&HUNTER_BOSS.standing(x,y))return;   // hunter_boss.js
   drawHunterBody(x,y,Math.PI/2,false,false)}
  function drawHunterBody(x,y,face,flash,burning){human(x,y,{body:'#3a3a2a',skin:'#c8a080',hair:'#3a2a1a',cape:'#7a7468',legs:'#2a2420',arm:'#3a3a2a',trim:'#5a7a3a',face,flash:flash?1:0,scale:1.45,eye:'#9af060'});
   cx.strokeStyle=flash?'#fff':burning?'#9af060':'#e0d8c4';cx.lineWidth=3;const hy=y-62;

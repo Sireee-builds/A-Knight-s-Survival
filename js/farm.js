@@ -262,9 +262,9 @@ const FARM=(()=>{
   for(const[k,n]of Object.entries(f.items))if(n>0&&GOODS[k])out.push({id:'farm-'+k,group:'farm',name:GOODS[k].name,description:`Ship it for ${GOODS[k].sell} crowns each, or have Tobin cook with it.`,qty:n,html:icon('farm_items',GOODS[k].icon)});
   for(const c of CROPS)if(f.seeds[c.id])out.push({id:'seed-'+c.id,group:'farm',name:(c.seedName||c.name)+' seeds',description:`Plant in a tilled bed and water daily. Ripe in ${c.days} days.`,qty:f.seeds[c.id],html:icon('seed_packets',c.icon)});
   if(f.grain)out.push({id:'grain',group:'farm',name:'Chicken grain',description:'One scoop fills the coop’s feeder for a night of laying.',qty:f.grain,html:icon('farm_tools',5)});
-  if(f.meal){const m=MEAL[f.meal];out.push({id:'meal',group:'supplies',name:m.name,description:`Packed for your next expedition or foray: ${m.does}.`,qty:1,html:icon('meals',m.icon)})}
+  if(f.meal){const m=MEAL[f.meal];out.push({id:'meal',group:'supplies',name:m.name,description:`Packed for your next expedition or foray: ${m.does}.`,qty:1,html:m.iconHtml?m.iconHtml():icon('meals',m.icon)})}
   return out}
 
  F();
- return{F,CROPS,MEALS,GOODS,newDay,catchUp,bed,action,useBed,useNest,useFeeder,useWater,useCrate,seedShop,kitchen,bagItems,status,open,stage,ripe,plant};
+ return{F,CROPS,MEALS,MEAL,GOODS,newDay,catchUp,bed,action,useBed,useNest,useFeeder,useWater,useCrate,seedShop,kitchen,bagItems,status,open,stage,ripe,plant};
 })();

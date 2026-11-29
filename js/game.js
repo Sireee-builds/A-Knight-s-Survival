@@ -443,7 +443,7 @@ function buildVillage(){
   const R=mulberry(7);const free=(x,y,r)=>!used.some(u=>x>u[0]-r&&x<u[0]+u[2]+r&&y>u[1]-r&&y<u[1]+u[3]+r);
   const tree2=(x,y,s,kind)=>{const w=(kind==='pine'?62:76)*s;sc.props.push({y,draw:()=>{shadow(x+3,y-2,w*0.34,w*0.1,0.3);vspr(kind,x,y+2,w)}})};
   if(typeof EASTWARD!=='undefined')EASTWARD.decorateVillage(sc,{prop,occ,tree2});
-  for(let x=20;x<VW;x+=46){tree2(x+R()*16,VH-6+R()*10,1+R()*0.25,'pine')}
+  for(let x=20;x<VW;x+=46){const tx=x+R()*16,ty=VH-6+R()*10,ts=1+R()*0.25;if(tx<690||tx>910)tree2(tx,ty,ts,'pine')}   // a gap for the archway to Willow Landing (fishing.js)
   // the outer pines leave an opening for the Thornwood's west gate (thornwood.js); the random numbers are still drawn,
   // so every other tree in the village keeps its place
   for(let y=140;y<VH;y+=48){const wx=16+R()*12,ws=1+R()*0.25;if(y<560||y>820)tree2(wx,y,ws,'pine');tree2(VW-16-R()*12,y,1+R()*0.25,'pine')}
@@ -1496,7 +1496,7 @@ function drawHUD(){
     cx.font=`700 24px ${FONT_D}`;cx.lineWidth=5;cx.strokeStyle='rgba(10,6,12,0.75)';cx.strokeText(sc.label,L,top+20);cx.fillStyle='#f0dcb4';cx.fillText(sc.label,L,top+20);
     const lw=Math.min(cx.measureText(sc.label).width+24,260),gr=cx.createLinearGradient(L,0,L+lw,0);gr.addColorStop(0,'rgba(200,150,80,0.9)');gr.addColorStop(1,'rgba(200,150,80,0)');
     cx.fillStyle=gr;cx.fillRect(L,top+27,lw,2);cx.save();cx.translate(L+3,top+28);cx.rotate(Math.PI/4);cx.fillStyle='#e8a33d';cx.fillRect(-3,-3,6,6);cx.restore();
-    const hint=sc.type==='village'?(W<640?(G.touch?'Enter doors. Tap Talk nearby.':'Enter doors. E: talk nearby.'):(G.touch?'Walk into doors to enter. Find Captain Hale at the north gate.':'Walk into doors to enter. Captain Hale waits at the north gate.')):'Walk onto the mat to leave';
+    const hint=sc.hint||(sc.type==='village'?(W<640?(G.touch?'Enter doors. Tap Talk nearby.':'Enter doors. E: talk nearby.'):(G.touch?'Walk into doors to enter. Find Captain Hale at the north gate.':'Walk into doors to enter. Captain Hale waits at the north gate.')):'Walk onto the mat to leave');
     cx.font=`500 13px ${FONT_P}`;cx.lineWidth=3;cx.strokeStyle='rgba(10,6,12,0.7)';cx.strokeText(hint,L,top+46);cx.fillStyle='#cfc4b2';cx.fillText(hint,L,top+46)}
   // joystick
   if(IN.jActive){cx.strokeStyle='rgba(234,223,198,0.35)';cx.lineWidth=2;cx.beginPath();cx.arc(IN.jox,IN.joy,56,0,TAU);cx.stroke();cx.fillStyle='rgba(234,223,198,0.35)';cx.beginPath();cx.arc(IN.jox+IN.jx*56,IN.joy+IN.jy*56,24,0,TAU);cx.fill()}

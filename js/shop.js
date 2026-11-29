@@ -32,7 +32,7 @@ const SHOP=(()=>{
  function art(o){const l=String(o.label).toLowerCase(),U=UPDATE_ART,ic=(n,i)=>U.has(n)?U.icon(n,i,'shop-ico-img'):'';
   if(typeof SUPPLIES!=='undefined'){const i=SUPPLIES.LIST.findIndex(x=>l.startsWith(x.name.toLowerCase()));if(i>=0)return ic('mira_supplies',i)}
   if(typeof FARM!=='undefined'){const c=FARM.CROPS.find(c=>l.startsWith((c.seedName||c.name).toLowerCase()+' seeds'));if(c)return ic('farm_seed_packets',c.row);
-   if(/chicken grain/.test(l))return ic('farm_farm_tools',5);const m=FARM.MEALS.findIndex(m=>l.startsWith(m.name.toLowerCase()));if(m>=0)return ic('farm_meals',m)}
+   if(/chicken grain/.test(l))return ic('farm_farm_tools',5);const m=FARM.MEALS.findIndex(m=>l.startsWith(m.name.toLowerCase()));if(m>=0){const ml=FARM.MEALS[m];return ml.art?ic(ml.art[0],ml.art[1]):ic('farm_meals',m)}}
   if(/draught/.test(l))return ic('ui_draught',0);if(/ward charm/.test(l))return ic('ui_items',0);if(/whetstone/.test(l))return ic('ui_items',1);if(/stew|honey|bread|restorative/.test(l))return ic('ui_items',2);
   if(/candle/.test(l))return ic('ui_items',3);if(/dawn prayer/.test(l))return ic('ui_items',4);if(/wolfbane/.test(l))return ic('ui_tw_items',1);if(/fur lining/.test(l))return ic('ui_tw_items',0);
   if(/moonpetal flask/.test(l))return ic('farm_farm_items',7);

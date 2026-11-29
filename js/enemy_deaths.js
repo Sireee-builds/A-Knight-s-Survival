@@ -1,7 +1,7 @@
 /* Visual-only death poses. The existing kill and poison logic still applies immediately. */
 const ENEMY_DEATHS=(()=>{
  UPDATE_ART.register('bloater_death',[96,96],[6,4],'assets/enemy_deaths/bloater_death.png');
- const extra={drowned:{cell:[96,112],scale:1,duration:1},mire:{cell:[80,80],scale:1.1,duration:1},hunter:{cell:[224,192],scale:1.25,duration:1.45},rotheart:{cell:[192,176],scale:1.25,duration:1.45}};
+ const extra={drowned:{cell:[96,112],scale:1,duration:1},mire:{cell:[80,80],scale:1.1,duration:1},rotheart:{cell:[192,176],scale:1.25,duration:1.45}};
  for(const[name,spec]of Object.entries(extra))UPDATE_ART.register(name+'_death',spec.cell,[6,4],'assets/enemy_deaths/'+name+'_death.png');
  UPDATE_ART.register('sos_rotheart_spore',[40,40],[4,1],'assets/seed_of_sorrow/rotheart_spore.png');
  const records=[],times=[0,.09,.24,.55,.68,.82],duration=1;

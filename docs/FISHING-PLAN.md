@@ -89,7 +89,7 @@ Perrin also buys fish on the spot (for the same price the crate gives, paid righ
 
 ## 5b. Perrin's quests
 
-Perrin is a normal villager with his own side quest, like the others: it shows on the shed noticeboard and in the quest journal, uses one of the 3 quest slots, and raises friendship. He gives one quest at a time; the next one opens when the last is done.
+Perrin gives his own side quests: the open one shows in the quest journal and on the noticeboard's story list. (They don't take one of the 3 village quest slots, and there are no friendship hearts for him yet.) He gives one quest at a time; the next one opens when the last is done.
 
 | Quest | Perrin asks | Goal | Reward |
 |---|---|---|---|
@@ -108,7 +108,7 @@ Perrin also gets the usual villager extras: small talk, opinions of the others, 
 | Meal | Needs | Bonus for the next expedition |
 |---|---|---|
 | Grilled trout | 1 River Trout | +20 max health |
-| Fisherman's stew | 2 any fish, 1 carrot, 1 turnip | Heal 15% after each cleared hall |
+| Fisherman's stew | 2 minnows, 1 carrot, 1 turnip | Heal 15% more at the start of each hall |
 | Eel pie | 1 River Eel, 1 wheat, 1 egg | +10% damage |
 | Golden carp feast | 1 Golden Carp, 1 pumpkin | +25 max health and +5% damage |
 

@@ -10,6 +10,7 @@ const STORY_PORTRAITS=(()=>{
   const tw=['Wenna the Trapper','Brother Aldous','Teo'].indexOf(name);if(tw>=0)return{src:'assets/updates/portraits_tw.png',cols:4,index:tw===2&&SAVE.tw?.briar&&SAVE.tw?.teo==='spared'?3:tw};
   const east=EASTWARD_RESIDENTS.find(n=>n.name===name||n.short===name);if(east)return{src:'assets/eastward/portrait_'+east.id+'.png'};
   if(name==='Milo')return{src:'assets/story_portraits/portrait_milo.png'};
+  if(name==='Perrin')return{src:'assets/fishing/portrait_perrin.png'};
   const kind={'Edda the Miller':'edda',Edda:'edda',Rook:'rook'}[name];if(kind)return{src:'assets/kindling_road/portrait_'+kind+'.png'};
   const seed={'Old Moss':'moss',Moss:'moss',Bram:'bram','The Antlered Hunter':'hunter'}[name]||(sub==='Bram'?'bram':null);if(seed)return{src:'assets/seed_of_sorrow/portrait_'+seed+'.png'};
   return null;

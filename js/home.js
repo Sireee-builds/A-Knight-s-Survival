@@ -140,7 +140,7 @@ function renderHall(){const S=H(),got=TR.filter(t=>S.troph[t.id]).length;
   $('hallStats').innerHTML=`<dl>${stat('Expeditions',S.runs||0)}${stat('Victories',S.wins||0)}${stat('Deepest',S.bestAct?'Act '+ROMAN[S.bestAct]:'None')}${stat('Foes slain',tk(S))}${stat('Level',S.level||1)}${stat('Curse tier',S.curse||0)}</dl>`;
   $('hallProgress').innerHTML=`<span>${got} of ${TR.length} trophies</span><span class="hall-bar"><i style="width:${got/TR.length*100}%"></i></span>`;
   $('hallGrid').innerHTML=TR.map((t,i)=>{const on=!!S.troph[t.id];
-    return `<div class="hall-t${on?' is-on':''}">${UPDATE_ART.has('trophy_shield')?'<span class="hall-shield has-art" aria-hidden="true">'+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_shield')?'ui_trophy_shield':'trophy_shield',on?1:0,'trophy-base')+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_icons')?'ui_trophy_icons':'trophy_icons',i,'trophy-emblem')+'</span>':'<span class="hall-shield" aria-hidden="true"></span>'}<div class="hall-txt"><div class="hall-name">${esc(t.name)}</div><div class="hall-desc">${esc(t.desc)}</div>
+    return `<div class="hall-t${on?' is-on':''}">${t.badge&&UPDATE_ART.has(t.badge[0])?'<span class="hall-shield has-art" aria-hidden="true">'+UPDATE_ART.icon(t.badge[0],t.badge[1],'trophy-base')+'</span>':UPDATE_ART.has('trophy_shield')?'<span class="hall-shield has-art" aria-hidden="true">'+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_shield')?'ui_trophy_shield':'trophy_shield',on?1:0,'trophy-base')+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_icons')?'ui_trophy_icons':'trophy_icons',i,'trophy-emblem')+'</span>':'<span class="hall-shield" aria-hidden="true"></span>'}<div class="hall-txt"><div class="hall-name">${esc(t.name)}</div><div class="hall-desc">${esc(t.desc)}</div>
       <div class="hall-meta">${on?`Earned on expedition ${S.troph[t.id]}`:progLine(t,S)}</div></div></div>`}).join('')}
 function progLine(t,S){const parts=[];
   if(t.prog){const[n,need]=t.prog(S);parts.push(`${Math.min(n,need).toLocaleString()} / ${need.toLocaleString()}`)}
@@ -193,15 +193,17 @@ function drawLedger(x,y){
    The shields and emblems only change when a trophy is earned, so they are painted once into a cached picture
    (the grey of a locked emblem uses a canvas filter, which is far too slow to run for every shield on every frame).
    Each frame draws that picture, plus the breathing glow behind earned shields. */
-const WALL={x0:60,y0:-24,w:600,h:150,k:3},CHIMNEY=[[545,36],[575,36]];
+const WALL={x0:60,y0:-24,w:600,h:150,k:3},CHIMNEY=[[548,4],[574,4],[548,29],[574,29]];   // a 2 x 2 block on the chimney stack, above the mantel (which starts at y 41)
 const wallCache={},wallKey={};
 function shieldSpots(){const per=12,gap=32,inPanel=Math.min(TR.length,per*2);
- return TR.map((t,i)=>{if(i>=inPanel){const c=CHIMNEY[(i-inPanel)%CHIMNEY.length];return{x:c[0],y:c[1]+Math.floor((i-inPanel)/CHIMNEY.length)*35,chimney:true}}
+ return TR.map((t,i)=>{if(i>=inPanel){const c=CHIMNEY[(i-inPanel)%CHIMNEY.length];return{x:c[0],y:c[1]+Math.floor((i-inPanel)/CHIMNEY.length)*50,chimney:true,s:0.75}}
   const row=Math.floor(i/per),count=Math.min(per,inPanel-row*per);return{x:294+(i%per-(count-1)/2)*gap,y:32+row*35}})}
-function paintShield(g,i,x,y,on){
- if(UPDATE_ART.has('trophy_shield')){UPDATE_ART.draw('trophy_shield',on?1:0,0,x,y+14,32,g);
+function paintShield(g,i,x,y,on,s=1){const b=TR[i]&&TR[i].badge;
+ // a trophy with its own badge art (fishing.js) hangs that badge instead of a shield and emblem
+ if(b&&UPDATE_ART.has(b[0])){g.save();if(!on){if('filter' in g)g.filter='grayscale(1) brightness(0.55)';g.globalAlpha=.6}UPDATE_ART.draw(b[0],b[1]%4,Math.floor(b[1]/4),x,y+15*s,34*s,g);g.restore();return}
+ if(UPDATE_ART.has('trophy_shield')){UPDATE_ART.draw('trophy_shield',on?1:0,0,x,y+14*s,32*s,g);
   g.save();if(!on){if('filter' in g)g.filter='grayscale(1) brightness(0.55)';g.globalAlpha=.55}
-  UPDATE_ART.draw('trophy_icons',i%8,Math.floor(i/8),x,y+1,22,g,false,true);g.restore();return}
+  UPDATE_ART.draw('trophy_icons',i%8,Math.floor(i/8),x,y+1*s,22*s,g,false,true);g.restore();return}
  g.fillStyle='#1a1214';g.fillRect(x-1,y-12,2,4);
  g.beginPath();g.moveTo(x-10,y-8);g.lineTo(x+10,y-8);g.lineTo(x+10,y+2);g.quadraticCurveTo(x+10,y+10,x,y+14);g.quadraticCurveTo(x-10,y+10,x-10,y+2);g.closePath();
  g.fillStyle=on?'#6e4c22':'rgba(20,14,16,0.55)';g.fill();g.lineWidth=1.5;g.strokeStyle=on?'#e8c88a':'rgba(120,96,64,0.5)';g.stroke();
@@ -213,7 +215,7 @@ const id=chimney?'chimney':'panel';
  const c=wallCache[id]||mk(WALL.w*WALL.k,WALL.h*WALL.k),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
  g.imageSmoothingEnabled=false;g.setTransform(WALL.k,0,0,WALL.k,-WALL.x0*WALL.k,-WALL.y0*WALL.k);
  if(!chimney)UPDATE_ART.draw('home_trophy_panel',0,0,294,87,408,g);
- const spots=shieldSpots();TR.forEach((t,i)=>{if(!!spots[i].chimney===chimney)paintShield(g,i,spots[i].x,spots[i].y,!!S.troph[t.id])});
+ const spots=shieldSpots();TR.forEach((t,i)=>{if(!!spots[i].chimney===chimney)paintShield(g,i,spots[i].x,spots[i].y,!!S.troph[t.id],spots[i].s||1)});
  wallCache[id]=c;return c}
 addEventListener('updateartload',()=>{for(const k in wallKey)wallKey[k]=''});
 function wallGlow(chimney){const S=H(),spots=shieldSpots();
