@@ -27,11 +27,14 @@ const ATTR=[
 /* ---------- level and stat points (kept in the save) ---------- */
 function C(){if(!SAVE.level)SAVE.level=1;if(!SAVE.xp)SAVE.xp=0;if(!SAVE.pts)SAVE.pts=0;
   SAVE.attr=Object.assign({str:0,vit:0,agi:0,foc:0},SAVE.attr||{});return SAVE}
-const need=L=>60+L*L*12;   // XP from level L to L+1: 72, 108, 168 … 1260 at level 10
+// XP for the next level: about a third more than before
+const need=L=>80+L*L*16;
+// every XP gain is cut: 70% at level 1, sliding down as you rise (about 59% at 10, 51% at 20, 44% at 30, 35% at 50)
+const xpRate=L=>0.7/(1+0.02*(L-1));
 const spent=()=>{const a=C().attr;return a.str+a.vit+a.agi+a.foc};
-function xpFor(e){return Math.max(1,Math.round((e.maxHp||10)/(e.boss?5:6)*(e.elite?1.5:1)*(e.xpMult||1)))}   // xpMult: chapter bonus (chapter_scaling.js)
+function xpFor(e){return Math.max(1,Math.round((e.maxHp||10)*(e.xpRatio||1)/(e.boss?5:6)*(e.elite?1.5:1)*(e.xpMult||1)))}   // xpMult: chapter bonus (chapter_scaling.js)
 function gainXp(n,x,y){const S=C();if(S.level>=MAX_LEVEL)return;
-  n=Math.max(1,Math.round(n*(typeof HOME!=='undefined'?HOME.xpMult():1)));   // the Training Dummy in your cottage (home.js)
+  n=Math.max(1,Math.round(n*xpRate(S.level)*(typeof HOME!=='undefined'?HOME.xpMult():1)));   // the Training Dummy in your cottage (home.js)
   S.xp+=n;
   if(x!==undefined)ftext(x,y,`+${n} xp`,'#b8d0ff',12);
   let up=0;while(S.level<MAX_LEVEL&&S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;S.pts+=PTS_PER_LEVEL;up++}

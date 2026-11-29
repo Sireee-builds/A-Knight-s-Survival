@@ -78,7 +78,7 @@ computeStats=function(){const hp=P?P.hp:0,mh=P?P.maxHp:0;const st=_cs.apply(this
 function preview(k,uid){const g=D(),was=g[k],p=P;g[k]=uid;P=null;try{return computeStats()}finally{g[k]=was;P=p}}
 
 /* ---------- making items ---------- */
-function roll(k,minR=0){const r0=Math.random(),r=Math.max(minR,r0<0.5?0:r0<0.8?1:r0<0.95?2:3);
+function roll(k,minR=0){const r0=Math.random(),r=Math.max(minR,r0<0.6?0:r0<0.88?1:r0<0.98?2:3);   // common 60%, fine 28%, rare 10%, heirloom 2%
   const types=k==='w'?['spear','daggers','hammer','axe','sword']:['leather','heavy','thorn','robe','plate'];
   const b=types[Math.floor(Math.random()*(types.length-(r>=2?0:1)))];   // plain blades and plate only as rare finds
   // traits marked with a zone only roll there (the Thornwood's traits only drop in the Thornwood)
@@ -141,12 +141,12 @@ for(const fn of['enterRoom','enterSiege','endRun']){const o=window[fn];window[fn
 const _kill=killEnemy;
 killEnemy=function(e,silent){const was=e&&e.dead;const res=_kill.apply(this,arguments);
   if(was||silent||!e||!RUN||!G.scene)return res;
-  const ch=e.boss?1:e.elite?0.15:0.012;
+  const ch=e.boss?0.3:e.elite?0.05:0.005;   // bosses 30%, elites 5%, other foes 0.5%
   if(Math.random()<ch)drop(roll(Math.random()<0.5?'w':'a',e.boss?2:e.elite?1:0),e.x+rnd(-20,20),e.y+rnd(-10,10));
   return res};
 const _chest=openChest;
 openChest=function(){const sc=G.scene,c=sc&&sc.chest,was=c&&c.open;const res=_chest.apply(this,arguments);
-  if(c&&!was&&c.open&&RUN&&Math.random()<0.18)drop(roll(Math.random()<0.5?'w':'a',1),c.x+rnd(-24,24),c.y+30);return res};
+  if(c&&!was&&c.open&&RUN&&Math.random()<0.06)drop(roll(Math.random()<0.5?'w':'a',1),c.x+rnd(-24,24),c.y+30);return res};
 
 /* ---------- the swing shows the weapon: a slash arc in its reach and colour ---------- */
 const _dp=drawPlayer;

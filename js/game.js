@@ -253,10 +253,16 @@ function computeStats(){
   if(P){P.st=st;const old=P.maxHp||st.maxHp;P.maxHp=st.maxHp;if(st.maxHp>old)P.hp+=st.maxHp-old;P.hp=Math.min(P.hp,P.maxHp)}
   return st;
 }
-// foes grow with your level too, more slowly than you do: +2.5% health and +1.5% damage per level (x2.2 and x1.7 at level 50)
-const LEVEL_FOE={hp:0.025,dmg:0.015};
-function diff(){const a=RUN?RUN.act:1,c=SAVE.curse,l=Math.max(0,(SAVE.level||1)-1);
-  return{hp:(1+(a-1)*0.7+(RUN?RUN.room*0.08:0))*(1+c*0.3)*(1+l*LEVEL_FOE.hp),dmg:(1+(a-1)*0.3)*(1+c*0.15)*(1+l*LEVEL_FOE.dmg)}}
+// Foes grow with the hero's level, health and damage alike: x1.5 at level 10, x2 at 20, x2.5 at 30, then +5% of their
+// base strength for every further level (x3.5 at 50, x6 at 100).
+// XP is still worked out on the old, gentler growth (LEVEL_FOE_XP), so stronger foes don't make levelling faster.
+const LEVEL_FOE={to10:0.5/9,after10:0.05},LEVEL_FOE_XP={hp:0.025,dmg:0.015,hpAfter50:0.035,dmgAfter50:0.02};
+function levelFoeScale(kind,level,T=LEVEL_FOE){
+  if(T===LEVEL_FOE){const L=Math.max(1,level);return L<=10?1+(L-1)*T.to10:1.5+(L-10)*T.after10}
+  const before=Math.min(49,Math.max(0,level-1)),after=Math.max(0,level-50);
+  return 1+before*T[kind]+after*T[kind==='hp'?'hpAfter50':'dmgAfter50']}
+function diff(){const a=RUN?RUN.act:1,c=SAVE.curse,level=SAVE.level||1;
+  return{hp:(1+(a-1)*0.7+(RUN?RUN.room*0.08:0))*(1+c*0.3)*levelFoeScale('hp',level),dmg:(1+(a-1)*0.3)*(1+c*0.15)*levelFoeScale('dmg',level)}}
 
 function newPlayer(x,y){P={x,y,r:13,vx:0,vy:0,face:Math.PI/2,hp:100,maxHp:100,inv:0,flash:0,atkT:0,atkDur:0.26,atkCD:0,combo:0,comboT:0,swingAng:0,swingDone:true,
   dodgeT:0,dvx:0,dvy:0,dodgeCD:0,skillCD:0,skillT:0,skillTick:0,spin:0,walk:0,moving:false,cinderT:0,dead:false};computeStats();P.hp=P.maxHp}
@@ -1011,6 +1017,7 @@ function drawHeartstone(){const s=G.scene.hs;if(!s)return;const t=G.time,f=s.hp/
 function spawnEnemy(type,x,y,opt={}){const d=EDEF[type],m=diff();
   const e={type,x,y,r:d.r,hp:d.hp*m.hp,spd:d.spd*(1+SAVE.curse*0.04),dmg:d.dmg*m.dmg,gold:d.gold,state:'spawn',t:0.8,cd:rnd(0.6,1.6),kx:0,ky:0,flash:0,burn:0,burnT:0,face:Math.PI/2,
     elite:!!opt.elite,boss:!!d.boss,anim:rnd(10),id:++EID,side:Math.random()<0.5?-1:1,aggro:0,mi:0};
+  {const L=SAVE.level||1;e.xpRatio=levelFoeScale('hp',L,LEVEL_FOE_XP)/levelFoeScale('hp',L)}   // XP on the old growth (equipment.js)
   if(e.elite){e.hp*=2.4;e.r*=1.25;e.dmg*=1.3;e.gold*=4}
   if(e.boss){e.name=d.name;e.moves=d.moves;e.cd=2;e.t=1.4}
   e.windTotal=e.t;e.maxHp=e.hp;enemies.push(e);return e}

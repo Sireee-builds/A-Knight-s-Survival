@@ -76,14 +76,15 @@ killEnemy=function(e,silent){const was=e&&e.dead;const res=_kill.apply(this,argu
   if(was||silent||!e||!RUN||!G.scene)return res;
   const sc=G.scene;
   if(e.boss&&BOSS[e.type]){const id=BOSS[e.type];
-    if(!owned(id)&&!pending.some(p=>p.id===id))drop(id,e.x,e.y);
+    // a boss's own relic drops 40% of the time; beat it again for another chance
+    if(!owned(id)&&!pending.some(p=>p.id===id)){if(Math.random()<0.4)drop(id,e.x,e.y);else ftext(e.x,e.y-60,'No relic this time','#c8b8a0',14)}
     else{RUN.gold+=Math.round(40*RUN.act);ftext(e.x,e.y-60,'+'+Math.round(40*RUN.act)+' crowns (relic already owned)','#f0c040',15)}}
-  else if(!sc.relicDropped){const ch=e.elite?0.1:0.004;if(Math.random()<ch){const id=randomUnowned();if(id){sc.relicDropped=true;drop(id,e.x,e.y)}}}
+  else if(!sc.relicDropped){const ch=e.elite?0.04:0.0015;/* elites 4%, other foes 0.15% */if(Math.random()<ch){const id=randomUnowned();if(id){sc.relicDropped=true;drop(id,e.x,e.y)}}}
   return res};
 const _chest=openChest;
 openChest=function(){const sc=G.scene,c=sc&&sc.chest,was=c&&c.open;const res=_chest.apply(this,arguments);
   if(c&&!was&&c.open&&RUN){
-    if(!sc.relicDropped&&Math.random()<0.2){const id=randomUnowned();if(id){sc.relicDropped=true;drop(id,c.x,c.y+30)}}
+    if(!sc.relicDropped&&Math.random()<0.1){const id=randomUnowned();if(id){sc.relicDropped=true;drop(id,c.x,c.y+30)}}
     else if(Math.random()<0.35){const n=ri(2,4);for(let i=0;i<n;i++)picks.push({x:c.x,y:c.y,vx:rnd(-160,160),vy:rnd(-160,160),type:'gold',v:Math.round(8*RUN.act*P.st.goldMult),t:0,mag:true});ftext(c.x,c.y-40,'A hidden purse!','#f0c040',16)}}
   return res};
 for(const fn of['enterRoom','enterSiege','endRun']){const o=window[fn];window[fn]=function(){sweep();if(fn==='endRun'&&RUN)RUN.gold=Math.round(RUN.gold);return o.apply(this,arguments)}}

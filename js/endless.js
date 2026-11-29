@@ -16,8 +16,8 @@ const ENDLESS=(()=>{
   if(n<4)return p1;if(n<8)return p1.concat(p2);if(n<12)return p2.concat(p3,['wolf','cutthroat','bowman']);return p1.concat(p2,p3,WILD)}
  // foes get tougher each wave, on top of the curse and the hero's level (LEVEL_FOE in game.js)
  const baseDiff=diff;diff=function(){if(!RUN?.endless)return baseDiff.apply(this,arguments);
-  const n=Math.max(1,RUN.endlessWave||1),c=SAVE.curse||0,l=Math.max(0,(SAVE.level||1)-1);
-  return{hp:(1+0.11*(n-1))*(1+c*0.3)*(1+l*LEVEL_FOE.hp),dmg:(1+0.045*(n-1))*(1+c*0.15)*(1+l*LEVEL_FOE.dmg)}};
+  const n=Math.max(1,RUN.endlessWave||1),c=SAVE.curse||0,level=SAVE.level||1;
+  return{hp:(1+0.11*(n-1))*(1+c*0.3)*levelFoeScale('hp',level),dmg:(1+0.045*(n-1))*(1+c*0.15)*levelFoeScale('dmg',level)}};
 
  /* ---------- the hall ---------- */
  function buildHall(){const sc=baseCombatScene(W,H,'endless');sc.endless={wave:0,phase:'start',t:1,queue:[],spawnT:0};
