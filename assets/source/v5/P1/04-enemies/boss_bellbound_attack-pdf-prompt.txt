@@ -1,0 +1,1 @@
+Boss attack sprite sheet for the Bellbound Sentinel, a hulking bronze construct with a great bell for a body and hammer arms. Facing down. Row 1: four frames of swinging a hammer arm. Row 2: four frames of ringing its bell body sending a sound ring.

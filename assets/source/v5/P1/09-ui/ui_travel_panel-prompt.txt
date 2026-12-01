@@ -1,0 +1,7 @@
+Use case: stylized-concept. Production game asset.
+
+Pixel art game asset in the same style as the reference image from my game A Knight's Survival: detailed 16-bit SNES-era pixel art, top-down three-quarter view, cosy dark-medieval fantasy, slightly chibi characters about 2.5 heads tall, warm muted palette with amber light accents, crisp dark outline, hard pixel edges with no anti-aliasing and no blur, light from the top-left. Transparent background (PNG with alpha); if transparency is impossible use flat magenta #FF00FF. No text, no labels, no grid lines, no ground shadow. Frames evenly spaced in a neat grid, same size and same baseline in every frame. Each object is centred in its own square cell with a little empty space around it, readable at small size, with a strong silhouette and its own faint glow colour.
+
+An empty parchment panel with a wooden frame and a small brass compass at the top, for confirming a journey.
+
+Production layout: exactly 1 columns by 1 rows; 1 complete frames/objects, in the order specified. Preserve clear frame boundaries and the same logical cell size 320 by 192, at a larger generation resolution. Do not put letters, filenames, frame labels, grid lines or watermarks in the picture. Use genuine transparent background with generous clear gutters and no backdrop. Consistent scale, camera, lighting and bottom-center foot/contact anchor across animated frames; no pose clipping or merged objects.

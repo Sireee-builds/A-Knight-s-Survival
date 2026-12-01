@@ -1,0 +1,1 @@
+8 separate props for Ch. 10: The First Gate chamber, each centred in its own square cell with empty space around it, in this order: 1: a symbol socket (empty); 2: a symbol socket with a ward compass symbol; 3: a socket with a bell sigil; 4: a socket with a coordinate map symbol; 5: a socket with a key symbol; 6: a gold brazier; 7: a broken pillar; 8: a heartstone pedestal.

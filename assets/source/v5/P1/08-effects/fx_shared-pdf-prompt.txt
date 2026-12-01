@@ -1,0 +1,1 @@
+Effects sprite sheet, four frames per row, 4 rows, each frame in its own square cell, semi-transparent glowing effects. Row 1: four frames of a fast-travel shimmer as the knight vanishes. Row 2: four frames of the same shimmer as the knight appears. Row 3: four frames of a trophy unlock gold burst. Row 4: four frames of a mail arrival sparkle.

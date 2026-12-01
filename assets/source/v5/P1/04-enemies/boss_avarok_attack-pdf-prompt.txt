@@ -1,0 +1,1 @@
+Boss attack sprite sheet for Avarok, the Eternal Gatekeeper, an ancient armoured guardian with a rune halberd and a stone helm with glowing gold eyes. Facing down. Row 1: four frames of a telegraphed halberd sweep. Row 2: four frames of a halberd overhead chop.

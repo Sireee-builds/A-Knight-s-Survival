@@ -1,0 +1,1 @@
+Boss attack sprite sheet for the Forsaken Pilgrim, a tall shade of a lost pilgrim with a lantern, a tattered hooded robe and a walking staff. Facing down. Row 1: four frames of a staff sweep. Row 2: four frames of throwing a ghostly lantern flame.

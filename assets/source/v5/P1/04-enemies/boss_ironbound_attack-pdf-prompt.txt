@@ -1,0 +1,1 @@
+Boss attack sprite sheet for the Ironbound Colossus, a giant moss-covered iron golem with a glowing core hidden behind chest plates. Facing down. Row 1: four frames of a double-fist slam. Row 2: four frames of a charging stomp.

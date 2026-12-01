@@ -1,0 +1,1 @@
+5 item icons, for skills, each in an ornate dark iron square frame like my existing ability icons, in this order: 1: Ward Pulse, a teal ring pulse with a rune; 2: Ember Guard, an orange shield of heat; 3: Tide Step, a teal water dash; 4: Astral Echo, a violet ghost copy of a knight; 5: Dawn Aegis, a gold sun shield.

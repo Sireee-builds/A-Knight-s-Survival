@@ -1,0 +1,1 @@
+A heavy stone timed door with a rune band: frame 1 closed, frames 2-3 opening, frame 4 open.

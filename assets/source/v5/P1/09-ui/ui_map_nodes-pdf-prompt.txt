@@ -1,0 +1,1 @@
+Four map markers: 1 a locked grey padlock node; 2 a discovered village node with a little house; 3 the current location with a knight helmet; 4 a pilgrim gate node with a portal ring.

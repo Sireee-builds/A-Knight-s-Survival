@@ -1,0 +1,9 @@
+Use case: stylized-concept. Production game asset.
+
+Dialogue portrait in the same style as the attached Old Moss portrait from my game: detailed pixel art with natural proportions, head and shoulders, rich shading, crisp dark outline, hard pixel edges, no anti-aliasing, at most about 96 colours, transparent background, no text, no frame. Thornwick palette: warm timber frames, cream plaster, plum-purple slate roofs, mossy grey stone, amber window light.
+
+Head-and-shoulders dialogue portrait of Vaeron the Wayfarer, a tall traveller in a long deep green hooded cloak with gold road embroidery, a neat silver beard, a satchel of travel tickets and a staff topped by a small brass compass lantern. Facing slightly toward the viewer, the figure fills most of the square, transparent background.
+
+Production layout: exactly 1 columns by 1 rows; 1 complete frames/objects, in the order specified. Preserve clear frame boundaries and the same logical cell size 192 by 192, at a larger generation resolution. Do not put letters, filenames, frame labels, grid lines or watermarks in the picture. Use genuine transparent background with generous clear gutters and no backdrop. Consistent scale, camera, lighting and bottom-center foot/contact anchor across animated frames; no pose clipping or merged objects.
+
+Identity reference: the LAST attached image is the generated walk sheet for THIS SAME character. Preserve its exact face, costume, silhouette, equipment, material colours and identifying details in the new asset. Earlier reference images supply the game art style only. Do not reproduce the reference sheet layout; follow the requested new layout above. For this portrait use natural head-and-shoulders proportions and the Old Moss portrait pixel-art rendering, retaining this character identity.

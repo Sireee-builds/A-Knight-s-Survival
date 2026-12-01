@@ -1,0 +1,1 @@
+Walk cycle sprite sheet for the Ironbound Colossus, a giant moss-covered iron golem with a glowing core hidden behind chest plates. 3 walking frames per row, 4 rows: row 1 facing down (toward the camera), row 2 facing left, row 3 facing right, row 4 facing up (away). Same character, same size and same baseline in every frame. Imposing boss, larger than normal foes.

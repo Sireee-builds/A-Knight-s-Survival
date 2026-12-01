@@ -1,0 +1,1 @@
+Five square top-down tiles in one row for a ghostly echo of a ruined throne hall. 1: cracked dark stone with faint teal spectral mist; 2: the same with a broken carpet; 3: a rune-engraved floor slab; 4: a wall face, cracked black stone with faded banners; 5: the top of that same wall seen from above. Tiles 1-3 must tile seamlessly on all four edges and with each other.

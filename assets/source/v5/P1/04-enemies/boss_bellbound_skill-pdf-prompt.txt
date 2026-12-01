@@ -1,0 +1,1 @@
+Boss skill sprite sheet for the Bellbound Sentinel, a hulking bronze construct with a great bell for a body and hammer arms. Facing down. Row 1: four frames of a radial sound blast with gaps. Row 2: four frames of staggering dazzled by mirrored light.
