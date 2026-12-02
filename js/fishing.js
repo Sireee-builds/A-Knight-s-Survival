@@ -283,11 +283,13 @@ const FISHING=(()=>{
    dialog('Cast with…','Choose your bait. You keep using it until it runs out or you leave the river.',[...owned.map(k=>({label:`${BAIT[k].name} (${f.bait[k]} left)`,cost:BAIT[k].does,fn:()=>{LANDING.chose=true;LANDING.bait=k;cast(s)}})),{label:'No bait',fn:()=>{LANDING.chose=true;LANDING.bait=null;cast(s)}}]);return}
   if(LANDING.bait&&!(f.bait[LANDING.bait]>0))LANDING.bait=null;
   cast(s)}
- function cast(s){const f=F();P.x=s.x;P.y=s.y;P.face=Math.PI/2;P.vx=P.vy=0;
+ function cast(s,region=null){P.x=s.x;P.y=s.y;P.face=Math.PI/2;P.vx=P.vy=0;
   const to={x:s.bob[0]+rnd(-s.spread,s.spread),y:s.bob[1]+rnd(-10,10)};
-  FS={spot:s,phase:'cast',t:0,dur:0.55,to,bob:{x:P.x,y:P.y},bait:LANDING.bait};sfx('cast')}
+  FS={spot:s,phase:'cast',t:0,dur:0.55,to,bob:{x:P.x,y:P.y},bait:region?null:LANDING.bait,region};sfx('cast')}
  function cancel(msg){if(!FS)return;if(msg)ftext(P.x,P.y-60,msg,'#cfe0ff',13);FS=null;HOLD=false}
- function biteDelay(){const r=RODS[F().rod];return rnd(3,10)*r.speed*(FS.bait==='worm'?0.6:FS.bait?0.8:1)}
+ const activeRod=()=>FS?.region?.rod??RODS[F().rod];
+ const regional=()=>!!FS?.region&&FS.region.scene===G.scene;
+ function biteDelay(){const r=activeRod();if(regional())return rnd(1.6,4.8);return rnd(3,10)*r.speed*(FS.bait==='worm'?0.6:FS.bait?0.8:1)}
  function choose(){const f=F(),r=f.rod,b=FS.bait,s=FS.spot.id;
   if(Math.random()<0.08)return JUNK[Math.random()<0.5?0:1];
   const w=TIERS.map(t=>t.w);
@@ -298,16 +300,22 @@ const FISHING=(()=>{
   for(let ti=tier;ti>=0;ti--){const ok=FISH.filter(x=>x.tier===ti&&x.ok(s,b)&&!(ti===4&&f.legend[x.id]===SAVE.day));if(ok.length)return ok[Math.floor(Math.random()*ok.length)]}
   return FISH[0]}
  function hook(){const f=F();if(FS.bait){f.bait[FS.bait]=Math.max(0,f.bait[FS.bait]-1);save()}
-  const fish=choose(),tier=fish.junk?0:fish.tier,r=RODS[f.rod];
-  FS.phase='reel';FS.fish=fish;FS.reel={f:0.45,ft:0.5,ftT:0,z:0.3,zv:0,zs:r.zone*(tier===4?0.75:1),p:0.3,diff:fish.junk?0.3:TIERS[tier].diff};sfx('bite')}
- function land(){const f=F(),fish=FS.fish,cm=fish.junk?0:Math.round(rnd(fish.cm[0],fish.cm[1])),its=items();its[fish.id]=(its[fish.id]||0)+1;
+  const fish=FS.region?.choose?.()??choose(),tier=fish.junk?0:fish.tier,r=activeRod();
+  FS.phase='reel';FS.fish=fish;FS.reel={f:0.45,ft:0.5,ftT:0,z:0.3,zv:0,zs:r.zone*(tier===4?0.75:1),p:0.3,inside:0,total:0,diff:fish.junk?0.3:TIERS[tier].diff};sfx('bite')}
+ function land(){
+  if(FS.region){
+   const {region,fish,reel,bob}=FS,perfect=reel.total>0&&reel.inside/reel.total>=.88;
+   RINGS.push({x:bob.x,y:bob.y,t:G.time,d:1,r:30});SPL={...bob,t:G.time};
+   FS=null;HOLD=false;sfx('catch');region.onCatch(fish,perfect);return;
+  }
+  const f=F(),fish=FS.fish,cm=fish.junk?0:Math.round(rnd(fish.cm[0],fish.cm[1])),its=items();its[fish.id]=(its[fish.id]||0)+1;
   let fresh=false;if(!fish.junk){const c=f.caught[fish.id]??={n:0,best:0};fresh=c.n===0;c.n++;c.best=Math.max(c.best,cm);f.total++;if(fish.tier===4)f.legend[fish.id]=SAVE.day}
   save();CARD={fish,cm,fresh,t:G.time};questCheck();later(()=>{if(typeof HOME!=='undefined')HOME.check()});sfx(fish.junk?'blip':fish.tier>=3?'relic':'catch');
   RINGS.push({x:FS.bob.x,y:FS.bob.y,t:G.time,d:1,r:30});SPL={x:FS.bob.x,y:FS.bob.y,t:G.time};
   if(fish.tier===4&&fresh)later(()=>banner('A fish of legend',`${fish.name}, ${cm} cm`,3.4));
   FS=null;HOLD=false}
  let SPL=null;
- function tick(dt,pressed){const f=F(),r=RODS[f.rod];if(!FS)return;
+ function tick(dt,pressed){if(!FS)return;const r=activeRod();
   // walking away ends it
   if(Math.hypot(P.x-FS.spot.x,P.y-FS.spot.y)>30){cancel(FS.phase==='reel'?'The fish got away':'');return}
   FS.t+=dt;
@@ -321,7 +329,7 @@ const FISHING=(()=>{
    R.zv+=(HOLD||held()?2.8:-2.3)*dt;R.zv=clamp(R.zv,-1.2,1.3);R.z+=R.zv*dt;if(R.z<0){R.z=0;R.zv=Math.max(0,R.zv)*0}if(R.z>1-R.zs){R.z=1-R.zs;R.zv=Math.min(0,R.zv)}
    R.ftT-=dt;if(R.ftT<=0){R.ftT=rnd(0.4,1.5)/R.diff;R.ft=clamp(R.f+rnd(-0.6,0.6)*Math.min(1,R.diff),0.04,0.96)}
    R.f+=(R.ft-R.f)*Math.min(1,dt*R.diff*2.2)+Math.sin(G.time*7*R.diff)*0.004*R.diff;R.f=clamp(R.f,0.02,0.98);
-   const inside=R.f>=R.z-0.01&&R.f<=R.z+R.zs+0.01;R.p+=(inside?0.24-0.025*(FS.fish.tier||0):-(0.15+0.04*(FS.fish.tier||0)))*dt;FS.dip=0.6+Math.sin(G.time*18)*0.4;
+   const inside=R.f>=R.z-0.01&&R.f<=R.z+R.zs+0.01;R.total+=dt;if(inside)R.inside+=dt;R.p+=(inside?0.24-0.025*(FS.fish.tier||0):-(0.15+0.04*(FS.fish.tier||0)))*dt;FS.dip=0.6+Math.sin(G.time*18)*0.4;
    if(Math.random()<dt*3)RINGS.push({x:FS.bob.x+rnd(-6,6),y:FS.bob.y,t:G.time,d:0.7,r:14});
    if(R.p>=1)land();else if(R.p<=0){cancel();ftext(P.x,P.y-60,'The line went slack. It got away.','#ffb080',14);sfx('escape')}}}
  const held=()=>!!(keys.KeyE||keys.KeyF||keys.Enter||keys.Space||IN.mouseDown||IN.touchAtk);
@@ -333,7 +341,7 @@ const FISHING=(()=>{
   if(FS.phase==='cast'){cx.fillStyle='#e04a3a';cx.beginPath();cx.arc(b.x,y-4,3.2,0,TAU);cx.fill();cx.fillStyle='#fff';cx.fillRect(b.x-3,y-4,6,2);return}
   const i=FS.phase==='bite'||FS.phase==='reel'?11:10,bob=Math.sin(G.time*2.6)*1.2;
   if(!piece('water_props',i,b.x,b.y+3+bob*(1-dip),26)){cx.fillStyle='#e04a3a';cx.beginPath();cx.arc(b.x,b.y-3+dip*3,4,0,TAU);cx.fill()}}
- const dp=drawPlayer;drawPlayer=function(){dp.apply(this,arguments);if(!FS||G.scene?.type!=='landing')return;
+ const dp=drawPlayer;drawPlayer=function(){dp.apply(this,arguments);if(!FS||(G.scene?.type!=='landing'&&!regional()))return;
   const k=FS.phase==='cast'?Math.min(1,FS.t/FS.dur):1,hx=P.x+8,hy=P.y-20,reel=FS.phase==='reel',rod=Math.max(1,F().rod);
   // the rod in his hand (tools/pack_willow_v2.py: handle bottom-left, tip top-right): it swings from over his shoulder
   // down toward the water as he casts, and the bending rod shows while he reels
@@ -423,7 +431,7 @@ const FISHING=(()=>{
   if(d>0.5)for(const f of FLIES){f.a+=0.02*f.s;f.x+=Math.cos(f.a)*0.4;f.y+=Math.sin(f.a*1.3)*0.3;const q=w2s(f.x,f.y),on=0.5+0.5*Math.sin(G.time*3*f.s+f.a*5);cx.fillStyle=`rgba(200,255,120,${0.7*on*(d-0.5)*2})`;cx.beginPath();cx.arc(q.x,q.y,1.1*S,0,TAU);cx.fill()}
   // the moon on the water
   cx.globalCompositeOperation='source-over'}
- const hud=drawHUD;drawHUD=function(){const sc=G.scene;if(G.started&&sc?.type==='landing')drawNight();hud.apply(this,arguments);if(G.started&&sc?.type==='landing'){drawCountdown();drawReel();drawCard()}};
+ const hud=drawHUD;drawHUD=function(){const sc=G.scene;if(G.started&&sc?.type==='landing')drawNight();hud.apply(this,arguments);if(G.started&&sc?.type==='landing'){drawCountdown();drawReel();drawCard()}else if(G.started&&regional()){drawCountdown();drawReel()}};
 
  /* ---------- going there and back ---------- */
  function enter(){if(!LANDING)LANDING=build();const sc=LANDING;if(!sc.baked)bake(sc);G.scene=sc;clearWorld();RUN=null;FS=null;sc.chose=false;
@@ -432,16 +440,20 @@ const FISHING=(()=>{
  function leave(){FS=null;enterVillage();P.x=GATE.x;P.y=GATE.y-70;P.face=-Math.PI/2;G.scene.lock=true;snapCamera()}
 
  /* ---------- every frame ---------- */
- const up=updatePlayer;updatePlayer=function(dt){if(!FS||G.scene?.type!=='landing')return up.apply(this,arguments);
+ const up=updatePlayer;updatePlayer=function(dt){if(!FS||(G.scene?.type!=='landing'&&!regional()))return up.apply(this,arguments);
   const mv=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight||(IN.jActive&&Math.hypot(IN.jx,IN.jy)>0.35);
   if(mv&&FS.phase!=='reel'){cancel('');return up.apply(this,arguments)}
   if(mv&&FS.phase==='reel'){cancel('The fish got away');return up.apply(this,arguments)}
   P.moving=false;P.vx=P.vy=0;P.inv-=dt;P.flash-=dt};
  const upd=update;update=function(dt){const sc=G.scene;let pressed=false;
-  if(G.started&&!G.modal&&sc?.type==='landing'&&FS&&IN.press.act){pressed=true;delete IN.press.act}
+  if(G.started&&!G.modal&&(sc?.type==='landing'||regional())&&FS&&IN.press.act){pressed=true;delete IN.press.act}
   upd.apply(this,arguments);if(!G.started||G.modal||!P||!G.scene)return;const s=G.scene;announce();
   if(s.type==='village'){for(const z of s.zones){if(z.kind!=='landing'||!inRect(P,z)||s.lock)continue;s.lock=true;transition(enter)}return}
-  if(s.type!=='landing')return;
+  if(s.type!=='landing'){
+   if(regional()){tick(dt,pressed);if(FS)G.prompt=null}
+   else if(FS?.region)cancel();
+   return;
+  }
   if(!s.baked)bake(s);
   for(const z of s.zones){if(z.kind==='village'&&inRect(P,z)&&!s.lock){s.lock=true;transition(leave)}}
   perrinTick(s);tick(dt,pressed);ambient(dt);if(FS||CARD)G.prompt=null};
@@ -507,5 +519,7 @@ const FISHING=(()=>{
   HOME.addTrophy({id:'fish_legend',name:'Legend of the Deep',desc:'Catch a Legendary fish.',gold:300,badge:['fl_fish_items',15],test:S=>!!(S.fishing?.caught?.sturgeon?.n||S.fishing?.caught?.salmon?.n),prog:S=>[(S.fishing?.caught?.sturgeon?.n||0)+(S.fishing?.caught?.salmon?.n||0),1]})}
  document.addEventListener('DOMContentLoaded',addTrophies);   // after every script has run, before any picture has loaded
 
- return{F,FISH,JUNK,TIERS,RODS,BAIT,QUESTS,addTrophies,MEALS:FISH_MEALS,questOption,enter,leave,startFishing,get state(){return FS},hook,land,choose,set hold(v){HOLD=v},build:()=>LANDING||(LANDING=build())};
+ return{F,FISH,JUNK,TIERS,RODS,BAIT,QUESTS,addTrophies,MEALS:FISH_MEALS,questOption,enter,leave,startFishing,
+  regionalCast(spot,options){if(!FS)cast(spot,options)},stopRegional(){if(FS?.region)cancel()},
+  regionalFloat(){if(regional())drawBobber()},get state(){return FS},hook,land,choose,set hold(v){HOLD=v},build:()=>LANDING||(LANDING=build())};
 })();

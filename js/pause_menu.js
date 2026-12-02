@@ -8,7 +8,7 @@
 const PAUSE_MENU=(()=>{
  const box=document.querySelector('#pause .box'),col=box?.querySelector('.col');if(!box||!col)return null;
  const byText=t=>[...col.querySelectorAll('button')].find(b=>b.textContent.trim()===t);
- const QUICK=[['Bag',byText('Bag'),'B'],['Equipment',$('equipPauseBtn'),'I'],['Journal',$('journalBtn'),'N'],['Chronicle',$('chronicleBtn'),'C'],['Friends',$('friendsBtn'),''],['Forest map',$('forestMapBtn'),'Tab'],['Road map',$('roadMapBtn'),'Tab']];
+ const QUICK=[['Bag',byText('Bag'),'B'],['Equipment',$('equipPauseBtn'),'I'],['Journal',$('journalBtn'),'N'],['Chronicle',$('chronicleBtn'),'C'],['Friends',$('friendsBtn'),''],['Forest map',$('forestMapBtn'),'Tab'],['Road map',$('roadMapBtn'),'Tab'],['Reedhaven map',$('reedMapBtn'),'Tab']];
  const quick=document.createElement('div');quick.className='pause-quick';quick.setAttribute('role','group');quick.setAttribute('aria-label','Your things');
  for(const[label,b,key]of QUICK){if(!b)continue;b.classList.add('pause-tile');b.classList.remove('big');b.textContent='';
   const l=document.createElement('span');l.className='pause-tile-l';l.textContent=label;b.append(l);

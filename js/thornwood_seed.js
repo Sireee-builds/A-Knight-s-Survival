@@ -179,7 +179,13 @@ const SOS=(()=>{
   return r};
 
  /* ---------- Q6: Old Moss and the moonpetals ---------- */
- function mossTalk(){const s=Q(),say=(t,o=[{label:'Farewell.'}])=>dialog('Old Moss',t,o,'Hermit of the Mistfen');
+ function mossTalk(){const s=Q(),say=(t,o=[{label:'Farewell.'}])=>{
+  const inscription=typeof REEDHAVEN!=='undefined'&&REEDHAVEN.complete(26)&&!REEDHAVEN.D().moonInscription;
+  dialog('Old Moss',t,inscription?[{label:'Ask about the moonpetal inscription',fn:()=>{
+   REEDHAVEN.D().moonInscription=true;save();
+   dialog('Old Moss','Scratch these words on the lantern’s brass. In the Moonlit Basin it’ll draw the spirits out of their hiding places.',[{label:'Return to the basin'}],'Hermit of the Mistfen');
+  }},...o]:o,'Hermit of the Mistfen');
+ };
   if(s.cleansed){if(!s.mossEpi){s.mossEpi=true;save();xp(80);say('Hah! Smell that? Clean water. Frogs singing like fools. Forty years I waited to hear the marsh sound stupid and happy again.\n\nGo on. Take an old man’s thanks, and these. Moonpetal tea. Terrible, but it keeps.\n\nReceived: 2 draughts of moonpetal tea.');SAVE.potions=Math.min(SAVE.potCap,SAVE.potions+2);save();return}
    say(choice(['The lights don’t come out anymore. I almost miss them. Almost.','Clean water, clean wood. Even my knees feel cleansed.','You come back any time, knight. Bring bread.']));return}
   if(s.seed<2){say(s.seed===1?'That thing in your pack. I can hear it breathing from here. Take it to your priest before it learns your name.':'A knight, in my marsh. Mind the lights, child. They’re hungrier than they look, and they don’t like iron.');return}

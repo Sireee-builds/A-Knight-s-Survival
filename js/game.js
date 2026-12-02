@@ -1496,8 +1496,8 @@ function drawHUD(){
     // brass diamonds capping the ends of the bar
     for(const ex of[W/2-w/2-6,W/2+w/2+6]){cx.save();cx.translate(ex,y+7);cx.rotate(Math.PI/4);cx.fillStyle='#140f16';cx.fillRect(-6,-6,12,12);cx.fillStyle='#d8a050';cx.fillRect(-4,-4,8,8);cx.restore()}}
   // banner
-  if(G.banner){const b=G.banner,a=Math.min(1,b.t*2,(b.max-b.t)*4);cx.globalAlpha=a;cx.font=`700 ${Math.min(64,W*0.12)}px ${FONT_D}`;cx.fillStyle='#e8a33d';cx.strokeStyle='rgba(0,0,0,0.6)';cx.lineWidth=6;const y=H*0.3;cx.strokeText(b.txt,W/2,y);cx.fillText(b.txt,W/2,y);
-    if(b.sub){cx.font=`500 ${Math.min(20,W*0.045)}px ${FONT_P}`;cx.lineWidth=4;cx.strokeText(b.sub,W/2,y+32);cx.fillStyle='#eadfc6';cx.fillText(b.sub,W/2,y+32)}cx.globalAlpha=1}
+  if(G.banner){const b=G.banner,a=Math.min(1,b.t*2,(b.max-b.t)*4);cx.globalAlpha=a;cx.font=`700 ${Math.min(64,W*0.12)}px ${FONT_D}`;cx.fillStyle='#e8a33d';cx.strokeStyle='rgba(0,0,0,0.6)';cx.lineWidth=6;const y=H*0.3;cx.strokeText(b.txt,W/2,y,W-24);cx.fillText(b.txt,W/2,y,W-24);
+    if(b.sub){cx.font=`500 ${Math.min(20,W*0.045)}px ${FONT_P}`;cx.lineWidth=4;cx.strokeText(b.sub,W/2,y+32,W-28);cx.fillStyle='#eadfc6';cx.fillText(b.sub,W/2,y+32,W-28)}cx.globalAlpha=1}
   // location name in village
   if(!sc.combat){const top=topL+4;cx.textAlign='left';cx.lineJoin='round';
     // place name in the display face with a dark outline, a short brass rule, then the hint

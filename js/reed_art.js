@@ -1,0 +1,181 @@
+/* Packed Reedhaven art, water and boardwalk terrain, and feet-aligned sprite drawing. */
+const REED_ART=(()=>{
+ const {CELL,point}=REED_MAPS,images=new Map(),backgrounds=new Map();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r2';
+ const frame=(rate,offset=0)=>reduced.matches?0:Math.floor(G.time*rate+offset);
+ const ready=image=>image?.complete&&image.naturalWidth;
+ function image(name){
+  if(!REED_ASSETS[name]&&!name.endsWith('_floor'))return null;
+  if(images.has(name))return images.get(name);
+  const im=new Image();images.set(name,im);im.src=path(name);return im;
+ }
+ function cell(name,index,g,x,y,w,h){
+  const spec=REED_ASSETS[name],im=image(name);
+  if(!spec||!ready(im))return false;
+  const [cw,ch,cols,rows]=spec,i=clamp(index,0,cols*rows-1);
+  g.drawImage(im,i%cols*cw,Math.floor(i/cols)*ch,cw,ch,x,y,w,h);
+  return true;
+ }
+ function draw(name,index,x,y,width,{flip=false,center=false,angle=0,lift=0}={}){
+  const spec=REED_ASSETS[name];
+  if(!spec||!ready(image(name)))return false;
+  const height=width*spec[1]/spec[0];
+  cx.save();cx.translate(x,y-lift+4*width/spec[0]);if(angle)cx.rotate(angle);if(flip)cx.scale(-1,1);
+  cx.imageSmoothingEnabled=PXU<1.5;
+  const shown=cell(name,index,cx,-width/2,center?-height/2:-height,width,height);
+  cx.restore();return shown;
+ }
+ function icon(name,index,klass='bag-item-icon'){
+  const spec=REED_ASSETS[name];if(!spec)return '';
+  const [,,cols,rows]=spec,x=cols>1?100*(index%cols)/(cols-1):0,y=rows>1?100*Math.floor(index/cols)/(rows-1):0;
+  return '<span class="update-art-icon '+klass+'" style="background-image:url('+path(name)+');background-size:'+
+   (100*cols)+'% '+(100*rows)+'%;background-position:'+x+'% '+y+'%" aria-hidden="true"></span>';
+ }
+ function portrait(id){
+  const name='portrait_'+id;
+  if(!REED_ASSETS[name])return;
+  const body=$('dlgBody')||$('dlg');
+  const im=document.createElement('img');im.src=path(name);im.alt='';im.className='reed-portrait';
+  const text=$('dlgTxt');if(text&&text.parentNode)text.parentNode.insertBefore(im,text);else body.prepend(im);
+  im.onerror=()=>im.remove();
+ }
+ function prop(sc,name,index,at,width,opt={}){
+  const {x,y}=point(at);
+  if(opt.foot)sc.walls.push({x:x-opt.foot/2,y:y-20,w:opt.foot,h:22});
+  const item={y:opt.sort??y,draw(){
+   if(!inView(x,y,width*1.5))return;
+   const asset=typeof name==='function'?name():name,pose=typeof index==='function'?index():index;
+   const drift=reduced.matches?0:Math.sin(G.time*(opt.bob?1.65:2.25)+x*.09+y*.04);
+   draw(asset,pose,x,y,width,opt.bob||opt.sway?{...opt,lift:opt.bob?drift*2.1:0,
+    angle:opt.sway?drift*.028:opt.bob?drift*.014:0}:opt);
+  }};
+  sc.props.push(item);return item;
+ }
+ function material(name,g,x,y,w=CELL,h=CELL){
+  const im=image(name);
+  if(!ready(im))return false;
+  const part=im.naturalWidth/4,xx=((x%4)+4)%4,yy=((y%4)+4)%4;
+  g.drawImage(im,xx*part,yy*part,part,part,x*CELL,y*CELL,w,h);
+  return true;
+ }
+ function interior(sc,g){
+  const {map}=sc,cols=map.grid[0].length,rows=map.grid.length,mid=Math.floor(cols/2);
+  const wall='reed_wall_'+map.wall;
+  g.fillStyle='#241d24';g.fillRect(0,0,sc.w,sc.h);
+  for(let y=1;y<rows-1;y++)for(let x=1;x<cols-1;x++){
+   const floor=map.wall==='hall'?'reed_plaza_surface':'reed_boardwalk_surface';
+   if(!material(floor,g,x,y))cell('reed_cottage_room',0,g,x*CELL,y*CELL,CELL,CELL);
+  }
+  // One complete woven rug in each interior, with space to walk around the furniture.
+  const width=map.wall==='hall'?216:138;
+  cell('reed_rug_tide',0,g,(mid+.5)*CELL-width/2,(map.wall==='hall'?4.35:3.7)*CELL,width,width*.61);
+  for(let x=1;x<cols-1;x++){
+   const ix=x*CELL,section=(x+map.panels)%4===0?1:(x+map.panels)%3===0?2:0;
+   if(!cell(wall,section,g,ix,CELL-5,CELL,82))cell('reed_cottage_room',2,g,ix,CELL-5,CELL,82);
+   g.fillStyle='#382621';g.fillRect(ix,CELL+76,CELL,5);
+   if(x!==mid)cell(wall,x%3===0?2:0,g,ix,(rows-1)*CELL,CELL,31);
+  }
+  for(let y=1;y<rows-1;y++){
+   const y0=y*CELL,last=y===rows-2;
+   cell(wall,last?2:0,g,CELL-24,y0,26,CELL);
+   cell(wall,last?2:0,g,(cols-1)*CELL-2,y0,26,CELL);
+  }
+  const doorX=(mid+.5)*CELL;
+  g.fillStyle='#140f16';g.fillRect(doorX-32,(rows-1)*CELL,64,33);
+  g.fillStyle='#63442e';g.fillRect(doorX-28,(rows-1)*CELL-8,56,11);
+  g.fillStyle='#a17c4c';g.fillRect(doorX-31,(rows-1)*CELL-8,62,3);
+  return sc;
+ }
+ function terrain(sc){
+  const canvas=mk(sc.w,sc.h),g=canvas.getContext('2d');
+  const map=sc.map,land=map.art+'_tiles',boardwalk=map.art==='reed';
+  g.imageSmoothingEnabled=true;
+  if(map.interior){interior(sc,g);return canvas}
+  g.fillStyle='#163239';g.fillRect(0,0,sc.w,sc.h);
+  for(let y=0;y<map.grid.length;y++)for(let x=0;x<map.grid[y].length;x++){
+   const t=map.grid[y][x],X=x*CELL,Y=y*CELL;
+   if(t==='~'||t==='T'||t==='D'){
+    if(!material('reed_lagoon_surface',g,x,y)){
+     g.fillStyle=(x+y)%2?'#173940':'#193b41';g.fillRect(X,Y,CELL,CELL);
+    }
+    continue;
+   }
+   if(t==='#'){
+    if(!cell(land,3,g,X,Y,CELL,CELL)){g.fillStyle='#38333e';g.fillRect(X,Y,CELL,CELL)}
+    continue;
+   }
+   const floor=t==='+'?'reed_plaza_surface':boardwalk?'reed_boardwalk_surface':map.art+'_floor';
+   if(!material(floor,g,x,y)){
+    g.fillStyle=t==='+'?'#77746a':boardwalk?'#654e38':'#555d4f';g.fillRect(X,Y,CELL,CELL);
+    cell(land,t==='+'?2:0,g,X,Y,CELL,CELL);
+   }
+  }
+  for(let y=0;y<map.grid.length;y++)for(let x=0;x<map.grid[y].length;x++){
+   const t=map.grid[y][x],X=x*CELL,Y=y*CELL;
+   if(t!=='.'&&t!=='+')continue;
+   if(map.grid[y+1]?.[x]==='~'){
+    cell(land,3,g,X,Y+CELL-4,CELL,boardwalk?26:22);
+    g.fillStyle='#211b19';g.fillRect(X,Y+CELL-5,CELL,5);
+   }
+   g.fillStyle=boardwalk?'#39271c':'#2b3030';
+   if(map.grid[y-1]?.[x]==='~')g.fillRect(X,Y,CELL,4);
+   if(map.grid[y][x-1]==='~')g.fillRect(X,Y,4,CELL);
+   if(map.grid[y][x+1]==='~')g.fillRect(X+CELL-4,Y,4,CELL);
+  }
+  return canvas;
+ }
+ function prepare(sc){
+  const {map}=sc;
+  const names=map.interior?['reed_cottage_room','reed_wall_'+map.wall,'reed_boardwalk_surface','reed_plaza_surface','reed_rug_tide']:
+   [map.art+'_tiles','reed_water','reed_lagoon_surface','reed_boardwalk_surface','reed_plaza_surface',map.art+'_floor'];
+  const files=names.map(image).filter(Boolean);
+  const bake=()=>{
+   if(backgrounds.has(map.id))return backgrounds.get(map.id);
+   const bg=terrain(sc);
+   if(files.every(ready)&&map.id==='hub')backgrounds.set(map.id,bg);
+   return bg;
+  };
+  for(const im of files)if(!ready(im))im.addEventListener('load',()=>{if(G.scene===sc)sc.bg=bake()},{once:true});
+  return bake();
+ }
+ function water(sc){
+  const dx=Math.ceil((W/S/2+CELL)/CELL),dy=Math.ceil((H/S/2+CELL)/CELL);
+  const x0=Math.floor(G.camR.x/CELL),y0=Math.floor(G.camR.y/CELL);
+  const map=sc.map,ratio=sc.id==='hub'?(VILLAGE_LIFE.hour()%12<6?1:0):0;
+  for(let y=Math.max(0,y0-dy);y<Math.min(map.grid.length,y0+dy+1);y++){
+   for(let x=Math.max(0,x0-dx);x<Math.min(map.grid[y].length,x0+dx+1);x++){
+    const t=map.grid[y][x],X=x*CELL,Y=y*CELL;
+    if(t==='T'&&sc.enc.low){
+     if(!material('reed_plaza_surface',cx,x,y)){cx.fillStyle='#73716b';cx.fillRect(X,Y,CELL,CELL)}
+     cx.fillStyle='rgba(30,60,62,.25)';cx.fillRect(X,Y,CELL,CELL);
+     const age=G.time-(sc.enc.tideChangedAt??-10);
+     if(!reduced.matches&&age>=0&&age<1.05){
+      cx.save();cx.globalAlpha=.28*(1-age/1.05);cell('reed_water',frame(6)%4,cx,X,Y,CELL,CELL);cx.restore();
+     }
+     continue;
+    }
+    if(t==='D'&&sc.enc.gateUntil>G.time){
+     if(!cell(map.art+'_tiles',0,cx,X,Y,CELL,CELL)){cx.fillStyle='#777160';cx.fillRect(X,Y,CELL,CELL)}
+     continue;
+    }
+    if(t!=='~'&&t!=='T'&&t!=='D')continue;
+    if(!reduced.matches){
+     const sweep=G.time*1.4,phase=sweep%1,a=(Math.floor(sweep)+(x+y)%2)%4;
+     cx.save();
+     cx.globalAlpha=.13*(1-phase);cell('reed_water',a,cx,X,Y,CELL,CELL);
+     cx.globalAlpha=.13*phase;cell('reed_water',(a+1)%4,cx,X,Y,CELL,CELL);
+     cx.restore();
+    }
+    const n=(x*317+y*191)%47;
+    if(n%4===0){
+     const phase=reduced.matches?0:Math.sin(G.time*.9+n);
+     const sx=X+13+n,sy=Y+31+n/2+(ratio?0:9);
+     cx.fillStyle='rgba(96,165,157,'+(.12+phase*.07)+')';
+     cx.fillRect(sx,sy,14+n%11,2);cx.fillRect(sx+5,sy+4,10,1);
+    }
+   }
+  }
+ }
+ return {image,cell,draw,icon,portrait,prop,prepare,water,frame};
+})();

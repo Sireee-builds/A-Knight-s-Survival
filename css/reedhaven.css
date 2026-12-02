@@ -1,0 +1,39 @@
+/* Reedhaven uses the regional walnut and brass interface with a restrained teal accent. */
+#dlg .reed-portrait {
+  float: left;
+  width: min(105px, 25%);
+  aspect-ratio: 1;
+  object-fit: contain;
+  box-sizing: border-box;
+  margin: 0 12px 8px 0;
+  padding: 4px;
+  border: 2px solid #7c6241;
+  background: #211a20;
+  image-rendering: pixelated;
+}
+#dlg:has(.reed-portrait) #dlgOpts { clear: both; }
+.reed-map {
+  display: block;
+  width: min(100%, 410px);
+  height: auto;
+  margin: 12px auto 0;
+  border: 2px solid #8f6d45;
+  image-rendering: pixelated;
+}
+.reed-step {
+  position: fixed;
+  top: 129px;
+  left: 12px;
+  z-index: 5;
+  min-height: 36px;
+  padding: 4px 9px;
+  border: 1px solid #9d7b50;
+  color: #e9d7a4;
+  background: #193b3e;
+  font-size: 13px;
+}
+.reed-step[hidden] { display: none; }
+.reed-step .reed-step-icon { display: inline-block; width: 24px; height: 24px; vertical-align: middle; margin-right: 6px; }
+@media (pointer: coarse), (max-width: 600px) {
+  .reed-step { top: auto; bottom: max(116px, env(safe-area-inset-bottom)); left: 12px; min-height: 44px; }
+}

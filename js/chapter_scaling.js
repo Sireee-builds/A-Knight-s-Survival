@@ -9,17 +9,17 @@
    chapter's foes give extra XP on top (XPM), so finishing a chapter's story brings you close to the next one's level.
    Loaded after every story file, so it scales foes from all of them. */
 const CHAPTER_SCALING=(()=>{
- const REC={2:5,3:12,4:17,...Object.fromEntries([...PILGRIMAGE_MAPS,...ASHEN_MAPS.story].map(m=>[m.n,m.level]))};
+ const REC={2:5,3:12,4:17,...Object.fromEntries([...PILGRIMAGE_MAPS,...ASHEN_MAPS.story,...REED_MAPS.story].map(m=>[m.n,m.level]))};
  // XP bonus for foes on a chapter's ground: the level curve is steep, so without it the story alone left a knight
  // about 3 levels short of Chapter 3 and 6 short of Chapter 4
- const XPM={2:2,3:3,4:3,...Object.fromEntries([...PILGRIMAGE_MAPS,...ASHEN_MAPS.story].map(m=>[m.n,3]))};
+ const XPM={2:2,3:3,4:3,...Object.fromEntries([...PILGRIMAGE_MAPS,...ASHEN_MAPS.story,...REED_MAPS.story].map(m=>[m.n,3]))};
  // a chapter's strength at its recommended level R: x2.2 health and x1.5 damage at level 12, x2.8 and x1.7 at level 17
  const tier=R=>({hp:1+(R-1)*0.11,dmg:1+(R-1)*0.045});
  const OVER={hp:0.012,dmg:0.008};   // the old growth above the recommended level, kept for working out XP
  // which chapter's ground the knight is fighting on
  function chapterHere(x,y){if(!RUN)return 0;
   if(RUN.pilgrimage)return RUN.pilgrimage;
-  if(RUN.ashen)return G.scene?.map?.n??0;
+  if(RUN.ashen||RUN.reed)return G.scene?.map?.n??0;
   if(RUN.rescueChild)return 3;
   if(RUN.wild){if(x>=2150||(x>=1420&&y>=1900))return 4;return 2}   // the deep wood lies past the two east gates (thornwood_seed.js)
   return 0}

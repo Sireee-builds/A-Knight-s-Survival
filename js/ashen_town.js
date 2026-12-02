@@ -72,7 +72,7 @@ const ASHEN_TOWN=(()=>{
     ])});
   }
   if(id==='sera'&&lit(18))choices.push({label:'Study the Burning Depths map',fn:treasure});
-  if(id==='sera'&&lit(20))choices.push({label:'Read the Silverrun route',fn:()=>dialogue('sera','Sera','The extraction pipes run down to Silverrun. Talla’s letter tells of floods and missing boats there.')});
+  if(id==='sera'&&lit(20))choices.push({label:'Read the Silverrun route',fn:()=>REEDHAVEN.openRoute()});
   const personal=offerChains(id);if(personal)choices.push(personal);
   dialogue(id,name,speech,choices);
  }
@@ -250,7 +250,8 @@ const ASHEN_TOWN=(()=>{
   const setProp=(asset,index,at,width,foot,opt)=>prop(sc,asset,index,hubAt(at),width,foot,opt);
   const setInteraction=(at,label,name,fn,range)=>interact(sc,hubAt(at),label,name,fn,range);
   const check=()=>D().gate?dialogue('vaeron','Ashenhold waygate','The return passage to Thornwick is free.',[
-   {label:'Return to Thornwick',fn:A.goHome}
+   {label:'Return to Thornwick',fn:A.goHome},
+   ...(REEDHAVEN.unlocked()?[{label:REEDHAVEN.complete(21)?'Travel to Reedhaven':'Follow the Silverrun route',fn:REEDHAVEN.openRoute}]:[])
   ]):A.activate();
   setProp('pilgrim_gate_ash',0,[13,20.6],232,0,{glow:'#e19258',foundation:true,landing:true});
   setInteraction([13,21.1],D().gate?'Use':'Activate','Ashenhold waygate',check);

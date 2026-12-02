@@ -61,9 +61,26 @@ Use the gate again after completing Chapter 10, or speak to Captain Hale in Thor
 
 Ashenhold has its own cottage, forge, market, inn, archive, guardhouse, duel arena and contract boards. The cottage gear chest and regional Halls share your collection with Thornwick. You can pursue the Emberguard defense, Hammer Duel, the Burning Depths treasure and Gorvath independently of the main story.
 
+### Reedhaven and the Silverrun Expanse
+
+After the Cinder Regent, ask Sera about the Silverrun route in the Emberwake Archive or use the Ashenhold waygate. Clear Reedhaven’s docks to open its return gate. The noticeboard by Tide Plaza leads to the next chapter.
+
+21. **Downriver.** Follow the tide marks, clear the flooded docks and activate the waygate.
+22. **The Reed Maze.** Follow Anwen’s reed signs to open the shortcut.
+23. **Sunken Causeway.** Disarm the pylons and cross before the floodgate closes.
+24. **The Ferryman.** Rescue Olan and reopen the ferry.
+25. **Vault of Tides.** Lower the tide, secure the chart and earn Tide Step (G or the on-screen button).
+26. **The Pearl Debt.** Recover the hamlet’s provisions and restore the market.
+27. **Moonlit Basin.** Ask Old Moss in the Mistfen about the inscription, then follow the spirits.
+28. **The Drowned Court.** Recover the royal decree and the court’s testimony.
+29. **The Last Levee.** Reroute the valves and defend Selka’s pump.
+30. **The Tidemother.** Free the guardian, recover the seal and show Sera the star chart.
+
+Walk up to a door or press E to enter. The private homes and village services have their own interiors. Tab opens the area map. Fish from the south dock or enter the three-minute Fisherman’s Tournament after the ferry reopens.
+
 ## What else there is to do
 - **The Spire:** dungeon runs through three acts with bosses, blessings, relics and gear drops. The **Endless Halls** (from Captain Hale) is a survival mode with ever larger waves and a boss every fifth wave.
-- **Your knight:** level up to 50, spend stat points, and equip weapons and armor from the forge, shops and loot. Pick a portrait for your HUD from the gear you have earned.
+- **Your knight:** level up to 60, spend stat points, and equip weapons and armor from the forge, shops and loot. Pick a portrait for your HUD from the gear you have earned.
 - **Thornwick:** villagers with their own routines, gossip, friendships, gifts and quests. A noticeboard by your shed suggests quests for your level. The village has a day and night cycle.
 - **Your cottage:** decorate and rearrange it, sleep in your bed, and collect trophies on the wall and the chimney.
 - **The farm:** grow crops, collect eggs from the chicken yard, ship produce in the crate, and have Tobin cook your harvest at the Drowsy Wyvern.
@@ -79,6 +96,7 @@ Everything is plain HTML, CSS and JavaScript loaded by `index.html`. There is no
   - `main_story.js` – the campaign and Chronicle; `chapter_scaling.js` – recommended levels and enemy strength per chapter.
   - `pilgrimage.js`, `pilgrimage_maps.js`, `pilgrimage_art.js`, `pilgrimage_bosses.js` – chapters 6–10, their routes, terrain and guardian fights. Packed art lives in `assets/pilgrimage/`; rebuild it with `tools/pack_pilgrimage.py` and the P1 source-art directory. Run `tools/pack_pilgrimage_scenery.py` to rebuild the region-specific debris, timber gate and motion loops from shipped art. Run `tools/pack_pilgrimage_flames.py` with the transparent six-column teal/amber source strip to refresh the separated fixtures and fire frames.
   - `ashenhold.js` and `ashen_*.js` – chapters 11–20, Ashenhold, Hammer Duel, and Emberwake terrain and encounters. `tools/pack_ashenhold.py <P2-folder> --orin <Orin-strike-sheet.png>` imports art using the supplied P2 checklist and its sibling P1 folder.
+  - `reedhaven.js` and `reed_*.js` – Chapters 21–30, tides, houses, resident routes, and the fishing tournament. Rebuild the local WebP atlases with `tools/pack_reedhaven.py <P3-folder>` using its checklist and Integration Art subfolder.
   - `thornwood.js`, `thornwood_seed.js` – Chapters 2 and 4; `eastward_rescue.js` – the Kindling Road (Chapter 3).
   - `npc.js`, `npc_data.js`, `chat_data.js` – conversations, villager knowledge, memory and quests. It all runs from data, with no AI model.
   - `equipment.js`, `gear.js`, `relics.js`, `bag.js` – levels, stats, gear, relics and the bag.

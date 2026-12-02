@@ -1,0 +1,342 @@
+/* The Silverrun campaign, regional transitions, water controls, encounters and save state. */
+const REEDHAVEN=(()=>{
+ const {CELL,point,hub,buildings,story,optional}=REED_MAPS;
+ const {prop,draw,frame}=REED_ART;
+ const maps=new Map([...story,...optional].map(map=>[map.id,map]));
+ const rooms=new Set(buildings.map(b=>b.id));
+ const D=()=>SAVE.reedhaven??={};
+ const status=id=>((D().chapters??={})[id]??={marks:[]});
+ const complete=id=>!!D().chapters?.[id]?.complete;
+ const unlocked=()=>!!SAVE.ashenhold?.quests?.[20]?.complete;
+ const current=()=>story.find(map=>!complete(map.id));
+ const namedItems={
+  manifest:['Dock ledger',6],reeds:['Reed signal',4],sluice:['Sluice key',1],ferry:['Ferry token',6],chart:['Tide chart',0],
+  supplies:['Recovered food',6],moon:['Moonlit memory',4],decree:['Royal decree',3],
+  levee:['Levee charter',7],seal:['Tide Fragment II',2],star:['Star chart',5],
+  reflection:['Reflection pearl',2],silent:['Silent Basin memory',4],treasury:['Drowned King’s treasure',2]
+ };
+ const rewards=['manifest','reeds','sluice','ferry','chart','supplies','moon','decree','levee','seal'];
+ const marks={
+ 21:[['Read','Olan’s tide marks',5],['Inspect','Damaged mooring',2],['Clear','The flooded docks',6],['Activate','Reedhaven waygate',4]],
+ 22:[['Read','Heron reed sign',0],['Read','Forked reed sign',0],['Read','Water reed sign',0],['Open','Marsh shortcut',5]],
+ 23:[['Disarm','West pylon',2],['Disarm','East pylon',2],['Open','Timed floodgate',0],['Take','Sluice key',4]],
+ 24:[['Search','Washed-up cargo',6],['Investigate','Eel nest',2],['Free','Olan',0],['Launch','Ferry skiff',1]],
+ 25:[['Lower','Water-level lever',0],['Read','Tide gauge',1],['Inspect','Shell sentry plinth',2],['Recover','Tide chart',4]],
+ 26:[['Read','Market notice',2],['Inspect','Empty food sacks',1],['Search','Stolen goods',3],['Recover','Village provisions',4]],
+ 27:[['Light','Moonpetal lantern',0],['Follow','First spirit',1],['Follow','Second spirit',7],['Read','Basin memory',5]],
+ 28:[['Inspect','Royal statue',2],['Read','Drowned inscription',7],['Open','Testimony chamber',6],['Recover','Decree record',1]],
+ 29:[['Turn','West reroute valve',1],['Turn','East reroute valve',1],['Defend','Levee pump',7],['Secure','Levee charter',5]],
+ 30:[['Stabilize','West sanctuary valve',0],['Stabilize','East sanctuary valve',0],['Unbind','Tidemother’s chain',2],['Recover','Tide seal',1]]
+ };
+ const foeData={
+  river_lurker:['River Lurker',74,12,158,17,72],reed_stalker:['Reed Stalker',76,14,135,17,70],
+  drowned_guard:['Drowned Guard',105,15,105,20,78],eel_swarm:['Eel Swarm',58,13,160,14,77],
+  shell_sentry:['Shell Sentry',121,16,91,22,93],marsh_brigand:['Marsh Brigand',89,15,145,17,75],
+  moon_wraith:['Moon Wraith',85,16,130,17,78],royal_revenant:['Royal Revenant',116,18,115,21,82],
+  flood_beast:['Flood Beast',122,18,119,22,94],tidemother:['The Tidemother',540,24,104,33,163],
+  nythrassa:['Nythrassa',490,23,113,32,156]
+ };
+ for(const [id,[name,hp,dmg,spd,r]] of Object.entries(foeData)){
+  EDEF[id]={name,hp,dmg,spd,r,gold:Math.ceil(hp/11),boss:['tidemother','nythrassa'].includes(id),moves:[]};
+ }
+ const eligible=map=>unlocked()&&(map.n?map.n===21||complete(map.n-1):complete(map.after));
+ const announce=(title,message)=>banner(title,message,3.3);
+ function dialogue(id,name,message,choices=[]){
+  for(const im of $('dlg').querySelectorAll('.reed-portrait'))im.remove();
+  dialog(name,message,[...choices,{label:'Leave',cancel:true}],'Reedhaven');
+  REED_ART.portrait(id);
+ }
+ const oldDialog=dialog;
+ dialog=function(){
+  for(const im of $('dlg').querySelectorAll('.reed-portrait'))im.remove();
+  return oldDialog.apply(this,arguments);
+ };
+ function interact(sc,at,label,name,fn,range=62){
+  const p=point(at);sc.inter.push({...p,label,name,fn,range});return p;
+ }
+ function actor(sc,id,name,at,fn,width=48){
+  const p=point(at),n=mkNpc({id,name,...p,reedActor:id,width,speed:48+(id.length*3)%16,talk:fn,
+   look:{body:'#4b7971',hair:'#4b392f',skin:'#d9ad8a',trim:'#ad884f'}});
+  sc.npcs.push(n);sc.inter.push({npc:n,label:'Talk to',name,fn,range:64});return n;
+ }
+ function scene(map,combat=false){
+  const sc={type:'reed',id:map.id,map,label:map.place,w:map.grid[0].length*CELL,h:map.grid.length*CELL,
+   combat,talk:true,walls:[],circles:[],props:[],inter:[],zones:[],npcs:[],torches:[],lamps:[],
+   hint:map.goal||(map.id==='hub'?'Follow the boards around Tide Plaza':'Use the marked doorway to leave'),
+   act:{...ACTS[1],glow:'#e3a55e'},enc:{},tideWalls:[],gateWalls:[]};
+  let bands=new Map();
+  map.grid.forEach((row,y)=>{
+   const next=new Map();
+   for(let x=0;x<row.length;){
+    const tile=row[x];if(!'~#TD'.includes(tile)){x++;continue}
+    const from=x;while(x<row.length&&row[x]===tile)x++;
+    const id=tile+from+':'+x,existing=bands.get(id);
+    const w=existing??{x:from*CELL,y:y*CELL,w:(x-from)*CELL,h:0};
+    if(!existing){
+     if(tile==='T')sc.tideWalls.push(w);
+     else if(tile==='D')sc.gateWalls.push(w);
+     else sc.walls.push(w);
+    }
+    w.h+=CELL;next.set(id,w);
+   }
+   bands=next;
+  });
+  sc.fixedWalls=sc.walls;
+  syncWater(sc);
+  sc.bg=REED_ART.prepare(sc);
+  if(!map.interior)sc.props.push({y:-10000,draw:()=>REED_ART.water(sc)});
+  return sc;
+ }
+ function syncWater(sc){
+  if(!sc.tideWalls.length&&!sc.gateWalls.length)return;
+  const low=!!sc.enc.low, open=(sc.enc.gateUntil??0)>G.time;
+  if(sc.waterKey===String(low)+open)return;
+  sc.waterKey=String(low)+open;
+  sc.walls=[...sc.fixedWalls,...(low?[]:sc.tideWalls),...(open?[]:sc.gateWalls)];
+ }
+ function present(sc,at,heal=false){
+  const p=point(at??sc.map.entry);G.scene=sc;clearWorld();
+  if(!P||P.dead||heal)newPlayer(p.x,p.y);
+  else Object.assign(P,{...p,vx:0,vy:0,face:-Math.PI/2,dodgeT:0,atkT:0,skillT:0,moving:false});
+  P.face=-Math.PI/2;sc.lock=true;snapCamera();sfx('door');save();
+ }
+ function bank(){
+  if(!RUN?.reed)return;
+  const near=G.scene?.combat;
+  if(near)for(const p of picks)if(!p.got){
+   if(p.type==='gold')RUN.gold+=p.v;
+   if(p.type==='shard')RUN.shards+=p.v;
+  }
+  SAVE.gold+=Math.floor(RUN.gold||0);SAVE.shards+=RUN.shards||0;SAVE.kills+=RUN.kills||0;RUN=null;
+ }
+ function arrive(at,heal=false){
+  if(!unlocked()||!complete(21))return;
+  transition(()=>{bank();present(REED_TOWN.build('hub'),at,heal)});
+ }
+ function leaveFor(region){
+  if(RUN?.reed)bank();
+  if(region==='ashen')ASHENHOLD.arrive();
+  else ASHENHOLD.goHome();
+ }
+ function start(id){
+  const map=maps.get(String(id));
+  if(!map||!eligible(map)||G.fadeDir||RUN)return;
+  transition(()=>{
+   const q=status(map.id);q.entered=true;
+   RUN={act:1,room:0,reed:map.id,gold:0,shards:0,kills:0,list:[],bc:{},t:0};
+   SUPPLIES.begin();
+   present(build(map.id));announce(map.place,map.goal);
+  });
+ }
+ function openRoute(){
+  if(!unlocked())return;
+  D().heardRoute=true;save();
+  dialogue('','Sera','The extraction lines end beneath Silverrun. Talla’s letter says the ferry has gone missing. Find Steward Neris at Reedhaven’s docks.',[
+   {label:complete(21)?'Travel to Reedhaven':'Follow the Silverrun route',fn:()=>complete(21)?arrive():start(21)}
+  ]);
+ }
+ function routeMenu(){
+  const map=current();
+  const extra=optional.filter(eligible).map(m=>({label:m.place,fn:()=>start(m.id)}));
+  dialogue('neris','Reedhaven noticeboard',map?map.goal:'The levee is secure. Sera can read the star chart at Steward Hall.',[
+   ...(map?[{label:'Set out for '+map.place,fn:()=>start(map.id)}]:[]),
+   ...story.filter(m=>complete(m.id)).map(m=>({label:'Revisit '+m.place,fn:()=>start(m.id)})),...extra
+  ]);
+ }
+ const markText={
+  21:['The tide marks point along the boards.','Something is moving under the planks.','Keep the Lurkers away from the mooring.'],
+  22:['A heron call. Follow the forked reeds next.','A broken note. Look for the reeds above water.','Follow the call to the shortcut.'],
+  23:['The west pylon is quiet.','The east pylon is quiet.','The floodgate will close in 18 seconds.'],
+  24:['Olan’s rope is wound around the crate.','The eel nest guards the only dry approach.','Olan is free. The skiff is ready.'],
+  25:['The basin drains. The low stone crossing is clear.','The gauge holds at low water.','The plinth stirs. Keep to the dry stone.'],
+  26:['Marla’s shipment never reached the market.','A torn sack leads toward the far shelter.','The brigands are still guarding the food.'],
+  27:['The inscription lights the lantern.','The spirit drifts toward the next island.','The water shows what it remembers.'],
+  28:['Nerel marked this royal seal in his notes.','The inscription names a witness to the erasure.','The royal guard still watches the decree.'],
+  29:['The west valve turns.','The east valve turns. Selka braces the pump.','Protect the pump while the water is rerouted.'],
+  30:['The western pressure falls.','The eastern pressure falls.','The chain breaks. The guardian rises.']
+ };
+ const orderName=(sc,i)=>(marks[sc.map.n]||[])[i]?.[1]??'the previous marker';
+ function tryMark(sc,i){
+  if(G.scene!==sc||!RUN?.reed)return;
+  const q=status(sc.id);
+  if(i===3)return claim(sc);
+  if(i>0&&!q.marks.includes(i-1))return announce('Follow the route','Find '+orderName(sc,i-1)+' first.');
+  if(sc.map.n===27&&i===0&&!D().moonInscription)return announce('The lantern stays dark','Ask Old Moss in the Mistfen about the moonpetal inscription.');
+  if(sc.map.n===25&&i===0){
+   if(sc.enc.low){setTide(sc,false);return}
+   setTide(sc,true);
+  }
+  if(sc.map.n===23&&i===2){
+   sc.enc.gateUntil=G.time+18;syncWater(sc);
+  }
+  const newMark=!q.marks.includes(i);
+  if(newMark){q.marks.push(i);sfx('bless');save()}
+  if(i===2&&!q.won&&!q.complete&&!sc.enc.active)begin(sc);
+  else announce(orderName(sc,i),markText[sc.map.n]?.[i]??'A route marker has been secured.');
+ }
+ function setTide(sc,low){
+  if(!low&&(sc.tideWalls.some(w=>inRect(P,w))||sc.enc.active)){
+   announce('Keep the crossing clear','Finish the encounter and step onto a dry landing first.');return;
+  }
+  sc.enc.low=low;sc.enc.tideChangedAt=G.time;syncWater(sc);
+  announce(low?'Low tide':'High tide',low?'The stone crossing is exposed.':'Water fills the crossing again.');
+  sfx('plop');save();
+ }
+ function begin(sc){
+  const waves=sc.map.n===29?3:(sc.map.n===21||sc.map.n===23?2:1);
+  Object.assign(sc.enc,{active:true,wave:0,waves,next:G.time+.35});
+  if(sc.map.n===29)sc.enc.pump={...point(sc.map.spots[2]),r:23,hp:260,maxHp:260};
+  announce(sc.map.n===29?'Defend the levee':sc.map.title,'The water stirs.');
+  save();
+ }
+ function spawnWave(sc){
+  const {map,enc}=sc;
+  enc.wave++;
+  const boss=map.foe==='tidemother'||sc.id==='treasury';
+  const count=boss?1:enc.wave+2+(map.n>=27?1:0),origin=point(map.spots[2]);
+  const candidates=[];
+  for(let y=1;y<map.grid.length-1;y++)for(let x=1;x<map.grid[y].length-1;x++){
+   if(!'.+TD'.includes(map.grid[y][x]))continue;
+   const p=point([x,y]);
+   const d=Math.hypot(p.x-P.x,p.y-P.y),distance=Math.hypot(p.x-origin.x,p.y-origin.y);
+   if(d>108&&distance<365&&!pointInWalls(p.x,p.y))candidates.push({...p,distance});
+  }
+  candidates.sort((a,b)=>a.distance-b.distance);
+  const picks=candidates.slice(0,Math.max(count*3,4));
+  for(let i=0;i<count;i++){
+   const p=picks.splice(Math.floor(Math.random()*picks.length),1)[0]??point(map.spots[3]);
+   spawnEnemy(sc.id==='treasury'?'nythrassa':map.foe,p.x,p.y,{});
+  }
+  enc.next=G.time+1;
+  if(enc.waves>1)announce('Wave '+enc.wave+' of '+enc.waves,map.n===29?'Keep the pump working':'Defend the dry boards');
+ }
+ function encounter(sc){
+  const enc=sc.enc,q=status(sc.id);
+  if(enc.pump?.hp<=0){
+   for(const e of enemies)if(e.reedFoe)e.dead=true;
+   delete enc.pump;enc.active=false;
+   announce('The pump gave way','Turn the marked valve again to retry the defense.');save();return;
+  }
+  if(G.time<enc.next||enemies.some(e=>e.reedFoe&&!e.dead))return;
+  if(enc.wave<enc.waves){spawnWave(sc);return}
+  enc.active=false;q.won=true;
+  for(const p of picks)p.mag=true;
+  announce('Path secured','Approach '+orderName(sc,3)+' to finish.');sfx('win');save();
+ }
+ function claim(sc){
+  const {id,map}=sc,q=status(id);
+  if(q.complete)return announce(map.place,'This route is already secured. The return point is open.');
+  if(!q.won)return announce('Still guarded',q.marks.length===3?'Finish the encounter first.':'Follow the marked route first.');
+  const key=map.n?rewards[map.n-21]:id;
+  q.complete=true;(D().items??={})[key]=true;
+  D().pearls=(D().pearls??0)+(map.n?Math.max(2,map.n-19):12);
+  if(map.n===30){D().items.star=true;D().witness=true;}
+  if(map.n===24)D().ferry=true;
+  if(map.n===26)D().market=true;
+  if(map.n===29)D().levee=true;
+  if(map.n>=24&&map.n<=30)(D().trophies??={})[map.n-24]=true;
+  const level=SAVE.level||1,catchUp=map.n&&level<map.level+1;
+  const xp=catchUp?Math.ceil(EQUIPMENT.need(level)*1.9*(1+.02*(level-1))):1800;
+  EQUIPMENT.gainXp(xp);
+  SAVE.gold+=map.n?90+(map.n-21)*14:260;
+  if(map.n===21)arrive();
+  else announce(map.title,map.n===30?'Neris bears witness. Take the star chart to Sera at Steward Hall.':'Return to Reedhaven when ready.');
+  sfx('relic');save();
+ }
+ function build(id){
+  if(id==='hub'||rooms.has(id))return REED_TOWN.build(id);
+  const map=maps.get(String(id)),sc=scene(map,true),q=status(id);
+  if(map.n===25&&(q.won||q.marks.includes(0)))sc.enc.low=true;
+  if(map.n===23&&q.won)sc.enc.gateUntil=G.time+18;
+  syncWater(sc);
+  for(const [index,x,y] of map.decor)prop(sc,map.art+'_props',index,[x,y],88);
+  const actions=marks[map.n]??[['Read','Tide marker',0],['Inspect','Sunken cache',1],['Approach','Guardian’s resting place',2],['Claim','Recovered relic',4]];
+  actions.forEach(([verb,name,index],i)=>{
+   const at=map.spots[i],asset=map.art+'_props';
+   const pose=()=>map.n===23&&i<2&&(q.marks.includes(i))?3:map.n===23&&i===2&&sc.enc.gateUntil>G.time?1:index;
+   if(map.n!==24||i!==2)prop(sc,asset,pose,at,i===3?92:82);
+   if(map.n===24&&i===2){
+    actor(sc,'olan','Olan',at,()=>tryMark(sc,i));return;
+   }
+   interact(sc,at,verb,name,()=>tryMark(sc,i),73);
+   if(map.n===25&&i===0){
+    const lever=sc.inter[sc.inter.length-1];
+    Object.defineProperty(lever,'label',{get:()=>sc.enc.low?'Raise':'Lower'});
+   }
+  });
+  if(map.n===25){
+   const at=[20.2,9.28];
+   prop(sc,'tidevault_props',0,at,78);
+   interact(sc,at,'Use','Far-side water lever',()=>setTide(sc,!sc.enc.low),67);
+  }
+  if(map.n===21){
+   actor(sc,'neris','Steward Neris',[14.4,19.1],()=>dialogue('neris','Steward Neris',
+    'The upper boards are dry. Look for Olan’s tide marks on the old post, then follow the mooring line.'));
+   actor(sc,'olan','Olan',[12,18.7],()=>dialogue('olan','Olan',
+    'Read the post ahead. We can make the return crossing after you clear the Lurkers by the north dock.'));
+  }
+  const exit=map.entry.map((v,i)=>i===1?v+.55:v);
+  prop(sc,'reed_props',5,[exit[0]+.56,exit[1]],49);
+  interact(sc,exit,'Return',complete(21)?'Reedhaven':'Ashenhold',()=>{
+   if(sc.enc.active)return announce('Still under attack','Finish the encounter or retreat from the pause menu.');
+   if(complete(21))arrive();else leaveFor('ashen');
+  },55);
+  if(map.n===23)interact(sc,[12.5,10.8],'Open','Floodgate return lever',()=>{
+   sc.enc.gateUntil=G.time+18;syncWater(sc);announce('Floodgate open','You have 18 seconds to cross.');save();
+  },70);
+  return sc;
+ }
+ const previousHale=talkHale;
+ talkHale=function(){
+  if(!D().heardRoute||!unlocked()||RUN)return previousHale.apply(this,arguments);
+  dialogue('','Captain Hale','Silverrun is downstream from Ashenhold.',[
+   {label:complete(21)?'Travel to Reedhaven':'Follow the Silverrun route',fn:openRoute},
+   {label:'Discuss the other roads',fn:()=>previousHale()}
+  ]);
+ };
+ function checkSave(id,run){
+  return unlocked()&&((id==='hub'||rooms.has(id))?complete(21)&&!run:maps.has(id)&&String(run?.reed)===id);
+ }
+ function bagItems(){
+  const out=Object.entries(namedItems).flatMap(([id,[name,i]])=>D().items?.[id]?[{id:'reed-'+id,group:'quest',name,
+   description:'Recovered in the Silverrun Expanse.',html:REED_ART.icon('items_keys_reed',i),qty:1}]:[]);
+  if(D().pearls>0)out.push({id:'reed-pearls',group:'materials',name:'Silverrun pearls',description:'Used for Reedhaven commissions.',
+   html:REED_ART.icon('reed2_props',7),qty:D().pearls});
+  return out;
+ }
+ const chapters=story.map(map=>({...map,teaser:map.goal,steps:[
+  ['Set out for '+map.place,map.goal,()=>!!D().chapters?.[map.id]?.entered],
+  [marks[map.n][2][1],map.goal,()=>!!D().chapters?.[map.id]?.won],
+  [marks[map.n][3][1],'Finish the route at '+marks[map.n][3][1]+'.',()=>complete(map.id)]
+ ]}));
+ const oldUpdate=update;
+ update=function(dt){
+  const previous=G.scene;
+  if(P&&previous?.type==='reed'&&previous.gateWalls.some(w=>inRect(P,w))&&previous.enc.gateUntil>0)
+   previous.enc.gateUntil=Math.max(previous.enc.gateUntil,G.time+.15);
+  if(previous?.type==='reed')syncWater(previous);
+  const result=oldUpdate.apply(this,arguments),sc=G.scene;
+  if(!G.started||sc?.type!=='reed'||G.fadeDir||G.modal||!P||P.dead)return result;
+  if(sc.combat&&sc.enc.active)encounter(sc);
+  else if(!sc.combat){REED_TOWN.tick(sc,dt);REED_FISHING.tick(sc,dt)}
+  return result;
+ };
+ const oldEnd=endRun;
+ endRun=function(){
+  if(!RUN?.reed)return oldEnd.apply(this,arguments);
+  if(complete(21))arrive(undefined,true);else leaveFor('ashen');
+ };
+ const oldTarget=enemyTarget;
+ enemyTarget=function(e){
+  const pump=G.scene?.enc?.pump;
+  if(e.reedFoe&&pump?.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)>120)return pump;
+  return oldTarget.apply(this,arguments);
+ };
+ const oldHit=hitTarget;
+ hitTarget=function(e,target,damage){
+  if(target&&target===G.scene?.enc?.pump){target.hp=Math.max(0,target.hp-SUPPLIES.heartstone(damage));return}
+  return oldHit.apply(this,arguments);
+ };
+ return {D,status,complete,unlocked,current,eligible,openRoute,routeMenu,arrive,start,build,present,leaveFor,
+  scene,actor,interact,dialogue,checkSave,syncWater,chapters,foeData,bagItems};
+})();
