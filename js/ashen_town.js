@@ -228,7 +228,7 @@ const ASHEN_TOWN=(()=>{
   if(D().hallRegion!=='thornwick')return returnToDoor('aldren');
   transition(()=>{
    enterVillage();
-   P.x=1163;P.y=350;snapCamera();save();
+   P.x=THORNWICK_HALL.x;P.y=THORNWICK_HALL.y+35;snapCamera();save();
   });
  }
  const previousVillage=enterVillage;
@@ -236,10 +236,13 @@ const ASHEN_TOWN=(()=>{
   const result=previousVillage.apply(this,arguments),sc=G.scene;
   if(sc.type!=='village'||!D().discovered||sc.regionalHall)return result;
   sc.regionalHall=true;
-  const x=1163,y=315;
+  if(!sc.hallApproach){sc.hallApproach=true;sc.bg=renderVillageBg();}
+  const {x,y,width}=THORNWICK_HALL;
   sc.props.push({y,draw(){
    if(!inView(x,y,260))return;
-   shadow(x,y,90,17,.36);draw('bld_hall_thornwick',0,x,y,258);
+   shadow(x,y-1,width*.47,15,.24);
+   shadow(x,y-2,width*.43,7,.38);
+   draw('bld_hall_thornwick',0,x,y,width);
   }});
   sc.walls.push({x:x-81,y:y-68,w:162,h:68});
   sc.inter.push({x,y:y+22,range:60,name:'Hall of Legends',label:'Enter',fn:()=>enterHall('thornwick')});
@@ -421,13 +424,31 @@ const ASHEN_TOWN=(()=>{
    const pos=point(at),legacy=id<=HOME.TR.length&&SAVE.troph?.[HOME.TR[id-1]?.id];
    const earned=!!owned[id]||!!legacy;
    sc.props.push({y:pos.y,draw(){
-    if(!inView(pos.x,pos.y,50))return;
-    draw('hall_display_slot',earned?1:0,pos.x,pos.y,42);
-    if(earned)draw(id>=17&&id<=24?'trophies_17_24':'trophies_09_16',id>=17&&id<=24?id-17:(id-1)%8,pos.x,pos.y-9,29);
+    if(!inView(pos.x,pos.y,79))return;
+    const slotWidth=id<=28?62:52;
+    shadow(pos.x,pos.y-1,slotWidth*.42,slotWidth*.08,.38);
+    draw('hall_display_slot',earned?1:0,pos.x,pos.y,slotWidth);
+    if(earned){
+     const upper=id>=17&&id<=24;
+     draw(upper?'trophies_17_24':'trophies_09_16',upper?id-17:(id-1)%8,
+      pos.x,pos.y-(id<=28?17:14),id<=28?46:40);
+    }
    }});
   }
-  prop(sc,'hall_pedestal',0,[9,7],151,58);
-  for(let i=0;i<5;i++)prop(sc,'hall_gems',()=>i===1&&(D().hammerStars??0)===5?6:i,[7.6+i*.72,8.2],44,0);
+  const pedestal=point([9,7]),width=186;
+  sc.walls.push({x:pedestal.x-54,y:pedestal.y-17,w:108,h:20});
+  sc.props.push({y:pedestal.y,draw(){
+   const {x,y}=pedestal;
+   if(!inView(x,y,width))return;
+   shadow(x,y-4,69,16,.26);
+   shadow(x,y-3,58,8,.46);
+   draw('hall_pedestal',0,x,y,width);
+   const sockets=[[159,127],[105,152],[213,152],[128,187],[191,187]];
+   sockets.forEach(([sx,sy],i)=>{
+    const gem=i===1&&(D().hammerStars??0)===5?6:i;
+    draw('hall_gems',gem,x+(sx-160)*width/320,y+(sy-320)*width/320+9,24);
+   });
+  }});
   interact(sc,[9,7.8],'Inspect','Grandmaster pedestal',()=>say('Grandmaster pedestal','Ashenhold · '+linesFor(D().hammerStars??0)+'. Mastery is shared across the regional halls.'));
   npc(sc,'aldren','Aldren',[11.4,10.2],register);
   interact(sc,[13.5,11],'Enter','Memory Chamber',door('memory'));

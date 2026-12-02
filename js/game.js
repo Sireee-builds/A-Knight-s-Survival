@@ -180,7 +180,7 @@ G.cam={x:0,y:0};
 /* ============================== modals ============================== */
 let dlgOpts=[];
 function dialog(name,text,opts,sub){
-  G.modal=true;$('dlg').hidden=false;$('dlgName').textContent=name;$('dlgSub').textContent=sub||'';$('dlgSub').hidden=!sub;$('dlgTxt').textContent=text;
+  G.modal=true;$('dlg').hidden=false;$('dlg').scrollTop=0;$('dlgName').textContent=name;$('dlgSub').textContent=sub||'';$('dlgSub').hidden=!sub;$('dlgTxt').textContent=text;
   dlgOpts=opts&&opts.length?opts:[{label:'Farewell'}];
   const box=$('dlgOpts');box.innerHTML='';
   dlgOpts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.disabled=!!o.disabled;
@@ -390,7 +390,24 @@ const ROADS=[[[800,40],[800,1200]],[[56,652],[140,650],[1460,650]],[[220,1135],[
  [[BUILD[1].dx,570],[BUILD[1].dx,650]],[[BUILD[2].dx,570],[BUILD[2].dx,650]],
  [[BUILD[3].dx,BUILD[3].by],[BUILD[3].dx,1135]],[[BUILD[4].dx,BUILD[4].by],[BUILD[4].dx,1135]]];
 const ROAD_W=58,SQUARE={x:800,y:860,r:150};
-const PATHS=[];for(const r of ROADS)for(let i=1;i<r.length;i++){const[a,b]=[r[i-1],r[i]];PATHS.push([Math.min(a[0],b[0])-ROAD_W/2,Math.min(a[1],b[1])-ROAD_W/2,Math.abs(a[0]-b[0])+ROAD_W,Math.abs(a[1]-b[1])+ROAD_W])}
+const THORNWICK_HALL={x:1163,y:315,width:258};
+const HALL_ROAD=[[800,385],[THORNWICK_HALL.x,385],[THORNWICK_HALL.x,THORNWICK_HALL.y+24]];
+const HALL_FOUNDATION=[THORNWICK_HALL.x-126,THORNWICK_HALL.y-40,252,77];
+const thornwickHallOpen=()=>!!SAVE.ashenhold?.discovered;
+function pathBounds(roads){
+  return roads.flatMap(road=>road.slice(1).map(([x,y],i)=>{
+    const [ax,ay]=road[i];
+    return [Math.min(ax,x)-ROAD_W/2,Math.min(ay,y)-ROAD_W/2,Math.abs(ax-x)+ROAD_W,Math.abs(ay-y)+ROAD_W];
+  }));
+}
+const PATHS=pathBounds(ROADS),HALL_PATHS=pathBounds([HALL_ROAD]);
+const villagePaths=()=>thornwickHallOpen()?[...PATHS,...HALL_PATHS]:PATHS;
+function hallFoundation(g,rim=0){
+  const [x,y,w,h]=HALL_FOUNDATION;
+  g.beginPath();
+  if(g.roundRect)g.roundRect(x-rim,y-rim,w+rim*2,h+rim*2,12+rim);
+  else g.rect(x-rim,y-rim,w+rim*2,h+rim*2);
+}
 let VILLAGE=null;
 const QUEST_MARKS=[];   // [npc, frame] collected while drawing NPCs, drawn after the room
 // the chicken yard south of the lane: fence lines at x0/x1 (sides), top and bottom; gate = centre of the gap in the north fence, on the lane
@@ -411,7 +428,10 @@ function buildVillage(){
   occ(0,0,VW,NORTH_GATE.base+48);
   for(const b of BUILD){sc.walls.push({x:b.x,y:b.y,w:b.w,h:b.h});occ(b.x-30,b.by-vh(b.spr,b.bw)-10,b.w+60,vh(b.spr,b.bw)+80);
     sc.zones.push({x:b.dx-22,y:b.by-6,w:44,h:24,kind:'door',id:b.id,b});sc.props.push({y:b.by,draw:()=>drawBuilding(b)})}
-  for(const p of PATHS)occ(p[0]-8,p[1]-8,p[2]+16,p[3]+16);
+  // Reserve the approach even before the hall is unlocked, so nothing moves when it opens.
+  for(const p of [...PATHS,...HALL_PATHS])occ(p[0]-8,p[1]-8,p[2]+16,p[3]+16);
+  occ(THORNWICK_HALL.x-134,140,268,220);
+  sc.hallApproach=thornwickHallOpen();
   occ(SQUARE.x-SQUARE.r,SQUARE.y-SQUARE.r,SQUARE.r*2,SQUARE.r*2);
   // the square: well, benches
   sc.circles.push({x:800,y:868,r:28});sc.props.push({y:880,draw:()=>{shadow(800,878,44,10,0.3);vspr('well',800,884,88)}});
@@ -490,10 +510,14 @@ function tileRect(g,row,pick,x,y,w,h,ts=64){g.save();g.beginPath();g.rect(x,y,w,
 function renderVillageBgT(){const k=2,c=mk(VW*k,VH*k),g=c.getContext('2d');g.scale(k,k);const R=mulberry(11);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   tileRect(g,0,()=>{const r=R();return r<0.07?2:r<0.55?0:1},0,0,VW,VH,64);
   // dirt roads, with a soft dark rim
-  const roads=()=>{g.beginPath();for(const p of PATHS){g.roundRect?g.roundRect(p[0],p[1],p[2],p[3],18):g.rect(p[0],p[1],p[2],p[3])}g.moveTo(940,860);g.arc(800,860,140,0,TAU)};
+  const roads=()=>{g.beginPath();for(const p of villagePaths()){g.roundRect?g.roundRect(p[0],p[1],p[2],p[3],18):g.rect(p[0],p[1],p[2],p[3])}g.moveTo(940,860);g.arc(800,860,140,0,TAU)};
   g.save();roads();g.lineWidth=6;g.strokeStyle='rgba(30,40,20,0.35)';g.stroke();g.clip();tileRect(g,0,()=>3,0,0,VW,VH,56);g.restore();
   g.save();g.beginPath();g.arc(800,860,132,0,TAU);g.clip();tileRect(g,0,()=>4,660,720,280,280,56);g.restore();
   g.strokeStyle='rgba(40,30,20,0.45)';g.lineWidth=4;g.beginPath();g.arc(800,860,132,0,TAU);g.stroke();
+  if(thornwickHallOpen()){
+    const [x,y,w,h]=HALL_FOUNDATION;
+    g.save();hallFoundation(g);g.clip();tileRect(g,0,()=>4,x,y,w,h,43);g.restore();
+  }
   tileRect(g,0,()=>5,520,1000,204,112,51);
   tileRect(g,0,()=>7,0,0,VW,62,62);g.fillStyle='rgba(0,0,0,0.3)';g.fillRect(0,58,VW,6);
   return c}
@@ -596,20 +620,28 @@ function renderDungeonBgT(w,h,a,isRoom){const k=2,c=mk(w*k,h*k),g=c.getContext('
 // fill a rect with a village ground texture; 1 art px = u world units
 function vfill(g,n,x,y,w,h,u=0.5){const im=VIMG[n];if(!im?.naturalWidth||!im.naturalHeight)return;const tw=im.naturalWidth*u,th=im.naturalHeight*u;for(let yy=Math.floor(y/th)*th;yy<y+h;yy+=th)for(let xx=Math.floor(x/tw)*tw;xx<x+w;xx+=tw)g.drawImage(im,xx,yy,tw+0.02,th+0.02)}
 function renderVillageBgV(){const k=2,c=mk(VW*k,VH*k),g=c.getContext('2d');g.scale(k,k);const R=mulberry(11);g.imageSmoothingEnabled=false;
+  const hasHall=thornwickHallOpen(),paths=villagePaths(),route=hasHall?[...ROADS,HALL_ROAD]:ROADS;
   vfill(g,'ground_grass',0,0,VW,VH);
   // broad light and shade so the grass does not read as a grid
   for(let i=0;i<34;i++){const x=R()*VW,y=R()*VH,r=120+R()*220,gr=g.createRadialGradient(x,y,0,x,y,r),d=R()<0.55;gr.addColorStop(0,d?'rgba(10,30,10,0.16)':'rgba(200,220,120,0.07)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
-  const onRoad=(x,y,m)=>{if(Math.hypot(x-SQUARE.x,y-SQUARE.y)<SQUARE.r+m)return true;for(const p of PATHS)if(x>p[0]-m&&x<p[0]+p[2]+m&&y>p[1]-m&&y<p[1]+p[3]+m)return true;for(const b of BUILD)if(x>b.x-20&&x<b.x+b.w+20&&y>b.y-40&&y<b.by+10)return true;return false};
+  const onRoad=(x,y,m)=>{if(Math.hypot(x-SQUARE.x,y-SQUARE.y)<SQUARE.r+m)return true;for(const p of paths)if(x>p[0]-m&&x<p[0]+p[2]+m&&y>p[1]-m&&y<p[1]+p[3]+m)return true;for(const b of BUILD)if(x>b.x-20&&x<b.x+b.w+20&&y>b.y-40&&y<b.by+10)return true;return false};
   for(let i=0,n=0;i<300&&n<26;i++){const x=120+R()*(VW-240),y=130+R()*(VH-230);if(onRoad(x,y,40))continue;n++;const s=34+R()*22;g.drawImage(VIMG.decal_flowers,x-s/2,y-s/2,s,s)}
   // soft-edged layers: a texture cut out by a blurred mask
   const layer=(tex,u,shape,blur)=>{const lc=mk(VW*k,VH*k),lg=lc.getContext('2d');lg.scale(k,k);lg.imageSmoothingEnabled=false;vfill(lg,tex,0,0,VW,VH,u);
     const mc=mk(VW*k,VH*k),mg=mc.getContext('2d');mg.scale(k,k);if('filter' in mg)mg.filter=`blur(${blur*k}px)`;shape(mg);
     lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='destination-in';lg.drawImage(mc,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(lc,0,0);g.restore()};
-  const roads=(mg,wd,col)=>{mg.strokeStyle=col;mg.lineWidth=wd;mg.lineCap='round';mg.lineJoin='round';for(const r of ROADS){mg.beginPath();mg.moveTo(r[0][0],r[0][1]);for(const q of r.slice(1))mg.lineTo(q[0],q[1]);mg.stroke()}};
+  const roads=(mg,wd,col)=>{mg.strokeStyle=col;mg.lineWidth=wd;mg.lineCap='round';mg.lineJoin='round';for(const r of route){mg.beginPath();mg.moveTo(r[0][0],r[0][1]);for(const q of r.slice(1))mg.lineTo(q[0],q[1]);mg.stroke()}};
   // a faint worn rim, then the dirt road, then the cobbled square
   {const mc=mk(VW*k,VH*k),mg=mc.getContext('2d');mg.scale(k,k);if('filter' in mg)mg.filter=`blur(${8*k}px)`;roads(mg,ROAD_W+16,'rgba(40,34,18,0.35)');mg.fillStyle='rgba(40,34,18,0.35)';mg.beginPath();mg.arc(SQUARE.x,SQUARE.y,SQUARE.r+14,0,TAU);mg.fill();g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(mc,0,0);g.restore()}
   layer('ground_dirt',0.5,mg=>{roads(mg,ROAD_W,'#000');mg.fillStyle='#000';mg.beginPath();mg.arc(SQUARE.x,SQUARE.y,SQUARE.r+10,0,TAU);mg.fill()},5);
-  layer('ground_cobble',0.45,mg=>{mg.fillStyle='#000';mg.beginPath();mg.arc(SQUARE.x,SQUARE.y,SQUARE.r-6,0,TAU);mg.fill();mg.fillRect(NORTH_GATE.cx-75,NORTH_GATE.base-20,150,112)},3);
+  if(hasHall){
+    g.fillStyle='rgba(50,42,29,.45)';hallFoundation(g,5);g.fill();
+  }
+  layer('ground_cobble',0.45,mg=>{
+    mg.fillStyle='#000';mg.beginPath();mg.arc(SQUARE.x,SQUARE.y,SQUARE.r-6,0,TAU);mg.fill();
+    mg.fillRect(NORTH_GATE.cx-75,NORTH_GATE.base-20,150,112);
+    if(hasHall){hallFoundation(mg);mg.fill();}
+  },3);
   // dark ground beyond the north wall
   const ng=g.createLinearGradient(0,0,0,70);ng.addColorStop(0,'#141018');ng.addColorStop(1,'rgba(20,16,24,0)');g.fillStyle=ng;g.fillRect(0,0,VW,70);
   return c}
@@ -619,11 +651,12 @@ function renderVillageBg(){if(VIL_OK())return renderVillageBgV();if(TILES_OK)ret
   for(let i=0;i<5000;i++){g.fillStyle=R()<0.5?'#557541':'#45613a';g.fillRect(R()*VW,R()*VH,2+R()*3,2+R()*3)}
   for(let i=0;i<60;i++){g.fillStyle='#3f5a32';g.beginPath();g.ellipse(R()*VW,R()*VH,40+R()*80,20+R()*40,R()*3,0,TAU);g.fill()}
   // paths
-  g.fillStyle='#8a7556';for(const p of PATHS){g.beginPath();g.roundRect?g.roundRect(p[0],p[1],p[2],p[3],18):g.rect(p[0],p[1],p[2],p[3]);g.fill()}
+  g.fillStyle='#8a7556';for(const p of villagePaths()){g.beginPath();g.roundRect?g.roundRect(p[0],p[1],p[2],p[3],18):g.rect(p[0],p[1],p[2],p[3]);g.fill()}
   g.beginPath();g.arc(800,860,140,0,TAU);g.fill();
   g.fillStyle='#9a8462';for(let i=0;i<1600;i++){const x=R()*VW,y=R()*VH;if(onPath(x,y)){g.fillRect(x,y,3+R()*4,2+R()*2)}}
   // cobbles in plaza
   for(let r=30;r<135;r+=16)for(let a=0;a<TAU;a+=10/r){const x=800+Math.cos(a)*r,y=860+Math.sin(a)*r;g.fillStyle=R()<0.5?'#7d6a4e':'#958060';g.beginPath();g.ellipse(x,y,6,4,a,0,TAU);g.fill()}
+  if(thornwickHallOpen()){g.fillStyle='#716c64';hallFoundation(g);g.fill();}
   // flowers
   const fc=['#e8d070','#e08aa0','#c0c8f0','#f0f0e0'];for(let i=0;i<500;i++){const x=R()*VW,y=R()*VH;if(onPath(x,y))continue;g.fillStyle=fc[Math.floor(R()*4)];g.fillRect(x,y,3,3)}
   // village wall at top
@@ -634,7 +667,7 @@ function renderVillageBg(){if(VIL_OK())return renderVillageBgV();if(TILES_OK)ret
   g.fillStyle='#8aa050';for(let i=0;i<6;i++)for(let j=0;j<9;j++)g.fillRect(526+i*34,1006+j*12,10,6);
   return c;
 }
-function onPath(x,y){if(Math.hypot(x-800,y-860)<140)return true;for(const p of PATHS)if(x>p[0]+4&&x<p[0]+p[2]-4&&y>p[1]+4&&y<p[1]+p[3]-4)return true;return false}
+function onPath(x,y){if(Math.hypot(x-800,y-860)<140)return true;for(const p of villagePaths())if(x>p[0]+4&&x<p[0]+p[2]-4&&y>p[1]+4&&y<p[1]+p[3]-4)return true;return false}
 function drawBuildingOld(b){
   const {x,y,w,h}=b;
   shadow(x+w/2+8,y+h,w/2+16,14,0.35);

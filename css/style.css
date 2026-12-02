@@ -33,7 +33,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 
 /* Dialog */
 #dlg{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,calc(env(safe-area-inset-bottom) + 12px));
-  width:min(660px,calc(100vw - 32px));box-sizing:border-box;z-index:15;padding:16px 18px 14px;max-height:70vh;overflow:auto}
+  width:min(660px,calc(100vw - 32px));box-sizing:border-box;z-index:15;padding:16px 18px 14px;max-height:48svh;overflow-y:auto;overscroll-behavior:contain}
 #dlg .name{font-family:var(--display);font-size:26px;color:var(--lantern);line-height:1}
 #dlg .sub{font-size:14px;color:var(--dim);margin-top:2px}
 #dlg .txt{font-size:18px;line-height:1.45;margin:10px 0 12px;max-width:62ch}

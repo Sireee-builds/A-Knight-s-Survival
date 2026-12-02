@@ -317,6 +317,43 @@ const ASHEN_ART=(()=>{
   g.fillStyle='#53424a';g.fillRect(x-half,south-5,2*half,5);
   vspr('door',x,south+57,80,false,g);
  }
+ function hallRunner(g,tiles){
+  const mid=9.5*CELL,left=mid-82,top=3.6*CELL,bottom=14.85*CELL,width=164;
+  const rugX=314,rugWidth=147,cap=32;
+  // Keep the woven ends, then mirror a strip of plain fabric so its tile edges meet.
+  g.fillStyle='rgba(27,14,17,.5)';
+  g.fillRect(left+2,top+2,width,bottom-top+1);
+  g.drawImage(tiles,rugX,0,rugWidth,cap,left,top,width,cap);
+  const middle=bottom-top-cap*2;
+  const bands=Math.ceil(middle/62),bandHeight=middle/bands;
+  for(let i=0;i<bands;i++){
+   const flip=i%2===1;
+   g.save();g.translate(left,top+cap+(i+Number(flip))*bandHeight);
+   g.scale(1,flip?-1:1);
+   g.drawImage(tiles,rugX,46,rugWidth,51,0,0,width,bandHeight+.12);g.restore();
+  }
+  g.drawImage(tiles,rugX,224,rugWidth,cap,left,bottom-cap,width,cap);
+  // A recessed medallion lets the pedestal meet the floor and interrupts the runner naturally.
+  const centerY=7.5*CELL-5;
+  g.save();
+  g.beginPath();g.ellipse(mid,centerY,112,60,0,0,TAU);
+  g.fillStyle='#44323a';g.fill();g.lineWidth=7;g.strokeStyle='#372425';g.stroke();g.clip();
+  g.drawImage(tiles,516,4,248,248,mid-113,centerY-66,226,132);
+  g.fillStyle='rgba(38,24,26,.23)';g.fillRect(mid-113,centerY-64,226,128);
+  g.restore();
+  g.beginPath();g.ellipse(mid,centerY,111,59,0,0,TAU);g.lineWidth=3;
+  g.strokeStyle='#8b6b4e';g.stroke();
+ }
+ function hallSign(g,w){
+  const x=w/2-110,y=77,span=220;
+  g.fillStyle='#1f1519';g.fillRect(x,y+4,span,36);
+  g.fillStyle='#493026';g.fillRect(x,y,span,33);
+  g.strokeStyle='#957047';g.lineWidth=2;g.strokeRect(x+2,y+2,span-4,29);
+  g.fillStyle='#d4aa66';
+  for(const bolt of [x+10,x+span-10])g.fillRect(bolt-1,y+14,3,3);
+  g.font='700 24px Georgia';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#edce98';g.fillText('Hall of Legends',w/2,y+17,span-32);
+ }
  function shore(g,loops){
   g.beginPath();
   for(const loop of loops){
@@ -367,9 +404,7 @@ const ASHEN_ART=(()=>{
   if(map.art==='ash'&&(map.id==='cottage'||map.id?.startsWith('home_')))field(image('ash_cottage_room'),0,192);
   g.fillStyle=map.id==='hub'?'rgba(20,11,20,.11)':'rgba(17,12,22,.18)';
   g.fillRect(0,0,W0,H0);
-  if(map.id==='hall'&&available(tiles)){
-   for(let y=4;y<15;y++)g.drawImage(tiles,tile+61,12,134,96,9*CELL-19,y*CELL,134,CELL);
-  }
+  if(map.id==='hall'&&available(tiles))hallRunner(g,tiles);
   outline(g,ground,16);
   for(const [width,alpha] of [[37,.12],[17,.20],[6,.30]]){
    g.lineWidth=width;g.strokeStyle='rgba(16,12,16,'+alpha+')';g.stroke();
@@ -384,8 +419,10 @@ const ASHEN_ART=(()=>{
    shore(layer,heat);layer.fillStyle='#fff';layer.fill();
    g.drawImage(pool,0,0);
   }
-  if(map.interior)roomWalls(g,map,W0,H0);
-  else walls(g,map,tiles,tile,cap,at);
+  if(map.interior){
+   roomWalls(g,map,W0,H0);
+   if(map.id==='hall')hallSign(g,W0);
+  }else walls(g,map,tiles,tile,cap,at);
   crossings(g,map,ground);
   return canvas;
  }
