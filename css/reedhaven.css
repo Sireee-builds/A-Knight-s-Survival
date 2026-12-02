@@ -1,17 +1,55 @@
 /* Reedhaven uses the regional walnut and brass interface with a restrained teal accent. */
 #dlg .reed-portrait {
-  float: left;
-  width: min(105px, 25%);
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 76px;
   aspect-ratio: 1;
   object-fit: contain;
   box-sizing: border-box;
-  margin: 0 12px 8px 0;
+  margin: 0;
   padding: 4px;
   border: 2px solid #7c6241;
   background: #211a20;
   image-rendering: pixelated;
 }
-#dlg:has(.reed-portrait) #dlgOpts { clear: both; }
+body #dlg.reed-npc-panel {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  width: min(700px, calc(100% - 24px));
+  max-height: 86svh;
+  padding: 18px 20px;
+}
+#dlg.reed-npc-panel:has(.reed-portrait):not([hidden]) {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr auto auto;
+  column-gap: 12px;
+}
+#dlg.reed-npc-panel:has(.reed-portrait) .name { grid-column: 2; grid-row: 1; align-self: end; }
+#dlg.reed-npc-panel:has(.reed-portrait) .sub { grid-column: 2; grid-row: 2; }
+#dlg.reed-npc-panel :is(.txt,.opts) { grid-column: 1 / -1; }
+#dlg.reed-npc-panel .txt { max-width: none; }
+#dlg.reed-npc-panel .txt > .reed-display { grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr)); }
+#dlg.reed-npc-panel .opts .reed-choice {
+  display: grid;
+  grid-template-columns: 16px 40px minmax(0, 1fr) minmax(0, 33%);
+  column-gap: 9px;
+}
+#dlg.reed-npc-panel .reed-choice:disabled {
+  opacity: 1 !important;
+  filter: none !important;
+  color: #e2ceaa !important;
+}
+#dlg.reed-npc-panel .reed-choice:disabled .c { color: #d4bd99; }
+.reed-choice-icon { width: 40px; height: 40px; }
+#dlg .reed-choice small { display: block; color: #cec1aa; font-size: 12px; line-height: 1.25; }
+#dlg .reed-choice .reed-choice-reason { color: #efb783; margin-top: 2px; }
+@media (max-width: 580px) {
+  #dlg.reed-npc-panel .opts .reed-choice { grid-template-columns: 12px 34px minmax(0, 1fr); row-gap: 2px; }
+  #dlg.reed-npc-panel .reed-choice .c { grid-column: 3; text-align: left; font-size: 12px; }
+  .reed-choice-icon { width: 34px; height: 34px; }
+}
 #dlg .reed-display {
   clear: both;
   display: grid;

@@ -2,7 +2,7 @@
 const REED_ART=(()=>{
  const {CELL,point}=REED_MAPS,images=new Map(),backgrounds=new Map();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r7';
+ const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r8';
  const frame=(rate,offset=0)=>reduced.matches?0:Math.floor(G.time*rate+offset);
  const ready=image=>image?.complete&&image.naturalWidth;
  function image(name){
@@ -54,6 +54,18 @@ const REED_ART=(()=>{
   }};
   sc.props.push(item);return item;
  }
+ function lantern(sc,at,width=52,name='reed_props'){
+  const levee=name==='levee_props',index=levee?3:5;
+  const {x,y}=point(at),lightX=x+width*(levee?.104:.057),lightY=y-width*(levee?.594:.549);
+  prop(sc,name,index,at,width);
+  sc.props.push({y:y+.01,draw(){
+   if(!inView(lightX,lightY,90))return;
+   const flicker=reduced.matches?0:Math.sin(G.time*5+x)*.012;
+   cx.save();cx.globalCompositeOperation='lighter';
+   glow(lightX,lightY,width*.86,'#e8a33d',.052+VILLAGE_LIFE.dark()*.10+flicker);
+   cx.restore();
+  }});
+ }
  function material(name,g,x,y,w=CELL,h=CELL){
   const im=image(name);
   if(!ready(im))return false;
@@ -82,22 +94,22 @@ const REED_ART=(()=>{
   g.restore();
  }
  function interior(sc,g){
-  const {map}=sc,cols=map.grid[0].length,rows=map.grid.length,mid=Math.floor(cols/2);
+  const {map}=sc,cols=map.grid[0].length,rows=map.grid.length,mid=(cols-1)/2;
   const wall='reed_wall_'+map.wall;
   g.fillStyle='#241d24';g.fillRect(0,0,sc.w,sc.h);
   for(let y=1;y<rows-1;y++)for(let x=1;x<cols-1;x++){
-   const floor=map.wall==='hall'?'reed_plaza_surface':'reed_boardwalk_surface';
+   const floor=map.stone?'reed_plaza_surface':'reed_boardwalk_surface';
    if(!material(floor,g,x,y))cell('reed_cottage_room',0,g,x*CELL,y*CELL,CELL,CELL);
   }
   // One complete woven rug in each interior, with space to walk around the furniture.
-  const width=map.wall==='hall'?216:138;
-  cell('reed_rug_tide',0,g,(mid+.5)*CELL-width/2,(map.wall==='hall'?4.35:3.7)*CELL,width,width*.61);
+  const width=map.wall==='hall'?242:175;
+  if(map.rug)cell('reed_rug_tide',0,g,(mid+.5)*CELL-width/2,(rows-4.35)*CELL,width,width*.61);
   for(let x=1;x<cols-1;x++){
    const ix=x*CELL,section=(x+map.panels)%4===0?1:(x+map.panels)%3===0?2:0;
    if(!cell(wall,section,g,ix,CELL-5,CELL,82))cell('reed_cottage_room',2,g,ix,CELL-5,CELL,82);
    g.fillStyle='#382621';g.fillRect(ix,CELL+76,CELL,5);
   }
-  const doorX=(mid+.5)*CELL,doorHalf=32,front=(rows-1)*CELL,back=CELL-5;
+  const doorX=(mid+.5)*CELL,doorHalf=37,front=(rows-1)*CELL,back=CELL-5;
   const left=CELL,right=(cols-1)*CELL;
   wallRim(g,map.wall,left,back,front+24-back,Math.PI/2);
   wallRim(g,map.wall,right,back,front+24-back,Math.PI/2,true);
@@ -106,6 +118,7 @@ const REED_ART=(()=>{
   g.fillStyle='#140f16';g.fillRect(doorX-doorHalf,front,doorHalf*2,24);
   g.fillStyle=wallCaps[map.wall].shadow;g.fillRect(doorX-doorHalf,front-7,doorHalf*2,8);
   g.fillStyle=wallCaps[map.wall].highlight;g.fillRect(doorX-doorHalf,front-7,doorHalf*2,2);
+  if(cell('reed_interior_exit',0,g,doorX-64,front-61,128,94))return sc;
   for(const post of [doorX-doorHalf-6,doorX+doorHalf]){
    g.fillStyle='#24191c';g.fillRect(post-1,front-8,8,33);
    g.fillStyle=wallCaps[map.wall].highlight;g.fillRect(post+1,front-5,3,26);
@@ -267,15 +280,15 @@ const REED_ART=(()=>{
   }
   if(boardwalk){
    const edges=map.id==='hub'
-    ?[[0,16.5,3],[1,17.5,27],[2,14,26.5],[3,20,25.5]]
-    :[[0,19.5,5],[1,13.5,22],[2,10,18.5],[3,18,20.5]];
+    ?[[0,16.5,3],[1,17.5,27],[2,14,26.5],[3,22,25.39]]
+    :[[0,19.5,5],[1,13.5,24],[2,10,18.5],[3,18,20.5]];
    for(const [i,x,y] of edges)dockEdge(g,i,x*CELL,y*CELL);
   }
   return canvas;
  }
  function prepare(sc){
   const {map}=sc;
-  const names=map.interior?['reed_cottage_room','reed_wall_residence','reed_wall_'+map.wall,'reed_boardwalk_surface','reed_plaza_surface','reed_rug_tide']:
+  const names=map.interior?['reed_cottage_room','reed_wall_residence','reed_wall_'+map.wall,'reed_boardwalk_surface','reed_plaza_surface','reed_rug_tide','reed_interior_exit']:
    [map.art+'_tiles','reed_water','reed_water_edge','reed_pier_fascia','reed_lagoon_surface','reed_boardwalk_surface','reed_plaza_surface',map.art+'_floor'];
   if(map.design?.mosaic)names.push('sanctuary_mosaic');
   const files=[...new Set(names)].map(image).filter(Boolean);
@@ -339,5 +352,5 @@ const REED_ART=(()=>{
    }
   }
  }
- return {image,cell,draw,icon,portrait,prop,prepare,water,frame,reduced};
+ return {image,cell,draw,icon,portrait,prop,lantern,prepare,water,frame,reduced};
 })();

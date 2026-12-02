@@ -1,7 +1,7 @@
 /* Reedhaven’s enterable buildings, services, day/night residents and optional quests. */
 const REED_TOWN=(()=>{
  const A=REEDHAVEN,{CELL,point,grid,hub,buildings,route,people}=REED_MAPS;
- const {prop,draw,frame,icon,reduced}=REED_ART,byId=new Map(buildings.map(b=>[b.id,b]));
+ const {prop,draw,frame,icon,lantern,reduced}=REED_ART,byId=new Map(buildings.map(b=>[b.id,b]));
  const D=A.D,complete=A.complete;
  const info={
   neris:['The upper boardwalk stays dry. If you’re taking the marsh road, read the posting by the fountain.','The levee held. I’ll bear witness to what you did here.'],
@@ -22,7 +22,7 @@ const REED_TOWN=(()=>{
    ['A Full Catch','Land five fish at the docks.',()=>((D().fishCount??0)>=5)]],
   olan:[['The Ferryman’s Last Journey','Recover Olan’s ferry token in the mangroves.',()=>complete(24)],
    ['Beyond the Silent Waters','Recover the tide chart from the vault.',()=>complete(25)],
-   ['The Sunken Crossing','Use Olan’s ferry from the Ferry House.',()=>D().rodeFerry]],
+   ['The Sunken Crossing','Take Olan’s ferry from the southern landing.',()=>D().rodeFerry]],
   selka:[['The Broken Waterwheel','Find the sluice key at the Sunken Causeway.',()=>complete(23)],
    ['The Forged Replacement','Recover the tide chart.',()=>complete(25)],
    ['Keeper of the Levee','Defend the levee pump.',()=>complete(29)]],
@@ -83,23 +83,28 @@ const REED_TOWN=(()=>{
  };
  function forge(){
   A.dialogue('selka','Levee Workshop','The levee forge trades in Silverrun pearls. You carry '+(D().pearls??0)+'.',Object.entries(equipment).map(([id,e])=>{
-   const price=id.endsWith('spear')?9:7,owned=GEAR.D().items.some(item=>item.pattern===id);
+   const price=e.k==='w'?9:7,owned=GEAR.D().items.some(item=>item.pattern===id);
+   const reason=owned?'Already commissioned':!complete(25)?'Recover the tide chart first':
+    !canPay(e.gold,e.shards)||(D().pearls??0)<price?'Materials or crowns needed':'';
    return {label:e.title,cost:e.gold+' crowns · '+e.shards+' shards · '+price+' pearls',
-    disabled:owned||!complete(25)||(D().pearls??0)<price||!canPay(e.gold,e.shards),
+    art:['gear_set_tidebound',e.k==='w'?4:1],detail:e.desc,reason,disabled:!!reason,
     fn:()=>{if(complete(25)&&D().pearls>=price&&GEAR.buyNamed(id)){D().pearls-=price;save()}forge()}};
   }));
-  A.displayArt(['Tidebound helm','Tidebound Mail','Tidebound gauntlets','Tidebound boots','Silvercurrent Spear'].map((name,index)=>({
-   sheet:'gear_set_tidebound',index,name,detail:index===1||index===4?'Commission':'Workshop display'
+  A.displayArt([['Tidebound helm',0],['Tidebound gauntlets',2],['Tidebound boots',3]].map(([name,index])=>({
+   sheet:'gear_set_tidebound',index,name,detail:'Workshop display'
   })));
  }
  function meal(){
   const choices=[['Dockside skewers',35,40],['River chowder',55,62],['Pearl rice',95,105],['Fruit tart',150,165]];
   A.dialogue('tavin','Tidepot Kitchen','Something hot for the road. You have '+salary()+'.',[
-   ...choices.map(([name,cost,hp],i)=>({label:name,cost:cost+' crowns',disabled:!canPay(cost)||i===3&&!complete(26),
-    fn:()=>{if(canPay(cost)&&(i!==3||complete(26))){pay(cost);healP(hp);save();sfx('buy')}meal()}})),
+   ...choices.map(([name,cost,hp],i)=>{
+    const reason=i===3&&!complete(26)?'Recover the village provisions first':!canPay(cost)?'More crowns needed':'';
+    return {label:name,cost:cost+' crowns',detail:'Restores up to '+hp+' health',
+     art:['food_reed',i],reason,disabled:!!reason,
+     fn:()=>{if(canPay(cost)&&(i!==3||complete(26))){pay(cost);healP(hp);save();sfx('buy')}meal()}};
+   }),
    {label:'Rest until morning',fn:rest}
   ]);
-  A.displayArt(choices.map(([name],index)=>({sheet:'food_reed',index,name})));
  }
  function travel(){
   A.dialogue('','Vaeron’s waygate','The waygate connects Reedhaven to both open routes.',[
@@ -113,6 +118,17 @@ const REED_TOWN=(()=>{
    {label:'Study the chart',fn:()=>{D().chartRead=true;save();banner('The road to Astravale','The Grand Observatory is the next stop.',3)}}
   ]);
  }
+ function takeFerry(){
+  if(!complete(24))return;
+  D().rodeFerry=true;save();A.start(24);
+ }
+ function ferryLanding(){
+  const open=complete(24);
+  A.dialogue('olan',open?'Ferry landing':'Ferry under repair',
+   open?'The ferry is ready for the Mangrove Channels.':'The landing reopens after you bring Olan home.',[
+    {label:'Travel to the Mangrove Channels',disabled:!open,fn:takeFerry}
+   ]);
+ }
  function tournamentMenu(){REED_FISHING.menu()}
  function talk(id){
   const person=people[id];if(!person)return;
@@ -123,7 +139,7 @@ const REED_TOWN=(()=>{
    if(complete(30))opts.unshift({label:'Show Sera the star chart',fn:starChart});
   }
   if(id==='olan'){
-   opts.unshift({label:'Take the ferry to the mangroves',disabled:!complete(24),fn:()=>{D().rodeFerry=true;save();A.start(24)}});
+   opts.unshift({label:'Take the ferry to the mangroves',disabled:!complete(24),fn:takeFerry});
    opts.push({label:'Ask about the tournament',fn:tournamentMenu});
   }
   if(id==='marla')opts.push({label:'Fishing tournament',fn:tournamentMenu});
@@ -154,7 +170,7 @@ const REED_TOWN=(()=>{
   const sc=A.scene(hub);
   sc.props.push({y:hub.grid.length*CELL,draw:()=>REED_FISHING.drawDock(sc)});
   buildings.forEach(b=>placeHome(sc,b));
-  const gate=[19.55,5.6],north=[28.7,7.4],center=[16.65,11.85],dock=[18.2,25.38];
+  const gate=[19.55,5.6],north=[28.7,7.4],center=[16.65,11.85],dock=[20.32,25.97];
   prop(sc,'pilgrim_gate_reed',0,gate,168,{foot:80});
   A.interact(sc,[gate[0],gate[1]+.46],'Use','Reedhaven waygate',travel,68);
   const fountainMoves=()=>complete(29)&&!reduced.matches;
@@ -169,7 +185,8 @@ const REED_TOWN=(()=>{
   prop(sc,'fx_reed',()=>frame(5)%4,[31.6,11.01],63);
   prop(sc,'reed_levee_states',()=>complete(29)?1:0,[28.6,13.24],149,{foot:86});
   prop(sc,'reed_dock_states',()=>complete(24)?1:0,dock,202);
-  prop(sc,'reed_props',0,[20.55,25.58],119);
+  A.interact(sc,[20.30,25.03],'Check','Ferry landing',ferryLanding,59);
+  prop(sc,'reed_props',0,[22.72,26.24],119);
   if(!complete(24))prop(sc,'reed_props',6,[16.35,25.55],73,{foot:41});
   A.interact(sc,[16,25.17],'Cast','Fishing dock',()=>REED_FISHING.freeCast(sc),102);
   prop(sc,'reed2_props',0,[30.45,7.35],71);
@@ -184,23 +201,18 @@ const REED_TOWN=(()=>{
    [26.1,11],[28.9,3.95],[29.95,23.45],[23.15,21.08],[10.38,17.8],[9.08,23.48]]) {
    prop(sc,'reed2_props',4,[x,y],78);
   }
-  const lamps=[[14,7.78],[18.26,7.78],[11.24,12],[20.24,12.4],[11.7,16.48],[20.2,16.6],[15.2,21.1],
+  const lamps=[[14,7.78],[18.26,7.78],[11.24,12],[20.24,12.4],[11.7,16.48],[20.2,16.04],[15.2,21.1],
    [19.42,21.35],[27.3,12.25],[28.8,8.2],[7.9,13.5],[5.7,8.2],[8.7,19.3],[25.4,20.2],[18.44,24.25]];
-  lamps.forEach(at=>{
-   prop(sc,'reed_props',5,at,52);const p=point(at);sc.lamps.push([p.x,p.y-54]);
-   sc.props.push({y:p.y+.01,draw(){if(inView(p.x,p.y,95)){
-    const f=VILLAGE_LIFE.dark();glow(p.x,p.y-51,63,'#e8a33d',.075+f*.075+Math.sin(G.time*5+p.x)*.014);
-   }}});
-  });
+  for(const at of [...lamps,[22.93,14.14]])lantern(sc,at);
   for(const [i,x,y,w] of [[1,4.8,11.55,58],[2,8.1,11.5,47],[4,12.28,9.95,51],[6,26.1,12,60],[7,14.96,23.3,57],
    [3,20.1,23.1,57],[1,22.8,10.2,55],[2,5.05,16.35,52],[4,23.75,16.53,54],[1,23.7,22,51]])
    prop(sc,'reed_props',i,[x,y],w);
-  for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.3,10.8,82],[2,10.65,7.27,105],[1,8.1,3.4,83],[3,8.38,24.98,117],
+  for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.04,10.8,82],[2,10.96,4.85,105],[1,8.1,3.4,83],[3,8.38,24.98,117],
    [2,30.82,4.1,122],[0,32,10.4,85],[1,26,26,90],[2,24.2,27,112],[1,10.7,24.8,83],
-   [1,20.8,24.9,85],[0,10.6,21.5,79],[2,32.1,20.8,124],[6,9.1,8.3,47],[7,8.4,6.9,55]])
+   [1,22.18,25.71,85],[0,10.6,21.5,79],[2,32.1,20.8,124],[6,9.1,8.3,47],[7,8.4,6.9,55]])
    prop(sc,'reed2_props',i,[x,y],w);
-  for(const [x,y] of [[1.1,5.7],[3.2,4.2],[1.3,18.2],[2,24.6],[11.2,3.2],[7.3,2.6],[25.6,4.7],[31.7,2.75],[32.3,15.4],
-   [21.7,25.3],[9.3,26.5],[31.8,25.8],[24.1,25.2],[1.7,9.5],[32.35,6.7]])
+  for(const [x,y] of [[1.1,5.7],[2.74,4.2],[.82,18.2],[2,24.6],[10.78,3.2],[7.3,2.6],[24.67,4.7],[31.7,2.17],[32.3,15.4],
+   [21.7,25.3],[9.3,26.5],[31.8,25.8],[24.1,26.25],[1.7,9.5],[32.35,6.7]])
    prop(sc,'mangrove_props',3,[x,y],145+(Math.round(x+y)%5)*9);
   for(const [i,id] of Object.keys(people).entries()){
    const office=byId.get(id),home=byId.get('home_'+id);
@@ -212,38 +224,53 @@ const REED_TOWN=(()=>{
   }
   for(const [name,index,x,y,size,foot] of [
    // Market landing.
-    ['hamlet_props',0,4.94,12.78,133,74],['hamlet_props',6,5.79,13.12,101,58],
+    ['reed_fish_market_stall',0,4.94,12.78,153,84],['hamlet_props',6,5.79,13.12,101,58],
     ['reed_props',1,4.14,13.44,70],['reed_props',4,4.3,12.3,52],['reed_props',7,6.11,12.85,62],
    // South dock work area.
     ['reed_cargo_hoist',0,19.30,23.92,184,84],['reed_props',2,20.29,24.33,59],['reed_props',1,18.44,22.78,67],
-    ['reed2_props',0,20.68,23.78,72],['reed2_props',4,19.72,25.92,74],
+    ['reed2_props',0,22.08,24.18,72],['reed2_props',4,19.96,24.8,74],
    // Boardwalk gardens.
     ['reed_boardwalk_planter',0,11.58,19.32,123,76],['reed_boardwalk_planter',0,22.56,14.68,119,73],
-    ['reed_boardwalk_planter',0,21.35,5.78,115,70],['reed_boardwalk_planter',0,14.38,17.75,111,69],
-    ['reed2_props',7,13.54,17.45,56],['reed2_props',6,20.63,5.67,44],['reed_props',5,22.93,14.14,50],
+    ['reed_boardwalk_planter',0,20.76,5.78,115,70],['reed_boardwalk_planter',0,13.72,17.78,111,69],
+    ['reed2_props',7,13.54,17.45,56],['reed2_props',6,20.63,5.67,44],
    // Water gardens.
-    ['reed2_props',1,20.4,17.7,80],['reed2_props',1,10.74,16.77,59],
-    ['reed2_props',2,2.23,10.2,120],['reed2_props',0,1.92,11.2,100],['reed2_props',1,2.48,11.93,78],
-    ['mangrove_props',3,31.76,17.45,171],['reed2_props',0,31.81,18.25,92],['reed2_props',1,32.55,17.68,69]
+    ['reed2_props',1,20.18,17.72,80],['reed2_props',1,10.74,16.77,59],
+    ['reed2_props',2,2.23,10.2,120],['reed2_props',0,1.92,11.2,100],['reed2_props',1,2.12,12.03,78],
+    ['mangrove_props',3,31.76,17.45,171],['reed2_props',0,31.81,18.25,92],['reed2_props',1,32.55,17.68,69],
+    ['reed_heron_roost',0,8.63,25.74,62],['reed_heron_roost',0,22.95,24.78,56]
   ])prop(sc,name,index,[x,y],size,{foot});
-  for(const at of [[13.47,18.45],[12.37,19.47],[23.4,15.08]]){
+  for(const at of [[13.46,18.28],[11.64,20.11],[22.57,15.22]]){
    const {x,y}=point(at);
    sc.props.push({y,draw:()=>vspr('bench',x,y,77)});
    sc.walls.push({x:x-26,y:y-16,w:52,h:17});
   }
-  if(complete(29)&&SAVE.day%4===0)for(const [i,x,y] of [[0,12,21],[1,12,9],[2,20.7,25.6],[5,9,13],[3,6,12.5],[4,19,12],[6,13,22.5],[7,5.9,11.8]])
+  if(complete(29)&&SAVE.day%4===0)for(const [i,x,y] of [[0,10.62,23.47],[1,12,9],[2,21.1,26.28],[5,9,13],[3,6,12.5],[4,19,12],[6,13,22.5],[7,5.9,11.8]])
    prop(sc,'fest_reed_props',i,[x,y],i===5?112:65);
   return sc;
  }
- const furniturePoint=[[2.15,2.65],[8.3,2.5],[2.1,5.7],[7.6,4.8]];
- const houseDecor={
-  home_tavin:[['reed_props',7,[2.5,3.28],63],['food_reed',0,[7.6,4.25],53]],
-  home_marla:[['reed_props',1,[8.62,4.48],84],['reed_props',3,[2.1,4.22],75]],
-  home_olan:[['reed_props',2,[2.35,4.24],58],['reed_props',4,[8.55,3.4],70]],
-  home_selka:[['levee_props',4,[8.55,4.15],82],['levee_props',1,[2.3,3.95],75]],
-  home_neris:[['reed_boards',0,[5.15,2.4],86],['reed_props',4,[8.25,4.15],73]],
-  home_anwen:[['reedmaze_props',1,[7.8,3.66],62],['reedmaze_props',7,[2.4,4.1],59]],
-  home_nerel:[['reed2_props',7,[7.5,4.36],51],['reed2_props',6,[2.45,3.65],60]]
+ const furniturePoint=[[2.15,2.8],[8.3,2.8],[2.1,5.7],[7.6,4.8]];
+ const workrooms=new Set(['marla','olan','selka','tournament','supplies']);
+ const stoneRooms=new Set(['neris','selka','hall','home_selka','home_neris','wayfarer']);
+ // Use the same reference floor for placements in rooms with different dimensions.
+ const roomDecor={
+  cottage:[['reed_boardwalk_planter',0,[7.91,6.4],111,70],['reed_props',5,[4.05,2.74],58],['reed2_props',7,[2.54,3.95],58]],
+  home_tavin:[['reed_props',7,[3.03,3.28],75],['food_reed',0,[7.52,4.3],68],['hamlet_props',1,[8.8,4.5],92],['food_reed',1,[7.86,4.46],53]],
+  home_marla:[['reed_props',1,[8.7,4.5],92],['reed_props',3,[2.2,4.25],86],['hamlet_props',6,[6.6,2.77],114,56],['reed2_props',6,[4,2.63],51]],
+  home_olan:[['reed_props',2,[2.35,4.24],67],['reed_props',4,[8.55,3.6],79],['reed_props',1,[7.72,6.4],101,54],['reed_props',3,[5.74,2.6],84]],
+  home_selka:[['levee_props',4,[8.55,4.15],99,48],['levee_props',1,[2.3,3.95],106,45],['reed2_props',5,[6.78,2.9],132,62],['levee_props',3,[8.9,6.05],74]],
+  home_neris:[['reed_boards',0,[5.15,2.8],94,48],['reed_props',4,[8.25,4.18],85],['drownedcourt_props',5,[2.65,4.16],82],['reed_boardwalk_planter',0,[7.8,6.48],108,62]],
+  home_anwen:[['reedmaze_props',1,[7.8,3.75],82],['reedmaze_props',7,[2.47,4.27],63],['reed_boardwalk_planter',0,[7.28,6.26],114,70],['reed_boards',1,[5.14,2.7],90]],
+  home_nerel:[['reed2_props',7,[7.5,4.42],63],['reed2_props',6,[2.45,3.77],62],['drownedcourt_props',5,[8.1,6.18],103,45],['drownedref_props',0,[5,2.76],99,45]],
+  neris:[['reed_boards',0,[5,2.72],110,60],['reed_boards',1,[2.28,3.03],101,54],['drownedcourt_props',7,[8.5,2.67],107],['reed_boardwalk_planter',0,[2.62,5.86],110,62]],
+  marla:[['reed_fish_market_stall',0,[5,2.98],145,88],['hamlet_props',6,[2.35,3.12],122,64],['reed_props',1,[8.2,4.08],101,58],['reed_props',7,[2.4,5.7],85]],
+  olan:[['reed_props',2,[5,2.87],83,46],['levee_props',4,[2.5,3.35],138,74],['reed_props',3,[8.13,3.12],102],['reed_props',4,[7.82,6.25],80]],
+  selka:[['levee_props',4,[5,3],123,63],['reed2_props',5,[2.39,3.05],158,86],['levee_props',1,[2.83,5.25],105,52],['levee_props',0,[7.67,6.3],115,56],['causeway_props',7,[8.72,4.05],98]],
+  tavin:[['food_reed',1,[5,2.97],72],['reed_cottage_furniture',3,[2.66,4.13],144,91],['food_reed',3,[2.66,3.84],51],['hamlet_props',1,[8.46,5.68],99,50],['reed_props',7,[7.4,2.68],83]],
+  nerel:[['reed2_props',7,[5,2.86],102,52],['drownedref_props',0,[2.65,3.14],117,63],['drownedcourt_props',5,[8.15,4.5],105,54],['drownedref_props',1,[7.54,6.13],113,62]],
+  anwen:[['reedmaze_props',1,[5,2.76],103,49],['reed_boards',1,[2.54,3.13],108,58],['reedmaze_props',4,[8.25,4.66],112,55],['reed_boardwalk_planter',0,[2.62,6.06],114,66]],
+  supplies:[['reed_props',1,[5,2.85],120,64],['hamlet_props',1,[2.65,3.4],110,62],['reed_props',7,[7.68,3.5],97,51],['reed_props',2,[8.45,6.08],85]],
+  tournament:[['mg_tourney_board',0,[5,3],164,80],['reed_cottage_furniture',3,[2.61,4.4],140,86],['mg_tourney_cups',0,[2.61,4.07],49],['mg_tourney_cups',2,[7.8,3.1],77],['reed_props',3,[8.36,5.85],94]],
+  wayfarer:[['pilgrim_gate_reed',0,[5,2.95],132,71],['reed_boards',0,[2.33,3.37],108,55],['reed_props',4,[7.78,3.1],96],['reed_props',2,[8.2,5.6],74]]
  };
  function silverrunCollection(){
   const rare=['The Midnight Angler','Mind Beyond the Stars','Between Two Worlds','Arrow of Perfection',
@@ -265,45 +292,51 @@ const REED_TOWN=(()=>{
   A.displayArt([60,80,100].map((level,index)=>({sheet:'ui_level_badge_100',index,name:'Level '+level,
    detail:SAVE.level>=level?'Earned':index===0?'Reach level 60':'Future level cap'})));
  }
- function hall(sc){
+ function hall(sc,fit){
+  for(const x of [2.3,7.7])prop(sc,'drownedcourt_props',7,fit([x,2.7]),118);
   const w=170;
   for(let i=0;i<trophyNames.length;i++){
-   const at=[1.7+(i%4)*2.48,2.68+Math.floor(i/4)*1.75];
+   const at=fit([1.48+(i%4)*2.15,3.09+Math.floor(i/4)*1.9]);
    sc.props.push({y:point(at).y,draw(){const p=point(at);ASHEN_ART.draw('hall_pedestal',0,p.x,p.y,w*.47)}});
    sc.walls.push({x:point(at).x-22,y:point(at).y-17,w:44,h:18});
    if(complete(i+24))prop(sc,'trophies_25_32',i,[at[0],at[1]-.43],81);
    A.interact(sc,[at[0],at[1]+.42],'Inspect',trophyNames[i],()=>A.dialogue('',trophyNames[i],
     complete(i+24)?'Earned in Reedhaven.':'Earn this trophy by completing Chapter '+(i+24)+'.'),55);
   }
-  A.interact(sc,[5.5,5.8],'Read','Silverrun collection',silverrunCollection,63);
-  const at=[8.1,5.48];
+  A.interact(sc,fit([5.5,5.8]),'Read','Silverrun collection',silverrunCollection,63);
+  const at=fit([8.06,5.94]);
   if((D().tourneyRank??0)>=5)prop(sc,'mg_tourney_cups',4,at,77);
-  if(D().nightKoi)prop(sc,'trophies_73_80',0,[9.15,4.43],75);
-  if(complete('treasury'))prop(sc,'trophies_73_80',5,[10.55,4.43],75);
-  A.interact(sc,[9.15,4.88],'Inspect','The Midnight Angler',()=>A.dialogue('','The Midnight Angler',
+  if(D().nightKoi)prop(sc,'trophies_73_80',0,fit([8.8,4.32]),75);
+  if(complete('treasury'))prop(sc,'trophies_73_80',5,fit([9.02,5.98]),75);
+  A.interact(sc,fit([8.8,4.88]),'Inspect','The Midnight Angler',()=>A.dialogue('','The Midnight Angler',
    D().nightKoi?'A Moonveil Koi caught after dark.':'The moon leaves its mark on the Silverrun.'),54);
-  A.interact(sc,[8.1,5.85],'Inspect','Golden Angler',()=>A.dialogue('','Golden Angler',
+  A.interact(sc,fit([8.06,6.42]),'Inspect','Golden Angler',()=>A.dialogue('','Golden Angler',
    (D().tourneyRank??0)>=5?'Won at the Reedhaven docks.':'Win the fifth tournament rank to earn this cup.'),57);
  }
  function room(b){
   const privateRoom=b.id==='cottage'||b.id.startsWith('home_'),isHall=b.id==='hall';
-  const wide=isHall?13:privateRoom?8:9,high=isHall?10:7,mid=Math.floor(wide/2);
+  const spacious=['tavin','selka','tournament'].includes(b.id);
+  const wide=isHall?16:privateRoom?12:spacious?14:13,high=isHall?11:spacious?10:9,mid=(wide-1)/2;
   const style=isHall||b.id==='neris'||b.id==='home_neris'?'hall':privateRoom?'residence':'services';
   const panels=[...b.id].reduce((a,c)=>a+c.charCodeAt(0),0)%6;
-  const sc=A.scene({id:b.id,place:b.name,entry:[mid,high-2.83],art:'reed',interior:true,wall:style,panels,
+  const sc=A.scene({id:b.id,place:b.name,entry:[mid,high-3.04],art:'reed',interior:true,wall:style,panels,stone:stoneRooms.has(b.id),rug:!workrooms.has(b.id),
    grid:grid(wide,high,[[1,1,wide-2,high-2]],'#')});
   sc.walls.push({x:CELL,y:CELL,w:sc.w-2*CELL,h:CELL*.78});
   const leave=()=>{if(!G.fadeDir)transition(()=>A.present(hubScene(),[b.door[0],b.door[1]+.46]))};
   const exit=[mid,high-1.71],p=point(exit);
   A.interact(sc,exit,'Exit',b.name,leave,63);
   sc.zones.push({x:p.x-34,y:p.y-5,w:68,h:25,onEnter:leave});
-  if(isHall){hall(sc);return sc}
   const fit=([x,y])=>[1+(x-1)*(wide-3)/8,1+(y-1)*(high-3)/6];
+  if(isHall){hall(sc,fit);return sc}
   furniturePoint.forEach((pos,i)=>{
-   if(!privateRoom&&i===0)return;
-   prop(sc,'reed_cottage_furniture',i,fit(pos),[106,96,83,119][i],{foot:[64,54,48,77][i]});
+   if(!privateRoom&&(i===0||i===3))return;
+   prop(sc,'reed_cottage_furniture',i,fit(pos),[124,105,96,122][i],{foot:[71,58,55,78][i]});
   });
-  for(const [asset,i,pos,w] of (houseDecor[b.id]??[]))prop(sc,asset,i,fit(pos),w);
+  for(const [asset,i,pos,w,foot] of roomDecor[b.id]){
+   const at=fit(pos);
+   if(asset==='reed_props'&&i===5||asset==='levee_props'&&i===3)lantern(sc,at,w,asset);
+   else prop(sc,asset,i,at,w,{foot});
+  }
   const stove=point(fit(furniturePoint[1]));
   sc.props.push({y:stove.y+.07,draw(){
    if(inView(stove.x,stove.y,70))glow(stove.x,stove.y-31,55,'#e8a33d',.16+(frame(8)%4)*.012);
@@ -319,12 +352,8 @@ const REED_TOWN=(()=>{
   }else{
    const actions={supplies:buyPotions,tournament:tournamentMenu,wayfarer:travel};
    const service=actions[b.id]??(()=>talk(b.id));
-   if(people[b.id])A.actor(sc,b.id,people[b.id].name,fit([5,3.2]),service);
+   if(people[b.id])A.actor(sc,b.id,people[b.id].name,fit([5.02,3.57]),service);
    else A.interact(sc,fit([5,3.45]),'Use',b.name,service,83);
-   const decor={neris:['reed_boards',0],marla:['reed_props',1],olan:['reed_props',2],selka:['levee_props',4],
-    tavin:['food_reed',1],nerel:['reed2_props',7],anwen:['reedmaze_props',1],supplies:['reed_props',1],
-    tournament:['mg_tourney_board',0],wayfarer:['pilgrim_gate_reed',0]};
-   const d=decor[b.id];if(d)prop(sc,d[0],d[1],fit([5,2.55]),b.id==='tournament'?126:96,{foot:48});
    A.interact(sc,fit([5,4.15]),'Talk',people[b.id]?.name??b.name,service,62);
   }
   return sc;

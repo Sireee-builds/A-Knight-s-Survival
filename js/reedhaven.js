@@ -1,7 +1,7 @@
 /* The Silverrun campaign, regional transitions, water controls, encounters and save state. */
 const REEDHAVEN=(()=>{
  const {CELL,point,hub,buildings,story,optional}=REED_MAPS;
- const {prop,draw,frame}=REED_ART;
+ const {prop,draw,frame,lantern}=REED_ART;
  const maps=new Map([...story,...optional].map(map=>[map.id,map]));
  const rooms=new Set(buildings.map(b=>b.id));
  const D=()=>SAVE.reedhaven??={};
@@ -48,9 +48,20 @@ const REEDHAVEN=(()=>{
  const eligible=map=>unlocked()&&(map.n?map.n===21||complete(map.n-1):complete(map.after));
  const announce=(title,message)=>banner(title,message,3.3);
  function dialogue(id,name,message,choices=[]){
-  for(const im of $('dlg').querySelectorAll('.reed-portrait'))im.remove();
-  dialog(name,message,[...choices,{label:'Leave',cancel:true}],'Reedhaven');
+  const speaker=REED_MAPS.people[id]?.name;
+  dialog(name,message,[...choices,{label:'Leave',cancel:true}],speaker&&speaker!==name?speaker+' · Reedhaven':'Reedhaven');
+  const panel=$('dlg');panel.classList.add('reed-npc-panel');
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','dlgName');
   REED_ART.portrait(id);
+  choices.forEach(({art,detail,reason},i)=>{
+   const button=$('dlgOpts').children[i];if(!button||!art)return;
+   button.classList.add('reed-choice');
+   button.querySelector('.k').insertAdjacentHTML('afterend',REED_ART.icon(art[0],art[1],'reed-choice-icon'));
+   const label=button.querySelector('.l');
+   for(const [text,kind] of [[detail,'reed-choice-detail'],[reason,'reed-choice-reason']])if(text){
+    const note=document.createElement('small');note.className=kind;note.textContent=text;label.append(note);
+   }
+  });
  }
  function displayArt(cards){
   const list=document.createElement('ul');list.className='reed-display';
@@ -76,7 +87,12 @@ const REEDHAVEN=(()=>{
  }
  const oldDialog=dialog;
  dialog=function(){
-  for(const im of $('dlg').querySelectorAll('.reed-portrait'))im.remove();
+  const panel=$('dlg');
+  if(panel.classList.contains('reed-npc-panel')){
+   panel.classList.remove('reed-npc-panel');
+   for(const attr of ['role','aria-modal','aria-labelledby'])panel.removeAttribute(attr);
+   for(const im of panel.querySelectorAll('.reed-portrait'))im.remove();
+  }
   return oldDialog.apply(this,arguments);
  };
  function interact(sc,at,label,name,fn,range=62){
@@ -279,7 +295,10 @@ const REEDHAVEN=(()=>{
   if(map.n===25&&(q.won||q.marks.includes(0)))sc.enc.low=true;
   if(map.n===23&&q.won)sc.enc.gateUntil=G.time+18;
   syncWater(sc);
-  for(const [index,x,y,width=88,asset=map.art+'_props',foot,flip] of map.decor)prop(sc,asset,index,[x,y],width,{foot,flip});
+  for(const [index,x,y,width=88,asset=map.art+'_props',foot,flip] of map.decor){
+   if(asset==='reed_props'&&index===5||asset==='levee_props'&&index===3)lantern(sc,[x,y],width,asset);
+   else prop(sc,asset,index,[x,y],width,{foot,flip});
+  }
   const optionalActions={
    reflection:[['Read','Pearl plinth',0],['Inspect','Drowned mirror',1],['Approach','Drained fountain',2],['Recover','Reflection Pearl',5]],
    silent:[['Read','Flood marker',4],['Inspect','Low-tide shrine',1],['Approach','Whirlpool',2],['Recover','Basin memory',0]],
@@ -289,7 +308,8 @@ const REEDHAVEN=(()=>{
   actions.forEach(([verb,name,index],i)=>{
    const at=map.spots[i],asset=map.art+'_props';
    const pose=()=>map.n===23&&i<2&&(q.marks.includes(i))?3:map.n===23&&i===2&&sc.enc.gateUntil>G.time?1:id==='treasury'&&i===3&&q.complete?1:index;
-   if(map.n!==24||i!==2)prop(sc,asset,pose,at,i===3?92:82);
+   if(map.n===21&&i===0)lantern(sc,at,82);
+   else if(map.n!==24||i!==2)prop(sc,asset,pose,at,i===3?92:82);
    if(map.n===24&&i===2){
     actor(sc,'olan','Olan',at,()=>tryMark(sc,i));return;
    }
@@ -312,7 +332,7 @@ const REEDHAVEN=(()=>{
   }
   const exit=map.entry.map((v,i)=>i===1?v+.55:v);
   if(id==='reflection')prop(sc,'drownedref_props',3,[exit[0]+.76,exit[1]],89);
-  else prop(sc,'reed_props',5,[exit[0]+.56,exit[1]],49);
+  else lantern(sc,[exit[0]+.56,exit[1]],49);
   interact(sc,exit,'Return',complete(21)?'Reedhaven':'Ashenhold',()=>{
    if(sc.enc.active)return announce('Still under attack','Finish the encounter or retreat from the pause menu.');
    if(complete(21))arrive();else leaveFor('ashen');

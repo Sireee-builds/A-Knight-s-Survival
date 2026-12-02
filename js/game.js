@@ -17,7 +17,7 @@ const ROMAN=['','I','II','III','IV','V'];
 
 /* ============================== canvas ============================== */
 const cv=$('c'), mainCx=cv.getContext('2d'); let cx=mainCx; const lc=document.createElement('canvas'), lcx=lc.getContext('2d'); let PXU=1;
-let W=0,H=0,DPR=1,S=1;
+let W=0,H=0,DPR=1,S=1,baseViewScale=1,reedInteriorView=false;
 const CAM_ZOOM=0.88;   // camera distance on larger screens: lower shows more of the world and smaller characters
 // player settings that the engine reads (settings_menu.js fills these from the Settings screen)
 //   dprCap: highest pixel density drawn (lower = smoother on slow machines), parts: share of particles kept,
@@ -26,8 +26,15 @@ const GFX={dprCap:2,parts:1,zoom:1,fpsCap:0};
 function resize(){DPR=Math.min(GFX.dprCap,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   S=Math.max(Math.min(W,H)/(W<H?440:520),Math.max(W,H)/1440);
   // on larger screens the camera sits a little further back (12%), so the knight and the world read smaller; phones keep their zoom
-  if(S>1.2)S=Math.max(1.2,S*CAM_ZOOM);S*=GFX.zoom;PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));}
+  if(S>1.2)S=Math.max(1.2,S*CAM_ZOOM);baseViewScale=S*GFX.zoom;S=baseViewScale;PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));}
 addEventListener('resize',resize);resize();
+function viewScale(sc){
+  const framed=sc?.type==='reed'&&sc.map?.interior&&W>=900&&W>H;
+  if(!framed&&!reedInteriorView)return;
+  reedInteriorView=framed;
+  S=framed?Math.min(baseViewScale,Math.max(.68,(H-30)/(sc.h-100))):baseViewScale;
+  PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));
+}
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 
 /* ============================== audio ============================== */
@@ -862,11 +869,11 @@ function enterVillage(at){
 // put the camera on the player at once, kept inside the scene's edges (the same limits update() applies every frame),
 // so an arrival seen while the game is paused (a fade, a dialogue) never shows the empty space past the map
 function cameraBounds(sc,x,y){
-  const vw=W/S,vh=H/S,strict=!!sc.map?.design,pad=strict?2:0;
+  const vw=W/S,vh=H/S,strict=sc.type==='reed'&&(sc.map?.design||sc.map?.interior),pad=strict?2:0;
   return {x:sc.w<=vw+2*pad?sc.w/2:clamp(x,vw/2+pad,sc.w-vw/2-pad),
     y:sc.h<=vh+2*pad?sc.h/2:clamp(y,vh/2+(strict?pad:-60),sc.h-vh/2-pad)};
 }
-function snapCamera(){const sc=G.scene;if(!sc||!P)return;Object.assign(G.cam,cameraBounds(sc,P.x,P.y-14))}
+function snapCamera(){const sc=G.scene;if(!sc||!P)return;viewScale(sc);Object.assign(G.cam,cameraBounds(sc,P.x,P.y-14))}
 
 function enterInterior(id){G.scene=buildInterior(id);clearWorld();P.x=IW/2;P.y=IH-70;P.face=-Math.PI/2;G.scene.lock=true;sfx('door')}
 function clearWorld(){enemies=[];projs=[];parts=[];texts=[];picks=[];hazards=[];turrets=[];HS=null}
@@ -1186,7 +1193,7 @@ function update(dt){
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
   if(!G.started||G.modal){IN.press={};return}
   if(G.hitstop>0){G.hitstop-=dt;dt*=0.08}
-  const sc=G.scene;if(RUN)RUN.t+=dt;
+  const sc=G.scene;viewScale(sc);if(RUN)RUN.t+=dt;
   if(!P.dead)updatePlayer(dt);
   // NPCs
   for(const n of sc.npcs){n.t-=dt;
@@ -1277,14 +1284,15 @@ function w2s(x,y){return{x:(x-G.camR.x)*S+W/2,y:(y-G.camR.y)*S+H/2}}
 function render(){
   mainCx.setTransform(1,0,0,1,0,0);mainCx.fillStyle='#0a080d';mainCx.fillRect(0,0,cv.width,cv.height);
   const sc=G.scene;if(!sc){return}
+  viewScale(sc);
   // world is drawn into a low-resolution buffer (1 pixel = 2 world units), then scaled up with crisp nearest-neighbour pixels
   const lw=Math.ceil(W/(S*PXU))+4,lh=Math.ceil(H/(S*PXU))+4;if(lc.width!==lw||lc.height!==lh){lc.width=lw;lc.height=lh}
   const shx=(Math.random()-0.5)*G.shake,shy=(Math.random()-0.5)*G.shake;
-  const target=sc.map?.design?cameraBounds(sc,G.cam.x+shx,G.cam.y+shy):{x:G.cam.x+shx,y:G.cam.y+shy};
+  const target=sc.type==='reed'&&(sc.map?.design||sc.map?.interior)?cameraBounds(sc,G.cam.x+shx,G.cam.y+shy):{x:G.cam.x+shx,y:G.cam.y+shy};
   const camx=Math.round(target.x/PXU)*PXU,camy=Math.round(target.y/PXU)*PXU;G.camR.x=camx;G.camR.y=camy;
   const hw=Math.floor(lw/2),hh=Math.floor(lh/2);
   cx=lcx;G.labels=[];
-  cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.fillStyle='#0a080d';cx.fillRect(0,0,lw,lh);
+  cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.fillStyle=sc.type==='reed'&&sc.map?.interior?'#241d24':'#0a080d';cx.fillRect(0,0,lw,lh);
   cx.setTransform(1/PXU,0,0,1/PXU,hw-camx/PXU,hh-camy/PXU);
   if(sc.bg){cx.imageSmoothingEnabled=PXU>0.5;cx.drawImage(sc.bg,0,0,sc.w,sc.h);cx.imageSmoothingEnabled=false}
   if(sc.combat)drawFloorLayer(sc);

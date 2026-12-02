@@ -68,7 +68,9 @@ const SESSION_SAVE=(()=>{
   else if(s.scene.type==='ashen')G.scene=ASHENHOLD.build(s.scene.id);
   else if(s.scene.type==='reed')G.scene=REEDHAVEN.build(s.scene.id);
   else G.scene=EASTWARD_RESCUE.buildCamp();
-  forcedSeed=null;applyScene(G.scene,s.scene);Object.assign(P,clone(s.player));computeStats();P.hp=clamp(s.player.hp,0,P.maxHp);P.vx=P.vy=0;P.moving=false;P.trail=[];P.outfitTrail=[];
+  forcedSeed=null;
+  const layoutChanged=G.scene.type==='reed'&&G.scene.map.interior&&(s.scene.w!==G.scene.w||s.scene.h!==G.scene.h);
+  applyScene(G.scene,layoutChanged?{...s.scene,npcs:[]}:s.scene);Object.assign(P,clone(s.player));computeStats();P.hp=clamp(s.player.hp,0,P.maxHp);P.vx=P.vy=0;P.moving=false;P.trail=[];P.outfitTrail=[];
   enemies=clone(s.enemies||[]);projs=clone(s.projs||[]);picks=clone(s.picks||[]);hazards=clone(s.hazards||[]);turrets=clone(s.turrets||[]);EID=Math.max(0,...enemies.map(e=>e.id||0));HS=G.scene.hs||null;
   if(s.scene.type==='pilgrimage')PILGRIMAGE.syncGates(G.scene);
   if(s.scene.type==='reed')REEDHAVEN.syncWater(G.scene);
@@ -77,8 +79,13 @@ const SESSION_SAVE=(()=>{
   if(G.scene.type==='reed'){
    const sc=G.scene,resized=s.scene.w!==sc.w||s.scene.h!==sc.h;
    let repositioned=false;
+   if(layoutChanged){
+    const margin=REED_MAPS.CELL;
+    P.x=margin+(P.x-margin)*(sc.w-2*margin)/(s.scene.w-2*margin);
+    P.y=margin+(P.y-margin)*(sc.h-2*margin)/(s.scene.h-2*margin);
+   }
    if(P.x<14||P.y<14||P.x>sc.w-14||P.y>sc.h-14||pointInWalls(P.x,P.y)){
-    Object.assign(P,resized&&sc.map.design?REEDHAVEN.dryCheckpoint(sc,P):REED_MAPS.point(sc.map.entry));
+    Object.assign(P,resized&&(sc.map.design||sc.map.interior)?REEDHAVEN.dryCheckpoint(sc,P):REED_MAPS.point(sc.map.entry));
     repositioned=true;
    }
    if(resized&&sc.map.design)for(const e of enemies)if(pointInWalls(e.x,e.y)){

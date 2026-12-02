@@ -78,7 +78,7 @@ After the Cinder Regent, ask Sera about the Silverrun route in the Emberwake Arc
 29. **The Last Levee.** Reroute the valves and defend Selka’s pump.
 30. **The Tidemother.** Free the guardian, recover the seal and show Sera the star chart.
 
-Walk up to a door or press E to enter. The private homes and village services have their own interiors. Tab opens the area map. Fish from the south dock or enter the three-minute Fisherman’s Tournament after the ferry reopens.
+Walk up to a door or press E to enter. The private homes and village services have their own interiors, with a marked exit along the bottom wall. Tab opens the area map. Fish from the south dock or enter the three-minute Fisherman’s Tournament after the ferry reopens. Use the ferry landing beside the fishing docks to return to the Mangrove Channels.
 
 ## What else there is to do
 - **The Spire:** dungeon runs through three acts with bosses, blessings, relics and gear drops. The **Endless Halls** (from Captain Hale) is a survival mode with ever larger waves and a boss every fifth wave.

@@ -820,5 +820,23 @@
     216,
     1,
     1
+  ],
+  "reed_fish_market_stall": [
+    392,
+    388,
+    1,
+    1
+  ],
+  "reed_heron_roost": [
+    208,
+    376,
+    1,
+    1
+  ],
+  "reed_interior_exit": [
+    376,
+    272,
+    1,
+    1
   ]
 }

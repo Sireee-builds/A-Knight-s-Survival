@@ -12,7 +12,10 @@ from pack_pilgrimage import ROOT, RESAMPLE, quilt, wrap_floor
 
 DEST = ROOT / "assets/reedhaven"
 TERRAIN = {"reed_water", "reed_water_edge", "reed_cottage_room"}
-SETPIECES = {"sanctuary_mosaic": (320, 205), "reed_cargo_hoist": (192, 169), "reed_boardwalk_planter": (186, 108)}
+SETPIECES = {
+    "sanctuary_mosaic": (320, 205), "reed_cargo_hoist": (192, 169), "reed_boardwalk_planter": (186, 108),
+    "reed_fish_market_stall": (196, 194), "reed_heron_roost": (104, 188), "reed_interior_exit": (188, 136),
+}
 COAST_DETAIL = {"reed_props": 2, "reed2_props": 2, "reed_dock_states": 1.5, "mangrove_props": 2}
 HOMES = ("tavin", "selka", "nerel", "anwen")
 SURFACES = ("reed_boardwalk_surface", "reed_plaza_surface", "reed_lagoon_surface")
@@ -38,7 +41,7 @@ def pack_cell(image, name, cols, rows, width, height):
         fascia.thumbnail((864, 256), RESAMPLE)
         atlas.save(fascia, name, lossless=True)
         return [*fascia.size, 1, 1]
-    if name in {"reed_cargo_hoist", "reed_boardwalk_planter"}:
+    if name in SETPIECES and name != "sanctuary_mosaic":
         image = image.convert("RGBA")
         image.putalpha(image.getchannel("A").point(lambda alpha: 255 if alpha >= 156 else 0))
         return atlas.pack(image, name, cols, rows, width, height, lossless=True)
