@@ -15,6 +15,12 @@ const REEDHAVEN=(()=>{
   levee:['Levee charter',7],seal:['Tide Fragment II',2],star:['Star chart',5],
   reflection:['Reflection pearl',2],silent:['Silent Basin memory',4],treasury:['Drowned King’s treasure',2]
  };
+ const mapFragments=[
+  ['Pearl fragment','Recover the Reflection Pearl.',()=>complete('reflection')],
+  ['Court fragment','Read the Drowned Court’s testimony.',()=>complete(28)],
+  ['Bottle fragment','Land a catch at the Reedhaven docks.',()=>D().fishCount>0]
+ ];
+ const recoveredMap=()=>mapFragments.every(([, ,found])=>found());
  const rewards=['manifest','reeds','sluice','ferry','chart','supplies','moon','decree','levee','seal'];
  const marks={
  21:[['Read','Olan’s tide marks',5],['Inspect','Damaged mooring',2],['Clear','The flooded docks',6],['Activate','Reedhaven waygate',4]],
@@ -45,6 +51,28 @@ const REEDHAVEN=(()=>{
   for(const im of $('dlg').querySelectorAll('.reed-portrait'))im.remove();
   dialog(name,message,[...choices,{label:'Leave',cancel:true}],'Reedhaven');
   REED_ART.portrait(id);
+ }
+ function displayArt(cards){
+  const list=document.createElement('ul');list.className='reed-display';
+  for(const {sheet,index,name,detail} of cards){
+   const item=document.createElement('li'),caption=document.createElement('div');
+   item.innerHTML=REED_ART.icon(sheet,index,'reed-display-icon');
+   const label=document.createElement('strong');label.textContent=name;caption.append(label);
+   if(detail){const note=document.createElement('small');note.textContent=detail;caption.append(note)}
+   item.append(caption);list.append(item);
+  }
+  $('dlgTxt').append(list);
+ }
+ function drownedMap(){
+  const ready=recoveredMap();
+  dialogue('nerel','The Drowned King’s Map',ready
+   ?'The lines join at the old royal treasury. You can set out from here or use the noticeboard.'
+   :'The court hid its treasury on a torn map. I’ve marked where the missing pieces turned up.',[
+    {label:'Explore the Sunken Treasury',disabled:!complete(28),fn:()=>start('treasury')}
+   ]);
+  displayArt(ready?[{sheet:'map_drowned',index:3,name:'Drowned King’s Map'}]:mapFragments.map(([name,detail,found],index)=>({
+   sheet:'map_drowned',index,name,detail:found()?'Recovered':detail
+  })));
  }
  const oldDialog=dialog;
  dialog=function(){
@@ -240,7 +268,9 @@ const REEDHAVEN=(()=>{
   EQUIPMENT.gainXp(xp);
   SAVE.gold+=map.n?90+(map.n-21)*14:260;
   if(map.n===21)arrive();
-  else announce(map.title,map.n===30?'Neris bears witness. Take the star chart to Sera at Steward Hall.':'Return to Reedhaven when ready.');
+  else if(map.n===30)dialogue('tidemother','The Tidemother',
+   'The current is free again. Take the seal and the chart to Sera at Steward Hall. She’ll know where the water leads.');
+  else announce(map.title,'Return to Reedhaven when ready.');
   sfx('relic');save();
  }
  function build(id){
@@ -249,11 +279,16 @@ const REEDHAVEN=(()=>{
   if(map.n===25&&(q.won||q.marks.includes(0)))sc.enc.low=true;
   if(map.n===23&&q.won)sc.enc.gateUntil=G.time+18;
   syncWater(sc);
-  for(const [index,x,y] of map.decor)prop(sc,map.art+'_props',index,[x,y],88);
-  const actions=marks[map.n]??[['Read','Tide marker',0],['Inspect','Sunken cache',1],['Approach','Guardian’s resting place',2],['Claim','Recovered relic',4]];
+  for(const [index,x,y,width=88] of map.decor)prop(sc,map.art+'_props',index,[x,y],width);
+  const optionalActions={
+   reflection:[['Read','Pearl plinth',0],['Inspect','Drowned mirror',1],['Approach','Drained fountain',2],['Recover','Reflection Pearl',5]],
+   silent:[['Read','Flood marker',4],['Inspect','Low-tide shrine',1],['Approach','Whirlpool',2],['Recover','Basin memory',0]],
+   treasury:[['Read','Tide dial',4],['Inspect','Royal crown',3],['Approach','Pearl hoard',2],['Open','Drowned King’s chest',0]]
+  };
+  const actions=marks[map.n]??optionalActions[id];
   actions.forEach(([verb,name,index],i)=>{
    const at=map.spots[i],asset=map.art+'_props';
-   const pose=()=>map.n===23&&i<2&&(q.marks.includes(i))?3:map.n===23&&i===2&&sc.enc.gateUntil>G.time?1:index;
+   const pose=()=>map.n===23&&i<2&&(q.marks.includes(i))?3:map.n===23&&i===2&&sc.enc.gateUntil>G.time?1:id==='treasury'&&i===3&&q.complete?1:index;
    if(map.n!==24||i!==2)prop(sc,asset,pose,at,i===3?92:82);
    if(map.n===24&&i===2){
     actor(sc,'olan','Olan',at,()=>tryMark(sc,i));return;
@@ -276,7 +311,8 @@ const REEDHAVEN=(()=>{
     'Read the post ahead. We can make the return crossing after you clear the Lurkers by the north dock.'));
   }
   const exit=map.entry.map((v,i)=>i===1?v+.55:v);
-  prop(sc,'reed_props',5,[exit[0]+.56,exit[1]],49);
+  if(id==='reflection')prop(sc,'drownedref_props',3,[exit[0]+.76,exit[1]],89);
+  else prop(sc,'reed_props',5,[exit[0]+.56,exit[1]],49);
   interact(sc,exit,'Return',complete(21)?'Reedhaven':'Ashenhold',()=>{
    if(sc.enc.active)return announce('Still under attack','Finish the encounter or retreat from the pause menu.');
    if(complete(21))arrive();else leaveFor('ashen');
@@ -300,6 +336,12 @@ const REEDHAVEN=(()=>{
  function bagItems(){
   const out=Object.entries(namedItems).flatMap(([id,[name,i]])=>D().items?.[id]?[{id:'reed-'+id,group:'quest',name,
    description:'Recovered in the Silverrun Expanse.',html:REED_ART.icon('items_keys_reed',i),qty:1}]:[]);
+  if(recoveredMap())out.push({id:'reed-drowned-map',group:'quest',name:'Drowned King’s Map',
+   description:'The reconstructed map leads to the Sunken Treasury.',html:REED_ART.icon('map_drowned',3),qty:1});
+  else mapFragments.forEach(([name, ,found],index)=>{
+   if(found())out.push({id:'reed-map-'+index,group:'quest',name,description:'A piece of the Drowned King’s Map.',
+    html:REED_ART.icon('map_drowned',index),qty:1});
+  });
   if(D().pearls>0)out.push({id:'reed-pearls',group:'materials',name:'Silverrun pearls',description:'Used for Reedhaven commissions.',
    html:REED_ART.icon('reed2_props',7),qty:D().pearls});
   return out;
@@ -338,5 +380,5 @@ const REEDHAVEN=(()=>{
   return oldHit.apply(this,arguments);
  };
  return {D,status,complete,unlocked,current,eligible,openRoute,routeMenu,arrive,start,build,present,leaveFor,
-  scene,actor,interact,dialogue,checkSave,syncWater,chapters,foeData,bagItems};
+  scene,actor,interact,dialogue,displayArt,drownedMap,checkSave,syncWater,chapters,foeData,bagItems};
 })();

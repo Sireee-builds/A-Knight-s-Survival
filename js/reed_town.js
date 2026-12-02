@@ -1,7 +1,7 @@
 /* Reedhaven’s enterable buildings, services, day/night residents and optional quests. */
 const REED_TOWN=(()=>{
  const A=REEDHAVEN,{CELL,point,grid,hub,buildings,route,people}=REED_MAPS;
- const {prop,draw,frame,icon}=REED_ART,byId=new Map(buildings.map(b=>[b.id,b]));
+ const {prop,draw,frame,icon,reduced}=REED_ART,byId=new Map(buildings.map(b=>[b.id,b]));
  const D=A.D,complete=A.complete;
  const info={
   neris:['The upper boardwalk stays dry. If you’re taking the marsh road, read the posting by the fountain.','The levee held. I’ll bear witness to what you did here.'],
@@ -88,14 +88,18 @@ const REED_TOWN=(()=>{
     disabled:owned||!complete(25)||(D().pearls??0)<price||!canPay(e.gold,e.shards),
     fn:()=>{if(complete(25)&&D().pearls>=price&&GEAR.buyNamed(id)){D().pearls-=price;save()}forge()}};
   }));
+  A.displayArt(['Tidebound helm','Tidebound Mail','Tidebound gauntlets','Tidebound boots','Silvercurrent Spear'].map((name,index)=>({
+   sheet:'gear_set_tidebound',index,name,detail:index===1||index===4?'Commission':'Workshop display'
+  })));
  }
  function meal(){
-  const choices=[['River chowder',55,62],['Pearlfin pie',95,105],['Silverrun feast',150,165]];
+  const choices=[['Dockside skewers',35,40],['River chowder',55,62],['Pearl rice',95,105],['Fruit tart',150,165]];
   A.dialogue('tavin','Tidepot Kitchen','Something hot for the road. You have '+salary()+'.',[
-   ...choices.map(([name,cost,hp],i)=>({label:name,cost:cost+' crowns',disabled:!canPay(cost)||i===2&&!complete(26),
-    fn:()=>{if(canPay(cost)&&(i!==2||complete(26))){pay(cost);healP(hp);save();sfx('buy')}meal()}})),
+   ...choices.map(([name,cost,hp],i)=>({label:name,cost:cost+' crowns',disabled:!canPay(cost)||i===3&&!complete(26),
+    fn:()=>{if(canPay(cost)&&(i!==3||complete(26))){pay(cost);healP(hp);save();sfx('buy')}meal()}})),
    {label:'Rest until morning',fn:rest}
   ]);
+  A.displayArt(choices.map(([name],index)=>({sheet:'food_reed',index,name})));
  }
  function travel(){
   A.dialogue('','Vaeron’s waygate','The waygate connects Reedhaven to both open routes.',[
@@ -125,7 +129,7 @@ const REED_TOWN=(()=>{
   if(id==='marla')opts.push({label:'Fishing tournament',fn:tournamentMenu});
   if(id==='selka')opts.unshift({label:'View Tidebound commissions',fn:forge});
   if(id==='tavin')opts.unshift({label:'Buy a meal or rest',fn:meal});
-  if(id==='nerel'&&complete(28))opts.push({label:'Explore the Sunken Treasury',fn:()=>A.start('treasury')});
+  if(id==='nerel'&&complete(25))opts.push({label:'Inspect the Drowned King’s Map',fn:A.drownedMap});
   if(id==='anwen'&&complete(26)&&!D().moonInscription)opts.unshift({label:'Where can I find Old Moss?',fn:()=>A.dialogue('anwen',person.name,'His hut is in the Mistfen, east of the old Thornwood bandit camp. Ask about a moonpetal inscription.')});
   A.dialogue(id,person.name,info[id][complete(restored[id])?1:0],opts);
  }
@@ -153,7 +157,9 @@ const REED_TOWN=(()=>{
   const gate=[19.55,5.6],north=[28.7,7.4],center=[16.65,11.85],dock=[18.2,25.38];
   prop(sc,'pilgrim_gate_reed',0,gate,168,{foot:80});
   A.interact(sc,[gate[0],gate[1]+.46],'Use','Reedhaven waygate',travel,68);
-  prop(sc,()=>complete(29)?'reed_fountain':'reed_fountain_states',()=>complete(29)?frame(4)%4:0,center,127,{foot:74});
+  const fountainMoves=()=>complete(29)&&!reduced.matches;
+  prop(sc,()=>fountainMoves()?'reed_fountain':'reed_fountain_states',
+   ()=>fountainMoves()?frame(4)%4:Number(complete(29)),center,127,{foot:74});
   prop(sc,'reed_boards',0,[13.6,13.1],85,{foot:50});
   prop(sc,'reed_boards',1,[19.5,13.05],86,{foot:50});
   A.interact(sc,[13.6,13.48],'Read','Noticeboard',()=>board(),57);
@@ -163,17 +169,17 @@ const REED_TOWN=(()=>{
   prop(sc,'fx_reed',()=>frame(5)%4,[31.6,11.01],63);
   prop(sc,'reed_levee_states',()=>complete(29)?1:0,[28.6,13.24],149,{foot:86});
   prop(sc,'reed_dock_states',()=>complete(24)?1:0,dock,202);
-  prop(sc,'reed_props',0,[20.55,25.58],119,{bob:true});
+  prop(sc,'reed_props',0,[20.55,25.58],119);
   if(!complete(24))prop(sc,'reed_props',6,[16.35,25.55],73,{foot:41});
   A.interact(sc,[16,25.17],'Cast','Fishing dock',()=>REED_FISHING.freeCast(sc),102);
-  prop(sc,'reed2_props',0,[29.32,7.02],71,{sway:true});
+  prop(sc,'reed2_props',0,[29.32,7.02],71);
   A.interact(sc,north,'Read','Mangrove trail',A.routeMenu,66);
   for(const [asset,index,x,y,w] of [
    ['reed2_props',0,11.15,14.3,76],['reed2_props',2,11,16.64,115],['reed2_props',1,11.1,17.1,67],
    ['reed2_props',0,20.91,17.15,78],['reed_props',4,14,12.82,52],['reed_props',4,19.42,10.15,53],
    ['reed_props',1,13,15.65,62],['reed_props',7,19.87,15.48,54],['reed2_props',7,16.04,7.97,72],
    ['reed2_props',7,18.25,9.8,61],['reed2_props',0,19.24,9.15,67],['reed_props',1,13.64,9.84,56],
-  ])prop(sc,asset,index,[x,y],w,{sway:index===4||index===0,bob:asset==='reed2_props'&&index===1});
+  ])prop(sc,asset,index,[x,y],w);
   for(const [x,y] of [[14.7,26.62],[18.5,26.62],[3.15,15.05],[3.15,17.04],[12.47,4.05],[21.85,4.05],
    [26.1,11],[28.9,3.95],[29.95,23.45],[23.15,21.08],[10.38,17.8],[9.08,23.48]]) {
    prop(sc,'reed2_props',4,[x,y],78);
@@ -188,14 +194,14 @@ const REED_TOWN=(()=>{
   });
   for(const [i,x,y,w] of [[1,4.8,11.55,58],[2,8.1,11.5,47],[4,12.28,9.95,51],[6,26.1,12,60],[7,14.96,23.3,57],
    [3,17.7,23.4,57],[1,22.8,10.2,55],[2,5.05,16.35,52],[4,23.75,16.53,54],[1,23.7,22,51]])
-   prop(sc,'reed_props',i,[x,y],w,{sway:i===4||i===3});
-  for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.3,10.8,82],[2,10.2,7,119],[1,8.1,3.4,83],[3,8.4,24.45,117],
+   prop(sc,'reed_props',i,[x,y],w);
+  for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.3,10.8,82],[2,10.2,7,119],[1,8.1,3.4,83],[3,8.38,24.98,117],
    [2,30.82,4.1,122],[0,32,10.4,85],[1,26,26,90],[2,24.2,27,112],[1,10.7,24.8,83],
    [1,20.8,24.9,85],[0,10.6,21.5,79],[2,32.1,20.8,124],[6,9.1,8.3,47],[7,8.4,6.9,55]])
-   prop(sc,'reed2_props',i,[x,y],w,{sway:i===0||i===6,bob:i===1});
+   prop(sc,'reed2_props',i,[x,y],w);
   for(const [x,y] of [[1.1,5.7],[3.2,4.2],[1.3,18.2],[2,24.6],[11.2,3.2],[7.3,2.6],[25.6,4.7],[31.7,2.75],[32.3,15.4],
    [21.7,25.3],[9.3,26.5],[31.8,25.8],[24.1,25.2],[1.7,9.5],[32.35,6.7]])
-   prop(sc,'mangrove_props',3,[x,y],145+(Math.round(x+y)%5)*9,{sway:true});
+   prop(sc,'mangrove_props',3,[x,y],145+(Math.round(x+y)%5)*9);
   for(const [i,id] of Object.keys(people).entries()){
    const office=byId.get(id),home=byId.get('home_'+id);
    const pause=route[people[id].trip[0]];
@@ -204,7 +210,7 @@ const REED_TOWN=(()=>{
    n.work=point(at);n.home=point(home?[home.door[0]+.24,home.door[1]+.64]:pause);
    n.routine={index:i,wait:1.3+i*.49,path:[]};
   }
-  if(complete(29)&&SAVE.day%4===0)for(const [i,x,y] of [[0,12,21],[1,12,9],[2,20.7,25.6],[5,9,13],[3,6,12.5]])
+  if(complete(29)&&SAVE.day%4===0)for(const [i,x,y] of [[0,12,21],[1,12,9],[2,20.7,25.6],[5,9,13],[3,6,12.5],[4,19,12],[6,13,22.5],[7,5.9,11.8]])
    prop(sc,'fest_reed_props',i,[x,y],i===5?112:65);
   return sc;
  }
@@ -218,6 +224,26 @@ const REED_TOWN=(()=>{
   home_anwen:[['reedmaze_props',1,[7.8,3.66],62],['reedmaze_props',7,[2.4,4.1],59]],
   home_nerel:[['reed2_props',7,[7.5,4.36],51],['reed2_props',6,[2.45,3.65],60]]
  };
+ function silverrunCollection(){
+  const rare=['The Midnight Angler','Mind Beyond the Stars','Between Two Worlds','Arrow of Perfection',
+   'Beyond the Final Dawn','Fang of the Abyss','Heart of the Void','Wings of the Forsaken'];
+  A.dialogue('','Silverrun collection','Trophies earned on the Silverrun and on the routes beyond it.',[
+   {label:'View level crests',fn:levelCrests},{label:'Open the full Hall of Legends',fn:()=>HOME.openHall()}
+  ]);
+  A.displayArt([
+   ...trophyNames.map((name,index)=>({name,sheet:'trophies_25_32',index,
+    detail:complete(index+24)?'Earned':'Chapter '+(index+24)})),
+   {name:'Fallen Star',sheet:'trophies_25_32',index:7,detail:'Future chapter'},
+   ...rare.map((name,index)=>({name,sheet:'trophies_73_80',index,detail:index===0?
+    D().nightKoi?'Earned':'Catch a Moonveil Koi at night':index===5?
+    complete('treasury')?'Earned':'Defeat Nythrassa':'Future chapter'}))
+  ]);
+ }
+ function levelCrests(){
+  A.dialogue('','Level crests','Milestones for the knight’s journey.',[{label:'Back to Silverrun collection',fn:silverrunCollection}]);
+  A.displayArt([60,80,100].map((level,index)=>({sheet:'ui_level_badge_100',index,name:'Level '+level,
+   detail:SAVE.level>=level?'Earned':index===0?'Reach level 60':'Future level cap'})));
+ }
  function hall(sc){
   const w=170;
   for(let i=0;i<trophyNames.length;i++){
@@ -228,10 +254,11 @@ const REED_TOWN=(()=>{
    A.interact(sc,[at[0],at[1]+.42],'Inspect',trophyNames[i],()=>A.dialogue('',trophyNames[i],
     complete(i+24)?'Earned in Reedhaven.':'Earn this trophy by completing Chapter '+(i+24)+'.'),55);
   }
-  A.interact(sc,[5.5,5.8],'Read','Regional collection',()=>HOME.openHall(),63);
+  A.interact(sc,[5.5,5.8],'Read','Silverrun collection',silverrunCollection,63);
   const at=[8.1,5.48];
   if((D().tourneyRank??0)>=5)prop(sc,'mg_tourney_cups',4,at,77);
   if(D().nightKoi)prop(sc,'trophies_73_80',0,[9.15,4.43],75);
+  if(complete('treasury'))prop(sc,'trophies_73_80',5,[10.55,4.43],75);
   A.interact(sc,[9.15,4.88],'Inspect','The Midnight Angler',()=>A.dialogue('','The Midnight Angler',
    D().nightKoi?'A Moonveil Koi caught after dark.':'The moon leaves its mark on the Silverrun.'),54);
   A.interact(sc,[8.1,5.85],'Inspect','Golden Angler',()=>A.dialogue('','Golden Angler',
@@ -255,7 +282,7 @@ const REED_TOWN=(()=>{
    if(!privateRoom&&i===0)return;
    prop(sc,'reed_cottage_furniture',i,fit(pos),[106,96,83,119][i],{foot:[64,54,48,77][i]});
   });
-  for(const [asset,i,pos,w] of (houseDecor[b.id]??[]))prop(sc,asset,i,fit(pos),w,{sway:asset==='reed2_props'&&i===6});
+  for(const [asset,i,pos,w] of (houseDecor[b.id]??[]))prop(sc,asset,i,fit(pos),w);
   const stove=point(fit(furniturePoint[1]));
   sc.props.push({y:stove.y+.07,draw(){
    if(inView(stove.x,stove.y,70))glow(stove.x,stove.y-31,55,'#e8a33d',.16+(frame(8)%4)*.012);

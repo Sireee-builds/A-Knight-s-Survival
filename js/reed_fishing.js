@@ -29,12 +29,24 @@ const REED_FISHING=(()=>{
   if(f.tier>=2)d.pearls=(d.pearls??0)+(f.tier>=4?3:1);
   save();
  }
+ function drawTournamentRod(x,y,angle){
+  const hand=[15,109],tip=[115,9],length=50;
+  const dx=tip[0]-hand[0],dy=tip[1]-hand[1],scale=length/Math.hypot(dx,dy);
+  cx.save();cx.translate(x,y);cx.rotate(angle-Math.atan2(dy,dx));cx.imageSmoothingEnabled=false;
+  // The cast has its own bobber, so keep the rod and ribbon from the display sprite.
+  cx.beginPath();cx.rect(-hand[0]*scale,-hand[1]*scale,108*scale,128*scale);
+  cx.rect((108-hand[0])*scale,-hand[1]*scale,20*scale,16*scale);cx.clip();
+  const shown=cell('mg_tourney_rod',0,cx,-hand[0]*scale,-hand[1]*scale,128*scale,128*scale);
+  cx.restore();
+  if(shown)return {x:x+Math.cos(angle)*length,y:y+Math.sin(angle)*length};
+ }
  function freeCast(sc){
   if(sc!==G.scene||FISHING.state)return;
   if(!sc.enc.tournament&&sc.id!=='hub')return;
   const at=sc.enc.tournament?lane:point([16,25.17]),bob=[at.x+33,(sc.enc.tournament?27.16:27.06)*CELL];
   FISHING.regionalCast({...at,id:'reed',name:'Reedhaven fishing dock',bob,spread:12},{
-   scene:sc,rod:fishingRod(),choose:chooseFish,onCatch:(f,perfect)=>catchFish(f,perfect,sc)
+   scene:sc,rod:fishingRod(),choose:chooseFish,onCatch:(f,perfect)=>catchFish(f,perfect,sc),
+   drawRod:sc.enc.tournament?drawTournamentRod:null
   });
  }
  function start(rank){
@@ -54,6 +66,8 @@ const REED_FISHING=(()=>{
     label:name+' Cup',cost:i===0?'First place':'First place · '+qualify[i]+' pts'+(i===4?' · 5 perfect':''),
     disabled:!A.complete(24)||i>=max,fn:()=>start(i+1)
    })));
+  A.displayArt(cupNames.map((name,index)=>({sheet:'mg_tourney_cups',index,name:name+' Cup',
+   detail:(d.tourneyRank??0)>index?'Won':A.complete(24)&&index<max?'Available':'Locked'})));
  }
  function finish(sc,quit=false){
   const round=sc.enc.tournament;if(!round)return;

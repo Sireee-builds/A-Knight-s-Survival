@@ -345,14 +345,19 @@ const FISHING=(()=>{
   const k=FS.phase==='cast'?Math.min(1,FS.t/FS.dur):1,hx=P.x+8,hy=P.y-20,reel=FS.phase==='reel',rod=Math.max(1,F().rod);
   // the rod in his hand (tools/pack_willow_v2.py: handle bottom-left, tip top-right): it swings from over his shoulder
   // down toward the water as he casts, and the bending rod shows while he reels
-  const st=V2.rods[rod-1],cur=V2.rods[rod-1+(reel?3:0)],base=Math.atan2(st.tip[1]-st.handle[1],st.tip[0]-st.handle[0]),len=Math.hypot(st.tip[0]-st.handle[0],st.tip[1]-st.handle[1]);
-  const a=lerp(-2.3,1.05,k*k)+(reel?-0.22+Math.sin(G.time*16)*0.04:0)+(FS.phase==='bite'?Math.sin(G.time*30)*0.05:0),D=50/len,rot=a-base;
-  const ox=(cur.tip[0]-cur.handle[0])*D,oy=(cur.tip[1]-cur.handle[1])*D,tx=hx+Math.cos(rot)*ox-Math.sin(rot)*oy,ty=hy+Math.sin(rot)*ox+Math.cos(rot)*oy;
-  FS.tipAt={x:tx,y:ty};
-  const im=UPDATE_ART.images.fl_v2_rods;cx.save();
-  if(im&&im.naturalWidth){cx.translate(hx,hy);cx.rotate(rot);cx.imageSmoothingEnabled=true;cx.drawImage(im,(rod-1+(reel?3:0))*256,0,256,256,-cur.handle[0]*D,-cur.handle[1]*D,D,D)}
-  cx.restore();cx.save();
-  if(!(im&&im.naturalWidth)){cx.lineCap='round';cx.strokeStyle='#6a4a2a';cx.lineWidth=2.4;cx.beginPath();cx.moveTo(hx,hy);cx.lineTo(tx,ty);cx.stroke()}
+  const a=lerp(-2.3,1.05,k*k)+(reel?-0.22+Math.sin(G.time*16)*0.04:0)+(FS.phase==='bite'?Math.sin(G.time*30)*0.05:0);
+  let tip=FS.region?.drawRod?.(hx,hy,a);
+  if(!tip){
+   const st=V2.rods[rod-1],cur=V2.rods[rod-1+(reel?3:0)],base=Math.atan2(st.tip[1]-st.handle[1],st.tip[0]-st.handle[0]),len=Math.hypot(st.tip[0]-st.handle[0],st.tip[1]-st.handle[1]);
+   const D=50/len,rot=a-base,ox=(cur.tip[0]-cur.handle[0])*D,oy=(cur.tip[1]-cur.handle[1])*D;
+   tip={x:hx+Math.cos(rot)*ox-Math.sin(rot)*oy,y:hy+Math.sin(rot)*ox+Math.cos(rot)*oy};
+   const im=UPDATE_ART.images.fl_v2_rods;cx.save();
+   if(im&&im.naturalWidth){cx.translate(hx,hy);cx.rotate(rot);cx.imageSmoothingEnabled=true;cx.drawImage(im,(rod-1+(reel?3:0))*256,0,256,256,-cur.handle[0]*D,-cur.handle[1]*D,D,D)}
+   else{cx.lineCap='round';cx.strokeStyle='#6a4a2a';cx.lineWidth=2.4;cx.beginPath();cx.moveTo(hx,hy);cx.lineTo(tip.x,tip.y);cx.stroke()}
+   cx.restore();
+  }
+  FS.tipAt=tip;
+  const {x:tx,y:ty}=tip;cx.save();
   // the line: slack while waiting, taut while reeling
   const b=FS.bob,by=b.y-(FS.arc||0)-4;cx.strokeStyle='rgba(235,235,225,0.85)';cx.lineWidth=1;cx.beginPath();cx.moveTo(tx,ty);
   if(reel)cx.lineTo(b.x,by);else cx.quadraticCurveTo((tx+b.x)/2,Math.max(ty,by)+(FS.phase==='cast'?-20:14),b.x,by);cx.stroke();cx.restore();

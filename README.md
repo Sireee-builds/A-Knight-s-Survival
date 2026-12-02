@@ -63,7 +63,7 @@ Ashenhold has its own cottage, forge, market, inn, archive, guardhouse, duel are
 
 ### Reedhaven and the Silverrun Expanse
 
-After the Cinder Regent, ask Sera about the Silverrun route in the Emberwake Archive or use the Ashenhold waygate. Clear Reedhaven’s docks to open its return gate. The noticeboard by Tide Plaza leads to the next chapter.
+After the Cinder Regent, ask Sera about the Silverrun route in the Emberwake Archive or use the Ashenhold waygate. Clear Reedhaven’s docks to open its return gate. The noticeboard by Tide Plaza leads to the next chapter. In town, inspect the Silverrun collection at the Hall of Legends or ask Nerel at the Pearl Exchange about the Drowned King’s Map.
 
 21. **Downriver.** Follow the tide marks, clear the flooded docks and activate the waygate.
 22. **The Reed Maze.** Follow Anwen’s reed signs to open the shortcut.

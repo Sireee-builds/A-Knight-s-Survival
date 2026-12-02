@@ -12,6 +12,7 @@ from pack_pilgrimage import ROOT, RESAMPLE, quilt
 
 DEST = ROOT / "assets/reedhaven"
 TERRAIN = {"reed_water", "reed_water_edge", "reed_cottage_room"}
+COAST_DETAIL = {"reed_props": 2, "reed2_props": 2, "reed_dock_states": 1.5, "mangrove_props": 2}
 HOMES = ("tavin", "selka", "nerel", "anwen")
 SURFACES = ("reed_boardwalk_surface", "reed_plaza_surface", "reed_lagoon_surface")
 WALLS = ("reed_wall_residence", "reed_wall_services", "reed_wall_hall")
@@ -25,6 +26,20 @@ def pack_cell(image, name, cols, rows, width, height):
         packed = quilt(sampled, size, sum(map(ord, name)))
         atlas.save(packed, name)
         return [*packed.size, 1, 1]
+    if name == "reed_pier_fascia":
+        image = image.convert("RGBA")
+        bbox = image.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
+        if not bbox:
+            raise ValueError("The pier fascia has no opaque art")
+        left, top, right, bottom = bbox
+        trim = round((right - left) * .006)
+        fascia = image.crop((left + trim, top, right - trim, bottom))
+        fascia.thumbnail((864, 256), RESAMPLE)
+        atlas.save(fascia, name, lossless=True)
+        return [*fascia.size, 1, 1]
+    if name in COAST_DETAIL:
+        scale = COAST_DETAIL[name]
+        return atlas.pack(image, name, cols, rows, round(width * scale), round(height * scale), lossless=True)
     if name not in TERRAIN and name not in WALLS:
         return atlas.pack(image, name, cols, rows, width, height)
     if image.mode == "RGBA" and image.getchannel("A").getextrema()[0] < 255:
@@ -48,6 +63,8 @@ def load_jobs(source):
         for entry in csv.DictReader(file):
             yield (Path(entry["Filename"]).stem, source / entry["PNG"],
                    *json.loads(entry["Intended grid"]), *json.loads(entry["Logical cell"]))
+    fascia = source / "Integration Art" / "reed_pier_fascia.png"
+    yield fascia.stem, fascia, 1, 1, 384, 64
     for home in HOMES:
         name = f"bld_reed_home_{home}"
         yield name, source / "Integration Art" / f"{name}.png", 1, 1, 160, 144

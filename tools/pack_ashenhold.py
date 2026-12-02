@@ -47,7 +47,7 @@ def transparent(image):
     return Image.fromarray(pixels)
 
 
-def pack(image, name, columns, rows, width, height):
+def pack(image, name, columns, rows, width, height, *, lossless=False):
     if name.endswith("_tiles") or name in ("ash_lava_edge","ash_cottage_room"):
         return tiles(image,name,columns)
     if name=="mg_hammer_bg":
@@ -64,7 +64,7 @@ def pack(image, name, columns, rows, width, height):
         w,h = max(1,round(frame.width*common)),max(1,round(frame.height*common))
         out.paste(frame.resize((w,h),RESAMPLE),
                   (i%columns*width+(width-w)//2,i//columns*height+height-h-4))
-    save(out,name,lossless=name.startswith(("npc_","portrait_")))
+    save(out,name,lossless=lossless or name.startswith(("npc_","portrait_")))
     return [width,height,columns,rows]
 
 

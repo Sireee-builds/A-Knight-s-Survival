@@ -2,7 +2,7 @@
 const REED_ART=(()=>{
  const {CELL,point}=REED_MAPS,images=new Map(),backgrounds=new Map();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r3';
+ const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r6';
  const frame=(rate,offset=0)=>reduced.matches?0:Math.floor(G.time*rate+offset);
  const ready=image=>image?.complete&&image.naturalWidth;
  function image(name){
@@ -17,11 +17,11 @@ const REED_ART=(()=>{
   g.drawImage(im,i%cols*cw,Math.floor(i/cols)*ch,cw,ch,x,y,w,h);
   return true;
  }
- function draw(name,index,x,y,width,{flip=false,center=false,angle=0,lift=0,crisp=false}={}){
+ function draw(name,index,x,y,width,{flip=false,center=false,crisp=false}={}){
   const spec=REED_ASSETS[name];
   if(!spec||!ready(image(name)))return false;
   const height=width*spec[1]/spec[0];
-  cx.save();cx.translate(x,y-lift+4*width/spec[0]);if(angle)cx.rotate(angle);if(flip)cx.scale(-1,1);
+  cx.save();cx.translate(x,y+4*width/spec[0]);if(flip)cx.scale(-1,1);
   cx.imageSmoothingEnabled=!crisp&&PXU<1.5;
   const shown=cell(name,index,cx,-width/2,center?-height/2:-height,width,height);
   cx.restore();return shown;
@@ -46,9 +46,7 @@ const REED_ART=(()=>{
   const item={y:opt.sort??y,draw(){
    if(!inView(x,y,width*1.5))return;
    const asset=typeof name==='function'?name():name,pose=typeof index==='function'?index():index;
-   const drift=reduced.matches?0:Math.sin(G.time*(opt.bob?1.65:2.25)+x*.09+y*.04);
-   draw(asset,pose,x,y,width,opt.bob||opt.sway?{...opt,lift:opt.bob?drift*2.1:0,
-    angle:opt.sway?drift*.028:opt.bob?drift*.014:0}:opt);
+   draw(asset,pose,x,y,width,opt);
   }};
   sc.props.push(item);return item;
  }
@@ -110,6 +108,31 @@ const REED_ART=(()=>{
   }
   return sc;
  }
+ const shorePatches=[];
+ function dockEdge(g,index,x,y){
+  const size=144;
+  if(!ready(image('reed_water_edge')))return;
+  if(!shorePatches[index]){
+   const patch=mk(size,size),paint=patch.getContext('2d');
+   cell('reed_water_edge',index,paint,0,0,size,size);
+   paint.globalCompositeOperation='destination-in';
+   for(const [x0,y0,x1,y1] of [[0,0,size,0],[0,0,0,size]]){
+    const mask=paint.createLinearGradient(x0,y0,x1,y1);
+    mask.addColorStop(0,'transparent');mask.addColorStop(.16,'black');
+    mask.addColorStop(.84,'black');mask.addColorStop(1,'transparent');
+    paint.fillStyle=mask;paint.fillRect(0,0,size,size);
+   }
+   shorePatches[index]=patch;
+  }
+  const [dx,dy]=[[-72,-63],[-72,-64],[-62,-72],[-75,-72]][index];
+  g.drawImage(shorePatches[index],x+dx,y+dy);
+ }
+ function dockFascia(g,x,y){
+  const im=image('reed_pier_fascia');
+  if(!ready(im))return;
+  const width=im.naturalWidth/3,depth=34;
+  g.drawImage(im,x%3*width,0,width,im.naturalHeight,x*CELL,y*CELL-2,CELL,depth);
+ }
  function terrain(sc){
   const canvas=mk(sc.w,sc.h),g=canvas.getContext('2d');
   const map=sc.map,land=map.art+'_tiles',boardwalk=map.art==='reed';
@@ -138,20 +161,27 @@ const REED_ART=(()=>{
    const t=map.grid[y][x],X=x*CELL,Y=y*CELL;
    if(t!=='.'&&t!=='+')continue;
    if(map.grid[y+1]?.[x]==='~'){
-    cell(land,3,g,X,Y+CELL-4,CELL,boardwalk?26:22);
-    g.fillStyle='#211b19';g.fillRect(X,Y+CELL-5,CELL,5);
+    if(boardwalk)dockFascia(g,x,y+1);
+    else cell(land,3,g,X,Y+CELL-4,CELL,22);
+    g.fillStyle='#211b19';g.fillRect(X,Y+CELL-5,CELL,4);
    }
    g.fillStyle=boardwalk?'#39271c':'#2b3030';
    if(map.grid[y-1]?.[x]==='~')g.fillRect(X,Y,CELL,4);
    if(map.grid[y][x-1]==='~')g.fillRect(X,Y,4,CELL);
    if(map.grid[y][x+1]==='~')g.fillRect(X+CELL-4,Y,4,CELL);
   }
+  if(boardwalk){
+   const edges=map.id==='hub'
+    ?[[0,16.5,3],[1,17.5,27],[2,14,26.5],[3,20,25.5]]
+    :[[0,19.5,5],[1,13.5,22],[2,10,18.5],[3,18,20.5]];
+   for(const [i,x,y] of edges)dockEdge(g,i,x*CELL,y*CELL);
+  }
   return canvas;
  }
  function prepare(sc){
   const {map}=sc;
   const names=map.interior?['reed_cottage_room','reed_wall_residence','reed_wall_'+map.wall,'reed_boardwalk_surface','reed_plaza_surface','reed_rug_tide']:
-   [map.art+'_tiles','reed_water','reed_lagoon_surface','reed_boardwalk_surface','reed_plaza_surface',map.art+'_floor'];
+   [map.art+'_tiles','reed_water','reed_water_edge','reed_pier_fascia','reed_lagoon_surface','reed_boardwalk_surface','reed_plaza_surface',map.art+'_floor'];
   const files=[...new Set(names)].map(image).filter(Boolean);
   const bake=()=>{
    if(backgrounds.has(map.id))return backgrounds.get(map.id);
@@ -200,5 +230,5 @@ const REED_ART=(()=>{
    }
   }
  }
- return {image,cell,draw,icon,portrait,prop,prepare,water,frame};
+ return {image,cell,draw,icon,portrait,prop,prepare,water,frame,reduced};
 })();

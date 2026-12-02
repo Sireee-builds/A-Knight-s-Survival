@@ -12,6 +12,37 @@
   image-rendering: pixelated;
 }
 #dlg:has(.reed-portrait) #dlgOpts { clear: both; }
+#dlg .reed-display {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 6px;
+  max-height: 30vh;
+  margin: 12px 0 0;
+  padding: 0 4px 2px 0;
+  overflow: auto;
+  list-style: none;
+  white-space: normal;
+  text-align: left;
+}
+#dlg .reed-display li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  min-height: 48px;
+  background: #221b23;
+  border: 1px solid #72573e;
+  font-size: 13px;
+}
+#dlg .reed-display .reed-display-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+#dlg .reed-display small { display: block; color: #d3b58d; }
 .reed-map {
   display: block;
   width: min(100%, 410px);
@@ -22,7 +53,7 @@
 }
 .reed-step {
   position: fixed;
-  top: 129px;
+  top: 228px;
   left: 12px;
   z-index: 5;
   min-height: 36px;
