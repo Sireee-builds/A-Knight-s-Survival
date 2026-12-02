@@ -2,7 +2,7 @@
 const REED_ART=(()=>{
  const {CELL,point}=REED_MAPS,images=new Map(),backgrounds=new Map();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r8';
+ const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r9';
  const frame=(rate,offset=0)=>reduced.matches?0:Math.floor(G.time*rate+offset);
  const ready=image=>image?.complete&&image.naturalWidth;
  function image(name){
@@ -280,7 +280,7 @@ const REED_ART=(()=>{
   }
   if(boardwalk){
    const edges=map.id==='hub'
-    ?[[0,16.5,3],[1,17.5,27],[2,14,26.5],[3,22,25.39]]
+    ?[[0,16.5,3],[1,17.5,27],[2,14,26.5]]
     :[[0,19.5,5],[1,13.5,24],[2,10,18.5],[3,18,20.5]];
    for(const [i,x,y] of edges)dockEdge(g,i,x*CELL,y*CELL);
   }

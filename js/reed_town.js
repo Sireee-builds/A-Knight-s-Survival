@@ -170,7 +170,7 @@ const REED_TOWN=(()=>{
   const sc=A.scene(hub);
   sc.props.push({y:hub.grid.length*CELL,draw:()=>REED_FISHING.drawDock(sc)});
   buildings.forEach(b=>placeHome(sc,b));
-  const gate=[19.55,5.6],north=[28.7,7.4],center=[16.65,11.85],dock=[20.32,25.97];
+  const gate=[19.55,5.6],north=[28.7,7.4],center=[16.65,11.85];
   prop(sc,'pilgrim_gate_reed',0,gate,168,{foot:80});
   A.interact(sc,[gate[0],gate[1]+.46],'Use','Reedhaven waygate',travel,68);
   const fountainMoves=()=>complete(29)&&!reduced.matches;
@@ -184,15 +184,18 @@ const REED_TOWN=(()=>{
   prop(sc,'reed_waterwheel',()=>frame(6)%4,[31.65,10.83],131);
   prop(sc,'fx_reed',()=>frame(5)%4,[31.6,11.01],63);
   prop(sc,'reed_levee_states',()=>complete(29)?1:0,[28.6,13.24],149,{foot:86});
-  prop(sc,'reed_dock_states',()=>complete(24)?1:0,dock,202);
-  A.interact(sc,[20.30,25.03],'Check','Ferry landing',ferryLanding,59);
-  prop(sc,'reed_props',0,[22.72,26.24],119);
-  if(!complete(24))prop(sc,'reed_props',6,[16.35,25.55],73,{foot:41});
+  // Railings and mooring fixtures sit on the ferry deck built into the terrain grid.
+  for(const at of [[19.08,27.33],[22.02,27.33]])prop(sc,'reed2_props',4,at,83,{foot:48});
+  for(const at of [[20.03,26.25],[21.12,26.25]])lantern(sc,at,58);
+  prop(sc,'reed_props',2,[22.32,26.94],55);
+  prop(sc,()=>complete(24)?null:'reed_props',6,[20.57,27.31],83);
+  A.interact(sc,[20.57,26.84],'Check','Ferry landing',ferryLanding,68);
+  prop(sc,'reed_props',0,[23.66,27.16],119);
   A.interact(sc,[16,25.17],'Cast','Fishing dock',()=>REED_FISHING.freeCast(sc),102);
   prop(sc,'reed2_props',0,[30.45,7.35],71);
   A.interact(sc,north,'Read','Mangrove trail',A.routeMenu,66);
   for(const [asset,index,x,y,w] of [
-   ['reed2_props',0,11.15,14.3,76],['reed2_props',2,11,16.64,115],['reed2_props',1,11.1,17.1,67],
+   ['reed2_props',0,11.15,14.3,76],['reed2_props',1,11.1,17.1,67],
    ['reed2_props',0,20.91,17.15,78],['reed_props',4,14,12.82,52],['reed_props',4,19.42,10.15,53],
    ['reed_props',1,13,15.65,62],['reed_props',7,19.87,15.48,54],['reed2_props',7,14.54,8.38,62],
    ['reed2_props',7,18.25,9.8,61],['reed2_props',0,19.24,9.15,67],['reed_props',1,13.64,9.84,56],
@@ -207,13 +210,15 @@ const REED_TOWN=(()=>{
   for(const [i,x,y,w] of [[1,4.8,11.55,58],[2,8.1,11.5,47],[4,12.28,9.95,51],[6,26.1,12,60],[7,14.96,23.3,57],
    [3,20.1,23.1,57],[1,22.8,10.2,55],[2,5.05,16.35,52],[4,23.75,16.53,54],[1,23.7,22,51]])
    prop(sc,'reed_props',i,[x,y],w);
-  for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.04,10.8,82],[2,10.96,4.85,105],[1,8.1,3.4,83],[3,8.38,24.98,117],
-   [2,30.82,4.1,122],[0,32,10.4,85],[1,26,26,90],[2,24.2,27,112],[1,10.7,24.8,83],
-   [1,22.18,25.71,85],[0,10.6,21.5,79],[2,32.1,20.8,124],[6,9.1,8.3,47],[7,8.4,6.9,55]])
+  for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.04,10.8,82],[1,8.1,3.4,83],[3,8.38,24.98,117],
+   [0,32,10.4,85],[1,26,26,90],[1,10.7,24.8,83],
+   [1,23.25,25.65,70],[0,10.6,21.5,79],[6,9.1,8.3,47],[7,8.4,6.9,55]])
    prop(sc,'reed2_props',i,[x,y],w);
-  for(const [x,y] of [[1.1,5.7],[2.74,4.2],[.82,18.2],[2,24.6],[10.78,3.2],[7.3,2.6],[24.67,4.7],[31.7,2.17],[32.3,15.4],
-   [21.7,25.3],[9.3,26.5],[31.8,25.8],[24.1,26.25],[1.7,9.5],[32.35,6.7]])
-   prop(sc,'mangrove_props',3,[x,y],145+(Math.round(x+y)%5)*9);
+  for(const [x,y,w,flip] of [
+   [4.46,7.14,132],[8.45,5.15,135,true],[5.64,17.34,137,true],[3.07,21.43,125],
+   [10.86,22.26,135],[14.01,7,138,true],[22.2,16.4,133],[26.1,19.23,132,true],
+   [29.42,9.55,126],[21.76,24.43,140,true],[29.8,24.46,139]
+  ])prop(sc,'reed_platform_tree',0,[x,y],w,{foot:w*.51,flip});
   for(const [i,id] of Object.keys(people).entries()){
    const office=byId.get(id),home=byId.get('home_'+id);
    const pause=route[people[id].trip[0]];
@@ -235,8 +240,8 @@ const REED_TOWN=(()=>{
     ['reed2_props',7,13.54,17.45,56],['reed2_props',6,20.63,5.67,44],
    // Water gardens.
     ['reed2_props',1,20.18,17.72,80],['reed2_props',1,10.74,16.77,59],
-    ['reed2_props',2,2.23,10.2,120],['reed2_props',0,1.92,11.2,100],['reed2_props',1,2.12,12.03,78],
-    ['mangrove_props',3,31.76,17.45,171],['reed2_props',0,31.81,18.25,92],['reed2_props',1,32.55,17.68,69],
+    ['reed2_props',0,1.92,11.2,100],['reed2_props',1,2.12,12.03,78],
+    ['reed2_props',0,31.81,18.25,92],['reed2_props',1,32.55,17.68,69],
     ['reed_heron_roost',0,8.63,25.74,62],['reed_heron_roost',0,22.95,24.78,56]
   ])prop(sc,name,index,[x,y],size,{foot});
   for(const at of [[13.46,18.28],[11.64,20.11],[22.57,15.22]]){
@@ -244,7 +249,7 @@ const REED_TOWN=(()=>{
    sc.props.push({y,draw:()=>vspr('bench',x,y,77)});
    sc.walls.push({x:x-26,y:y-16,w:52,h:17});
   }
-  if(complete(29)&&SAVE.day%4===0)for(const [i,x,y] of [[0,10.62,23.47],[1,12,9],[2,21.1,26.28],[5,9,13],[3,6,12.5],[4,19,12],[6,13,22.5],[7,5.9,11.8]])
+  if(complete(29)&&SAVE.day%4===0)for(const [i,x,y] of [[0,10.62,23.47],[1,12,9],[2,23.85,28.34],[5,9,13],[3,6,12.5],[4,19,12],[6,13,22.5],[7,5.9,11.8]])
    prop(sc,'fest_reed_props',i,[x,y],i===5?112:65);
   return sc;
  }
