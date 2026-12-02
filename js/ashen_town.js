@@ -470,25 +470,6 @@ const ASHEN_TOWN=(()=>{
   ash_miner:[[4.18,8.75],[5.92,9.12],[5.89,7.29]],
   zareth:[[3.89,9.29],[3.13,10.67],[4.89,9.68]]
  };
- function villagePath(sc,n,target){
-  const path=VILLAGER_ROUTINES.route(sc,n,[target.x,target.y]),smooth=[];
-  let [x,y]=[n.x,n.y];
-  function clear([px,py]){
-   const dx=px-x,dy=py-y,steps=Math.ceil(Math.hypot(dx,dy)/9);
-   for(let i=1;i<=steps;i++){
-    const xx=x+dx*i/steps,yy=y+dy*i/steps;
-    if(sc.walls.some(w=>xx>w.x-13&&xx<w.x+w.w+13&&yy>w.y-13&&yy<w.y+w.h+13))return false;
-   }
-   return true;
-  }
-  for(let i=0;i<path.length;){
-   let last=path.length-1;
-   while(last>i&&!clear(path[last]))last--;
-   smooth.push(path[last]);
-   [x,y]=path[last];i=last+1;
-  }
-  return smooth;
- }
  function tick(sc,dt){
   const outside=sc.id==='hub',privateRoom=sc.id.startsWith('home_');
   if(!outside&&!privateRoom&&sc.id!=='hall')return;
@@ -513,7 +494,7 @@ const ASHEN_TOWN=(()=>{
     }
     if(!stopsForNpc.length)continue;
     const target=stopsForNpc[routine.index++%stopsForNpc.length];
-    routine.path=villagePath(sc,n,target);
+    routine.path=VILLAGER_ROUTINES.smoothRoute(sc,n,[target.x,target.y]);
     routine.until=G.time+2.3+(i+routine.index)%4*.61;
    }
    const step=routine.path[0];if(!step){n.moving=false;continue}

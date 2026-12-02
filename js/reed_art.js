@@ -2,7 +2,7 @@
 const REED_ART=(()=>{
  const {CELL,point}=REED_MAPS,images=new Map(),backgrounds=new Map();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r2';
+ const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r3';
  const frame=(rate,offset=0)=>reduced.matches?0:Math.floor(G.time*rate+offset);
  const ready=image=>image?.complete&&image.naturalWidth;
  function image(name){
@@ -17,12 +17,12 @@ const REED_ART=(()=>{
   g.drawImage(im,i%cols*cw,Math.floor(i/cols)*ch,cw,ch,x,y,w,h);
   return true;
  }
- function draw(name,index,x,y,width,{flip=false,center=false,angle=0,lift=0}={}){
+ function draw(name,index,x,y,width,{flip=false,center=false,angle=0,lift=0,crisp=false}={}){
   const spec=REED_ASSETS[name];
   if(!spec||!ready(image(name)))return false;
   const height=width*spec[1]/spec[0];
   cx.save();cx.translate(x,y-lift+4*width/spec[0]);if(angle)cx.rotate(angle);if(flip)cx.scale(-1,1);
-  cx.imageSmoothingEnabled=PXU<1.5;
+  cx.imageSmoothingEnabled=!crisp&&PXU<1.5;
   const shown=cell(name,index,cx,-width/2,center?-height/2:-height,width,height);
   cx.restore();return shown;
  }
@@ -59,6 +59,26 @@ const REED_ART=(()=>{
   g.drawImage(im,xx*part,yy*part,part,part,x*CELL,y*CELL,w,h);
   return true;
  }
+ const wallCaps={
+  residence:{shadow:'#39271e',highlight:'#976137',tone:'#81553020'},
+  services:{shadow:'#422a20',highlight:'#ad784c',tone:'#9c66383c'},
+  hall:{shadow:'#263435',highlight:'#6c877d',tone:'#224f52a0'}
+ };
+ // Around the floor, use the wall cap in plan view; window and wood panels stay on the rear face.
+ function wallRim(g,style,x,y,length,turn=0,mirror=false){
+  const im=image('reed_wall_residence'),cap=wallCaps[style];
+  g.save();g.translate(x,y);if(turn)g.rotate(turn);if(mirror)g.scale(1,-1);
+  g.fillStyle='#20181c';g.fillRect(0,0,length,24);
+  g.fillStyle=cap.shadow;g.fillRect(0,3,length,17);
+  if(ready(im))for(let along=0;along<length;along+=CELL){
+   const span=Math.min(CELL,length-along);
+   g.drawImage(im,40,5,174*span/CELL,16,along,3,span,14);
+  }
+  g.fillStyle=cap.tone;g.fillRect(0,3,length,14);
+  g.fillStyle=cap.highlight;g.fillRect(0,3,length,2);
+  g.fillStyle='rgba(19,14,18,.48)';g.fillRect(0,17,length,4);
+  g.restore();
+ }
  function interior(sc,g){
   const {map}=sc,cols=map.grid[0].length,rows=map.grid.length,mid=Math.floor(cols/2);
   const wall='reed_wall_'+map.wall;
@@ -74,17 +94,20 @@ const REED_ART=(()=>{
    const ix=x*CELL,section=(x+map.panels)%4===0?1:(x+map.panels)%3===0?2:0;
    if(!cell(wall,section,g,ix,CELL-5,CELL,82))cell('reed_cottage_room',2,g,ix,CELL-5,CELL,82);
    g.fillStyle='#382621';g.fillRect(ix,CELL+76,CELL,5);
-   if(x!==mid)cell(wall,x%3===0?2:0,g,ix,(rows-1)*CELL,CELL,31);
   }
-  for(let y=1;y<rows-1;y++){
-   const y0=y*CELL,last=y===rows-2;
-   cell(wall,last?2:0,g,CELL-24,y0,26,CELL);
-   cell(wall,last?2:0,g,(cols-1)*CELL-2,y0,26,CELL);
+  const doorX=(mid+.5)*CELL,doorHalf=32,front=(rows-1)*CELL,back=CELL-5;
+  const left=CELL,right=(cols-1)*CELL;
+  wallRim(g,map.wall,left,back,front+24-back,Math.PI/2);
+  wallRim(g,map.wall,right,back,front+24-back,Math.PI/2,true);
+  wallRim(g,map.wall,left-24,front,doorX-doorHalf-left+24);
+  wallRim(g,map.wall,doorX+doorHalf,front,right+24-doorX-doorHalf);
+  g.fillStyle='#140f16';g.fillRect(doorX-doorHalf,front,doorHalf*2,24);
+  g.fillStyle=wallCaps[map.wall].shadow;g.fillRect(doorX-doorHalf,front-7,doorHalf*2,8);
+  g.fillStyle=wallCaps[map.wall].highlight;g.fillRect(doorX-doorHalf,front-7,doorHalf*2,2);
+  for(const post of [doorX-doorHalf-6,doorX+doorHalf]){
+   g.fillStyle='#24191c';g.fillRect(post-1,front-8,8,33);
+   g.fillStyle=wallCaps[map.wall].highlight;g.fillRect(post+1,front-5,3,26);
   }
-  const doorX=(mid+.5)*CELL;
-  g.fillStyle='#140f16';g.fillRect(doorX-32,(rows-1)*CELL,64,33);
-  g.fillStyle='#63442e';g.fillRect(doorX-28,(rows-1)*CELL-8,56,11);
-  g.fillStyle='#a17c4c';g.fillRect(doorX-31,(rows-1)*CELL-8,62,3);
   return sc;
  }
  function terrain(sc){
@@ -127,9 +150,9 @@ const REED_ART=(()=>{
  }
  function prepare(sc){
   const {map}=sc;
-  const names=map.interior?['reed_cottage_room','reed_wall_'+map.wall,'reed_boardwalk_surface','reed_plaza_surface','reed_rug_tide']:
+  const names=map.interior?['reed_cottage_room','reed_wall_residence','reed_wall_'+map.wall,'reed_boardwalk_surface','reed_plaza_surface','reed_rug_tide']:
    [map.art+'_tiles','reed_water','reed_lagoon_surface','reed_boardwalk_surface','reed_plaza_surface',map.art+'_floor'];
-  const files=names.map(image).filter(Boolean);
+  const files=[...new Set(names)].map(image).filter(Boolean);
   const bake=()=>{
    if(backgrounds.has(map.id))return backgrounds.get(map.id);
    const bg=terrain(sc);

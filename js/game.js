@@ -1326,8 +1326,10 @@ function drawFloorLayer(sc){
   // Combat warning overlays are disabled at the player's request.
 }
 function drawTorch(x,y,col){if(GAME_ART.torch?.naturalWidth){const frame=Math.floor(G.time*9+x)%4,scale=0.55;cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.torch,frame*32,0,32,64,Math.round(x-25*scale),Math.round(y-48*scale),32*scale,64*scale);cx.restore();return}y-=18;cx.fillStyle='#3a2a1a';cx.fillRect(x-3,y+6,6,16);const f=Math.sin(G.time*12+x)*2;cx.fillStyle=col;cx.beginPath();cx.ellipse(x,y+2,5,8+f,0,0,TAU);cx.fill();cx.fillStyle='#fff6c0';cx.beginPath();cx.ellipse(x,y+4,2,4,0,0,TAU);cx.fill()}
+// Keep standing, left stride and right stride in the same order for every village atlas.
+function npcWalkFrame(n){return n.moving?[1,0,2,0][Math.floor(n.walk/Math.PI)%4]:0}
 function drawNpc(n){if(n.chicken){const frame=Math.abs(n.vx)+Math.abs(n.vy)<8?Math.floor(G.time*2+n.x)%2:0;shadow(n.x,n.y+1,6,3);if(artCell(NPC_ART.chicken,frame,n.vx<0?0:1,32,32,n.x,n.y,0.7))return;cx.fillStyle='#e8e0d0';cx.beginPath();cx.ellipse(n.x,n.y-6,7,6,0,0,TAU);cx.fill();cx.fillStyle='#d84a3a';cx.fillRect(n.x+(n.vx<0?-5:3),n.y-14,3,3);cx.fillStyle='#e8a33d';cx.fillRect(n.x+(n.vx<0?-8:6),n.y-10,3,2);return}
-  const name=(n.id==='teo_glade'||n.id==='teo_ally'&&!SAVE.tw?.briar)?'teo_cursed':NPC_ART_NAMES[n.name],row=name==='gorm'?0:heroDir(n.face),col=name==='gorm'?Math.floor(G.time*2)%3:n.moving?[1,0,2,0][Math.floor(n.walk/Math.PI)%4]:0;
+  const name=(n.id==='teo_glade'||n.id==='teo_ally'&&!SAVE.tw?.briar)?'teo_cursed':NPC_ART_NAMES[n.name],row=name==='gorm'?0:heroDir(n.face),col=name==='gorm'?Math.floor(G.time*2)%3:npcWalkFrame(n);
   if(name==='teo'&&typeof TEO_SPRITE!=='undefined'&&TEO_SPRITE.ready()){shadow(n.x,n.y+1,11,4.5);TEO_SPRITE.draw(n)}else if(NPC_ART[name]?.naturalWidth){shadow(n.x,n.y+1,11,4.5);artCell(NPC_ART[name],col,row,64,96,n.x,n.y,n.artScale??0.625)}else human(n.x,n.y,Object.assign({walk:n.walk,moving:n.moving,face:n.face,scale:n.scale},n.look));
   // quest marks are drawn after the whole room (see render), so a sign, shelf or roof in front never hides them
   const mark=n.tavernGuest?-1:window.RavenArt?.questFrame(n)??-1;if(mark>=0)QUEST_MARKS.push([n,mark]);

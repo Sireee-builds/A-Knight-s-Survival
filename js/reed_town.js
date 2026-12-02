@@ -287,20 +287,26 @@ const REED_TOWN=(()=>{
   for(const n of sc.npcs){
    const person=people[n.id];if(!person)continue;
    const r=n.routine??={index:0,wait:1,path:[]};
-   if(r.phase!==phase){r.phase=phase;r.path=[];r.wait=.4+(n.id.length%5)*.23}
+   if(r.phase!==phase||!r.smoothed){r.phase=phase;r.smoothed=true;r.path=[];r.wait=.4+(n.id.length%5)*.23}
    if(Math.hypot(n.x-P.x,n.y-P.y)<57||n.barkUntil>G.time){n.moving=false;continue}
    if(r.wait>0){r.wait-=dt;n.moving=false;continue}
    if(!r.path.length){
     const index=r.index++,stop=route[person.trip[index%person.trip.length]];
     const target=night?n.home:index%4===0?n.work:point(stop);
-    r.path=VILLAGER_ROUTINES.route(sc,n,[target.x,target.y]);
+    r.path=VILLAGER_ROUTINES.smoothRoute(sc,n,[target.x,target.y]);
     r.wait=r.path.length?0:2.4;
     if(!r.path.length){n.moving=false;continue}
    }
-   const [x,y]=r.path[0],dx=x-n.x,dy=y-n.y,len=Math.hypot(dx,dy),step=Math.min(len,n.speed*dt);
-   if(len>0){n.x+=dx/len*step;n.y+=dy/len*step;if(step>.01)n.face=Math.atan2(dy,dx);n.walk+=step*Math.PI/12}
-   n.moving=step>.01;
-   if(len<=step+.02){r.path.shift();if(!r.path.length)r.wait=night?8:2.5+(r.index%4)}
+   const startX=n.x,startY=n.y;
+   let remaining=n.speed*dt,travelled=0;
+   while(remaining>0&&r.path.length){
+    const [x,y]=r.path[0],dx=x-n.x,dy=y-n.y,len=Math.hypot(dx,dy);
+    if(len<=remaining){n.x=x;n.y=y;r.path.shift();travelled+=len;remaining-=len}
+    else{n.x+=dx/len*remaining;n.y+=dy/len*remaining;travelled+=remaining;remaining=0}
+   }
+   n.moving=travelled>.01;
+   if(n.moving){n.face=Math.atan2(n.y-startY,n.x-startX);n.walk+=travelled*Math.PI/12}
+   if(!r.path.length)r.wait=night?8:2.5+(r.index%4);
   }
   if(G.time<(sc.nextBark??3))return;
   sc.nextBark=G.time+8;

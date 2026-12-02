@@ -33,6 +33,25 @@ const VILLAGER_ROUTINES=(()=>{
   while(open.length&&limit--){let best=0;for(let i=1;i<open.length;i++)if(cost.get(open[i])+h(open[i])<cost.get(open[best])+h(open[best]))best=i;const k=open.splice(best,1)[0];if(k===end){const out=[];let v=k;while(v!==start){out.push([v%cols*CELL+10,Math.floor(v/cols)*CELL+10]);v=from.get(v)}return out.reverse()}closed.add(k);const x=k%cols,y=Math.floor(k/cols);for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,q=ny*cols+nx;if(!free(nx,ny)||closed.has(q))continue;const c=cost.get(k)+1;if(!cost.has(q)||c<cost.get(q)){cost.set(q,c);from.set(q,k);if(!open.includes(q))open.push(q)}}}
   return[];
  }
+ function smoothRoute(sc,n,target){
+  const path=route(sc,n,target),smooth=[];
+  let [x,y]=[n.x,n.y];
+  function clear([px,py]){
+   const dx=px-x,dy=py-y,steps=Math.ceil(Math.hypot(dx,dy)/9);
+   for(let i=1;i<=steps;i++){
+    const xx=x+dx*i/steps,yy=y+dy*i/steps;
+    if(sc.walls.some(w=>xx>w.x-13&&xx<w.x+w.w+13&&yy>w.y-13&&yy<w.y+w.h+13))return false;
+   }
+   return true;
+  }
+  for(let i=0;i<path.length;){
+   let last=path.length-1;
+   while(last>i&&!clear(path[last]))last--;
+   smooth.push(path[last]);
+   [x,y]=path[last];i=last+1;
+  }
+  return smooth;
+ }
  function steps(n,sc,dt){
   if(n.eastTarget||sc._eastPhase==='dusk')return;
   let points=sc.type==='interior'?[[280,240],[280,390],[480,420],[500,245]]:routes[n.id];
@@ -50,5 +69,5 @@ const VILLAGER_ROUTINES=(()=>{
   return r;
  };
  const draw=drawNpc;drawNpc=function(n){draw.apply(this,arguments);if(n.barkUntil>G.time&&!G.modal)label(n.bark,n.x,n.y-90,'#f1dfb7')};
- return{route,routes,remarks};
+ return{route,smoothRoute,routes,remarks};
 })();

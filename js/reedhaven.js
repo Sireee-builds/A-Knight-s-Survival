@@ -55,7 +55,7 @@ const REEDHAVEN=(()=>{
   const p=point(at);sc.inter.push({...p,label,name,fn,range});return p;
  }
  function actor(sc,id,name,at,fn,width=48){
-  const p=point(at),n=mkNpc({id,name,...p,reedActor:id,width,speed:48+(id.length*3)%16,talk:fn,
+  const p=point(at),n=mkNpc({id,name,...p,reedActor:id,width,speed:id==='reed_child'?54:45,talk:fn,
    look:{body:'#4b7971',hair:'#4b392f',skin:'#d9ad8a',trim:'#ad884f'}});
   sc.npcs.push(n);sc.inter.push({npc:n,label:'Talk to',name,fn,range:64});return n;
  }

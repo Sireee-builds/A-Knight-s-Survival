@@ -115,8 +115,8 @@
  drawNpc=function(n){
   const id=n.reedActor;
   if(!id)return drawOldNpc.apply(this,arguments);
-  const dir=heroDir(n.face??Math.PI/2),walk=n.moving?[0,1,2,1][Math.floor(n.walk)%4]:1;
-  if(!draw('npc_'+id,dir*3+walk,n.x,n.y,n.width||48))drawOldNpc.apply(this,arguments);
+  const dir=heroDir(n.face??Math.PI/2),walk=npcWalkFrame(n);
+  if(!draw('npc_'+id,dir*3+walk,Math.round(n.x),Math.round(n.y),n.width||48,{crisp:true}))drawOldNpc.apply(this,arguments);
   else if(n.barkUntil>G.time&&!G.modal)label(n.bark,n.x,n.y-n.width*1.52,'#f1dfb7');
  };
  const stepBtn=document.createElement('button');
