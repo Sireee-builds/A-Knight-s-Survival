@@ -1,7 +1,7 @@
 """Pack the Antlered Hunter (the Stag Ridge boss) and his ghost stag at high resolution.
 
 usage: python tools/pack_antlered_hunter.py [<folder holding Pillow/NumPy>] [--measure]
-Reads the generated sheets in assets/incoming/hunter/ (white backgrounds) and writes assets/seed_of_sorrow/hunter_*.png.
+Reads the generated sheets in assets/incoming/hunter/ (white backgrounds) and writes assets/seed_of_sorrow/hunter_*.webp.
 - The sheets already have transparent backgrounds; soft glows (green fire, the howl rings, the ghost stag) keep their see-through edges.
 - Each sheet was drawn at its own size. Every frame is scaled by the size of the brass lantern on his belt, which is
   in every frame, so the Hunter is the same size in all his animations. The lantern also anchors him: it sits at the
@@ -125,11 +125,11 @@ for n,v in placed.items():
     for i,(im,ax) in enumerate(v):
         x=(i%cols)*CW+round(CW/2-ax);y=(i//cols)*CH+CH-8-im.height
         sheet.alpha_composite(im,(max((i%cols)*CW,x),y)) if x>=(i%cols)*CW else sheet.alpha_composite(im.crop(((i%cols)*CW-x,0,im.width,im.height)),((i%cols)*CW,y))
-    sheet.save(os.path.join(OUT,'hunter_'+n+'.png'),optimize=True);meta[n]=[cols,rows]
+    sheet.save(os.path.join(OUT,'hunter_'+n+'.webp'),lossless=True,quality=100,method=6,exact=True);meta[n]=[cols,rows]
 # the ghost stag: its own sheet, running right, one shared scale and baseline
 k=cutout(os.path.join(SRC,'stag.png'));st=frames(k,6,1)
 Wm=max(f.shape[1] for f in st);Hm=max(f.shape[0] for f in st);s=min(368/Wm,232/Hm);sheet=Image.new('RGBA',(384*6,256))
 for i,f in enumerate(st):
     im=Image.fromarray(f);im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS);sheet.alpha_composite(im,(i*384+(384-im.width)//2,256-8-im.height))
-sheet.save(os.path.join(OUT,'hunter_stag.png'),optimize=True)
+sheet.save(os.path.join(OUT,'hunter_stag.webp'),lossless=True,quality=100,method=6,exact=True)
 print('META='+json.dumps({'cell':[CW,CH],'sheets':meta,'idleH':TARGET}))

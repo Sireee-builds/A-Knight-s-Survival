@@ -4,13 +4,13 @@
      the health, harder bites, a double lunge and a howl that scorches anyone close and calls more wolves.
    - Beating it earns the Pack Breaker trophy (thornwood.js now asks for SAVE.tw.malpha) and a purse of crowns.
      It can be fought again on later forays, once you have beaten 10 more Alphas.
-   - Art: assets/updates/mutated_wolf_alpha_*.png, packed by tools/pack_mutated_wolf_alpha.py (384 px cells:
+   - Art: assets/updates/mutated_wolf_alpha_*.webp, packed by tools/pack_mutated_wolf_alpha.py (384 px cells:
      walk 3x4 facing down/left/right/up; attack 6, skill 4 and death 4 frames, all facing right, mirrored for the left).
    Loaded after thornwood.js and before chapter_scaling.js. */
 const MUTATED_ALPHA=(()=>{
  const NEED=10,DRAW=124;   // Alpha kills before the change; the drawn width of one 384 px cell, in world units
  for(const[n,cols,rows]of[['walk',3,4],['attack',6,1],['skill',4,1],['death',4,1]])
-  UPDATE_ART.register('malpha_'+n,[384,384],[cols,rows],'assets/updates/mutated_wolf_alpha_'+n+'.png');
+  UPDATE_ART.register('malpha_'+n,[384,384],[cols,rows],'assets/updates/mutated_wolf_alpha_'+n+'.webp');
  const tw=()=>SAVE.tw||(SAVE.tw={});
  const kills=()=>tw().alphaKills||0;
  // older saves that already beat the Alpha count that once

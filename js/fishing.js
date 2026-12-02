@@ -16,7 +16,7 @@ const FISHING=(()=>{
   perrin:[192,288,3,4],jump:[256,256,6,1],splash:[192,192,6,1],fish_icons:[192,192,4,4],fish_items:[192,192,4,4],river_water:[512,256,2,1],
   // the second set, in the village's chunky pixel style (tools/pack_willow_v2.py)
   v2_gates:[640,384,2,1],v2_hut:[512,448,1,1],v2_dock:[320,384,3,1],v2_willows:[512,448,2,1],v2_rods:[256,256,6,1],v2_bank:[1086,500,1,1]};
- for(const[n,d]of Object.entries(SHEETS))UPDATE_ART.register('fl_'+n,d.slice(0,2),d.slice(2),'assets/fishing/'+n+'.png');
+ for(const[n,d]of Object.entries(SHEETS))UPDATE_ART.register('fl_'+n,d.slice(0,2),d.slice(2),'assets/fishing/'+n+'.webp');
  const UI={};for(const n of['reel_frame','reel_zone','reel_fish']){UI[n]=new Image();UI[n].src='assets/fishing/'+n+'.png'}
  // how much of its cell each piece fills (width, height), printed by tools/pack_fishing.py
  const FR={"land_props":[[0.901,0.969],[0.93,0.969],[0.969,0.904],[0.948,0.969],[0.75,0.969],[0.911,0.969],[0.969,0.724],[0.969,0.711],[0.969,0.75],[0.969,0.924],[0.969,0.75],[0.969,0.779]],

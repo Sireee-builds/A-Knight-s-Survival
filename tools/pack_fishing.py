@@ -110,7 +110,7 @@ def shared(ims,cw,ch,pad=6,center=False,blob=True):
 def save(name,cells,cols,frs=None):
     cw,ch=cells[0].size;rows=(len(cells)+cols-1)//cols;s=Image.new('RGBA',(cw*cols,ch*rows))
     for i,c in enumerate(cells):s.alpha_composite(c,((i%cols)*cw,(i//cols)*ch))
-    s.save(os.path.join(OUT,name+'.png'),optimize=True)
+    s.save(os.path.join(OUT,name+'.webp'),lossless=True,quality=100,method=6,exact=True)
     if frs:FR[name]=[[round(f[0],3),round(f[1],3)] for f in frs]
     print(name,s.size,'cell',cw,ch)
 def seam_x(a,blend):

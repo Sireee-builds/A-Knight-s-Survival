@@ -73,7 +73,6 @@ def pack_tiles(image, name):
             frame.putalpha(Image.fromarray((opacity*255).astype("uint8")))
         out.paste(frame, (i*size, 0))
     save_terrain(out, name)
-    pack_materials(image, name.removesuffix("_tiles") + "_materials")
     return [size, 6, 1]
 
 
@@ -179,10 +178,10 @@ def quilt(source, size, seed, turn=False):
     return Image.fromarray(full[:size*DETAIL,:size*DETAIL])
 
 
-def save_terrain(image, name):
+def save_terrain(image, name, *, quality=95, method=4):
     target = DEST / f"{name}.webp"
     temp = target.with_suffix(".tmp")
-    image.save(temp, format="WEBP", quality=95, method=4)
+    image.save(temp, format="WEBP", quality=quality, method=method)
     temp.replace(target)
 
 
@@ -206,11 +205,13 @@ def wrap_waystation_floor(image):
 
 
 def pack_materials(image, name):
-    """Build room-sized fields from the supplied floor and top stone textures."""
+    """Build room-sized fields in the order the map renderer samples them."""
     size = MATERIAL_SIZE*DETAIL
     stage = int(name[2:name.index("_")])
-    out = Image.new("RGB", (size*2,size))
-    for i, source in enumerate((0,4)):
+    # The Waystation and Underroad use the same field on both sides of the wall.
+    sources = (0,) if stage in (8, 9) else (0, 4)
+    out = Image.new("RGB", (size * len(sources), size))
+    for i, source in enumerate(sources):
         im = source_tile(image, source).convert("RGB")
         if stage==6:
             im = ImageEnhance.Color(im).enhance(.55)
@@ -218,7 +219,8 @@ def pack_materials(image, name):
         if stage==8 and i==0:
             surface = wrap_waystation_floor(surface)
         out.paste(surface,(i*size,0))
-    save_terrain(out, name)
+    save_terrain(out, name, quality=90, method=6)
+    return [size, len(sources), 1]
 
 
 def pack_sprites(image, name, cols, rows):
@@ -270,7 +272,8 @@ def main():
             cols, rows = int(row["Columns"]), int(row["Rows"])
             if name.endswith("_tiles"):
                 manifest[name] = pack_tiles(image, name)
-                manifest[name.removesuffix("_tiles")+"_materials"] = [MATERIAL_SIZE*DETAIL,2,1]
+                materials = name.removesuffix("_tiles") + "_materials"
+                manifest[materials] = pack_materials(image, materials)
                 if name == "ch6_echo_tiles":
                     manifest[ECHO_WARD_INLAY] = pack_echo_ward_inlay()
                 elif name == "ch8_waystation_tiles":

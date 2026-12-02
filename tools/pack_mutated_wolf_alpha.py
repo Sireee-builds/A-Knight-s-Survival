@@ -2,10 +2,10 @@
 
 usage: python tools/pack_mutated_wolf_alpha.py [<folder holding Pillow/NumPy>]
 Reads the generated sources in assets/incoming/ (transparent backgrounds) and writes assets/updates/:
-  mutated_wolf_alpha_walk.png    3 x 4  walking: rows face down, left, right, up
-  mutated_wolf_alpha_attack.png  6 x 1  lunge, facing right (the game mirrors it for the left)
-  mutated_wolf_alpha_skill.png   4 x 1  crouch, snarl, howl, braced stance, facing right
-  mutated_wolf_alpha_death.png   4 x 1  hurt, stagger, falling, down, facing right
+  mutated_wolf_alpha_walk.webp    3 x 4  walking: rows face down, left, right, up
+  mutated_wolf_alpha_attack.webp  6 x 1  lunge, facing right (the game mirrors it for the left)
+  mutated_wolf_alpha_skill.webp   4 x 1  crouch, snarl, howl, braced stance, facing right
+  mutated_wolf_alpha_death.webp   4 x 1  hurt, stagger, falling, down, facing right
 Each sheet is first matched to the walking wolf's size, then every frame uses ONE shared scale (so the wolf never changes size between frames), sits centred on a common
 feet baseline, in 384 x 384 cells (about 2x the size it is drawn), with smooth edges.
 """
@@ -45,6 +45,6 @@ for name,fs in ALL.items():
     for i,f in enumerate(fs):
         w,h=max(1,round(f.width*S)),max(1,round(f.height*S));g=f.resize((w,h),Image.LANCZOS)
         sheet.alpha_composite(g,((i%cols)*CELL+(CELL-w)//2,(i//cols)*CELL+CELL-PAD-h))
-    sheet.save(os.path.join(OUT,f'mutated_wolf_alpha_{name}.png'),optimize=True)
+    sheet.save(os.path.join(OUT,f'mutated_wolf_alpha_{name}.webp'),lossless=True,quality=100,method=6,exact=True)
     print(name,sheet.size)
 print('scale %.3f'%S)

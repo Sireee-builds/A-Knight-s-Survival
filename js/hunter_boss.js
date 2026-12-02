@@ -1,5 +1,5 @@
 /* The Antlered Hunter (Stag Ridge boss): his animations and the polish of his fight.
-   Art: assets/seed_of_sorrow/hunter_*.png, packed by tools/pack_antlered_hunter.py from the generated sheets. Every
+   Art: assets/seed_of_sorrow/hunter_*.webp, packed by tools/pack_antlered_hunter.py from the generated sheets. Every
    sheet shares one cell (544 x 352) and one scale, with his feet on the cell's bottom and his body at its centre;
    side poses face right and are mirrored for the left.
      idle 4 (breathing, front)          walk / walk2 4 x 4 (down, left, right, up; walk2 with the antlers burning)
@@ -13,8 +13,8 @@
 const HUNTER_BOSS=(()=>{
  const CW=544,CH=352,WIDTH=218,PADY=3.2;            // cell; drawn width in world units (he stands about 112 tall)
  const SHEETS={idle:[4,1],walk:[4,4],walk2:[4,4],spear:[5,1],charge:[5,1],howl:[4,1],call:[4,1],change:[4,1],hurt:[2,1],death:[6,1]};
- for(const[n,g]of Object.entries(SHEETS))UPDATE_ART.register('hb_'+n,[CW,CH],g,'assets/seed_of_sorrow/hunter_'+n+'.png');
- UPDATE_ART.register('hb_stag',[384,256],[6,1],'assets/seed_of_sorrow/hunter_stag.png');
+ for(const[n,g]of Object.entries(SHEETS))UPDATE_ART.register('hb_'+n,[CW,CH],g,'assets/seed_of_sorrow/hunter_'+n+'.webp');
+ UPDATE_ART.register('hb_stag',[384,256],[6,1],'assets/seed_of_sorrow/hunter_stag.webp');
  const has=n=>UPDATE_ART.has('hb_'+n);
  const art=(n,col,row,x,y,flip,flash)=>UPDATE_ART.draw('hb_'+n,col,row,x,y+PADY,WIDTH,cx,flip,false,flash);
  const CHANGE=1.6;

@@ -15,9 +15,9 @@ const PILGRIMAGE_ART=(()=>{
    if(images[name]===im&&(terrain||groundDetail))sc.bg=background(sc.map);
   };
   im.onerror=()=>{if(images[name]===im)delete images[name]};
-  const version=name==='ch8_waystation_materials'?'?v=20261202s':name==='route_props'?'?v=20261202n':name==='echo_ward_inlay'?'?v=20261202m':
+  const version=name.endsWith('_materials')?'?v=20261202zb':name==='route_props'?'?v=20261202n':name==='echo_ward_inlay'?'?v=20261202m':
    /(?:_motion|^ch8_waystation_gate$)/.test(name)?'?v=20261202k':
-   name.startsWith('flame_')?'?v=20261202j':/_(tiles|materials|gate|props)$/.test(name)?'?v=20261202f':'';
+   name.startsWith('flame_')?'?v=20261202j':/_(tiles|gate|props)$/.test(name)?'?v=20261202f':'';
   images[name]=im;im.src='assets/pilgrimage/'+name+'.webp'+version;
  }
  for(const name of [...names,...specials])load(name);

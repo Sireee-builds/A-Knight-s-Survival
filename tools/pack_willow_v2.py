@@ -2,7 +2,7 @@
 
 usage: python tools/pack_willow_v2.py [<folder holding Pillow/NumPy>]
 Reads assets/incoming/fishing/v2_*.png (magenta backgrounds, except the riverbank strip and the rods) and writes
-assets/fishing/v2_*.png. Prints INFO: where each piece sits in its cell and the measurements js/fishing.js uses
+assets/fishing/v2_*.webp. Prints INFO: where each piece sits in its cell and the measurements js/fishing.js uses
 (the gates' walkway opening, the hut's stone base, the dock's plank width, the rods' handle and tip).
 """
 import sys,os,json
@@ -49,7 +49,7 @@ def place(im,cw,ch,pad=6):
 def save(name,cells):
     cw,ch=cells[0].size;sh=Image.new('RGBA',(cw*len(cells),ch))
     for i,c in enumerate(cells):sh.alpha_composite(c,(i*cw,0))
-    sh.save(os.path.join(OUT,name+'.png'),optimize=True);print(name,sh.size)
+    sh.save(os.path.join(OUT,name+'.webp'),lossless=True,quality=100,method=6,exact=True);print(name,sh.size)
 def runs(row):
     xs=np.where(row)[0];out=[];
     if not len(xs):return out
@@ -91,7 +91,8 @@ b=np.array(Image.open(os.path.join(SRC,'v2_bank.png')).convert('RGB')).astype(np
 P=1086;strip=b[100:600,40:40+P].copy();bl=40;t=np.linspace(0,1,bl)[None,:,None]
 strip[:,:bl]=b[100:600,40+P:40+P+bl]*(1-t)+strip[:,:bl]*t       # the seam: cross-fade the next repeat into the first columns
 h=strip.shape[0];al=np.ones((h,1),np.float32);al[:110,0]=np.linspace(0,1,110)**1.3;al[400:,0]=np.linspace(1,0,h-400)**1.1
-Image.fromarray(np.dstack([strip,np.repeat(al,P,1)*255]).clip(0,255).astype(np.uint8)).save(os.path.join(OUT,'v2_bank.png'),optimize=True)
+Image.fromarray(np.dstack([strip,np.repeat(al,P,1)*255]).clip(0,255).astype(np.uint8)).save(
+    os.path.join(OUT,'v2_bank.webp'),lossless=True,quality=100,method=6,exact=True)
 INFO['bank']={'size':[P,h],'pebbles':round((470-100)/h,4)}
 print('v2_bank',(P,h))
 # ---- the rods: 3 x 2 (straight, then bending), handle bottom-left, tip top-right; handle and tip points per cell
