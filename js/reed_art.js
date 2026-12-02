@@ -2,7 +2,7 @@
 const REED_ART=(()=>{
  const {CELL,point}=REED_MAPS,images=new Map(),backgrounds=new Map();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r10';
+ const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r11';
  const frame=(rate,offset=0)=>reduced.matches?0:Math.floor(G.time*rate+offset);
  const ready=image=>image?.complete&&image.naturalWidth;
  function image(name){
@@ -205,13 +205,13 @@ const REED_ART=(()=>{
   paint.drawImage(seamMask(edges,kind),0,0,CELL,CELL);paint.restore();
   g.drawImage(layer,X,Y);
  }
- function plazaTrim(g,x,y,edges){
+ function timberTrim(g,x,y,edges,depth=10){
   const im=image('reed_pier_fascia'),X=x*CELL,Y=y*CELL;
   const edge=(ox,oy,angle)=>{
    g.save();g.translate(ox,oy);g.rotate(angle);
-   g.fillStyle='#21191b';g.fillRect(0,0,CELL,10);
-   if(ready(im))g.drawImage(im,im.naturalWidth*.245,3,im.naturalWidth*.18,28,0,1,CELL,7);
-   else{g.fillStyle='#6b4d3f';g.fillRect(0,1,CELL,7)}
+   g.fillStyle='#21191b';g.fillRect(0,0,CELL,depth);
+   if(ready(im))g.drawImage(im,im.naturalWidth*.245,3,im.naturalWidth*.18,28,0,1,CELL,depth-3);
+   else{g.fillStyle='#6b4d3f';g.fillRect(0,1,CELL,depth-3)}
    g.fillStyle='#846551';g.fillRect(0,1,CELL,1);
    g.restore();
   };
@@ -256,7 +256,7 @@ const REED_ART=(()=>{
      if(plaza)material('reed_plaza_surface',target,x,y);
      else routeSurface(map,t,target,x,y,land);
     });
-    if(plaza&&edges)plazaTrim(g,x,y,edges);
+    if(plaza&&edges)timberTrim(g,x,y,edges);
    }
    if(t==='#'&&marsh){
     const edges=edgeBits(map,x,y,neighbor=>neighbor!=='#');
@@ -282,6 +282,11 @@ const REED_ART=(()=>{
     if(boardwalk)dockFascia(g,x,y+1);
     else cell(land,3,g,X,Y+CELL-4,CELL,22);
     g.fillStyle='#211b19';g.fillRect(X,Y+CELL-5,CELL,4);
+   }
+   if(map.id==='hub'){
+    const shore=edgeBits(map,x,y,tile=>tile==='~')&11; // The south edge already has a timber face and pilings.
+    if(shore)timberTrim(g,x,y,shore,7);
+    continue;
    }
    g.fillStyle=boardwalk?'#39271c':'#2b3030';
    if(map.grid[y-1]?.[x]==='~')g.fillRect(X,Y,CELL,4);
@@ -351,6 +356,13 @@ const REED_ART=(()=>{
      cx.globalAlpha=.13*(1-phase);cell('reed_water',a,cx,X,Y,CELL,CELL);
      cx.globalAlpha=.13*phase;cell('reed_water',(a+1)%4,cx,X,Y,CELL,CELL);
      cx.restore();
+    }
+    if(sc.id==='hub'&&t==='~'&&dry(map.grid[y-1]?.[x])){
+     const piling=X+Math.round(CELL*(.43+.07*(x%3)));
+     const pulse=reduced.matches?0:Math.sin(G.time*1.9+x+y*.6);
+     cx.fillStyle='rgba(142,185,170,'+(.095+.045*pulse)+')';
+     cx.fillRect(piling-12,Y+31,24,2);
+     cx.fillRect(piling-7,Y+35,14,1);
     }
     const n=(x*317+y*191)%47;
     if(n%4===0){

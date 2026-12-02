@@ -251,6 +251,7 @@ const REED_TOWN=(()=>{
    // Boardwalk gardens.
     ['reed_boardwalk_planter',0,11.58,19.32,123,76],['reed_boardwalk_planter',0,22.56,14.68,119,73],
     ['reed_boardwalk_planter',0,20.76,5.78,115,70],['reed_boardwalk_planter',0,13.72,17.78,111,69],
+    ['reed_boardwalk_planter',0,14.34,10.45,94,61],['reed_boardwalk_planter',0,18.84,10.45,94,61],
     ['reed2_props',7,13.54,17.45,56],
    // Water gardens.
     ['reed2_props',1,20.18,17.72,80],['reed2_props',1,10.74,16.77,59],
@@ -258,10 +259,12 @@ const REED_TOWN=(()=>{
     ['reed2_props',0,31.81,18.25,92],['reed2_props',1,32.55,17.68,69],
     ['reed_heron_roost',0,8.63,25.74,62],['reed_heron_roost',0,22.95,24.78,56]
   ])prop(sc,name,index,[x,y],size,{foot});
-  for(const at of [[13.46,18.28],[11.64,20.11],[22.57,15.22]]){
-   const {x,y}=point(at);
-   sc.props.push({y,draw:()=>vspr('bench',x,y,77)});
-   sc.walls.push({x:x-26,y:y-16,w:52,h:17});
+  for(const at of [[14.97,11.47],[18.16,11.47],[13.46,18.28],[11.64,20.11],[22.57,15.22]]){
+   const {x,y}=point(at),width=91;
+   sc.props.push({y,draw(){
+    if(inView(x,y,width)&&!draw('reed_plaza_bench',0,x,y,width))vspr('bench',x,y,width);
+   }});
+   sc.walls.push({x:x-31,y:y-17,w:62,h:19});
   }
   if(complete(29)&&SAVE.day%4===0)for(const [i,x,y] of [[0,10.62,23.47],[1,12,9],[2,23.85,28.34],[5,9,13],[3,6,12.5],[4,19,12],[6,13,22.5],[7,5.9,11.8]])
    prop(sc,'fest_reed_props',i,[x,y],i===5?112:65);
