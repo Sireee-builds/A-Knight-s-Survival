@@ -157,9 +157,23 @@ const REED_TOWN=(()=>{
    {label:'Read the regional posting',fn:A.routeMenu}
   ]);
  }
+ function shellChime(sc,x,y,width,sort=y+width){
+  const bottom=y+width*.961;
+  sc.props.push({y:sort,draw(){
+   if(inView(x,bottom,70))draw('reed2_props',6,x,bottom,width);
+  }});
+ }
+ const eaveChimes={nerel:[.81,.46],anwen:[.20,.48]};
+ const indoorChimes={home_marla:4.1,home_nerel:2.8};
  function placeHome(sc,b){
   const base=point(b.at),depth=Math.min(96,b.width*.38);
   prop(sc,b.asset,0,b.at,b.width);
+  const mount=eaveChimes[b.id];
+  if(mount){
+   const [u,v]=mount,[sw,sh]=REED_ASSETS[b.asset],rise=b.width*sh/sw;
+   const top=base.y+4*b.width/sw-rise;
+   shellChime(sc,base.x+(u-.5)*b.width,top+v*rise,37,base.y+.01);
+  }
   sc.walls.push({x:base.x-b.width*.36,y:base.y-depth,w:b.width*.72,h:depth});
   const entry=()=>{if(!G.fadeDir)transition(()=>A.present(room(b)))};
   const d=point(b.door);
@@ -186,7 +200,7 @@ const REED_TOWN=(()=>{
   prop(sc,'reed_levee_states',()=>complete(29)?1:0,[28.6,13.24],149,{foot:86});
   // Railings and mooring fixtures sit on the ferry deck built into the terrain grid.
   for(const at of [[19.08,27.33],[22.02,27.33]])prop(sc,'reed2_props',4,at,83,{foot:48});
-  for(const at of [[20.03,26.25],[21.12,26.25]])lantern(sc,at,58);
+  for(const at of [[20.03,26.25],[21.12,26.25]])lantern(sc,at,37,'reed_village_lamp');
   prop(sc,'reed_props',2,[22.32,26.94],55);
   prop(sc,()=>complete(24)?null:'reed_props',6,[20.57,27.31],83);
   A.interact(sc,[20.57,26.84],'Check','Ferry landing',ferryLanding,68);
@@ -206,13 +220,13 @@ const REED_TOWN=(()=>{
   }
   const lamps=[[14,7.78],[18.26,7.78],[11.24,12],[20.24,12.4],[11.7,16.48],[20.2,16.04],[15.2,21.1],
    [19.42,21.35],[27.3,12.25],[28.8,8.2],[7.9,13.5],[5.7,8.2],[8.7,19.3],[25.4,20.2],[18.44,24.25]];
-  for(const at of [...lamps,[22.93,14.14]])lantern(sc,at);
+  for(const at of [...lamps,[22.93,14.14]])lantern(sc,at,36,'reed_village_lamp');
   for(const [i,x,y,w] of [[1,4.8,11.55,58],[2,8.1,11.5,47],[4,12.28,9.95,51],[6,26.1,12,60],[7,14.96,23.3,57],
    [3,20.1,23.1,57],[1,22.8,10.2,55],[2,5.05,16.35,52],[4,23.75,16.53,54],[1,23.7,22,51]])
    prop(sc,'reed_props',i,[x,y],w);
   for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.04,10.8,82],[1,8.1,3.4,83],[3,8.38,24.98,117],
    [0,32,10.4,85],[1,26,26,90],[1,10.7,24.8,83],
-   [1,23.25,25.65,70],[0,10.6,21.5,79],[6,9.1,8.3,47],[7,8.4,6.9,55]])
+   [1,23.25,25.65,70],[0,10.6,21.5,79],[7,8.4,6.9,55]])
    prop(sc,'reed2_props',i,[x,y],w);
   for(const [x,y,w,flip] of [
    [4.46,7.14,132],[8.45,5.15,135,true],[5.64,17.34,137,true],[3.07,21.43,125],
@@ -237,7 +251,7 @@ const REED_TOWN=(()=>{
    // Boardwalk gardens.
     ['reed_boardwalk_planter',0,11.58,19.32,123,76],['reed_boardwalk_planter',0,22.56,14.68,119,73],
     ['reed_boardwalk_planter',0,20.76,5.78,115,70],['reed_boardwalk_planter',0,13.72,17.78,111,69],
-    ['reed2_props',7,13.54,17.45,56],['reed2_props',6,20.63,5.67,44],
+    ['reed2_props',7,13.54,17.45,56],
    // Water gardens.
     ['reed2_props',1,20.18,17.72,80],['reed2_props',1,10.74,16.77,59],
     ['reed2_props',0,1.92,11.2,100],['reed2_props',1,2.12,12.03,78],
@@ -260,12 +274,12 @@ const REED_TOWN=(()=>{
  const roomDecor={
   cottage:[['reed_boardwalk_planter',0,[7.91,6.4],111,70],['reed_props',5,[4.05,2.74],58],['reed2_props',7,[2.54,3.95],58]],
   home_tavin:[['reed_props',7,[3.03,3.28],75],['food_reed',0,[7.52,4.3],68],['hamlet_props',1,[8.8,4.5],92],['food_reed',1,[7.86,4.46],53]],
-  home_marla:[['reed_props',1,[8.7,4.5],92],['reed_props',3,[2.2,4.25],86],['hamlet_props',6,[6.6,2.77],114,56],['reed2_props',6,[4,2.63],51]],
+  home_marla:[['reed_props',1,[8.7,4.5],92],['reed_props',3,[2.2,4.25],86],['hamlet_props',6,[6.6,2.77],114,56]],
   home_olan:[['reed_props',2,[2.35,4.24],67],['reed_props',4,[8.55,3.6],79],['reed_props',1,[7.72,6.4],101,54],['reed_props',3,[5.74,2.6],84]],
   home_selka:[['levee_props',4,[8.55,4.15],99,48],['levee_props',1,[2.3,3.95],106,45],['reed2_props',5,[6.78,2.9],132,62],['levee_props',3,[8.9,6.05],74]],
   home_neris:[['reed_boards',0,[5.15,2.8],94,48],['reed_props',4,[8.25,4.18],85],['drownedcourt_props',5,[2.65,4.16],82],['reed_boardwalk_planter',0,[7.8,6.48],108,62]],
   home_anwen:[['reedmaze_props',1,[7.8,3.75],82],['reedmaze_props',7,[2.47,4.27],63],['reed_boardwalk_planter',0,[7.28,6.26],114,70],['reed_boards',1,[5.14,2.7],90]],
-  home_nerel:[['reed2_props',7,[7.5,4.42],63],['reed2_props',6,[2.45,3.77],62],['drownedcourt_props',5,[8.1,6.18],103,45],['drownedref_props',0,[5,2.76],99,45]],
+  home_nerel:[['reed2_props',7,[7.5,4.42],63],['drownedcourt_props',5,[8.1,6.18],103,45],['drownedref_props',0,[5,2.76],99,45]],
   neris:[['reed_boards',0,[5,2.72],110,60],['reed_boards',1,[2.28,3.03],101,54],['drownedcourt_props',7,[8.5,2.67],107],['reed_boardwalk_planter',0,[2.62,5.86],110,62]],
   marla:[['reed_fish_market_stall',0,[5,2.98],145,88],['hamlet_props',6,[2.35,3.12],122,64],['reed_props',1,[8.2,4.08],101,58],['reed_props',7,[2.4,5.7],85]],
   olan:[['reed_props',2,[5,2.87],83,46],['levee_props',4,[2.5,3.35],138,74],['reed_props',3,[8.13,3.12],102],['reed_props',4,[7.82,6.25],80]],
@@ -333,6 +347,8 @@ const REED_TOWN=(()=>{
   sc.zones.push({x:p.x-34,y:p.y-5,w:68,h:25,onEnter:leave});
   const fit=([x,y])=>[1+(x-1)*(wide-3)/8,1+(y-1)*(high-3)/6];
   if(isHall){hall(sc,fit);return sc}
+  const hook=indoorChimes[b.id];
+  if(hook)shellChime(sc,point(fit([hook,1])).x,CELL+31,51);
   furniturePoint.forEach((pos,i)=>{
    if(!privateRoom&&(i===0||i===3))return;
    prop(sc,'reed_cottage_furniture',i,fit(pos),[124,105,96,122][i],{foot:[71,58,55,78][i]});

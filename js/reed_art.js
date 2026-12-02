@@ -2,7 +2,7 @@
 const REED_ART=(()=>{
  const {CELL,point}=REED_MAPS,images=new Map(),backgrounds=new Map();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r9';
+ const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r10';
  const frame=(rate,offset=0)=>reduced.matches?0:Math.floor(G.time*rate+offset);
  const ready=image=>image?.complete&&image.naturalWidth;
  function image(name){
@@ -54,15 +54,19 @@ const REED_ART=(()=>{
   }};
   sc.props.push(item);return item;
  }
+ const lampFrames={
+  reed_props:[5,.557,.436],levee_props:[3,.604,.375],reed_village_lamp:[0,.685,.314]
+ };
  function lantern(sc,at,width=52,name='reed_props'){
-  const levee=name==='levee_props',index=levee?3:5;
-  const {x,y}=point(at),lightX=x+width*(levee?.104:.057),lightY=y-width*(levee?.594:.549);
+  const [index,fx,fy]=lampFrames[name],[sw,sh]=REED_ASSETS[name];
+  const {x,y}=point(at),lightX=x+(fx-.5)*width,lightY=y+(4-(1-fy)*sh)*width/sw;
+  const radius=width*(name==='reed_village_lamp'?1.55:.86);
   prop(sc,name,index,at,width);
   sc.props.push({y:y+.01,draw(){
-   if(!inView(lightX,lightY,90))return;
+   if(!inView(lightX,lightY,90)||!ready(image(name)))return;
    const flicker=reduced.matches?0:Math.sin(G.time*5+x)*.012;
    cx.save();cx.globalCompositeOperation='lighter';
-   glow(lightX,lightY,width*.86,'#e8a33d',.052+VILLAGE_LIFE.dark()*.10+flicker);
+   glow(lightX,lightY,radius,'#e8a33d',.052+VILLAGE_LIFE.dark()*.10+flicker);
    cx.restore();
   }});
  }
@@ -177,14 +181,16 @@ const REED_ART=(()=>{
   const key=kind+edges;
   if(seams.has(key))return seams.get(key);
   const size=CELL/2,mask=mk(size,size),g=mask.getContext('2d'),pixels=g.createImageData(size,size);
-  const rough=[0,1,3,2,-1,-1,1,-2];
+  const thicket=kind==='thicket',variation=kind!=='plaza';
+  const rough=thicket?[-2,1,4,6,4,1,-2,-4,-1,2,4,1,-2]:[0,1,3,2,-1,-1,1,-2];
+  const span=thicket?4:3,fade=thicket?8:kind==='shore'?9:7;
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const u=rough[Math.floor(x/3)%rough.length],v=rough[Math.floor(y/3)%rough.length];
-   const variation=kind!=='plaza';
-   const distance=Math.min(edges&1?y-(variation?u:0):Infinity,edges&2?size-1-x-(variation?v:0):Infinity,
-    edges&4?size-1-y+(variation?u:0):Infinity,edges&8?x+(variation?v:0):Infinity);
-   const coverage=clamp(distance/(kind==='shore'?9:7),0,1);
-   const speckle=((Math.imul(x+11,73856093)^Math.imul(y+7,19349663))>>>9)%256/256;
+   const u=variation?rough[Math.floor(x/span)%rough.length]:0,v=variation?rough[Math.floor(y/span)%rough.length]:0;
+   const distance=Math.min(edges&1?y-u:Infinity,edges&2?size-1-x-v:Infinity,
+    edges&4?size-1-y+u:Infinity,edges&8?x+v:Infinity);
+   const coverage=clamp((distance-(thicket?4:0))/fade,0,1);
+   const px=thicket?Math.floor(x/2):x,py=thicket?Math.floor(y/2):y;
+   const speckle=((Math.imul(px+11,73856093)^Math.imul(py+7,19349663))>>>9)%256/256;
    const land=variation?coverage>speckle:distance>=4;
    pixels.data[(y*size+x)*4+3]=(kind==='shore'?!land:land)?255:0;
   }
@@ -224,7 +230,7 @@ const REED_ART=(()=>{
  }
  function terrain(sc){
   const canvas=mk(sc.w,sc.h),g=canvas.getContext('2d');
-  const map=sc.map,land=map.art+'_tiles',boardwalk=map.art==='reed',softShore=shoreTypes.has(map.art);
+  const map=sc.map,land=map.art+'_tiles',boardwalk=map.art==='reed',marsh=map.art==='reedmaze',softShore=shoreTypes.has(map.art);
   g.imageSmoothingEnabled=true;
   if(map.interior){interior(sc,g);return canvas}
   g.fillStyle='#163239';g.fillRect(0,0,sc.w,sc.h);
@@ -234,7 +240,7 @@ const REED_ART=(()=>{
     waterMaterial(map,g,x,y);
     continue;
    }
-   if(t==='#'){
+   if(t==='#'&&!marsh){
     if(!cell(land,map.design?4:3,g,X,Y,CELL,CELL)){g.fillStyle='#38333e';g.fillRect(X,Y,CELL,CELL)}
     continue;
    }
@@ -251,6 +257,10 @@ const REED_ART=(()=>{
      else routeSurface(map,t,target,x,y,land);
     });
     if(plaza&&edges)plazaTrim(g,x,y,edges);
+   }
+   if(t==='#'&&marsh){
+    const edges=edgeBits(map,x,y,neighbor=>neighbor!=='#');
+    paintSeam(g,x,y,edges,'thicket',target=>cell(land,4,target,X,Y,CELL,CELL));
    }
    if(map.design?.floorWash){
     g.globalAlpha=map.design.floorTint;g.fillStyle=map.design.floorWash;g.fillRect(X,Y,CELL,CELL);g.globalAlpha=1;
