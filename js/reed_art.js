@@ -2,7 +2,7 @@
 const REED_ART=(()=>{
  const {CELL,point}=REED_MAPS,images=new Map(),backgrounds=new Map();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r11';
+ const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r12';
  const frame=(rate,offset=0)=>reduced.matches?0:Math.floor(G.time*rate+offset);
  const ready=image=>image?.complete&&image.naturalWidth;
  function image(name){
@@ -50,7 +50,7 @@ const REED_ART=(()=>{
   const item={y:opt.sort??y,draw(){
    if(!inView(x,y,width*1.5))return;
    const asset=typeof name==='function'?name():name,pose=typeof index==='function'?index():index;
-   draw(asset,pose,x,y,width,opt);
+   if(asset&&!draw(asset,pose,x,y,width,opt)&&opt.fallback)draw(...opt.fallback,x,y,width,opt);
   }};
   sc.props.push(item);return item;
  }

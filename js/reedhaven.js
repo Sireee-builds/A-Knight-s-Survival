@@ -23,15 +23,16 @@ const REEDHAVEN=(()=>{
  const recoveredMap=()=>mapFragments.every(([, ,found])=>found());
  const rewards=['manifest','reeds','sluice','ferry','chart','supplies','moon','decree','levee','seal'];
  const marks={
- 21:[['Read','Olan’s tide marks',5],['Inspect','Damaged mooring',2],['Clear','The flooded docks',6],['Activate','Reedhaven waygate',4]],
+ 21:[['Read','Olan’s tide marks',0,'reed_wayfinding_post',70],['Inspect','Damaged mooring',2],
+   ['Clear','The flooded docks',0,'reed_dock_states',119],['Activate','Reedhaven waygate',0,'pilgrim_gate_reed',118]],
  22:[['Read','Heron reed sign',0],['Read','Forked reed sign',0],['Read','Water reed sign',0],['Open','Marsh shortcut',5]],
  23:[['Disarm','West pylon',2],['Disarm','East pylon',2],['Open','Timed floodgate',0],['Take','Sluice key',4]],
  24:[['Search','Washed-up cargo',6],['Investigate','Eel nest',2],['Free','Olan',0],['Launch','Ferry skiff',1]],
  25:[['Lower','Water-level lever',0],['Read','Tide gauge',1],['Inspect','Shell sentry plinth',2],['Recover','Tide chart',4]],
- 26:[['Read','Market notice',2],['Inspect','Empty food sacks',1],['Search','Stolen goods',3],['Recover','Village provisions',4]],
+ 26:[['Read','Market notice',0,'reed_boards',91],['Inspect','Empty food sacks',1],['Search','Stolen goods',3],['Recover','Village provisions',4]],
  27:[['Light','Moonpetal lantern',0],['Follow','First spirit',1],['Follow','Second spirit',7],['Read','Basin memory',5]],
  28:[['Inspect','Royal statue',2],['Read','Drowned inscription',7],['Open','Testimony chamber',6],['Recover','Decree record',1]],
- 29:[['Turn','West reroute valve',1],['Turn','East reroute valve',1],['Defend','Levee pump',7],['Secure','Levee charter',5]],
+ 29:[['Turn','West reroute valve',1],['Turn','East reroute valve',1],['Defend','Levee pump',7],['Secure','Levee charter',1,'drownedcourt_props',90]],
  30:[['Stabilize','West sanctuary valve',0],['Stabilize','East sanctuary valve',0],['Unbind','Tidemother’s chain',2],['Recover','Tide seal',1]]
  };
  const foeData={
@@ -305,11 +306,12 @@ const REEDHAVEN=(()=>{
    treasury:[['Read','Tide dial',4],['Inspect','Royal crown',3],['Approach','Pearl hoard',2],['Open','Drowned King’s chest',0]]
   };
   const actions=marks[map.n]??optionalActions[id];
-  actions.forEach(([verb,name,index],i)=>{
-   const at=map.spots[i],asset=map.art+'_props';
+  actions.forEach(([verb,name,index,asset=map.art+'_props',width],i)=>{
+   const at=map.spots[i];
    const pose=()=>map.n===23&&i<2&&(q.marks.includes(i))?3:map.n===23&&i===2&&sc.enc.gateUntil>G.time?1:id==='treasury'&&i===3&&q.complete?1:index;
-   if(map.n===21&&i===0)lantern(sc,at,82);
-   else if(map.n!==24||i!==2)prop(sc,asset,pose,at,i===3?92:82);
+   if(map.n!==24||i!==2)prop(sc,asset,pose,at,width??(i===3?92:82),{
+    fallback:asset==='reed_wayfinding_post'?['causeway_props',6]:null
+   });
    if(map.n===24&&i===2){
     actor(sc,'olan','Olan',at,()=>tryMark(sc,i));return;
    }

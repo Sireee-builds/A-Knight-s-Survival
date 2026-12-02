@@ -16,6 +16,8 @@ SETPIECES = {
     "sanctuary_mosaic": (320, 205), "reed_cargo_hoist": (192, 169), "reed_boardwalk_planter": (186, 108),
     "reed_fish_market_stall": (196, 194), "reed_heron_roost": (104, 188), "reed_interior_exit": (188, 136),
     "reed_platform_tree": (190, 208), "reed_village_lamp": (110, 252), "reed_plaza_bench": (168, 84),
+    "reed_village_ferry": (256, 80), "reed_fishing_station": (112, 116), "reed_wayfinding_post": (78, 132),
+    "reed_ferry_gangway": (96, 116),
 }
 COAST_DETAIL = {"reed_props": 2, "reed2_props": 2, "reed_dock_states": 1.5, "mangrove_props": 2}
 HOMES = ("tavin", "selka", "nerel", "anwen")

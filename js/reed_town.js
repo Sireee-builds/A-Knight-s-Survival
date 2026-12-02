@@ -184,8 +184,10 @@ const REED_TOWN=(()=>{
   const sc=A.scene(hub);
   sc.props.push({y:hub.grid.length*CELL,draw:()=>REED_FISHING.drawDock(sc)});
   buildings.forEach(b=>placeHome(sc,b));
-  const gate=[19.55,5.6],north=[28.7,7.4],center=[16.65,11.85];
-  prop(sc,'pilgrim_gate_reed',0,gate,168,{foot:80});
+  const gate=[20.5,5.37],north=[28.7,7.4],center=[16.65,11.85];
+  prop(sc,'pilgrim_gate_reed',0,gate,168,{foot:126});
+  for(const x of [gate[0]-1.45,gate[0]+1.45])
+   prop(sc,'reed_boardwalk_planter',0,[x,gate[1]-.1],76,{foot:52});
   A.interact(sc,[gate[0],gate[1]+.46],'Use','Reedhaven waygate',travel,68);
   const fountainMoves=()=>complete(29)&&!reduced.matches;
   prop(sc,()=>fountainMoves()?'reed_fountain':'reed_fountain_states',
@@ -198,15 +200,23 @@ const REED_TOWN=(()=>{
   prop(sc,'reed_waterwheel',()=>frame(6)%4,[31.65,10.83],131);
   prop(sc,'fx_reed',()=>frame(5)%4,[31.6,11.01],63);
   prop(sc,'reed_levee_states',()=>complete(29)?1:0,[28.6,13.24],149,{foot:86});
-  // Railings and mooring fixtures sit on the ferry deck built into the terrain grid.
+  const landing=[20.57,27.19],boat=[landing[0],28.23],hull=point(boat);
+  sc.props.push({y:hull.y,draw(){
+   if(!inView(hull.x,hull.y,250))return;
+   const rise=reduced.matches?0:Math.round(Math.sin(G.time*1.7)*1.5);
+   if(!draw('reed_village_ferry',0,hull.x,hull.y+rise,244))draw('reed_props',0,hull.x,hull.y,113);
+  }});
+  prop(sc,()=>complete(24)?'reed_ferry_gangway':null,0,[landing[0],27.92],49,
+   {sort:hull.y+.01,fallback:['reed2_props',3]});
   for(const at of [[19.08,27.33],[22.02,27.33]])prop(sc,'reed2_props',4,at,83,{foot:48});
   for(const at of [[20.03,26.25],[21.12,26.25]])lantern(sc,at,37,'reed_village_lamp');
-  prop(sc,'reed_props',2,[22.32,26.94],55);
-  prop(sc,()=>complete(24)?null:'reed_props',6,[20.57,27.31],83);
-  A.interact(sc,[20.57,26.84],'Check','Ferry landing',ferryLanding,68);
-  prop(sc,'reed_props',0,[23.66,27.16],119);
+  prop(sc,'reed_props',2,[19.78,27.62],56);
+  prop(sc,()=>complete(24)?null:'reed_props',6,[21.38,27.36],73);
+  A.interact(sc,landing,'Check','Ferry landing',ferryLanding,68);
+  prop(sc,'reed_fishing_station',0,[15.17,25.35],75,{foot:49,fallback:['reed_props',1]});
   A.interact(sc,[16,25.17],'Cast','Fishing dock',()=>REED_FISHING.freeCast(sc),102);
   prop(sc,'reed2_props',0,[30.45,7.35],71);
+  prop(sc,'reed_wayfinding_post',0,[north[0],north[1]-.38],64,{foot:29,fallback:['causeway_props',6]});
   A.interact(sc,north,'Read','Mangrove trail',A.routeMenu,66);
   for(const [asset,index,x,y,w] of [
    ['reed2_props',0,11.15,14.3,76],['reed2_props',1,11.1,17.1,67],
@@ -214,7 +224,7 @@ const REED_TOWN=(()=>{
    ['reed_props',1,13,15.65,62],['reed_props',7,19.87,15.48,54],['reed2_props',7,14.54,8.38,62],
    ['reed2_props',7,18.25,9.8,61],['reed2_props',0,19.24,9.15,67],['reed_props',1,13.64,9.84,56],
   ])prop(sc,asset,index,[x,y],w);
-  for(const [x,y] of [[14.7,26.62],[18.5,26.62],[3.15,15.05],[3.15,17.04],[12.47,4.05],[21.85,4.05],
+  for(const [x,y] of [[14.7,26.62],[18.5,26.62],[3.15,15.05],[3.15,17.04],[12.47,4.05],[21.85,3.43],
    [26.1,11],[28.9,3.95],[29.95,23.45],[23.15,21.08],[10.38,17.8],[9.08,23.48]]) {
    prop(sc,'reed2_props',4,[x,y],78);
   }
@@ -250,7 +260,7 @@ const REED_TOWN=(()=>{
     ['reed2_props',0,22.08,24.18,72],['reed2_props',4,19.96,24.8,74],
    // Boardwalk gardens.
     ['reed_boardwalk_planter',0,11.58,19.32,123,76],['reed_boardwalk_planter',0,22.56,14.68,119,73],
-    ['reed_boardwalk_planter',0,20.76,5.78,115,70],['reed_boardwalk_planter',0,13.72,17.78,111,69],
+    ['reed_boardwalk_planter',0,13.72,17.78,111,69],
     ['reed_boardwalk_planter',0,14.34,10.45,94,61],['reed_boardwalk_planter',0,18.84,10.45,94,61],
     ['reed2_props',7,13.54,17.45,56],
    // Water gardens.
@@ -325,15 +335,23 @@ const REED_TOWN=(()=>{
    A.interact(sc,[at[0],at[1]+.42],'Inspect',trophyNames[i],()=>A.dialogue('',trophyNames[i],
     complete(i+24)?'Earned in Reedhaven.':'Earn this trophy by completing Chapter '+(i+24)+'.'),55);
   }
+  prop(sc,'drownedcourt_props',1,fit([5.5,5.43]),91,{foot:44});
   A.interact(sc,fit([5.5,5.8]),'Read','Silverrun collection',silverrunCollection,63);
-  const at=fit([8.06,5.94]);
-  if((D().tourneyRank??0)>=5)prop(sc,'mg_tourney_cups',4,at,77);
-  if(D().nightKoi)prop(sc,'trophies_73_80',0,fit([8.8,4.32]),75);
-  if(complete('treasury'))prop(sc,'trophies_73_80',5,fit([9.02,5.98]),75);
-  A.interact(sc,fit([8.8,4.88]),'Inspect','The Midnight Angler',()=>A.dialogue('','The Midnight Angler',
-   D().nightKoi?'A Moonveil Koi caught after dark.':'The moon leaves its mark on the Silverrun.'),54);
-  A.interact(sc,fit([8.06,6.42]),'Inspect','Golden Angler',()=>A.dialogue('','Golden Angler',
-   (D().tourneyRank??0)>=5?'Won at the Reedhaven docks.':'Win the fifth tournament rank to earn this cup.'),57);
+  const afterDark=!!D().nightKoi,cup=(D().tourneyRank??0)>=5;
+  for(const trophy of [
+   {name:'The Midnight Angler',at:[6.95,5.94],asset:'trophies_73_80',frame:0,earned:afterDark,
+    text:afterDark?'A Moonveil Koi caught after dark.':'Catch a Moonveil Koi after dark to earn this trophy.'},
+   {name:'Golden Angler',at:[8,5.94],asset:'mg_tourney_cups',frame:4,earned:cup,
+    text:cup?'Won at the Reedhaven docks.':'Win the fifth tournament rank to earn this cup.'},
+   {name:'Fang of the Abyss',at:[9.05,5.94],asset:'trophies_73_80',frame:5,earned:complete('treasury'),
+    text:complete('treasury')?'Won in the Sunken Treasury.':'Defeat Nythrassa in the Sunken Treasury to earn this trophy.'}
+  ]){
+   const at=fit(trophy.at),p=point(at);
+   sc.props.push({y:p.y,draw(){if(inView(p.x,p.y,84))ASHEN_ART.draw('hall_pedestal',0,p.x,p.y,76)}});
+   sc.walls.push({x:p.x-21,y:p.y-18,w:42,h:19});
+   if(trophy.earned)prop(sc,trophy.asset,trophy.frame,[at[0],at[1]-.34],60,{sort:p.y+.01});
+   A.interact(sc,[at[0],at[1]+.52],'Inspect',trophy.name,()=>A.dialogue('',trophy.name,trophy.text),55);
+  }
  }
  function room(b){
   const privateRoom=b.id==='cottage'||b.id.startsWith('home_'),isHall=b.id==='hall';
@@ -378,7 +396,6 @@ const REED_TOWN=(()=>{
    const service=actions[b.id]??(()=>talk(b.id));
    if(people[b.id])A.actor(sc,b.id,people[b.id].name,fit([5.02,3.57]),service);
    else A.interact(sc,fit([5,3.45]),'Use',b.name,service,83);
-   A.interact(sc,fit([5,4.15]),'Talk',people[b.id]?.name??b.name,service,62);
   }
   return sc;
  }
@@ -421,7 +438,7 @@ const REED_TOWN=(()=>{
   const sc=G.scene;if(sc?.type!=='reed'||G.fadeDir)return;
   const {map}=sc,unit=20,q=map.spots?A.status(sc.id):null;
   const instructions=sc.id==='hub'?
-   'Steward Hall and the waygate are north. The market and inn are west, the workshop and marsh are east, and the fishing docks are south.':sc.hint;
+   'Steward Hall and the waygate are north. The market and inn are west, the workshop and marsh are east, and the ferry landing and fishing dock are south.':sc.hint;
   dialog(map.place,'',[{label:'Return to game',cancel:true}],map.n?'Chapter '+map.n+' · '+map.title:'Silverrun Expanse');
   const chart=document.createElement('div'),panel=document.createElement('aside'),stage=document.createElement('div');
   chart.className='reed-chart';stage.className='reed-chart-stage';panel.className='reed-chart-info';
@@ -451,12 +468,16 @@ const REED_TOWN=(()=>{
    });
    panel.append(list);
   }
-  if(sc.id==='hub')for(const b of buildings){
-   g.fillStyle=b.id.startsWith('home_')?'#e2b78a':'#8dd5c3';g.fillRect((b.at[0]+.24)*unit,(b.at[1]-.32)*unit,10,10);
+  if(sc.id==='hub'){
+   for(const b of buildings){
+    g.fillStyle=b.id.startsWith('home_')?'#e2b78a':'#8dd5c3';g.fillRect((b.at[0]+.24)*unit,(b.at[1]-.32)*unit,10,10);
+   }
+   const ferry=sc.inter.find(i=>i.name==='Ferry landing');
+   marker(ferry.x/CELL*unit,ferry.y/CELL*unit,'#8dd5c3','F');
   }
   marker(P.x/CELL*unit,P.y/CELL*unit,'#fff0bd','•');
   const legend=document.createElement('p');legend.className='reed-chart-legend';
-  legend.textContent=map.spots?'▪ You  ·  1–4 Objectives':'▪ You';panel.append(legend);
+  legend.textContent=map.spots?'▪ You  ·  1–4 Objectives':sc.id==='hub'?'▪ You  ·  F Ferry landing':'▪ You';panel.append(legend);
   stage.append(surface);chart.append(stage,panel);$('dlgTxt').append(chart);
  }
  const areaButton=document.createElement('button');
