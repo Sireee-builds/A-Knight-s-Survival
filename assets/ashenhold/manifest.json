@@ -1,0 +1,884 @@
+{
+  "ash_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "bld_ash_emberforge": [
+    640,
+    576,
+    1,
+    1
+  ],
+  "bld_ash_hammer_arena": [
+    512,
+    384,
+    1,
+    1
+  ],
+  "bld_ash_workshop": [
+    448,
+    352,
+    1,
+    1
+  ],
+  "bld_ash_inn": [
+    448,
+    384,
+    1,
+    1
+  ],
+  "bld_ash_mining_office": [
+    384,
+    320,
+    1,
+    1
+  ],
+  "bld_ash_caravan_depot": [
+    448,
+    352,
+    1,
+    1
+  ],
+  "bld_ash_archive": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "bld_ash_guardhouse": [
+    448,
+    352,
+    1,
+    1
+  ],
+  "bld_ash_supplies": [
+    384,
+    320,
+    1,
+    1
+  ],
+  "bld_ash_cottage_player": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "bld_ash_hall": [
+    512,
+    448,
+    1,
+    1
+  ],
+  "bld_ash_wayfarer": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "bld_ash_house_a": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "bld_ash_house_b": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "bld_ash_house_c": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "bld_ash_gate": [
+    512,
+    384,
+    1,
+    1
+  ],
+  "pilgrim_gate_ash": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "ash_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "ash2_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "ash_boards": [
+    192,
+    224,
+    2,
+    1
+  ],
+  "ash_furnace": [
+    256,
+    256,
+    4,
+    1
+  ],
+  "ash_lift": [
+    256,
+    320,
+    4,
+    1
+  ],
+  "ash_lava_edge": [
+    256,
+    256,
+    4,
+    1
+  ],
+  "ash_furnace_states": [
+    256,
+    256,
+    2,
+    1
+  ],
+  "ash_rails_states": [
+    256,
+    128,
+    2,
+    1
+  ],
+  "ash_kiln_states": [
+    320,
+    320,
+    2,
+    1
+  ],
+  "ash_cottage_room": [
+    256,
+    256,
+    4,
+    1
+  ],
+  "ash_cottage_furniture": [
+    192,
+    192,
+    4,
+    1
+  ],
+  "fest_ash_props": [
+    192,
+    192,
+    8,
+    1
+  ],
+  "ashfall_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "ashfall_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "glassroad_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "glassroad_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "mines_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "mines_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "embervault_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "embervault_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "foundry_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "foundry_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "burntarchive_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "burntarchive_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "peaks_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "peaks_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "cathedral_forge_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "cathedral_forge_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "emberpocket_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "emberpocket_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "emberguard_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "emberguard_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "gorvath_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "gorvath_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "obsidianvault_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "obsidianvault_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "npc_yara": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_yara": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_orin": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_orin": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_bessa": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_bessa": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_dren": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_dren": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_talla": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_talla": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_sera": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_sera": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_varric": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_varric": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_varric_captive": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_varric_captive": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_ash_miner": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "npc_ash_apprentice": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_vaeltharion": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "portrait_cinder_regent": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "ash_wolf_walk": [
+    128,
+    128,
+    3,
+    4
+  ],
+  "ash_wolf_actions": [
+    128,
+    128,
+    3,
+    1
+  ],
+  "ash_wolf_death": [
+    128,
+    128,
+    4,
+    1
+  ],
+  "cinder_beetle_walk": [
+    128,
+    128,
+    3,
+    4
+  ],
+  "cinder_beetle_actions": [
+    128,
+    128,
+    3,
+    1
+  ],
+  "cinder_beetle_death": [
+    128,
+    128,
+    4,
+    1
+  ],
+  "soot_bandit_walk": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "soot_bandit_actions": [
+    128,
+    192,
+    3,
+    1
+  ],
+  "soot_bandit_death": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "rock_crawler_walk": [
+    128,
+    128,
+    3,
+    4
+  ],
+  "rock_crawler_actions": [
+    128,
+    128,
+    3,
+    1
+  ],
+  "rock_crawler_death": [
+    128,
+    128,
+    4,
+    1
+  ],
+  "forge_revenant_walk": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "forge_revenant_actions": [
+    128,
+    192,
+    3,
+    1
+  ],
+  "forge_revenant_death": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "ash_raider_walk": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "ash_raider_actions": [
+    128,
+    192,
+    3,
+    1
+  ],
+  "ash_raider_death": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "magma_husk_walk": [
+    192,
+    192,
+    3,
+    4
+  ],
+  "magma_husk_actions": [
+    192,
+    192,
+    3,
+    1
+  ],
+  "magma_husk_death": [
+    192,
+    192,
+    4,
+    1
+  ],
+  "scribe_spirit_walk": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "scribe_spirit_actions": [
+    128,
+    192,
+    3,
+    1
+  ],
+  "scribe_spirit_death": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "fire_drake_walk": [
+    192,
+    192,
+    3,
+    4
+  ],
+  "fire_drake_actions": [
+    192,
+    192,
+    3,
+    1
+  ],
+  "fire_drake_death": [
+    192,
+    192,
+    4,
+    1
+  ],
+  "boss_cinder_regent_walk": [
+    384,
+    384,
+    3,
+    4
+  ],
+  "boss_cinder_regent_attack": [
+    384,
+    384,
+    4,
+    2
+  ],
+  "boss_cinder_regent_skill": [
+    384,
+    384,
+    4,
+    2
+  ],
+  "boss_cinder_regent_death": [
+    384,
+    384,
+    6,
+    1
+  ],
+  "boss_gorvath_walk": [
+    512,
+    512,
+    3,
+    4
+  ],
+  "boss_gorvath_attack": [
+    512,
+    512,
+    4,
+    2
+  ],
+  "boss_gorvath_skill": [
+    512,
+    512,
+    4,
+    2
+  ],
+  "boss_gorvath_death": [
+    512,
+    512,
+    6,
+    1
+  ],
+  "trophies_17_24": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "mg_hammer_bg": [
+    1439,
+    810,
+    1,
+    1
+  ],
+  "mg_hammer_anvil": [
+    256,
+    192,
+    4,
+    1
+  ],
+  "mg_hammer_bar": [
+    672,
+    128,
+    1,
+    1
+  ],
+  "mg_hammer_zones": [
+    128,
+    96,
+    3,
+    1
+  ],
+  "mg_hammer_marker": [
+    64,
+    128,
+    2,
+    1
+  ],
+  "mg_hammer_fx": [
+    128,
+    128,
+    4,
+    2
+  ],
+  "npc_hd_apprentice_strike": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "portrait_hd_apprentice": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_hd_journeyman_strike": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "portrait_hd_journeyman": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_hd_expert_strike": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "portrait_hd_expert": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_hd_forgemaster_strike": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "portrait_hd_forgemaster": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "items_keys_ash": [
+    96,
+    96,
+    8,
+    1
+  ],
+  "items_materials": [
+    96,
+    96,
+    8,
+    1
+  ],
+  "map_burning": [
+    128,
+    128,
+    4,
+    1
+  ],
+  "gear_set_emberforged": [
+    192,
+    192,
+    5,
+    1
+  ],
+  "food_ash": [
+    96,
+    96,
+    4,
+    1
+  ],
+  "fx_ash": [
+    128,
+    128,
+    4,
+    5
+  ],
+  "vaeron_signpost": [
+    128,
+    192,
+    2,
+    1
+  ],
+  "memory_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "memory_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "npc_vaeron": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_vaeron": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_aldren": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_aldren": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_zareth": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_zareth": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "trophies_09_16": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "hall_interior_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "npc_hd_orin_strike": [
+    144,
+    216,
+    4,
+    1
+  ],
+  "bld_hall_thornwick": [
+    512,
+    448,
+    1,
+    1
+  ],
+  "hall_display_slot": [
+    128,
+    160,
+    2,
+    1
+  ],
+  "hall_pedestal": [
+    320,
+    320,
+    2,
+    1
+  ],
+  "hall_gems": [
+    64,
+    64,
+    5,
+    2
+  ],
+  "hall_decor_props": [
+    128,
+    128,
+    6,
+    1
+  ]
+}

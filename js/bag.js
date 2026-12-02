@@ -20,6 +20,8 @@ const BAG=(()=>{
   if(tw.camp&&tw.q2===1)q('satchel','Teo’s satchel','Take the satchel to Mira.',icon('ui_tw_items',3));if(tw.letter&&!tw.briar)q('letter','Teo’s letter','Keep this while following Teo’s trail.',icon('ui_tw_items',4));
   if(path?.badge&&!SAVE.eastward.childHome)q('watchbadge','Rook’s watch badge','A clue from Edda at Millbrook.',icon('kindling_road_items',0));
   if(typeof FARM!=='undefined')a.push(...FARM.bagItems());   // produce, eggs, seeds, grain and a packed meal (farm.js)
+  if(typeof PILGRIMAGE!=='undefined')a.push(...PILGRIMAGE.bagItems());
+  if(typeof ASHENHOLD!=='undefined')a.push(...ASHENHOLD.bagItems());
   if(s.seed&&!s.cleansed)q('blackseed','The Black Seed','Bring it to the Moonwell.',icon('sos_seed_items',0));if(s.petals?.length&&!s.lantern)q('petals','Moonpetals','Old Moss needs three night-blooming flowers.',icon('sos_seed_items',1),s.petals.length);if(s.lantern)q('moonlantern','Moonpetal Lantern','Its light parts the Moonwell mist.',icon('sos_seed_items',2));if(s.token)q('bramtoken','Wenna’s carved antler','A keepsake for Bram.',icon('sos_seed_items',3));if(s.log)q('watchlog','Watch-log notes','The old watchtower’s account of the roots.',icon('sos_seed_items',4));
   return a;
  }

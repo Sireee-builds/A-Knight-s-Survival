@@ -1,0 +1,35 @@
+.ashen-hammer-panel {
+ max-width: min(790px, calc(100vw - 28px));
+ padding: 14px;
+}
+.ashen-hammer-panel header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ margin-bottom: 10px;
+}
+.ashen-hammer-panel h2 { margin: 0; color: #f0bf81 }
+.ashen-hammer-panel canvas {
+ width: 100%;
+ height: auto;
+ max-height: 52vh;
+ object-fit: contain;
+ border: 1px solid #785033;
+ background: #22191d;
+}
+.ashen-hammer-panel p { color: #dfc5a6; margin: 7px 0 }
+.ashen-hammer-panel #hammerStrike { min-width: 130px; min-height: 44px; margin-top: 3px }
+.ashen-guard {
+  position: fixed;
+  z-index: 5;
+  top: 13rem;
+  left: .75rem;
+  color: #ffdda4;
+  background: #2a1c24;
+  border: 1px solid #a96f43;
+  font-size: .78rem;
+  padding: .4rem .6rem;
+  touch-action: manipulation;
+}
+.ashen-guard[hidden] { display: none; }

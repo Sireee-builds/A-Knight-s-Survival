@@ -1,0 +1,227 @@
+{
+  "ch6_echo_tiles": [
+    320,
+    6,
+    1
+  ],
+  "ch6_echo_props": [
+    176,
+    8,
+    1
+  ],
+  "ward_compass_needle": [
+    176,
+    8,
+    1
+  ],
+  "ch7_crypt_tiles": [
+    320,
+    6,
+    1
+  ],
+  "ch7_crypt_props": [
+    176,
+    8,
+    1
+  ],
+  "ch7_mirror_rotate": [
+    176,
+    8,
+    1
+  ],
+  "ch7_great_bell": [
+    256,
+    4,
+    1
+  ],
+  "ch8_waystation_tiles": [
+    320,
+    6,
+    1
+  ],
+  "ch8_waystation_props": [
+    176,
+    8,
+    1
+  ],
+  "ch9_underroad_tiles": [
+    320,
+    6,
+    1
+  ],
+  "ch9_underroad_props": [
+    176,
+    8,
+    1
+  ],
+  "ch9_timed_door": [
+    256,
+    4,
+    1
+  ],
+  "ch9_rune_gate": [
+    256,
+    2,
+    1
+  ],
+  "ch10_gate_tiles": [
+    320,
+    6,
+    1
+  ],
+  "ch10_gate_props": [
+    256,
+    8,
+    1
+  ],
+  "first_gate": [
+    256,
+    4,
+    1
+  ],
+  "boss_hollow_remnant_walk": [
+    256,
+    3,
+    4
+  ],
+  "boss_hollow_remnant_attack": [
+    256,
+    4,
+    2
+  ],
+  "boss_hollow_remnant_death": [
+    256,
+    6,
+    1
+  ],
+  "boss_bellbound_walk": [
+    256,
+    3,
+    4
+  ],
+  "boss_bellbound_attack": [
+    256,
+    4,
+    2
+  ],
+  "boss_bellbound_death": [
+    256,
+    6,
+    1
+  ],
+  "boss_forsaken_pilgrim_walk": [
+    256,
+    3,
+    4
+  ],
+  "boss_forsaken_pilgrim_attack": [
+    256,
+    4,
+    2
+  ],
+  "boss_forsaken_pilgrim_death": [
+    256,
+    6,
+    1
+  ],
+  "boss_ironbound_walk": [
+    256,
+    3,
+    4
+  ],
+  "boss_ironbound_attack": [
+    256,
+    4,
+    2
+  ],
+  "boss_ironbound_death": [
+    256,
+    6,
+    1
+  ],
+  "boss_avarok_walk": [
+    256,
+    3,
+    4
+  ],
+  "boss_avarok_attack": [
+    256,
+    4,
+    2
+  ],
+  "boss_avarok_death": [
+    256,
+    6,
+    1
+  ],
+  "items_keys_p1": [
+    176,
+    8,
+    1
+  ],
+  "ch6_echo_materials": [
+    2048,
+    2,
+    1
+  ],
+  "ch7_crypt_materials": [
+    2048,
+    2,
+    1
+  ],
+  "ch8_waystation_materials": [
+    2048,
+    2,
+    1
+  ],
+  "ch9_underroad_materials": [
+    2048,
+    2,
+    1
+  ],
+  "ch10_gate_materials": [
+    2048,
+    2,
+    1
+  ],
+  "ch8_waystation_gate": [
+    384,
+    2,
+    1
+  ],
+  "route_props": [
+    256,
+    10,
+    1
+  ],
+  "flame_cycles": [
+    128,
+    6,
+    2
+  ],
+  "flame_fixtures": [
+    256,
+    5,
+    3
+  ],
+  "scenery_motion": [
+    176,
+    12,
+    8
+  ],
+  "gate_motion": [
+    256,
+    12,
+    2
+  ],
+  "echo_ward_inlay": [
+    320,
+    1,
+    1
+  ],
+  "waystation_footprints": [
+    192,
+    1,
+    1
+  ]
+}

@@ -34,7 +34,32 @@ Press **C** to open the Chronicle. The chapters are played in order, and each on
 4. **The Seed of Sorrow** (level 17): Brother Aldous tells you of the seed the Briar left behind, and you follow it into the deep Thornwood.
 5. **The Hollow Throne**: the final climb of the Spire. Teo, Bram and Rook each lend you a boon if you spared them. An epilogue follows.
 
-Chapters 6 and 7 are coming soon. Arriving in an area below its recommended level shows a warning, and enemies grow much stronger in later chapters.
+After the Chapter 5 epilogue, talk to Captain Hale at Thornwick’s north gate to take the pilgrim road. Existing saves that have seen the epilogue can start there.
+
+6. Echoes of the Hollow Throne (level 23): read the inscriptions, wake the wards and defeat the Hollow Remnant.
+7. The Bell Beneath (level 26): align the mirrors in the Bell Crypt and ring the Great Bell.
+8. The Lost Pilgrimage (level 29): follow the woodland trails, collect the three clues and open the Waystation gate to recover the Portal Coordinates.
+9. The Forgotten Underroad (level 32): repair the lift, cross the relay bridge during the timed charge and restore the junction before challenging the Ironbound Colossus.
+10. Guardian of the First Gate (level 35): defend the Dawn Anchor, break Avarok’s rune shield and open the First Gate.
+
+Arriving below a chapter’s recommended level shows a warning. You can revisit cleared routes by talking to Captain Hale.
+
+The pilgrim routes are about the size of Thornwood. Chapter 6 loops through a ruined abbey, chapter 7 crosses a flooded crypt, chapter 8 follows a woodland road, chapter 9 climbs from quarry ledges to a service bridge, and chapter 10 links the four seal courts around the Dawn Anchor.
+
+Use the gate again after completing Chapter 10, or speak to Captain Hale in Thornwick. Follow Talla’s trail to Ashenhold. Activate the waygate, then read the posting south of the forge to find your next route.
+
+11. **Ash on the Wind:** track Talla’s stolen ore through Ashfall Woods and activate the Ashenhold waygate.
+12. **The Glass Road:** cool three vents and clear the beetle nest.
+13. **Furnace Village:** protect the smiths and their forge.
+14. **The Quarry Below:** restore the mine lift and rescue Captain Varric and the trapped miners.
+15. **The Ember Vault:** redirect the heat, align the rotating bridge and claim the regulator. Use Ember Guard with G or its on-screen button.
+16. **The Red Convoy:** escort the two cargoes through Ashfall Woods.
+17. **The Sleeping Kiln:** bring Brannoc’s pattern from Thornwick and stabilize the foundry core.
+18. **The Burnt Archive:** recover the extraction records with Sera.
+19. **Three Fires:** light the peak beacons in order and defeat the drakes.
+20. **The Cinder Regent:** use the cathedral vents to expose the Regent’s core, then recover Flame Fragment I.
+
+Ashenhold has its own cottage, forge, market, inn, archive, guardhouse, duel arena and contract boards. The cottage gear chest and regional Halls share your collection with Thornwick. You can pursue the Emberguard defense, Hammer Duel, the Burning Depths treasure and Gorvath independently of the main story.
 
 ## What else there is to do
 - **The Spire:** dungeon runs through three acts with bosses, blessings, relics and gear drops. The **Endless Halls** (from Captain Hale) is a survival mode with ever larger waves and a boss every fifth wave.
@@ -51,7 +76,9 @@ Everything is plain HTML, CSS and JavaScript loaded by `index.html`. There is no
 
 - `js/game.js` – the core: engine, village, dungeon runs, siege waves and saving (`SAVE` in local storage).
 - Most other scripts in `js/` add one feature each by wrapping the global functions they extend (for example `const old=spawnEnemy; spawnEnemy=function(){...}`), so `game.js` stays mostly unchanged. A few of them:
-  - `main_story.js` – the five chapters and the Chronicle; `chapter_scaling.js` – recommended levels and enemy strength per chapter.
+  - `main_story.js` – the campaign and Chronicle; `chapter_scaling.js` – recommended levels and enemy strength per chapter.
+  - `pilgrimage.js`, `pilgrimage_maps.js`, `pilgrimage_art.js`, `pilgrimage_bosses.js` – chapters 6–10, their routes, terrain and guardian fights. Packed art lives in `assets/pilgrimage/`; rebuild it with `tools/pack_pilgrimage.py` and the P1 source-art directory. Run `tools/pack_pilgrimage_scenery.py` to rebuild the region-specific debris, timber gate and motion loops from shipped art. Run `tools/pack_pilgrimage_flames.py` with the transparent six-column teal/amber source strip to refresh the separated fixtures and fire frames.
+  - `ashenhold.js` and `ashen_*.js` – chapters 11–20, Ashenhold, Hammer Duel, and Emberwake terrain and encounters. `tools/pack_ashenhold.py <P2-folder> --orin <Orin-strike-sheet.png>` imports art using the supplied P2 checklist and its sibling P1 folder.
   - `thornwood.js`, `thornwood_seed.js` – Chapters 2 and 4; `eastward_rescue.js` – the Kindling Road (Chapter 3).
   - `npc.js`, `npc_data.js`, `chat_data.js` – conversations, villager knowledge, memory and quests. It all runs from data, with no AI model.
   - `equipment.js`, `gear.js`, `relics.js`, `bag.js` – levels, stats, gear, relics and the bag.

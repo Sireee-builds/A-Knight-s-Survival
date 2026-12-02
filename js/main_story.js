@@ -4,7 +4,8 @@
      3 The Kindling Road    Milo's rescue; the bandits who fled the Thornwood went east             (eastward_rescue.js)
      4 The Seed of Sorrow   the Black Seed, the watch-log (now required) and the Moonwell           (thornwood_seed.js)
      5 The Hollow Throne    the final climb with the Moonwell's light; an epilogue shaped by Teo, Rook and Bram
-   then chapters marked "coming soon" (COMING below: add a title there when a new chapter is ready).
+     6–10 The Forgotten Pilgrimage and the First Gate                                             (pilgrimage.js)
+   11–20 Ashenhold and the Emberwake Highlands                                                    (ashenhold.js)
    Captain Hale carries the story between chapters. Each chapter opens only when the one before it is complete,
    except where an older save has already started it. Progress is read from the stories' own saves, so older
    saves land on the right chapter; the few new bridging steps live in SAVE.story.
@@ -60,27 +61,25 @@ const MAIN_STORY=(()=>{
   {n:5,title:'The Hollow Throne',teaser:'The light the curse fears, carried to the top of the Spire.',steps:[
    ['Answer Hale’s summons','Meet Captain Hale at the north gate',()=>!!ms().council],
    ['Break the Hollow King','Climb the Spire with the Moonwell’s light and break the Hollow King',()=>!!ms().kingBroken],
-   ['Return to Thornwick','Return to Thornwick',()=>!!ms().epilogue]]}];
- // chapters still being written; give one a title when it is ready to announce
- const COMING=[{n:6,title:'Coming soon'},{n:7,title:'Coming soon'}];
+   ['Return to Thornwick','Return to Thornwick',()=>!!ms().epilogue]]},...PILGRIMAGE.chapters,...ASHENHOLD.chapters];
 
  /* ---------- progress ---------- */
  const doneSteps=c=>c.steps.filter(s=>s[2]()).length;
- const complete=c=>c.steps.every(s=>s[2]());
+ const complete=c=>c.n<=5&&!!ms().epilogue||c.steps.every(s=>s[2]());
  function current(){for(const c of CHAPTERS)if(!complete(c))return c;return null}
  const nextStep=c=>c&&c.steps.find(s=>!s[2]());
  const L=(s,i)=>typeof s[i]==='function'?s[i]():s[i];   // a step's short label (0) or full text (1)
  const allDone=()=>!current();
  // a chapter is open when the one before it is complete, or when an older save already started it
  const STARTED={1:()=>true,2:()=>tw().q1>0,3:()=>!!quest('nessa_milo'),4:()=>(sos().seed||0)>=1,5:()=>!!ms().council};
- const open=n=>n<=1||STARTED[n]()||CHAPTERS.slice(0,n-1).every(complete);
+ const open=n=>n<=1||!!STARTED[n]?.()||CHAPTERS.slice(0,n-1).every(complete);
  const westOpen=()=>open(2);
  const kindlingOpen=()=>!!ms().eastWarn||!!quest('nessa_milo');
  // the seed only appears once Chapter 3 is done and Brother Aldous has told you about it
  const seedOpen=()=>(!!ms().towerLead&&!!sos().told)||(sos().seed||0)>=1;
  const finaleReady=()=>!!ms().council&&!ms().kingBroken;
  // where the player should go for the current step
- function hint(){const c=current();if(!c)return'The main story is complete. More chapters are coming soon.';const s=nextStep(c),t=L(s,1);
+ function hint(){const c=current();if(!c)return'Ashenhold is restored. Read the Silverrun record in the Emberwake Archive.';const s=nextStep(c),t=L(s,1);
   if(c.n===3&&s===c.steps[1]&&slotsFull())return t+' (finish one of your three quests first)';
   if(c.n===3&&s===c.steps[2])return t+` (${(ea().path?.clues||[]).length} of 3 found)`;
   if(c.n===4&&s===c.steps[4]&&(sos().petals||[]).length)return t+` (${sos().petals.length} of 3 picked)`;
@@ -112,9 +111,10 @@ const MAIN_STORY=(()=>{
    say('Dace’s watch-log. Aldous’s seed. Every root in that forest bent toward one place, and it was never the Briar. It was the Spire. The Hollow King is the heart of this curse, and every victory we have had only sent it somewhere else.\n\nBut the Moonwell is clear, and its light is the one thing the curse fears. Carry it up the Spire. Break the King while he is weak, and this time he stays broken.\n\n'+(with_.length?`You won’t climb alone. ${with_.join(with_.length>2?', ':' and ').replace(/, (?=[^,]*$)/,' and ')} ${with_.length>1?'are':'is'} waiting at the gate. They’ll guard your back the whole way up.`:'Nobody else from those roads is coming. It will be you and the light. It will be enough.'),
     [{label:'To the Hollow Throne.',fn:()=>{m.council=true;save();xp(150);sfx('bless');banner('Chapter 5: The Hollow Throne','Climb the Spire and break the Hollow King',3.4)}}])}}
  const extra=window.NPC_EXTRA;window.NPC_EXTRA=function(id){const o=extra?extra(id)||[]:[];
-  if(id==='hale'){const k=haleNews();if(k)o.unshift({label:{brief:'What’s stirring in the Spire?',tracks:'I found tracks in the Crypts.',east:'Any news from the roads?',tower:'Milo is home.',council:'The Moonwell is clear.'}[k],fn:()=>haleTalk(k)})}
+  if(id==='hale'){const k=haleNews();if(ms().epilogue)o.unshift({label:'Where does the pilgrim road lead?',fn:()=>talkHale()});
+   else if(k)o.unshift({label:{brief:'What’s stirring in the Spire?',tracks:'I found tracks in the Crypts.',east:'Any news from the roads?',tower:'Milo is home.',council:'The Moonwell is clear.'}[k],fn:()=>haleTalk(k)})}
   return o};
- if(window.RavenArt){const qf=RavenArt.questFrame;RavenArt.questFrame=function(n){if(n.name==='Captain Hale'&&!(G.prompt&&G.prompt.npc===n)&&haleNews())return GAME_ART.quest_marks?.naturalWidth?0:-1;return qf.apply(this,arguments)}}
+ if(window.RavenArt){const qf=RavenArt.questFrame;RavenArt.questFrame=function(n){if(n.name==='Captain Hale'&&!(G.prompt&&G.prompt.npc===n)&&(haleNews()||ms().epilogue&&!PILGRIMAGE.cleared(10)))return GAME_ART.quest_marks?.naturalWidth?0:-1;return qf.apply(this,arguments)}}
 
  /* ---------- Chapter 3 waits for Hale's news: until then Milo is just out gathering kindling ---------- */
  if(NPC_KB.nessa){let q=NPC_KB.nessa.quest;Object.defineProperty(NPC_KB.nessa,'quest',{configurable:true,get(){return q&&(kindlingOpen()||quest(q.id))?q:null},set(v){q=v}})}
@@ -147,12 +147,12 @@ const MAIN_STORY=(()=>{
    a.rook?'Rook stands the north gate at night. Hale says he has never seen the wall kept so well.':'The north gate has a new bar, built by Corin. Milo carved his name into it.'];
   dialog('Captain Hale','You came down those steps with the light still in your hand, and the whole village was at the gate to see it.\n\nThe Spire will knit itself back together. It always does. But what climbs back onto that throne now is an echo, and the curse doesn’t reach Thornwick any more. You did that.\n\nThe watch’s purse, the chapel’s, the forge’s… everyone put something in. Take it.\n\nReceived: 600 crowns and 5 iron shards.',
    [{label:'Thank you, Captain.',fn:()=>dialog('Epilogue',lines.join('\n\n')+'\n\nAnd far past the eastern hills, on a quiet night, a bell rang that Thornwick had never heard before.',
-    [{label:'The story goes on…',fn:()=>banner('Main story complete','More chapters are coming soon. The Spire and the Endless Halls still wait.',4)}],'Thornwick')}],HALE)}
- if(typeof HOME!=='undefined')HOME.addTrophy({id:'ms_throne',name:'Breaker of the Hollow Throne',desc:'Finish the main story: break the Hollow King for good.',gold:200,test:S=>!!S.story?.kingBroken});
+    [{label:'The story goes on…',fn:()=>banner('Chapter 6: Echoes of the Hollow Throne','Speak to Captain Hale about the pilgrim road.',4)}],'Thornwick')}],HALE)}
+ if(typeof HOME!=='undefined')HOME.addTrophy({id:'ms_throne',name:'Breaker of the Hollow Throne',desc:'Break the Hollow King for good.',gold:200,test:S=>!!S.story?.kingBroken});
 
  /* ---------- the quest journal and the noticeboard show the main story first ---------- */
  const journal=window.STORY_JOURNAL;window.STORY_JOURNAL=function(){const L=journal?journal():[],c=current();
-  L.unshift(c?`• Main story, Chapter ${c.n} (${c.title}): ${hint()}.`:'• Main story: complete. More chapters are coming soon.');return L};
+  L.unshift(c?`• Main story, Chapter ${c.n} (${c.title}): ${hint()}.`:'• Main story: Ashenhold is restored. Read Sera’s report for the road to Silverrun.');return L};
  {const h=document.querySelector('#questBoardStory h3');if(h)h.textContent='The story'}
 
  /* ---------- the Chronicle panel ---------- */
@@ -172,7 +172,7 @@ const MAIN_STORY=(()=>{
     state=isDone?'Complete':isCur||!locked?`${doneSteps(ch)} of ${ch.steps.length}`:'<span class="chron-lock-ico" aria-hidden="true"></span>Locked';
     const steps=locked?`<p class="chron-lock">Finish Chapter ${ch.n-1} to begin.</p>`:`<ol class="chron-steps">${ch.steps.map(s=>{const d=s[2](),now=!d&&isCur&&s===nextStep(ch);return`<li class="${d?'is-done':now?'is-now':''}"><span class="chron-tick" aria-hidden="true"></span><span>${esc(L(s,1))}</span>${d?'<span class="sr">(done)</span>':now?'<span class="sr">(current)</span>':''}</li>`}).join('')}</ol>`;
     return`<section class="chron-ch${isDone?' is-done':''}${isCur?' is-cur':''}${locked?' is-locked':''}"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state">${state}</span></header><p class="chron-teaser">${esc(ch.teaser)}${typeof CHAPTER_SCALING!=='undefined'&&CHAPTER_SCALING.recommended(ch.n)?`<span class="chron-rec${(SAVE.level||1)<CHAPTER_SCALING.recommended(ch.n)?' is-under':''}">Recommended level ${CHAPTER_SCALING.recommended(ch.n)}</span>`:''}</p>${steps}</section>`}).join('')
-   +COMING.map(ch=>`<section class="chron-ch is-soon"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state"><span class="chron-lock-ico" aria-hidden="true"></span>Coming soon</span></header><p class="chron-teaser">New lands, new people and new stories are on the way.</p></section>`).join('');
+   ;
   const cur=$('chronList').querySelector('.is-cur');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest'})}
  let active=false;
  function openPanel(){if(active||!G.started)return;if(G.modal&&$('pause').hidden)return;if(!$('pause').hidden){$('pause').hidden=true}active=true;G.modal=true;if(typeof clearKeys==='function')clearKeys();render();ov.hidden=false;sfx('blip');$('chronicleCloseBtn').focus({preventScroll:true})}
@@ -189,7 +189,7 @@ const MAIN_STORY=(()=>{
   line.addEventListener('click',e=>{e.stopPropagation();if(typeof auInit==='function')auInit();openPanel()})}
  let lastKey='';
  function tick(){const c=current(),m=ms();
-  if(line){const k=c?c.n+'|'+L(nextStep(c),0):'done';if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent=c?`Ch. ${c.n}`:'Story';line.querySelector('.cc-story-t').textContent=c?L(nextStep(c),0):'Complete · more soon';
+  if(line){const k=c?c.n+'|'+L(nextStep(c),0):'done';if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent=c?`Ch. ${c.n}`:'Story';line.querySelector('.cc-story-t').textContent=c?L(nextStep(c),0):'Complete';
    line.setAttribute('aria-label',c?`Main story, chapter ${c.n}, ${c.title}: ${hint()}. Open the Chronicle`:'Main story complete. Open the Chronicle')}}
   const n=c?c.n:CHAPTERS.length+1;
   if(m.seenCh===undefined){m.seenCh=n;save()}
@@ -197,5 +197,5 @@ const MAIN_STORY=(()=>{
   if(m.epiPending&&G.started&&G.scene?.type==='village'&&!G.modal&&!RUN&&$('dlg').hidden)epilogue()}
  setInterval(tick,500);
 
- return{CHAPTERS,COMING,current,complete,chapterOpen:open,hint,westOpen,kindlingOpen,seedOpen,finaleReady,open:openPanel,isOpen:()=>active,close,haleNews,allies,tick};
+ return{CHAPTERS,current,complete,chapterOpen:open,hint,westOpen,kindlingOpen,seedOpen,finaleReady,open:openPanel,isOpen:()=>active,close,haleNews,allies,tick};
 })();

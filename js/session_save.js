@@ -1,6 +1,6 @@
 /* Atomic local checkpoints: persistent progress and its live scene are saved together. */
 const SESSION_SAVE=(()=>{
- const VERSION=1,types=['village','interior','room','siege','wild','rescue'];
+ const VERSION=1,types=['village','interior','room','siege','wild','rescue','pilgrimage','ashen'];
  const originalSave=save;let restoring=false,queued=false,lastWrite=0,lastOwner=SAVE,forcedSeed=null,endingRun=null,summaryReturn=null;
  const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v,(k,x)=>x instanceof Set?{$set:[...x]}:typeof x==='function'?undefined:x),(k,x)=>x&&Array.isArray(x.$set)?new Set(x.$set):x);
  const fields=['queue','spawnT','first','cleared','clearT','wave','waveT','waveActive','lost','hurt','trophyChecked','relicDropped','enteredAt','fires','enc','seen','spikes','freed','openAt','_visualOpenAt','cried'];
@@ -8,7 +8,8 @@ const SESSION_SAVE=(()=>{
  function readPick(){if($('pick').hidden)return null;return{title:$('pickTitle').textContent,sub:$('pickSub').textContent,ids:pickOpts.map(o=>BLESS.find(b=>b.name===o.name)?.id||null)}}
  function returnAt(sc){if(sc.type==='wild')return'west';if(sc.type==='rescue')return SAVE.eastward?.childHome?'east_bakery':'trail';return'gate'}
  function capture(){const sc=G.scene;if(!G.started||!P||!sc||!types.includes(sc.type))return null;
-  const summary=!$('summary').hidden,run=clone(RUN),scene={type:sc.type,id:sc.id,seed:sc.resumeSeed,w:sc.w,h:sc.h,label:sc.label,state:{},walls:clone(sc.walls),circles:clone(sc.circles),npcs:actors(sc),door:clone(sc.door),hs:clone(sc.hs),chest:clone(sc.chest),slots:clone(sc.slots)};
+  const summary=!$('summary').hidden,run=clone(RUN),scene={type:sc.type,id:sc.id,seed:sc.resumeSeed,w:sc.w,h:sc.h,label:sc.label,state:{},circles:clone(sc.circles),npcs:actors(sc),door:clone(sc.door),hs:clone(sc.hs),chest:clone(sc.chest),slots:clone(sc.slots)};
+  if(sc.type==='pilgrimage')scene.layout=sc.map.layout??PILGRIMAGE_LAYOUT;else scene.walls=clone(sc.walls);
   for(const k of fields)if(sc[k]!==undefined)scene.state[k]=clone(sc[k]);
   const player=clone(P);delete player.st;delete player.trail;delete player.outfitTrail;
   const snap={version:VERSION,time:G.time,scene,player,run,cam:clone(G.cam),pick:readPick(),drops:{gear:GEAR.snapshotDrops?.()||[],relics:RELICS.snapshotDrops?.()||[]},tipsy:TAVERN.snapshot?.(),combatFx:NEWFOES.snapshot?.()};
@@ -23,7 +24,9 @@ const SESSION_SAVE=(()=>{
  for(const name of ['enterRoom','enterSiege']){const fn=window[name];window[name]=function(){const seed=forcedSeed??Math.floor(Math.random()*0x7fffffff);const r=seeded(()=>fn.apply(this,arguments),seed);G.scene.resumeSeed=seed;queue();return r}}
  const transitionScene=transition;transition=function(fn){return transitionScene.call(this,()=>{const r=fn();queue();return r})};
  const end=endRun;endRun=function(){endingRun=clone(RUN);summaryReturn=returnAt(G.scene);const r=end.apply(this,arguments);if(G.scene?.type==='rescue')summaryReturn=returnAt(G.scene);queue();return r};
- function valid(s){return s?.version===VERSION&&types.includes(s.scene?.type)&&Number.isFinite(s.player?.x)&&Number.isFinite(s.player?.y)&&s.player.x>=0&&s.player.y>=0&&s.player.x<=s.scene.w&&s.player.y<=s.scene.h&&(!s.run||s.run.act>=1&&s.run.act<=3)&&(!['room','siege','wild','rescue'].includes(s.scene.type)||s.run||s.summary)}
+ function valid(s){return s?.version===VERSION&&types.includes(s.scene?.type)&&Number.isFinite(s.player?.x)&&Number.isFinite(s.player?.y)&&s.player.x>=0&&s.player.y>=0&&s.player.x<=s.scene.w&&s.player.y<=s.scene.h&&(!s.run||s.run.act>=1&&s.run.act<=3)&&(!['room','siege','wild','rescue','pilgrimage'].includes(s.scene.type)||s.run||s.summary)&&
+  (s.scene.type!=='pilgrimage'||PILGRIMAGE_MAPS.some(m=>String(m.n)===s.scene.id&&m.n===(s.run||s.summary?.displayRun)?.pilgrimage))&&
+  (s.scene.type!=='ashen'||ASHENHOLD.checkSave(s.scene.id,s.run))}
  function applyActors(sc,saved){for(const v of saved||[]){let n=sc.npcs.find(n=>v.id?n.id===v.id:n.name===v.name);if(!n&&v.ally&&typeof TW.restoreAlly==='function')n=TW.restoreAlly(sc,v);if(!n)continue;for(const[k,x]of Object.entries(v))if(x!==undefined&&!['id','name'].includes(k))n[k]=clone(x)}}
  function applyScene(sc,s){for(const[k,v]of Object.entries(s.state||{}))sc[k]=clone(v);
   if(s.door&&sc.door)Object.assign(sc.door,clone(s.door));if(s.hs&&sc.hs)Object.assign(sc.hs,clone(s.hs));if(s.slots)sc.slots=clone(s.slots);
@@ -39,13 +42,36 @@ const SESSION_SAVE=(()=>{
  }
  function showSummary(s){RUN=null;G.modal=true;summaryReturn=s.at;endingRun=clone(s.displayRun);$('summary').hidden=false;$('sumTitle').textContent=s.title;$('sumWhy').textContent=s.why;$('summary').dataset.outcome=s.outcome||'return';const kicker=$('summary').querySelector('.summary-kicker');if(kicker)kicker.textContent=s.kicker||'';const crest=$('summary').querySelector('.summary-crest');if(crest)crest.hidden=s.outcome!=='victory';$('summary').querySelector('.box').classList.toggle('summary-no-crest',s.outcome!=='victory');$('sumTable').replaceChildren();for(const row of s.rows){const tr=document.createElement('tr');for(const t of row){const td=document.createElement('td');td.textContent=t;tr.append(td)}$('sumTable').append(tr)}}
  function restore(s){if(!valid(s))return false;restoring=true;try{
+  const hub=ASHEN_MAPS.hub.grid,w=hub[0].length*ASHEN_ART.CELL,h=hub.length*ASHEN_ART.CELL;
+  const expanded=s.scene.type==='ashen'&&s.scene.id==='hub'&&(s.scene.w!==w||s.scene.h!==h);
+  if(expanded){
+   const rx=w/s.scene.w,ry=h/s.scene.h;
+   const grow=p=>p&&({...p,x:p.x*rx,y:p.y*ry});
+   s={...s,player:grow(s.player),cam:grow(s.cam),scene:{...s.scene,w,h,
+    npcs:s.scene.npcs?.map(n=>({...grow(n),routine:undefined}))}};
+  }
+  const map=s.scene.type==='pilgrimage'?PILGRIMAGE_MAPS[Number(s.scene.id)-6]:null;
+  const moved=map&&s.scene.layout!==(map.layout??PILGRIMAGE_LAYOUT);
+  if(moved){
+   // A prior layout may place the checkpoint beyond a new boundary or gate.
+   const where=PILGRIMAGE.migrateCheckpoint(Number(s.scene.id));
+   s={...s,scene:{...s.scene,state:{}},cam:where,finish:null,pick:null,
+    player:{...s.player,...where,dead:false,hp:Math.max(1,s.player.hp)},drops:{gear:[],relics:[]},
+    enemies:[],projs:[],picks:[],hazards:[],turrets:[],combatFx:null};
+  }
   G.time=s.time||0;G.fade=0;G.fadeDir=0;G.fadeCb=null;G.hitstop=0;G.modal=false;G.banner=null;clearKeys();clearWorld();RUN=clone(s.run||s.summary?.displayRun);if(!RUN&&['room','siege'].includes(s.scene.type))RUN={act:1,room:0,bc:{},list:[],homeDone:true};newPlayer(s.player.x,s.player.y);forcedSeed=s.scene.seed??1;
   if(s.scene.type==='village'){RUN=null;VILLAGE=null;enterVillage()}
   else if(s.scene.type==='interior'){RUN=null;enterInterior(INTERIORS[s.scene.id]?s.scene.id:'home')}
-  else if(s.scene.type==='room')enterRoom();else if(s.scene.type==='siege')enterSiege();else if(s.scene.type==='wild')G.scene=TW.buildWild();else G.scene=EASTWARD_RESCUE.buildCamp();
+  else if(s.scene.type==='room')enterRoom();else if(s.scene.type==='siege')enterSiege();else if(s.scene.type==='wild')G.scene=TW.buildWild();
+  else if(s.scene.type==='pilgrimage')G.scene=PILGRIMAGE.build(Number(s.scene.id));
+  else if(s.scene.type==='ashen')G.scene=ASHENHOLD.build(s.scene.id);
+  else G.scene=EASTWARD_RESCUE.buildCamp();
   forcedSeed=null;applyScene(G.scene,s.scene);Object.assign(P,clone(s.player));computeStats();P.hp=clamp(s.player.hp,0,P.maxHp);P.vx=P.vy=0;P.moving=false;P.trail=[];P.outfitTrail=[];
   enemies=clone(s.enemies||[]);projs=clone(s.projs||[]);picks=clone(s.picks||[]);hazards=clone(s.hazards||[]);turrets=clone(s.turrets||[]);EID=Math.max(0,...enemies.map(e=>e.id||0));HS=G.scene.hs||null;
+  if(s.scene.type==='pilgrimage')PILGRIMAGE.syncGates(G.scene);
   GEAR.restoreDrops?.(s.drops?.gear||[]);RELICS.restoreDrops?.(s.drops?.relics||[]);TAVERN.restore?.(s.tipsy);NEWFOES.restore?.(s.combatFx);Object.assign(G.cam,s.cam||{x:P.x,y:P.y-14});
+  if(expanded&&pointInWalls(P.x,P.y))Object.assign(P,ASHEN_ART.point(ASHEN_MAPS.hub.entry));
+  if(moved||expanded)snapCamera();
   if(s.summary)showSummary(s.summary);else{restorePick(s.pick);if(G.scene.type==='wild')TW.resumeScene?.(G.scene);if(s.finish)endRun(s.finish.victory,s.finish.why)}
   return true;
  }catch(e){console.warn('Saved scene could not be restored.',e);RUN=null;newPlayer(0,0);enterVillage('home');delete SAVE.session;return false}finally{forcedSeed=null;restoring=false;queue()}}

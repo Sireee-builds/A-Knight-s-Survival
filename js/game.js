@@ -1199,7 +1199,8 @@ function update(dt){
   // zones
   let inZone=false;
   for(const z of sc.zones){if(!inRect(P,z))continue;inZone=true;if(sc.lock)continue;
-    if(z.kind==='door'){sc.lock=true;const id=z.id;transition(()=>enterInterior(id))}
+    if(z.onEnter){if(!G.fadeDir){sc.lock=true;z.onEnter()}}
+    else if(z.kind==='door'){sc.lock=true;const id=z.id;transition(()=>enterInterior(id))}
     else if(z.kind==='exit'){sc.lock=true;const id=sc.id;transition(()=>{enterVillage(id);sfx('door')})}
     else if(z.kind==='gate'){sc.lock=true;talkHale()}
     else if(z.kind==='next'&&sc.door&&sc.door.open&&!sc.lost){sc.lock=true;transition(()=>{advance()})}}
