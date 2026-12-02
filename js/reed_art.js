@@ -2,7 +2,7 @@
 const REED_ART=(()=>{
  const {CELL,point}=REED_MAPS,images=new Map(),backgrounds=new Map();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r6';
+ const path=name=>'assets/reedhaven/'+name+'.webp?v=20261202r7';
  const frame=(rate,offset=0)=>reduced.matches?0:Math.floor(G.time*rate+offset);
  const ready=image=>image?.complete&&image.naturalWidth;
  function image(name){
@@ -42,7 +42,11 @@ const REED_ART=(()=>{
  }
  function prop(sc,name,index,at,width,opt={}){
   const {x,y}=point(at);
-  if(opt.foot)sc.walls.push({x:x-opt.foot/2,y:y-20,w:opt.foot,h:22});
+  if(opt.foot){
+   const bounds={x:x-opt.foot/2,y:y-20,w:opt.foot,h:22};
+   sc.walls.push(bounds);
+   if(sc.fixedWalls&&sc.fixedWalls!==sc.walls)sc.fixedWalls.push(bounds);
+  }
   const item={y:opt.sort??y,draw(){
    if(!inView(x,y,width*1.5))return;
    const asset=typeof name==='function'?name():name,pose=typeof index==='function'?index():index;
@@ -133,33 +137,124 @@ const REED_ART=(()=>{
   const width=im.naturalWidth/3,depth=34;
   g.drawImage(im,x%3*width,0,width,im.naturalHeight,x*CELL,y*CELL-2,CELL,depth);
  }
+ function routeSurface(map,tile,g,x,y,land){
+  const {design,grid}=map,X=x*CELL,Y=y*CELL;
+  if(design.surface){
+   material(design.surface,g,x,y);
+   g.fillStyle=design.surfaceWash;g.fillRect(X,Y,CELL,CELL);
+  }else if(design.runner&&tile==='='){
+   const im=image(land);
+   if(!ready(im))return;
+   const width=REED_ASSETS[land][0];
+   let left=x,right=x;
+   while(grid[y][left-1]==='=')left--;
+   while(grid[y][right+1]==='=')right++;
+   const slice=width/(right-left+1),top=width*.12;
+   g.drawImage(im,design.terrain*width+(x-left)*slice,top,slice,width-2*top,X,Y,CELL,CELL);
+  }else cell(land,design.terrain,g,X,Y,CELL,CELL);
+ }
+ const shoreTypes=new Set(['reedmaze','mangrove','hamlet','moonbasin','levee']);
+ const seams=new Map(),layer=mk(CELL,CELL),paint=layer.getContext('2d');
+ function edgeBits(map,x,y,against){
+  const row=map.grid[y];
+  return (against(map.grid[y-1]?.[x])?1:0)|(against(row[x+1])?2:0)|
+   (against(map.grid[y+1]?.[x])?4:0)|(against(row[x-1])?8:0);
+ }
+ function seamMask(edges,kind){
+  const key=kind+edges;
+  if(seams.has(key))return seams.get(key);
+  const size=CELL/2,mask=mk(size,size),g=mask.getContext('2d'),pixels=g.createImageData(size,size);
+  const rough=[0,1,3,2,-1,-1,1,-2];
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const u=rough[Math.floor(x/3)%rough.length],v=rough[Math.floor(y/3)%rough.length];
+   const variation=kind!=='plaza';
+   const distance=Math.min(edges&1?y-(variation?u:0):Infinity,edges&2?size-1-x-(variation?v:0):Infinity,
+    edges&4?size-1-y+(variation?u:0):Infinity,edges&8?x+(variation?v:0):Infinity);
+   const coverage=clamp(distance/(kind==='shore'?9:7),0,1);
+   const speckle=((Math.imul(x+11,73856093)^Math.imul(y+7,19349663))>>>9)%256/256;
+   const land=variation?coverage>speckle:distance>=4;
+   pixels.data[(y*size+x)*4+3]=(kind==='shore'?!land:land)?255:0;
+  }
+  g.putImageData(pixels,0,0);seams.set(key,mask);return mask;
+ }
+ function paintSeam(g,x,y,edges,kind,draw){
+  if(!edges){draw(g);return}
+  const X=x*CELL,Y=y*CELL;
+  paint.clearRect(0,0,CELL,CELL);
+  paint.save();paint.translate(-X,-Y);paint.imageSmoothingEnabled=true;draw(paint);paint.restore();
+  paint.save();paint.globalCompositeOperation='destination-in';paint.imageSmoothingEnabled=false;
+  paint.drawImage(seamMask(edges,kind),0,0,CELL,CELL);paint.restore();
+  g.drawImage(layer,X,Y);
+ }
+ function plazaTrim(g,x,y,edges){
+  const im=image('reed_pier_fascia'),X=x*CELL,Y=y*CELL;
+  const edge=(ox,oy,angle)=>{
+   g.save();g.translate(ox,oy);g.rotate(angle);
+   g.fillStyle='#21191b';g.fillRect(0,0,CELL,10);
+   if(ready(im))g.drawImage(im,im.naturalWidth*.245,3,im.naturalWidth*.18,28,0,1,CELL,7);
+   else{g.fillStyle='#6b4d3f';g.fillRect(0,1,CELL,7)}
+   g.fillStyle='#846551';g.fillRect(0,1,CELL,1);
+   g.restore();
+  };
+  if(edges&1)edge(X,Y,0);
+  if(edges&2)edge(X+CELL,Y,Math.PI/2);
+  if(edges&4)edge(X+CELL,Y+CELL,Math.PI);
+  if(edges&8)edge(X,Y+CELL,-Math.PI/2);
+ }
+ const dry=t=>t!==undefined&&'.+='.includes(t);
+ function waterMaterial(map,g,x,y){
+  const X=x*CELL,Y=y*CELL;
+  if(!material('reed_lagoon_surface',g,x,y)){
+   g.fillStyle='#193b41';g.fillRect(X,Y,CELL,CELL);
+  }
+  if(map.design){g.fillStyle=map.design.water+'56';g.fillRect(X,Y,CELL,CELL)}
+ }
  function terrain(sc){
   const canvas=mk(sc.w,sc.h),g=canvas.getContext('2d');
-  const map=sc.map,land=map.art+'_tiles',boardwalk=map.art==='reed';
+  const map=sc.map,land=map.art+'_tiles',boardwalk=map.art==='reed',softShore=shoreTypes.has(map.art);
   g.imageSmoothingEnabled=true;
   if(map.interior){interior(sc,g);return canvas}
   g.fillStyle='#163239';g.fillRect(0,0,sc.w,sc.h);
   for(let y=0;y<map.grid.length;y++)for(let x=0;x<map.grid[y].length;x++){
    const t=map.grid[y][x],X=x*CELL,Y=y*CELL;
    if(t==='~'||t==='T'||t==='D'){
-    if(!material('reed_lagoon_surface',g,x,y)){
-     g.fillStyle=(x+y)%2?'#173940':'#193b41';g.fillRect(X,Y,CELL,CELL);
-    }
+    waterMaterial(map,g,x,y);
     continue;
    }
    if(t==='#'){
-    if(!cell(land,3,g,X,Y,CELL,CELL)){g.fillStyle='#38333e';g.fillRect(X,Y,CELL,CELL)}
+    if(!cell(land,map.design?4:3,g,X,Y,CELL,CELL)){g.fillStyle='#38333e';g.fillRect(X,Y,CELL,CELL)}
     continue;
    }
-   const floor=t==='+'?'reed_plaza_surface':boardwalk?'reed_boardwalk_surface':map.art+'_floor';
+   const floor=boardwalk?'reed_boardwalk_surface':map.art+'_floor';
    if(!material(floor,g,x,y)){
-    g.fillStyle=t==='+'?'#77746a':boardwalk?'#654e38':'#555d4f';g.fillRect(X,Y,CELL,CELL);
-    cell(land,t==='+'?2:0,g,X,Y,CELL,CELL);
+    g.fillStyle=boardwalk?'#654e38':'#555d4f';g.fillRect(X,Y,CELL,CELL);
+    cell(land,0,g,X,Y,CELL,CELL);
    }
+   const plaza=t==='+'&&boardwalk,route=map.design&&(t==='='||t==='+'&&!boardwalk);
+   if(plaza||route){
+    const edges=edgeBits(map,x,y,neighbor=>neighbor!==t&&dry(neighbor));
+    paintSeam(g,x,y,edges,plaza?'plaza':'trail',target=>{
+     if(plaza)material('reed_plaza_surface',target,x,y);
+     else routeSurface(map,t,target,x,y,land);
+    });
+    if(plaza&&edges)plazaTrim(g,x,y,edges);
+   }
+   if(map.design?.floorWash){
+    g.globalAlpha=map.design.floorTint;g.fillStyle=map.design.floorWash;g.fillRect(X,Y,CELL,CELL);g.globalAlpha=1;
+   }
+   if(softShore){
+    const edges=edgeBits(map,x,y,tile=>tile==='~');
+    if(edges)paintSeam(g,x,y,edges,'shore',target=>waterMaterial(map,target,x,y));
+   }
+  }
+  if(map.design?.mosaic){
+   const [x,y,w]=map.design.mosaic;
+   const p=point([x,y]),spec=REED_ASSETS.sanctuary_mosaic;
+   if(spec){const h=w*spec[1]/spec[0];cell('sanctuary_mosaic',0,g,p.x-w/2,p.y-h/2,w,h)}
   }
   for(let y=0;y<map.grid.length;y++)for(let x=0;x<map.grid[y].length;x++){
    const t=map.grid[y][x],X=x*CELL,Y=y*CELL;
-   if(t!=='.'&&t!=='+')continue;
+   if(softShore||!dry(t))continue;
    if(map.grid[y+1]?.[x]==='~'){
     if(boardwalk)dockFascia(g,x,y+1);
     else cell(land,3,g,X,Y+CELL-4,CELL,22);
@@ -182,6 +277,7 @@ const REED_ART=(()=>{
   const {map}=sc;
   const names=map.interior?['reed_cottage_room','reed_wall_residence','reed_wall_'+map.wall,'reed_boardwalk_surface','reed_plaza_surface','reed_rug_tide']:
    [map.art+'_tiles','reed_water','reed_water_edge','reed_pier_fascia','reed_lagoon_surface','reed_boardwalk_surface','reed_plaza_surface',map.art+'_floor'];
+  if(map.design?.mosaic)names.push('sanctuary_mosaic');
   const files=[...new Set(names)].map(image).filter(Boolean);
   const bake=()=>{
    if(backgrounds.has(map.id))return backgrounds.get(map.id);
@@ -189,7 +285,12 @@ const REED_ART=(()=>{
    if(files.every(ready)&&map.id==='hub')backgrounds.set(map.id,bg);
    return bg;
   };
-  for(const im of files)if(!ready(im))im.addEventListener('load',()=>{if(G.scene===sc)sc.bg=bake()},{once:true});
+  const pending=files.filter(im=>!im.complete);
+  if(pending.length){
+   Promise.all(pending.map(im=>new Promise(resolve=>{
+    im.addEventListener('load',resolve,{once:true});im.addEventListener('error',resolve,{once:true});
+   }))).then(()=>{if(G.scene===sc)sc.bg=bake()});
+  }
   return bake();
  }
  function water(sc){
@@ -200,8 +301,11 @@ const REED_ART=(()=>{
    for(let x=Math.max(0,x0-dx);x<Math.min(map.grid[y].length,x0+dx+1);x++){
     const t=map.grid[y][x],X=x*CELL,Y=y*CELL;
     if(t==='T'&&sc.enc.low){
-     if(!material('reed_plaza_surface',cx,x,y)){cx.fillStyle='#73716b';cx.fillRect(X,Y,CELL,CELL)}
-     cx.fillStyle='rgba(30,60,62,.25)';cx.fillRect(X,Y,CELL,CELL);
+     const edges=edgeBits(map,x,y,tile=>tile==='~');
+     paintSeam(cx,x,y,edges,'trail',target=>{
+      if(!material('reed_plaza_surface',target,x,y)){target.fillStyle='#73716b';target.fillRect(X,Y,CELL,CELL)}
+      target.fillStyle='#46526c4e';target.fillRect(X,Y,CELL,CELL);
+     });
      const age=G.time-(sc.enc.tideChangedAt??-10);
      if(!reduced.matches&&age>=0&&age<1.05){
       cx.save();cx.globalAlpha=.28*(1-age/1.05);cell('reed_water',frame(6)%4,cx,X,Y,CELL,CELL);cx.restore();
@@ -209,7 +313,12 @@ const REED_ART=(()=>{
      continue;
     }
     if(t==='D'&&sc.enc.gateUntil>G.time){
-     if(!cell(map.art+'_tiles',0,cx,X,Y,CELL,CELL)){cx.fillStyle='#777160';cx.fillRect(X,Y,CELL,CELL)}
+     const edges=edgeBits(map,x,y,tile=>tile==='~');
+     paintSeam(cx,x,y,edges,'trail',target=>{
+      if(!material(map.art+'_floor',target,x,y)){
+       target.fillStyle='#777160';target.fillRect(X,Y,CELL,CELL);
+      }
+     });
      continue;
     }
     if(t!=='~'&&t!=='T'&&t!=='D')continue;

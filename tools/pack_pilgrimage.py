@@ -185,8 +185,8 @@ def save_terrain(image, name, *, quality=95, method=4):
     temp.replace(target)
 
 
-def wrap_waystation_floor(image):
-    """Join matching stone and moss along a narrow overlap for unmirrored repeats."""
+def wrap_floor(image):
+    """Join the edges of a quilted texture for unmirrored repeats."""
     overlap, margin = 144, 20
 
     def join(data):
@@ -217,7 +217,7 @@ def pack_materials(image, name):
             im = ImageEnhance.Color(im).enhance(.55)
         surface = quilt(im,MATERIAL_SIZE,stage*9+i,turn=i==0 and stage in (6,8,9))
         if stage==8 and i==0:
-            surface = wrap_waystation_floor(surface)
+            surface = wrap_floor(surface)
         out.paste(surface,(i*size,0))
     save_terrain(out, name, quality=90, method=6)
     return [size, len(sources), 1]

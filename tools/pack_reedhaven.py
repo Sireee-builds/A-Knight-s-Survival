@@ -8,10 +8,11 @@ from pathlib import Path
 from PIL import Image
 
 import pack_ashenhold as atlas
-from pack_pilgrimage import ROOT, RESAMPLE, quilt
+from pack_pilgrimage import ROOT, RESAMPLE, quilt, wrap_floor
 
 DEST = ROOT / "assets/reedhaven"
 TERRAIN = {"reed_water", "reed_water_edge", "reed_cottage_room"}
+SETPIECES = {"sanctuary_mosaic": (320, 205), "reed_cargo_hoist": (192, 169), "reed_boardwalk_planter": (186, 108)}
 COAST_DETAIL = {"reed_props": 2, "reed2_props": 2, "reed_dock_states": 1.5, "mangrove_props": 2}
 HOMES = ("tavin", "selka", "nerel", "anwen")
 SURFACES = ("reed_boardwalk_surface", "reed_plaza_surface", "reed_lagoon_surface")
@@ -24,7 +25,7 @@ def pack_cell(image, name, cols, rows, width, height):
         clip = round(image.width * .035)
         sampled = image.convert("RGB").crop((clip, clip, image.width - clip, image.height - clip))
         packed = quilt(sampled, size, sum(map(ord, name)))
-        atlas.save(packed, name)
+        atlas.save(wrap_floor(packed), name)
         return [*packed.size, 1, 1]
     if name == "reed_pier_fascia":
         image = image.convert("RGBA")
@@ -37,11 +38,15 @@ def pack_cell(image, name, cols, rows, width, height):
         fascia.thumbnail((864, 256), RESAMPLE)
         atlas.save(fascia, name, lossless=True)
         return [*fascia.size, 1, 1]
+    if name in {"reed_cargo_hoist", "reed_boardwalk_planter"}:
+        image = image.convert("RGBA")
+        image.putalpha(image.getchannel("A").point(lambda alpha: 255 if alpha >= 156 else 0))
+        return atlas.pack(image, name, cols, rows, width, height, lossless=True)
     if name in COAST_DETAIL:
         scale = COAST_DETAIL[name]
         return atlas.pack(image, name, cols, rows, round(width * scale), round(height * scale), lossless=True)
     if name not in TERRAIN and name not in WALLS:
-        return atlas.pack(image, name, cols, rows, width, height)
+        return atlas.pack(image, name, cols, rows, width, height, wrap_terrain=name.endswith('_tiles'))
     if image.mode == "RGBA" and image.getchannel("A").getextrema()[0] < 255:
         cells = atlas.sprites(image, cols, rows)
     else:
@@ -65,6 +70,10 @@ def load_jobs(source):
                    *json.loads(entry["Intended grid"]), *json.loads(entry["Logical cell"]))
     fascia = source / "Integration Art" / "reed_pier_fascia.png"
     yield fascia.stem, fascia, 1, 1, 384, 64
+    for name, (width, height) in SETPIECES.items():
+        art = source / "Integration Art" / f"{name}.png"
+        if art.is_file():
+            yield name, art, 1, 1, width, height
     for home in HOMES:
         name = f"bld_reed_home_{home}"
         yield name, source / "Integration Art" / f"{name}.png", 1, 1, 160, 144

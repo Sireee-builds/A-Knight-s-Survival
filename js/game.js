@@ -861,8 +861,13 @@ function enterVillage(at){
 }
 // put the camera on the player at once, kept inside the scene's edges (the same limits update() applies every frame),
 // so an arrival seen while the game is paused (a fade, a dialogue) never shows the empty space past the map
-function snapCamera(){const sc=G.scene;if(!sc||!P)return;const vw=W/S,vh=H/S;
-  G.cam.x=sc.w<vw?sc.w/2:clamp(P.x,vw/2,sc.w-vw/2);G.cam.y=sc.h<vh?sc.h/2:clamp(P.y-14,vh/2-60,sc.h-vh/2)}
+function cameraBounds(sc,x,y){
+  const vw=W/S,vh=H/S,strict=!!sc.map?.design,pad=strict?2:0;
+  return {x:sc.w<=vw+2*pad?sc.w/2:clamp(x,vw/2+pad,sc.w-vw/2-pad),
+    y:sc.h<=vh+2*pad?sc.h/2:clamp(y,vh/2+(strict?pad:-60),sc.h-vh/2-pad)};
+}
+function snapCamera(){const sc=G.scene;if(!sc||!P)return;Object.assign(G.cam,cameraBounds(sc,P.x,P.y-14))}
+
 function enterInterior(id){G.scene=buildInterior(id);clearWorld();P.x=IW/2;P.y=IH-70;P.face=-Math.PI/2;G.scene.lock=true;sfx('door')}
 function clearWorld(){enemies=[];projs=[];parts=[];texts=[];picks=[];hazards=[];turrets=[];HS=null}
 
@@ -1212,7 +1217,7 @@ function update(dt){
   for(const t of texts){t.t-=dt;t.y+=t.vy*dt;t.vy*=Math.max(0,1-dt*3)}texts=texts.filter(t=>t.t>0);
   // camera
   const tx=P.x,ty=P.y-14;G.cam.x=lerp(G.cam.x,tx,Math.min(1,dt*8));G.cam.y=lerp(G.cam.y,ty,Math.min(1,dt*8));
-  const vw=W/S,vh=H/S;G.cam.x=sc.w<vw?sc.w/2:clamp(G.cam.x,vw/2,sc.w-vw/2);G.cam.y=sc.h<vh?sc.h/2:clamp(G.cam.y,vh/2-60,sc.h-vh/2);
+  Object.assign(G.cam,cameraBounds(sc,G.cam.x,G.cam.y));
   G.shake=Math.max(0,G.shake-dt*30);if(G.hurt>0)G.hurt=Math.max(0,G.hurt-dt);
   IN.press={};
 }
@@ -1275,7 +1280,8 @@ function render(){
   // world is drawn into a low-resolution buffer (1 pixel = 2 world units), then scaled up with crisp nearest-neighbour pixels
   const lw=Math.ceil(W/(S*PXU))+4,lh=Math.ceil(H/(S*PXU))+4;if(lc.width!==lw||lc.height!==lh){lc.width=lw;lc.height=lh}
   const shx=(Math.random()-0.5)*G.shake,shy=(Math.random()-0.5)*G.shake;
-  const camx=Math.round((G.cam.x+shx)/PXU)*PXU,camy=Math.round((G.cam.y+shy)/PXU)*PXU;G.camR.x=camx;G.camR.y=camy;
+  const target=sc.map?.design?cameraBounds(sc,G.cam.x+shx,G.cam.y+shy):{x:G.cam.x+shx,y:G.cam.y+shy};
+  const camx=Math.round(target.x/PXU)*PXU,camy=Math.round(target.y/PXU)*PXU;G.camR.x=camx;G.camR.y=camy;
   const hw=Math.floor(lw/2),hh=Math.floor(lh/2);
   cx=lcx;G.labels=[];
   cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.fillStyle='#0a080d';cx.fillRect(0,0,lw,lh);

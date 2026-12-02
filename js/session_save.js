@@ -75,9 +75,14 @@ const SESSION_SAVE=(()=>{
   GEAR.restoreDrops?.(s.drops?.gear||[]);RELICS.restoreDrops?.(s.drops?.relics||[]);TAVERN.restore?.(s.tipsy);NEWFOES.restore?.(s.combatFx);Object.assign(G.cam,s.cam||{x:P.x,y:P.y-14});
   if(expanded&&pointInWalls(P.x,P.y))Object.assign(P,ASHEN_ART.point(ASHEN_MAPS.hub.entry));
   if(G.scene.type==='reed'){
+   const sc=G.scene,resized=s.scene.w!==sc.w||s.scene.h!==sc.h;
    let repositioned=false;
-   if(P.x<14||P.y<14||P.x>G.scene.w-14||P.y>G.scene.h-14||pointInWalls(P.x,P.y)){
-    Object.assign(P,REED_MAPS.point(G.scene.map.entry));repositioned=true;
+   if(P.x<14||P.y<14||P.x>sc.w-14||P.y>sc.h-14||pointInWalls(P.x,P.y)){
+    Object.assign(P,resized&&sc.map.design?REEDHAVEN.dryCheckpoint(sc,P):REED_MAPS.point(sc.map.entry));
+    repositioned=true;
+   }
+   if(resized&&sc.map.design)for(const e of enemies)if(pointInWalls(e.x,e.y)){
+    Object.assign(e,REEDHAVEN.dryCheckpoint(sc,e));
    }
    for(const n of G.scene.npcs)if(n.work&&pointInWalls(n.x,n.y)){
     Object.assign(n,n.work);delete n.routine;

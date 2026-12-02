@@ -91,7 +91,7 @@ const REEDHAVEN=(()=>{
   const sc={type:'reed',id:map.id,map,label:map.place,w:map.grid[0].length*CELL,h:map.grid.length*CELL,
    combat,talk:true,walls:[],circles:[],props:[],inter:[],zones:[],npcs:[],torches:[],lamps:[],
    hint:map.goal||(map.id==='hub'?'Follow the boards around Tide Plaza':'Use the marked doorway to leave'),
-   act:{...ACTS[1],glow:'#e3a55e'},enc:{},tideWalls:[],gateWalls:[]};
+   act:{...ACTS[1],glow:map.design?.glow??'#e3a55e'},enc:{},tideWalls:[],gateWalls:[]};
   let bands=new Map();
   map.grid.forEach((row,y)=>{
    const next=new Map();
@@ -224,7 +224,7 @@ const REEDHAVEN=(()=>{
   const count=boss?1:enc.wave+2+(map.n>=27?1:0),origin=point(map.spots[2]);
   const candidates=[];
   for(let y=1;y<map.grid.length-1;y++)for(let x=1;x<map.grid[y].length-1;x++){
-   if(!'.+TD'.includes(map.grid[y][x]))continue;
+   if(!'.+=TD'.includes(map.grid[y][x]))continue;
    const p=point([x,y]);
    const d=Math.hypot(p.x-P.x,p.y-P.y),distance=Math.hypot(p.x-origin.x,p.y-origin.y);
    if(d>108&&distance<365&&!pointInWalls(p.x,p.y))candidates.push({...p,distance});
@@ -279,7 +279,7 @@ const REEDHAVEN=(()=>{
   if(map.n===25&&(q.won||q.marks.includes(0)))sc.enc.low=true;
   if(map.n===23&&q.won)sc.enc.gateUntil=G.time+18;
   syncWater(sc);
-  for(const [index,x,y,width=88] of map.decor)prop(sc,map.art+'_props',index,[x,y],width);
+  for(const [index,x,y,width=88,asset=map.art+'_props',foot,flip] of map.decor)prop(sc,asset,index,[x,y],width,{foot,flip});
   const optionalActions={
    reflection:[['Read','Pearl plinth',0],['Inspect','Drowned mirror',1],['Approach','Drained fountain',2],['Recover','Reflection Pearl',5]],
    silent:[['Read','Flood marker',4],['Inspect','Low-tide shrine',1],['Approach','Whirlpool',2],['Recover','Basin memory',0]],
@@ -330,6 +330,17 @@ const REEDHAVEN=(()=>{
    {label:'Discuss the other roads',fn:()=>previousHale()}
   ]);
  };
+ function dryCheckpoint(sc,entity){
+  let closest=point(sc.map.entry),best=Infinity;
+  sc.map.grid.forEach((row,y)=>{
+   for(let x=0;x<row.length;x++){
+    if(!'.+=TD'.includes(row[x]))continue;
+    const p=point([x,y]),distance=dist(entity,p);
+    if(distance<best&&!pointInWalls(p.x,p.y)){best=distance;closest=p}
+   }
+  });
+  return closest;
+ }
  function checkSave(id,run){
   return unlocked()&&((id==='hub'||rooms.has(id))?complete(21)&&!run:maps.has(id)&&String(run?.reed)===id);
  }
@@ -354,6 +365,11 @@ const REEDHAVEN=(()=>{
  const oldUpdate=update;
  update=function(dt){
   const previous=G.scene;
+  if(previous?.type==='reed'&&G.modal){
+   const enc=previous.enc;
+   if(enc.gateUntil>G.time)enc.gateUntil+=dt;
+   if(enc.active&&Number.isFinite(enc.next))enc.next+=dt;
+  }
   if(P&&previous?.type==='reed'&&previous.gateWalls.some(w=>inRect(P,w))&&previous.enc.gateUntil>0)
    previous.enc.gateUntil=Math.max(previous.enc.gateUntil,G.time+.15);
   if(previous?.type==='reed')syncWater(previous);
@@ -380,5 +396,5 @@ const REEDHAVEN=(()=>{
   return oldHit.apply(this,arguments);
  };
  return {D,status,complete,unlocked,current,eligible,openRoute,routeMenu,arrive,start,build,present,leaveFor,
-  scene,actor,interact,dialogue,displayArt,drownedMap,checkSave,syncWater,chapters,foeData,bagItems};
+  scene,actor,interact,dialogue,displayArt,drownedMap,checkSave,dryCheckpoint,syncWater,chapters,foeData,bagItems};
 })();

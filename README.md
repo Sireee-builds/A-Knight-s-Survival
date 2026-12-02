@@ -63,7 +63,9 @@ Ashenhold has its own cottage, forge, market, inn, archive, guardhouse, duel are
 
 ### Reedhaven and the Silverrun Expanse
 
-After the Cinder Regent, ask Sera about the Silverrun route in the Emberwake Archive or use the Ashenhold waygate. Clear Reedhaven’s docks to open its return gate. The noticeboard by Tide Plaza leads to the next chapter. In town, inspect the Silverrun collection at the Hall of Legends or ask Nerel at the Pearl Exchange about the Drowned King’s Map.
+The Fisherman’s Tournament opens after Chapter 24. Cast to start the three-minute clock. Press E or use the on-screen action to hook, then hold and release to keep the fish in the green zone.
+
+After the Cinder Regent, ask Sera about the Silverrun route in the Emberwake Archive or use the Ashenhold waygate. Clear Reedhaven’s docks to open its return gate. The noticeboard by Tide Plaza leads to the next chapter. Press Tab or choose Area map from the pause menu to see the full-screen route chart. In town, inspect the Silverrun collection at the Hall of Legends or ask Nerel at the Pearl Exchange about the Drowned King’s Map.
 
 21. **Downriver.** Follow the tide marks, clear the flooded docks and activate the waygate.
 22. **The Reed Maze.** Follow Anwen’s reed signs to open the shortcut.

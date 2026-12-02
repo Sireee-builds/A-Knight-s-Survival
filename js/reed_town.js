@@ -172,12 +172,12 @@ const REED_TOWN=(()=>{
   prop(sc,'reed_props',0,[20.55,25.58],119);
   if(!complete(24))prop(sc,'reed_props',6,[16.35,25.55],73,{foot:41});
   A.interact(sc,[16,25.17],'Cast','Fishing dock',()=>REED_FISHING.freeCast(sc),102);
-  prop(sc,'reed2_props',0,[29.32,7.02],71);
+  prop(sc,'reed2_props',0,[30.45,7.35],71);
   A.interact(sc,north,'Read','Mangrove trail',A.routeMenu,66);
   for(const [asset,index,x,y,w] of [
    ['reed2_props',0,11.15,14.3,76],['reed2_props',2,11,16.64,115],['reed2_props',1,11.1,17.1,67],
    ['reed2_props',0,20.91,17.15,78],['reed_props',4,14,12.82,52],['reed_props',4,19.42,10.15,53],
-   ['reed_props',1,13,15.65,62],['reed_props',7,19.87,15.48,54],['reed2_props',7,16.04,7.97,72],
+   ['reed_props',1,13,15.65,62],['reed_props',7,19.87,15.48,54],['reed2_props',7,14.54,8.38,62],
    ['reed2_props',7,18.25,9.8,61],['reed2_props',0,19.24,9.15,67],['reed_props',1,13.64,9.84,56],
   ])prop(sc,asset,index,[x,y],w);
   for(const [x,y] of [[14.7,26.62],[18.5,26.62],[3.15,15.05],[3.15,17.04],[12.47,4.05],[21.85,4.05],
@@ -193,9 +193,9 @@ const REED_TOWN=(()=>{
    }}});
   });
   for(const [i,x,y,w] of [[1,4.8,11.55,58],[2,8.1,11.5,47],[4,12.28,9.95,51],[6,26.1,12,60],[7,14.96,23.3,57],
-   [3,17.7,23.4,57],[1,22.8,10.2,55],[2,5.05,16.35,52],[4,23.75,16.53,54],[1,23.7,22,51]])
+   [3,20.1,23.1,57],[1,22.8,10.2,55],[2,5.05,16.35,52],[4,23.75,16.53,54],[1,23.7,22,51]])
    prop(sc,'reed_props',i,[x,y],w);
-  for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.3,10.8,82],[2,10.2,7,119],[1,8.1,3.4,83],[3,8.38,24.98,117],
+  for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.3,10.8,82],[2,10.65,7.27,105],[1,8.1,3.4,83],[3,8.38,24.98,117],
    [2,30.82,4.1,122],[0,32,10.4,85],[1,26,26,90],[2,24.2,27,112],[1,10.7,24.8,83],
    [1,20.8,24.9,85],[0,10.6,21.5,79],[2,32.1,20.8,124],[6,9.1,8.3,47],[7,8.4,6.9,55]])
    prop(sc,'reed2_props',i,[x,y],w);
@@ -209,6 +209,27 @@ const REED_TOWN=(()=>{
    const n=A.actor(sc,id,people[id].name,at,()=>talk(id),id==='reed_child'?37:48);
    n.work=point(at);n.home=point(home?[home.door[0]+.24,home.door[1]+.64]:pause);
    n.routine={index:i,wait:1.3+i*.49,path:[]};
+  }
+  for(const [name,index,x,y,size,foot] of [
+   // Market landing.
+    ['hamlet_props',0,4.94,12.78,133,74],['hamlet_props',6,5.79,13.12,101,58],
+    ['reed_props',1,4.14,13.44,70],['reed_props',4,4.3,12.3,52],['reed_props',7,6.11,12.85,62],
+   // South dock work area.
+    ['reed_cargo_hoist',0,19.30,23.92,184,84],['reed_props',2,20.29,24.33,59],['reed_props',1,18.44,22.78,67],
+    ['reed2_props',0,20.68,23.78,72],['reed2_props',4,19.72,25.92,74],
+   // Boardwalk gardens.
+    ['reed_boardwalk_planter',0,11.58,19.32,123,76],['reed_boardwalk_planter',0,22.56,14.68,119,73],
+    ['reed_boardwalk_planter',0,21.35,5.78,115,70],['reed_boardwalk_planter',0,14.38,17.75,111,69],
+    ['reed2_props',7,13.54,17.45,56],['reed2_props',6,20.63,5.67,44],['reed_props',5,22.93,14.14,50],
+   // Water gardens.
+    ['reed2_props',1,20.4,17.7,80],['reed2_props',1,10.74,16.77,59],
+    ['reed2_props',2,2.23,10.2,120],['reed2_props',0,1.92,11.2,100],['reed2_props',1,2.48,11.93,78],
+    ['mangrove_props',3,31.76,17.45,171],['reed2_props',0,31.81,18.25,92],['reed2_props',1,32.55,17.68,69]
+  ])prop(sc,name,index,[x,y],size,{foot});
+  for(const at of [[13.47,18.45],[12.37,19.47],[23.4,15.08]]){
+   const {x,y}=point(at);
+   sc.props.push({y,draw:()=>vspr('bench',x,y,77)});
+   sc.walls.push({x:x-26,y:y-16,w:52,h:17});
   }
   if(complete(29)&&SAVE.day%4===0)for(const [i,x,y] of [[0,12,21],[1,12,9],[2,20.7,25.6],[5,9,13],[3,6,12.5],[4,19,12],[6,13,22.5],[7,5.9,11.8]])
    prop(sc,'fest_reed_props',i,[x,y],i===5?112:65);
@@ -345,22 +366,48 @@ const REED_TOWN=(()=>{
  }
  function mapView(){
   const sc=G.scene;if(sc?.type!=='reed'||G.fadeDir)return;
-  A.dialogue('','Map of '+sc.label,sc.id==='hub'?'North: Steward Hall and waygate. West: market and inn. East: workshop and marsh. South: ferry and fishing docks.':sc.hint);
-  const surface=mk(sc.map.grid[0].length*12,sc.map.grid.length*12);
-  surface.className='reed-map';surface.setAttribute('aria-label','Map of '+sc.label);
+  const {map}=sc,unit=20,q=map.spots?A.status(sc.id):null;
+  const instructions=sc.id==='hub'?
+   'Steward Hall and the waygate are north. The market and inn are west, the workshop and marsh are east, and the fishing docks are south.':sc.hint;
+  dialog(map.place,'',[{label:'Return to game',cancel:true}],map.n?'Chapter '+map.n+' · '+map.title:'Silverrun Expanse');
+  const chart=document.createElement('div'),panel=document.createElement('aside'),stage=document.createElement('div');
+  chart.className='reed-chart';stage.className='reed-chart-stage';panel.className='reed-chart-info';
+  const surface=mk(map.grid[0].length*unit,map.grid.length*unit);
+  surface.className='reed-map';surface.setAttribute('aria-label','Route map of '+sc.label);surface.setAttribute('role','img');
   const g=surface.getContext('2d');
-  sc.map.grid.forEach((row,y)=>[...row].forEach((tile,x)=>{
-   g.fillStyle=tile==='~'?'#21484e':tile==='#'?'#29202a':tile==='T'&&!sc.enc.low?'#2d5960':tile==='D'&&!(sc.enc.gateUntil>G.time)?'#65514d':tile==='+'?'#969486':'#937455';
-   g.fillRect(x*12,y*12,12,12);
+  if(sc.bg)g.drawImage(sc.bg,0,0,surface.width,surface.height);
+  const [water,ground,route]=map.design?.chart??['#24505a','#907452','#ce9c64'];
+  g.globalAlpha=.68;
+  map.grid.forEach((row,y)=>[...row].forEach((tile,x)=>{
+   g.fillStyle=tile==='~'||tile==='T'&&!sc.enc.low?water:tile==='#'?'#211721':
+    tile==='D'&&!(sc.enc.gateUntil>G.time)?'#634b59':'+=TD'.includes(tile)?route:ground;
+   g.fillRect(x*unit,y*unit,unit,unit);
   }));
-  if(sc.id==='hub')for(const b of buildings){
-   g.fillStyle=b.id.startsWith('home_')?'#d8b383':'#8dd5c3';g.fillRect((b.at[0]+.24)*12,(b.at[1]-.32)*12,7,7);
+  g.globalAlpha=1;
+  const marker=(x,y,fill,text)=>{g.fillStyle='#120f17';g.fillRect(x-9,y-9,18,18);g.fillStyle=fill;g.fillRect(x-7,y-7,14,14);
+   if(text){g.fillStyle='#180f15';g.font='bold 12px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+.5)}};
+  const goal=document.createElement('p');goal.textContent=instructions;panel.append(goal);
+  if(map.spots){
+   const list=document.createElement('ol');
+   map.spots.forEach(([x,y],index)=>{
+    const done=q.complete||q.marks?.includes(index),item=document.createElement('li');
+    marker((x+.5)*unit,(y+.5)*unit,done?'#8ed2c0':'#e6bd73',index+1);
+    item.textContent=sc.inter[index].name+(done?' · Done':'');
+    if(done)item.className='reed-chart-done';
+    list.append(item);
+   });
+   panel.append(list);
   }
-  g.fillStyle='#ffd171';g.fillRect(P.x/CELL*12-3,P.y/CELL*12-3,6,6);
-  $('dlgTxt').append(surface);
+  if(sc.id==='hub')for(const b of buildings){
+   g.fillStyle=b.id.startsWith('home_')?'#e2b78a':'#8dd5c3';g.fillRect((b.at[0]+.24)*unit,(b.at[1]-.32)*unit,10,10);
+  }
+  marker(P.x/CELL*unit,P.y/CELL*unit,'#fff0bd','•');
+  const legend=document.createElement('p');legend.className='reed-chart-legend';
+  legend.textContent=map.spots?'▪ You  ·  1–4 Objectives':'▪ You';panel.append(legend);
+  stage.append(surface);chart.append(stage,panel);$('dlgTxt').append(chart);
  }
  const areaButton=document.createElement('button');
- areaButton.id='reedMapBtn';areaButton.type='button';areaButton.className='ghost';areaButton.hidden=true;areaButton.textContent='Reedhaven map';
+ areaButton.id='reedMapBtn';areaButton.type='button';areaButton.className='ghost';areaButton.hidden=true;areaButton.textContent='Area map';
  $('resumeBtn').insertAdjacentElement('afterend',areaButton);
  areaButton.addEventListener('click',()=>{$('pause').hidden=true;G.modal=false;mapView()});
  const pauseObserver=new MutationObserver(()=>{areaButton.hidden=G.scene?.type!=='reed'});

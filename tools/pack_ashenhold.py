@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from pack_pilgrimage import RESAMPLE, ROOT, quilt, sprites
+from pack_pilgrimage import RESAMPLE, ROOT, quilt, sprites, wrap_floor
 
 DEST = ROOT/"assets/ashenhold"
 SHARED = {"npc_vaeron", "npc_aldren", "npc_zareth", "portrait_vaeron", "portrait_aldren",
@@ -20,7 +20,7 @@ def save(image, name, lossless=False):
     image.save(DEST/f"{name}.webp", lossless=lossless, quality=93, method=3)
 
 
-def tiles(image, name, columns):
+def tiles(image, name, columns, *, wrap_terrain=False):
     size = 256
     if image.mode == "RGBA":
         image = image.crop(image.getchannel("A").getbbox())
@@ -35,7 +35,7 @@ def tiles(image, name, columns):
     save(sheet,name)
     if name.endswith("_tiles"):
         floor = quilt(sources[0], 450, sum(map(ord,name)), turn=name.startswith(("ash","glass","peaks","gorvath")))
-        save(floor,name.replace("_tiles","_floor"))
+        save(wrap_floor(floor) if wrap_terrain else floor,name.replace("_tiles","_floor"))
     return [size,size,columns,1]
 
 
@@ -47,9 +47,9 @@ def transparent(image):
     return Image.fromarray(pixels)
 
 
-def pack(image, name, columns, rows, width, height, *, lossless=False):
+def pack(image, name, columns, rows, width, height, *, lossless=False, wrap_terrain=False):
     if name.endswith("_tiles") or name in ("ash_lava_edge","ash_cottage_room"):
-        return tiles(image,name,columns)
+        return tiles(image,name,columns,wrap_terrain=wrap_terrain)
     if name=="mg_hammer_bg":
         image.thumbnail((1440,810),RESAMPLE)
         save(image.convert("RGB"),name)
