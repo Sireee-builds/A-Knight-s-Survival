@@ -57,7 +57,8 @@ const AUREL_TOWN=(()=>{
    bounty?'Guard patrols cover the White Stair. Scouts still gather on the lower and upper landings.':
     'The west terrace leads to the Sanctuary Inn and apothecary. The cathedral and Archive are uphill. Vaeron waits near the Golden Gate.',[
    {label:'Aurelhaven expeditions',fn:()=>AUREL_CAMPAIGN.routes(bounty?'aris':'iriel')},
-   {label:'Ask about the White Stair',fn:U.entrance}
+   {label:'Ask about the White Stair',fn:U.entrance},
+   ...(!bounty?VILLAGE_CONTRACTS.option('aurelhaven'):[])
   ]);
  }
  function putBuilding(sc,b){

@@ -12,7 +12,9 @@ const VILLAGER_ROUTINES=(()=>{
   // Straight legs only, so he never zig-zags between two facings.
   teo:[[1230,610],[1350,610],[1350,730],[1230,730]]
  };
+ const familyLane=[[1740,665],[1930,665],[2000,665],[1830,665]];
  const remarks={
+  milo:['Mum, can we take the long way home?','Dad says I can help build a birdhouse.','I saved you a piece of honey bread.'],
   nessa:['The morning loaves are nearly ready.','Corin, do remember supper.','A little bread makes the road kinder.'],
   corin:['That gate could use a new hinge.','Good timber should outlast its maker.','A walk before supper, Nessa?'],
   ada:['That hem wants another stitch.','I have a new bolt of wool at home.','The light is better along this lane.'],
@@ -55,6 +57,9 @@ const VILLAGER_ROUTINES=(()=>{
  function steps(n,sc,dt){
   if(n.eastTarget||sc._eastPhase==='dusk')return;
   let points=sc.type==='interior'?[[280,240],[280,390],[480,420],[500,245]]:routes[n.id];
+  if(sc.type==='village'&&SAVE.eastward?.childHome&&(n.id==='nessa'||n.id==='corin')){
+   points=n.id==='nessa'?familyLane:familyLane.map(([x,y])=>[x+26,y+12]);
+  }
   if(!points)return;delete n.wander;n.routine??={index:0,wait:1,path:[]};const r=n.routine;
   if(Math.hypot(P.x-n.x,P.y-n.y)<54||n.barkUntil>G.time){n.moving=false;return}
   if(r.wait>0){r.wait-=dt;n.moving=false;return}
@@ -65,7 +70,10 @@ const VILLAGER_ROUTINES=(()=>{
  let nextSpeech=0,speaker=null;
  const old=update;update=function(dt){const r=old.apply(this,arguments);const sc=G.scene;if(!G.started||G.modal||!sc||!['village','interior'].includes(sc.type))return r;
   for(const n of sc.npcs)if(!n.tavernGuest&&!n.chicken&&(n.eastResident||routes[n.id]))steps(n,sc,dt);
-  if(G.time>=nextSpeech){const near=sc.npcs.filter(n=>remarks[n.id]&&!n.tavernGuest&&Math.hypot(n.x-P.x,n.y-P.y)<240);if(near.length){const n=near[Math.floor(G.time/8)%near.length],lines=['nessa','corin'].includes(n.id)&&SAVE.quests?.nessa_milo?.state==='active'&&!SAVE.eastward?.childHome?['Please bring Milo home.','We found his scarf by the eastern trail.']:remarks[n.id];if(speaker)speaker.barkUntil=0;n.bark=lines[(n.barkIndex||0)%lines.length];n.barkIndex=(n.barkIndex||0)+1;n.barkUntil=G.time+3.3;speaker=n}nextSpeech=G.time+9+(Math.floor(G.time)%5)}
+  if(G.time>=nextSpeech){const near=sc.npcs.filter(n=>remarks[n.id]&&!n.tavernGuest&&Math.hypot(n.x-P.x,n.y-P.y)<240);if(near.length){const n=near[Math.floor(G.time/8)%near.length],parent=['nessa','corin'].includes(n.id);
+   const lines=parent&&SAVE.eastward?.childHome&&sc.npcs.some(a=>a.id==='milo')?
+    (n.id==='nessa'?['Milo, stay where we can see you.','Good to have all three of us on the lane again.']:['We have time for one more turn before supper.','Milo, we can paint the birdhouse tomorrow.']):
+    parent&&SAVE.quests?.nessa_milo?.state==='active'?['Please bring Milo home.','We found his scarf by the eastern trail.']:remarks[n.id];if(speaker)speaker.barkUntil=0;n.bark=lines[(n.barkIndex||0)%lines.length];n.barkIndex=(n.barkIndex||0)+1;n.barkUntil=G.time+3.3;speaker=n}nextSpeech=G.time+9+(Math.floor(G.time)%5)}
   return r;
  };
  const draw=drawNpc;drawNpc=function(n){draw.apply(this,arguments);if(n.barkUntil>G.time&&!G.modal)label(n.bark,n.x,n.y-90,'#f1dfb7')};

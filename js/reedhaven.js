@@ -201,6 +201,21 @@ const REEDHAVEN=(()=>{
   30:['The western pressure falls.','The eastern pressure falls.','The chain breaks. The guardian rises.']
  };
  const orderName=(sc,i)=>(marks[sc.map.n]||[])[i]?.[1]??'the previous marker';
+ function routeHint(n){
+  const map=maps.get(String(n)),sc=G.scene;
+  if(n===27&&!D().moonInscription)return 'Ask Old Moss in the Mistfen for the moonpetal inscription before lighting the Basin lantern.';
+  if(String(RUN?.reed)!==map.id||sc?.id!==map.id){
+   return n===21?'Read Sera’s Silverrun record or take the open Silverrun route from Ashenhold.':
+    'Open the regional routes and set out for '+map.place+'.';
+  }
+  const q=status(map.id);
+  if(q.won)return marks[n][3][0]+' '+marks[n][3][1]+'.';
+  if(sc.enc.active)return n===29?'Protect the levee pump and clear all three waves.':'Finish the encounter at '+marks[n][2][1]+'.';
+  const next=[0,1,2].find(i=>!q.marks?.includes(i))??2;
+  if(n===25&&!sc.enc.low&&next!==0)return 'Lower the water using the water-level lever before crossing.';
+  if(n===23&&next===2&&q.marks?.includes(2))return 'Open the timed floodgate again to restart the encounter.';
+  return marks[n][next][0]+' '+marks[n][next][1]+'.';
+ }
  function tryMark(sc,i){
   if(G.scene!==sc||!RUN?.reed)return;
   const q=status(sc.id);
@@ -418,5 +433,5 @@ const REEDHAVEN=(()=>{
   return oldHit.apply(this,arguments);
  };
  return {D,status,complete,unlocked,current,eligible,openRoute,routeMenu,arrive,start,build,present,leaveFor,
-  scene,actor,interact,dialogue,displayArt,drownedMap,checkSave,dryCheckpoint,syncWater,chapters,foeData,bagItems};
+  scene,actor,interact,dialogue,displayArt,drownedMap,checkSave,dryCheckpoint,syncWater,chapters,foeData,bagItems,routeHint};
 })();

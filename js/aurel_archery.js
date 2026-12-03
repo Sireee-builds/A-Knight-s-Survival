@@ -44,6 +44,8 @@ const AUREL_ARCHERY=(()=>{
   game={rank,practice,start:now,last:now,score:0,spent:0,decoys:0,shot:null,effect:null,done:false,
    targets:[{x:273,y:209,sweep:87,phase:0},{x:478,y:154,sweep:69,phase:1.9},{x:682,y:215,sweep:97,phase:3.2}]};
   if(rank>=2)game.targets.push({x:567,y:260,sweep:46,phase:1.1,decoy:true});
+  game.bullseyes=0;
+  if(!practice)game.contract=VILLAGE_CONTRACTS.ticket('archery');
   Object.assign(aim,{x:480,y:194});$('archeryRank').textContent=ranks[rank]+(practice?' · Practice':'');
   $('archeryAim').setAttribute('aria-pressed','false');
   $('archeryMessage').textContent='Click or tap to shoot. Use the arrow keys to aim and Space to shoot.';
@@ -69,7 +71,8 @@ const AUREL_ARCHERY=(()=>{
    if(d<dist){best=t;dist=d}
   }
   const points=dist<=13?10:dist<=24?8:dist<=36?5:0;
-  if(points&&best.decoy){s.decoys++;s.score=Math.max(0,s.score-5)}else s.score+=points;
+  if(points&&best.decoy){s.decoys++;s.score=Math.max(0,s.score-5)}
+  else{ s.score+=points; if(points===10)s.bullseyes++; }
   s.effect={x:shot.x,y:shot.y,at:now,hit:points>0};s.shot=null;status();
   $('archeryMessage').textContent=points&&best.decoy?'Decoy · 5 point penalty':points===10?'Bullseye · 10 points':points?'Hit · '+points+' points':'Miss';
   if(points){best.lastHit=now;sfx(best.decoy?'no':'hit')}
@@ -80,11 +83,13 @@ const AUREL_ARCHERY=(()=>{
    const d=D(),best=d.best??={};best[s.rank]=Math.max(best[s.rank]??0,s.score);
    if(win&&s.rank===grade()){
     d.stars=s.rank+1;SAVE.gold+=115+s.rank*55;SAVE.shards++;
-    if(s.rank===4&&s.score===120)d.perfect=true;
    }
+   if(s.rank===4&&s.bullseyes===arrows&&!s.decoys)d.perfect=true;
    save();
   }
-  $('archeryMessage').textContent=(win?'Rank cleared.':'The rank requires '+need[s.rank]+' points with no decoy hits.')+' · '+s.score+' points';
+  const ready=VILLAGE_CONTRACTS.result(s.contract,{score:s.score,decoys:s.decoys,bullseyes:s.bullseyes});
+  $('archeryMessage').textContent=(win?'Rank cleared.':'The rank requires '+need[s.rank]+' points with no decoy hits.')+' · '+s.score+' points'+
+   (ready?' · Contract ready to claim at the Dawn Plaza noticeboard.':'');
   s.nextRank=win&&!s.practice?Math.min(s.rank+1,ranks.length-1):s.rank;
   $('archeryShoot').textContent=s.nextRank===s.rank?'Play again':'Next rank';
   $('archeryShoot').disabled=false;$('archeryAim').disabled=true;
@@ -153,5 +158,5 @@ const AUREL_ARCHERY=(()=>{
  },true);
  addEventListener('keyup',event=>keys.delete(event.code));
  addEventListener('blur',()=>keys.clear());
- return {menu,grade,perfect:()=>!!D().perfect};
+ return {menu,grade,perfect:()=>!!D().perfect,contractRound:()=>start(0,false)};
 })();

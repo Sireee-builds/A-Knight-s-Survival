@@ -37,7 +37,15 @@ function ev(type,d){M();
 /* ---------- quests ---------- */
 function count(goal){M();if(goal.type==='rescue')return SAVE.eastward?.childHome?1:0;return goal.type==='kill'?(SAVE.killsBy[goal.id]||0):goal.type==='boss'?(SAVE.bosses[goal.id]||0):0}
 function activeQuests(){M();const out=[];for(const id in NPC_KB){const def=KB(id).quest;if(!def)continue;const st=SAVE.quests[def.id];if(st&&st.state==='active')out.push({id,def,st})}return out}
-function progress(q){const g=q.def.goal;if(g.type==='reach')return q.st.reached?1:0;return Math.min(g.n,count(g)-q.st.base)}
+function questProgress(def,st){
+  if(!st)return 0;
+  const goal=def.goal;
+  if(st.state==='done')return goal.n;
+  if(goal.type==='reach')return st.reached?goal.n:0;
+  if(goal.type==='rescue')return count(goal);
+  return Math.max(0,Math.min(goal.n,count(goal)-(st.base??0)));
+}
+function progress(q){return questProgress(q.def,q.st)}
 function giveReward(r){const got=[];
   if(r.gold){SAVE.gold+=r.gold;got.push(r.gold+' crowns')}
   if(r.shards){SAVE.shards+=r.shards;got.push(r.shards+' iron shard'+(r.shards>1?'s':''))}
@@ -59,7 +67,7 @@ function journal(){const qs=activeQuests(),done=Object.values(M().quests).filter
   const story=typeof window.STORY_JOURNAL==='function'?window.STORY_JOURNAL():[];   // the Thornwood story (thornwood.js)
   const all=qs.map(q=>`• ${q.def.title} for ${KB(q.id).name}: ${goalText(q.def.goal,progress(q))}${progress(q)>=q.def.goal.n?' (return to them)':''}`).concat(story);
   const lines=all.length?all.join('\n'):'No open quests. Villagers sometimes need a hand; talk to them.';
-  dialog('Quest journal',lines+`\n\nQuests finished: ${done}.`,[{label:'Close'}])}
+  dialog('Quest journal',lines+`\n\nThornwick NPC requests finished: ${done}.`,[{label:'Close'}])}
 
 /* ---------- understanding a question ---------- */
 const SYN={armour:'armor',potion:'draught',potions:'draught',heal:'draught',castle:'spire',tower:'spire',dungeon:'spire',monster:'enemy',monsters:'enemy',enemies:'enemy',boss:'bosses'};
@@ -196,6 +204,6 @@ const _pay=pay;pay=function(){const r=_pay.apply(this,arguments);ev('buy');retur
 // quest journal: a button in the pause menu, and the J key-free shortcut "N" in the village
 {const col=document.querySelector('#pause .col');if(col){const b=document.createElement('button');b.className='ghost';b.id='journalBtn';b.textContent='Quest journal';b.addEventListener('click',()=>{$('pause').hidden=true;G.modal=false;journal()});col.insertBefore(b,col.children[1])}}
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&!G.modal&&G.started)journal()});
-return{ev,hub,answer,journal,activeQuests,trade:TRADE}})();
+return{ev,hub,answer,journal,activeQuests,questProgress,trade:TRADE}})();
 // style for the typed-question box
 {const st=document.createElement('style');st.textContent='.askIn{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border-radius:8px;border:1px solid var(--edge,#6b5a3e);background:#140f18;color:#eadfc6;margin-bottom:2px}.askIn:focus{outline:none;border-color:var(--lantern,#e8a33d)}#dlg .txt{white-space:pre-line}';document.head.appendChild(st)}

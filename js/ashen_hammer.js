@@ -30,6 +30,7 @@ const ASHEN_HAMMER=(()=>{
  function start(i,practice){
   if(!practice&&i>progress())return;
   closeDialog();duel={i,practice,at:performance.now(),tries:0,good:0,combo:0,best:0,score:0,last:0};
+  if(!practice)duel.contract=VILLAGE_CONTRACTS.ticket('hammer');
   overlay.hidden=false;G.modal=true;clearKeys();
   $('hammerHeading').textContent=ranks[i][0]+(practice?' · Practice':'');
   $('hammerExplain').textContent='Strike when the marker reaches the center. Space or tap Strike.';
@@ -99,7 +100,9 @@ const ASHEN_HAMMER=(()=>{
    }
    save();
   }
-  $('hammerExplain').textContent=(win?'You won. ':'Try again. ')+Math.round(acc*100)+'% accuracy · Opponent '+r[6]+' points';
+  const ready=VILLAGE_CONTRACTS.result(duel.contract,{score:duel.score,combo:duel.best});
+  $('hammerExplain').textContent=(win?'You won. ':'Try again. ')+Math.round(acc*100)+'% accuracy · Opponent '+r[6]+' points'+
+   (ready?' · Contract ready to claim at the Ashenhold noticeboard.':'');
  }
  $('hammerStrike').onclick=strike;$('hammerExit').onclick=close;
  addEventListener('keydown',event=>{
@@ -109,5 +112,5 @@ const ASHEN_HAMMER=(()=>{
    if(event.code==='Escape')close();else if(!event.repeat)strike();
   }
  },true);
- return {menu};
+ return {menu,contractRound:()=>start(0,false)};
 })();

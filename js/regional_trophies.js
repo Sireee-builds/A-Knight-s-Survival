@@ -70,15 +70,17 @@ const REGIONAL_TROPHIES=(()=>{
    return {...t,region:isStair?'aurelhaven':'thornwick',badge,
     progress:()=>SAVE.troph?.[t.id]?{label:'Earned on expedition '+SAVE.troph[t.id]}:null};
   });
-  const entries=[...core.filter(t=>t.region==='thornwick'),...crests,...ash,...silverrun,...starfall,...core.filter(t=>t.region==='aurelhaven'),...empyrean];
+  const entries=[...core.filter(t=>t.region==='thornwick'),...crests,...ash,...silverrun,...starfall,...core.filter(t=>t.region==='aurelhaven'),...empyrean,...VILLAGE_CONTRACTS.trophies()];
   return region==='thornwick'?entries:entries.filter(t=>t.region===region);
  }
  function draw(t,x,y,width){
-  const [name,i]=t.badge,cols=UPDATE_ART.sizes[name]?.[2]||1;
+  const [name,i]=artFor(t),cols=UPDATE_ART.sizes[name]?.[2]||1;
   UPDATE_ART.draw(name,i%cols,Math.floor(i/cols),x,y,width);
  }
- function icon(t){
-  return UPDATE_ART.icon(t.badge[0],t.badge[1],'trophy-base');
+ function artFor(t){return t.art&&UPDATE_ART.has(t.art)?[t.art,0]:t.badge}
+ function icon(t,className='trophy-base'){
+  const [name,i]=artFor(t);
+  return UPDATE_ART.icon(name,i,className);
  }
  return {regions,collection,draw,icon};
 })();

@@ -28,7 +28,7 @@ const MAIN_STORY=(()=>{
  const CHAPTERS=[
   {n:1,title:'The Spire Wakes',teaser:'Something stirs beneath Thornwick, and a merchant’s brother is missing.',steps:[
    ['Talk to Captain Hale','Hear Captain Hale out at the north gate',()=>!!ms().brief||(SAVE.runs||0)>=1],
-   ['Go down into the Spire','Return from your first expedition into the Spire',()=>(SAVE.runs||0)>=1],
+   ['Go down into the Spire','Enter the Spire for your first expedition',()=>(SAVE.runs||0)>=1],
    ['Reach the Drowned Crypts','Reach the Drowned Crypts, the Spire’s second act',()=>reachedCrypts()||tw().q1>0],
    ['Tell Hale about the tracks','Tell Captain Hale about the tracks in the Crypts',()=>!!ms().tracksTold||tw().q1>0]]},
   {n:2,title:'The Briar’s Due',teaser:'Smoke on the west road, and a forest that has learned to hunger.',steps:[
@@ -81,11 +81,33 @@ const MAIN_STORY=(()=>{
  const seedOpen=()=>(!!ms().towerLead&&!!sos().told)||(sos().seed||0)>=1;
  const finaleReady=()=>!!ms().council&&!ms().kingBroken;
  // where the player should go for the current step
- function hint(){const c=current();if(!c)return AUREL_CAMPAIGN.endingLine();if(c.n===21&&!REEDHAVEN.D().chapters?.[21]?.entered)return'Read Sera’s Silverrun record in the Emberwake Archive.';const s=nextStep(c),t=L(s,1);
-  if(c.n===3&&s===c.steps[1]&&slotsFull())return t+' (finish one of your three quests first)';
-  if(c.n===3&&s===c.steps[2])return t+` (${(ea().path?.clues||[]).length} of 3 found)`;
-  if(c.n===4&&s===c.steps[4]&&(sos().petals||[]).length)return t+` (${sos().petals.length} of 3 picked)`;
-  return t}
+ function hint(c=current()){
+  if(!c)return AUREL_CAMPAIGN.endingLine();
+  const step=nextStep(c),i=c.steps.indexOf(step),n=c.n,text=L(step,1);
+  if(n===3){
+   if(i===1&&slotsFull())return 'Finish one active NPC request, then accept Nessa’s rescue request in Eastward.';
+   if(i===2)return text+` (${(ea().path?.clues||[]).length} of 3 found)`;
+   if(i===3&&ea().path?.toll)return 'Speak to Edda at Millbrook now that the bridge is clear.';
+   if(i===5&&!RUN?.rescueChild)return 'Read the Kindling Road sign in Eastward and set out to escort Milo home from Edda’s mill.';
+  }
+  if(n===4){
+   const seed=sos(),petals=seed.petals?.length??0;
+   if(i===3&&seed.tower)return 'Read the watch-log on the desk in the cleared watchtower.';
+   if(i===4){
+    if(!seed.moss)return 'Speak to Old Moss in the Mistfen to learn about moonpetals.';
+    if(petals>=3)return 'Take the three moonpetals back to Old Moss.';
+    return `Pick moonpetals in the Mistfen after dark (${petals} of 3). Rest at a campfire to wait for nightfall.`;
+   }
+   if(i===5&&seed.hunterSeen&&!seed.token)return 'Speak to Wenna at the Hunter’s Lodge for her carved antler, or return to Stag Ridge to fight the hunter.';
+   if(i===6&&RUN?.sos?.well)return 'Defend the Moonwell until the Black Seed takes root.';
+  }
+  if(n===11&&ASHENHOLD.D().discovered&&!ASHENHOLD.D().gate)return 'Activate the Ashenhold waygate south of the Emberforge.';
+  if(n===17&&i===0&&ASHENHOLD.item('pattern'))return 'Return to Yara at the Emberforge and set out for the Sleeping Kiln.';
+  if(n>=21&&n<=30)return REEDHAVEN.routeHint(n);
+  if(n>=32&&n<=40)return ASTRA_CAMPAIGN.routeGuide(n).objective;
+  if(n>=42&&n!==46&&RUN?.astra!==String(n))return 'Open Aurelhaven expeditions and set out for '+AUREL_CHAPTER_MAPS.byId.get(String(n)).place+'.';
+  return text;
+ }
 
  /* ---------- Captain Hale carries the story between chapters ---------- */
  const HALE='Captain of the North Gate';
@@ -156,7 +178,9 @@ const MAIN_STORY=(()=>{
 
  /* ---------- the quest journal and the noticeboard show the main story first ---------- */
  const journal=window.STORY_JOURNAL;window.STORY_JOURNAL=function(){const L=journal?journal():[],c=current();
-  L.unshift(c?`• Main story, Chapter ${c.n} (${c.title}): ${hint()}.`:'• Main story: '+hint());return L};
+  const where=c&&QUEST_DIRECTIONS.chapter(c,c.steps.indexOf(nextStep(c)));
+  L.unshift(c?`• Main story, Chapter ${c.n} (${c.title}): ${hint()} · ${where.region} · ${where.landmark}`:'• Main story complete. Village contracts are available on the noticeboards.');
+  return L};
  {const h=document.querySelector('#questBoardStory h3');if(h)h.textContent='The story'}
 
  /* ---------- the Chronicle panel ---------- */
@@ -167,19 +191,29 @@ const MAIN_STORY=(()=>{
   <div class="chron-header"><h2 id="chronicleTitle">Chronicle</h2><button type="button" class="ghost" id="chronicleCloseBtn">Back</button></div>
   <div class="chron-rule" aria-hidden="true"><span></span></div>
   <div class="chron-progress" id="chronProgress"></div>
+  <section class="chron-directions" aria-labelledby="chronDirectionsHeading" id="chronDirections"></section>
   <div class="chron-list" id="chronList"></div>
  </div>`;
  document.body.appendChild(ov);
- function render(){const c=current(),done=CHAPTERS.filter(complete).length;
-  $('chronProgress').innerHTML=`<span>${c?`Chapter ${c.n}: ${esc(hint())}`:'Chapter '+CHAPTERS.at(-1).n+' complete'}</span><span class="chron-count">${done} of ${CHAPTERS.length} chapters</span><span class="chron-bar"><i style="width:${done/CHAPTERS.length*100}%"></i></span>`;
+ function render(){const c=current(),objective=c?hint(c):'',done=CHAPTERS.filter(complete).length;
+  $('chronProgress').innerHTML=`<span class="chron-count">${done} of ${CHAPTERS.length} chapters complete</span><span class="chron-bar"><i style="width:${done/CHAPTERS.length*100}%"></i></span>`;
+  if(c){
+   const step=nextStep(c),where=QUEST_DIRECTIONS.chapter(c,c.steps.indexOf(step));
+   $('chronDirections').innerHTML=`<h3 id="chronDirectionsHeading">Recommended next step</h3>
+    <p class="chron-objective">${esc(objective)}</p>
+    <p class="chron-landmark"><strong>${esc(where.region)}</strong><span>${esc(where.landmark)}</span></p>`;
+  }else{
+   $('chronDirections').innerHTML='<h3 id="chronDirectionsHeading">The story is complete</h3>'+
+    '<p class="chron-objective">Read your village noticeboard for rotating contracts and trophy rewards.</p>';
+  }
   $('chronList').innerHTML=CHAPTERS.map(ch=>{const isDone=complete(ch),isCur=ch===c,locked=!isDone&&!open(ch.n),
     state=isDone?'Complete':isCur||!locked?`${doneSteps(ch)} of ${ch.steps.length}`:'<span class="chron-lock-ico" aria-hidden="true"></span>Locked';
-    const steps=locked?`<p class="chron-lock">Finish Chapter ${ch.n-1} to begin.</p>`:`<ol class="chron-steps">${ch.steps.map(s=>{const d=s[2](),now=!d&&isCur&&s===nextStep(ch);return`<li class="${d?'is-done':now?'is-now':''}"><span class="chron-tick" aria-hidden="true"></span><span>${esc(L(s,1))}</span>${d?'<span class="sr">(done)</span>':now?'<span class="sr">(current)</span>':''}</li>`}).join('')}</ol>`;
+    const steps=locked?`<p class="chron-lock">Finish Chapter ${ch.n-1} to begin.</p>`:`<ol class="chron-steps">${ch.steps.map(s=>{const d=s[2](),now=!d&&isCur&&s===nextStep(ch);return`<li class="${d?'is-done':now?'is-now':''}"><span class="chron-tick" aria-hidden="true"></span><span>${esc(now?objective:L(s,1))}</span>${d?'<span class="sr">(done)</span>':now?'<span class="sr">(current)</span>':''}</li>`}).join('')}</ol>`;
     return`<section class="chron-ch${isDone?' is-done':''}${isCur?' is-cur':''}${locked?' is-locked':''}"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state">${state}</span></header><p class="chron-teaser">${esc(ch.teaser)}${typeof CHAPTER_SCALING!=='undefined'&&CHAPTER_SCALING.recommended(ch.n)?`<span class="chron-rec${(SAVE.level||1)<CHAPTER_SCALING.recommended(ch.n)?' is-under':''}">Recommended level ${CHAPTER_SCALING.recommended(ch.n)}</span>`:''}</p>${steps}</section>`}).join('')
    ;
   const cur=$('chronList').querySelector('.is-cur');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest'})}
  let active=false;
- function openPanel(){if(active||!G.started)return;if(G.modal&&$('pause').hidden)return;if(!$('pause').hidden){$('pause').hidden=true}active=true;G.modal=true;if(typeof clearKeys==='function')clearKeys();render();ov.hidden=false;sfx('blip');$('chronicleCloseBtn').focus({preventScroll:true})}
+ function openPanel(){if(active||!G.started)return;if(G.modal&&$('pause').hidden)return;if(!$('pause').hidden){$('pause').hidden=true}active=true;G.modal=true;if(typeof clearKeys==='function')clearKeys();ov.hidden=false;render();sfx('blip');$('chronicleCloseBtn').focus({preventScroll:true})}
  function close(){if(!active)return;active=false;ov.hidden=true;G.modal=false;if(typeof clearKeys==='function')clearKeys();cv?.focus?.({preventScroll:true})}
  $('chronicleCloseBtn').addEventListener('click',close);
  ov.addEventListener('pointerdown',e=>e.stopPropagation());ov.addEventListener('click',e=>{if(e.target===ov)close()});
@@ -193,11 +227,11 @@ const MAIN_STORY=(()=>{
   line.addEventListener('click',e=>{e.stopPropagation();if(typeof auInit==='function')auInit();openPanel()})}
  let lastKey='';
  function tick(){const c=current(),m=ms();
-  if(line){const k=c?c.n+'|'+L(nextStep(c),0):'done';if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent='Ch. '+(c?.n??CHAPTERS.at(-1).n);line.querySelector('.cc-story-t').textContent=c?L(nextStep(c),0):'Complete';
-   line.setAttribute('aria-label',c?`Main story, chapter ${c.n}, ${c.title}: ${hint()}. Open the Chronicle`:'Chapter '+CHAPTERS.at(-1).n+' complete. Open the Chronicle')}}
+  if(line){const objective=c?hint(c):'Complete',k=c?c.n+'|'+objective:'done';if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent='Ch. '+(c?.n??CHAPTERS.at(-1).n);line.querySelector('.cc-story-t').textContent=objective;
+   line.setAttribute('aria-label',c?`Main story, chapter ${c.n}, ${c.title}. ${objective} Open the Chronicle.`:'Chapter '+CHAPTERS.at(-1).n+' complete. Open the Chronicle')}}
   const n=c?c.n:CHAPTERS.length+1;
   if(m.seenCh===undefined){m.seenCh=n;save()}
-  else if(n>m.seenCh&&G.started&&!G.modal&&!G.banner){m.seenCh=n;save();if(c&&c.n>1)banner(`Chapter ${c.n}: ${c.title}`,L(nextStep(c),1),3.2)}
+  else if(n>m.seenCh&&G.started&&!G.modal&&!G.banner){m.seenCh=n;save();if(c&&c.n>1)banner(`Chapter ${c.n}: ${c.title}`,hint(c),3.2)}
   if(m.epiPending&&G.started&&G.scene?.type==='village'&&!G.modal&&!RUN&&$('dlg').hidden)epilogue()}
  setInterval(tick,500);
 

@@ -149,15 +149,25 @@ function renderHall(){
   const trophies=collection(hallRegion).filter(t=>filter==='all'||t.region===filter).map(t=>[t,t.progress()]);
   const earned=trophies.filter(([,progress])=>progress).length;
   const visible=trophies.filter(([,progress])=>status==='all'||(status==='earned')===!!progress);
-  const grid=$('hallGrid');
+  const grid=$('hallGrid'),opened=new Set([...grid.querySelectorAll('details[open]')].map(el=>el.dataset.trophy));
+  const scrollTop=grid.scrollTop;
   $('hallProgress').innerHTML=`<span>${earned} of ${trophies.length} earned</span><span class="hall-bar" aria-hidden="true"><i style="width:${trophies.length?100*earned/trophies.length:0}%"></i></span>`;
   grid.innerHTML=visible.map(([t,progress])=>{
     const art=icon(t);
-    return `<div class="hall-t${progress?' is-on':''}"><span class="hall-shield${art?' has-art':''}" aria-hidden="true">${art}</span>
-      <div class="hall-txt"><div class="hall-name">${esc(t.name)}</div><div class="hall-desc">${esc(t.desc)}</div>
-      <div class="hall-meta">${esc(progress?.label??progLine(t,S))}${filter==='all'?' · '+regions[t.region]:''}</div></div></div>`;
+    return `<details class="hall-t${progress?' is-on':''}" data-trophy="${esc(t.id)}">
+      <summary class="hall-t-head"><span class="hall-shield${art?' has-art':''}" aria-hidden="true">${art}</span>
+        <span class="hall-txt"><span class="hall-name">${esc(t.name)}</span>
+        <span class="hall-meta">${esc(progress?.label??progLine(t,S))} · ${esc(regions[t.region])}</span></span>
+        <span class="hall-expand" aria-hidden="true"></span>
+      </summary>
+      <div class="hall-guide">
+        ${t.art?REGIONAL_TROPHIES.icon(t,'hall-detail-art'):''}
+        <p class="hall-desc">${esc(t.desc)}</p><p><strong>Where to go</strong> ${esc(QUEST_DIRECTIONS.trophy(t))}</p>
+      </div>
+    </details>`;
   }).join('')||`<p class="hall-empty">${status==='earned'?'No trophies earned here yet.':'No trophies match this filter.'}</p>`;
-  grid.scrollTop=0;
+  for(const card of grid.querySelectorAll('details'))card.open=opened.has(card.dataset.trophy);
+  grid.scrollTop=scrollTop;
 }
 function progLine(t,S){const parts=[];
   if(t.prog){const[n,need]=t.prog(S);parts.push(`${Math.min(n,need).toLocaleString()} / ${need.toLocaleString()}`)}
@@ -171,12 +181,13 @@ function openHall(requested){
   $('hallRegionField').hidden=!all;
   if(all)select.replaceChildren(new Option('All villages','all'),...Object.entries(regions).map(([id,name])=>new Option(name,id)));
   $('hallStatus').value='all';
+  $('hallGrid').replaceChildren();
   const stats=$('hallStats'),stat=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
   stats.hidden=!all;
   if(all)stats.innerHTML=`<dl>${stat('Expeditions',S.runs||0)}${stat('Victories',S.wins||0)}${stat('Deepest',S.bestAct?'Act '+ROMAN[S.bestAct]:'None')}${stat('Foes slain',tk(S))}${stat('Level',S.level||1)}${stat('Curse tier',S.curse||0)}</dl>`;
   check();G.modal=true;renderHall();ov.hidden=false;sfx('blip');$('hallCloseBtn').focus({preventScroll:true});
 }
-for(const id of ['hallRegion','hallStatus'])$(id).addEventListener('change',renderHall);
+for(const id of ['hallRegion','hallStatus'])$(id).addEventListener('change',()=>{$('hallGrid').replaceChildren();renderHall()});
 addEventListener('updateartload',e=>{if(!ov.hidden&&e.detail.startsWith('troph'))renderHall()});
 function closeHall(){if(ov.hidden)return;ov.hidden=true;G.modal=false;clearKeys()}
 $('hallCloseBtn').addEventListener('click',closeHall);

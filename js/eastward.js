@@ -39,6 +39,11 @@ const EASTWARD=(()=>{
   for(const[i,x]of [1870,1912,1954].entries()){const y=1055;sc.props.push({y,draw:()=>UPDATE_ART.draw('props_beehives',i,0,x,y,34)});sc.walls.push({x:x-12,y:y-10,w:24,h:10})}occ(1845,1005,130,65);
   sc.inter.push({x:1912,y:1080,label:'Inspect',name:'Orson’s Hives',range:45,fn:()=>dialog('Orson’s Hives','The hive entrances hum softly. Orson keeps the boxes dry, the lids sound and the path clear.',[{label:'Leave the bees in peace'}])});
   for(const h of homes){prop('flower_box',h.cx-h.bw*.34,h.by+15,32,{depth:9});if(h.asset==='courier')prop('crates',h.cx+h.bw/2+24,h.by+7,32,{depth:10})}
+  if(SAVE.eastward?.childHome){
+   prop('bench',1880,605,60,{depth:12});
+   prop('flower_box',1916,605,30,{depth:9});
+   occ(1849,572,85,39);
+  }
   prop('bench',1940,870,60,{depth:12});prop('bench',1940,950,60,{depth:12});prop('flower_box',1887,905,36,{depth:10});prop('flower_box',1993,905,36,{depth:10});occ(1860,820,170,165);
   for(const[x,y]of [[1620,620],[1980,685],[1620,1105],[1980,1170],[2245,880]]){sc.lamps.push([x,y]);sc.props.push({y,draw:()=>{if(!artCell(GAME_ART.lamppost,1,0,48,112,x,y,.65))vspr('lamp_post',x,y,34)}});sc.walls.push({x:x-6,y:y-8,w:12,h:8});occ(x-18,y-60,36,70)}
   for(const[x,y]of [[1670,820],[2100,840],[2290,1240],[1780,1280],[1970,1330]]){tree2(x,y,.95,'tree');sc.walls.push({x:x-8,y:y-9,w:16,h:9});occ(x-35,y-75,70,88)}

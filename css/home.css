@@ -104,3 +104,22 @@ body.tavern-ui #dlg .ledger-row.is-built .lg-title{color:#d9c9a8}
   #hall .hall-filters{gap:8px}
   #hall .hall-filters select{min-width:104px}
 }
+
+/* Expand the trophy in place so the registry keeps its village filter. */
+#hall .hall-grid{align-content:start;align-items:start}
+#hall .hall-t{display:block;padding:0;opacity:1;min-width:0}
+#hall .hall-t-head{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:65px;cursor:pointer;list-style:none}
+#hall .hall-t-head::-webkit-details-marker{display:none}
+#hall .hall-t-head:hover,#hall .hall-t-head:focus-visible{background-color:#edbe701a}
+#hall .hall-t-head:focus-visible{outline:2px solid #edbe70;outline-offset:-3px}
+#hall .hall-t .hall-txt{flex:1;min-width:0}
+#hall .hall-t .hall-meta{display:block;line-height:1.25}
+#hall .hall-expand{width:8px;height:8px;flex:none;margin:0 4px;border:solid #d7ad66;border-width:0 1px 1px 0;transform:rotate(45deg)}
+#hall details[open] .hall-expand{transform:rotate(225deg)}
+#hall .hall-guide{margin:0 12px;padding:9px 0 10px;border-top:1px solid #604931;color:#eadcc7;font-size:14px;line-height:1.38}
+#hall .hall-guide p{margin:0}
+#hall .hall-guide p+p{margin-top:6px}
+#hall .hall-guide strong{display:block;color:#ebbc72;font-size:12px}
+
+#hall .hall-name{display:block}
+#hall .hall-detail-art{display:block;width:128px;height:128px;margin:0 auto 9px;image-rendering:auto}

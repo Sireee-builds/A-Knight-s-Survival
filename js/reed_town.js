@@ -3,6 +3,13 @@ const REED_TOWN=(()=>{
  const A=REEDHAVEN,{CELL,point,grid,hub,buildings,route,people}=REED_MAPS;
  const {prop,draw,frame,icon,lantern,reduced}=REED_ART,byId=new Map(buildings.map(b=>[b.id,b]));
  const D=A.D,complete=A.complete;
+ const reopenedDock=[26.65,16.18],dockShifts={marla:[25.95,17.03],olan:[27.63,17.43],selka:[28.45,13.68],reed_fisher:[26.15,17.7]};
+ const dockRemarks={
+  marla:'Fresh catch on the east boardwalk again.',
+  olan:'We can unload on both sides now.',
+  selka:'Hear the steady wheel? The levee is holding.',
+  reed_fisher:'The east rail is open again. I can fish where my father did.'
+ };
  const info={
   neris:['The upper boardwalk stays dry. If you’re taking the marsh road, read the posting by the fountain.','The levee held. I’ll bear witness to what you did here.'],
   olan:['Mind the tide marks on the old posts. I won’t take a boat out until the channel is clear.','The ferry’s running again. Take a ride to the mangroves if you want to see the hidden dock.'],
@@ -155,7 +162,8 @@ const REED_TOWN=(()=>{
   const bonus=complete(29)&&SAVE.day%4===0;
   A.dialogue('','Reedhaven bounty board',bonus?'The lantern festival is on tonight. The tournament pavilion is open late.':'Routes secured here stay open for return visits.',[
    ...REED_MAPS.optional.filter(A.eligible).map(map=>({label:map.place,fn:()=>A.start(map.id)})),
-   {label:'Read the regional posting',fn:A.routeMenu}
+   {label:'Read the regional posting',fn:A.routeMenu},
+   ...VILLAGE_CONTRACTS.option('reedhaven')
   ]);
  }
  function shellChime(sc,x,y,width,sort=y+width){
@@ -201,6 +209,18 @@ const REED_TOWN=(()=>{
   prop(sc,'reed_waterwheel',()=>frame(6)%4,[31.65,10.83],131);
   prop(sc,'fx_reed',()=>frame(5)%4,[31.6,11.01],63);
   prop(sc,'reed_levee_states',()=>complete(29)?1:0,[28.6,13.24],149,{foot:86});
+  if(complete(29)){
+   prop(sc,'reed_fish_market_stall',0,reopenedDock,139,{foot:76});
+   prop(sc,'reed_props',4,[25.78,16.39],51,{foot:28});
+   prop(sc,'reed_props',7,[27.55,16.39],54,{foot:31});
+   prop(sc,'reed2_props',4,[30.15,16.02],78);
+   A.interact(sc,[26.65,16.7],'Visit','East dock fish stand',()=>{
+    A.dialogue('marla','East dock fish stand','The levee is holding. Fishing crews can unload here again.',[
+     {label:'Fishing tournament',fn:tournamentMenu},
+     {label:'Back to the docks'}
+    ]);
+   },63);
+  }
   const landing=[20.57,27.19],boat=[landing[0],28.23],hull=point(boat);
   sc.props.push({y:hull.y,draw(){
    if(!inView(hull.x,hull.y,250))return;
@@ -367,7 +387,8 @@ const REED_TOWN=(()=>{
    if(r.wait>0){r.wait-=dt;n.moving=false;continue}
    if(!r.path.length){
     const index=r.index++,stop=route[person.trip[index%person.trip.length]];
-    const target=night?n.home:index%4===0?n.work:point(stop);
+    const dock=dockShifts[n.id];
+    const target=night?n.home:complete(29)&&dock&&index%3===1?point(dock):index%4===0?n.work:point(stop);
     r.path=VILLAGER_ROUTINES.smoothRoute(sc,n,[target.x,target.y]);
     r.wait=r.path.length?0:2.4;
     if(!r.path.length){n.moving=false;continue}
@@ -388,7 +409,9 @@ const REED_TOWN=(()=>{
   const nearby=sc.npcs.filter(n=>people[n.id]&&Math.hypot(n.x-P.x,n.y-P.y)<235);
   if(nearby.length){
    const n=nearby[Math.floor(G.time/7)%nearby.length],lines=people[n.id].barks;
-   n.bark=lines[Math.floor(G.time/8)%lines.length];n.barkUntil=G.time+3.2;
+   const dock=dockShifts[n.id],at=dock&&point(dock);
+   n.bark=complete(29)&&at&&Math.hypot(n.x-at.x,n.y-at.y)<150?dockRemarks[n.id]:lines[Math.floor(G.time/8)%lines.length];
+   n.barkUntil=G.time+3.2;
   }
  }
  function mapView(){

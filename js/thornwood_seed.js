@@ -4,7 +4,7 @@
      Q5 The Black Seed     the Heart Tree drops a cursed seed; Brother Aldous says only the Moonwell can cleanse it
      Q6 Lights in the Mistfen   Old Moss, a marsh hermit, makes a Moonpetal Lantern from 3 moonpetals picked at night
      Q7 The Antlered Hunter     the masked hunter on Stag Ridge is Bram, Wenna's lost partner: free him with her token, or fight
-     Q8 The Ruined Watchtower   optional: Thornwick's old outpost, and a log that says the roots run toward the Spire
+     Q8 The Ruined Watchtower   Thornwick's old outpost holds the log Captain Hale needs for the final climb
      Finale                     plant the seed in the Moonwell and hold it through three waves; the forest is cleansed
    Also: campfire travel between lit fires, "rest until nightfall", and a forest map (Tab, or Forest map in the pause menu).
    Art: assets/seed_of_sorrow/ (docs/TASK-SEED-OF-SORROW-ART.md). Each file is used as soon as it exists; until then the
@@ -399,13 +399,14 @@ const SOS=(()=>{
   return'Plant the seed in the Moonwell'}
  const R0=()=>RUN?.sos||{};
  const journal=window.STORY_JOURNAL;window.STORY_JOURNAL=function(){const L=journal?journal():[],s=Q(),st=storyStep();
-  if(st&&st!=='Complete'){const help={'Speak to Brother Aldous':'ask Brother Aldous at the Hunter’s Lodge what the Briar left behind.','Search the Heart Tree’s roots':'search the Heart Tree’s roots in the Heart Glade, where the Briar fell.','Show the seed to Aldous':'show the Black Seed to Brother Aldous at the Hunter’s Lodge.',
+  const inChronicle=typeof MAIN_STORY!=='undefined'&&MAIN_STORY.current()?.n===4;
+  if(st&&st!=='Complete'&&!inChronicle){const help={'Speak to Brother Aldous':'ask Brother Aldous at the Hunter’s Lodge what the Briar left behind.','Search the Heart Tree’s roots':'search the Heart Tree’s roots in the Heart Glade, where the Briar fell.','Show the seed to Aldous':'show the Black Seed to Brother Aldous at the Hunter’s Lodge.',
    'Find Old Moss in the Mistfen':'find Old Moss in the Mistfen, the marsh east of the Bandit Camp.','Bring the petals to Old Moss':'bring the three moonpetals to Old Moss.',
    'Tell Wenna about the masked hunter':'tell Wenna about the masked hunter on Stag Ridge.','Face the Antlered Hunter':'face the Antlered Hunter on Stag Ridge, with Wenna’s carved antler.',
    'Cross Stag Ridge':'the Moonwell road runs past Stag Ridge, south-east of the Trailhead.','Plant the seed in the Moonwell':'plant the Black Seed in the Moonwell, past the mist on the Stag Ridge road.',
    'Hold the Moonwell':'hold the Moonwell until the seed takes root.','Tell Brother Aldous':'tell Brother Aldous the Moonwell is clear.'}[st]||`pick three moonpetals in the Mistfen at night (${s.petals.length} of 3); rest at a campfire to wait for dark.`;
    L.push('• The Seed of Sorrow: '+help)}
-  if(s.tower&&!s.log)L.push('• The Ruined Watchtower: read the watch-log on the old desk.');
+  if(s.tower&&!s.log&&!inChronicle)L.push('• The Ruined Watchtower: read the watch-log on the old desk.');
   if(s.bram&&!s.wennaGift)L.push('• The Antlered Hunter: tell Wenna what became of Bram.');
   return L};
  if(window.RavenArt){const qf=RavenArt.questFrame;RavenArt.questFrame=function(n){const s=Q();let f=-1;

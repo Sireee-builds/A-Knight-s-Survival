@@ -140,6 +140,7 @@ const ASTRA_RUNES=(()=>{
   if(!available()||level<1||level>Math.min(cap(),best()+1))return;
   closeDialog();G.modal=true;clearKeys();
   game={level,lives:3,practice:practiceMode,festival:fromFestival,perfect:level===25,phase:'show'};
+  if(!practiceMode)game.contract=VILLAGE_CONTRACTS.ticket('runes');
   $('runeSlow').checked=record().slow??ASTRA_ART.reduced.matches;
   overlay.hidden=false;$('runeExit').focus({preventScroll:true});newRound();
  }
@@ -190,11 +191,13 @@ const ASTRA_RUNES=(()=>{
   game.phase='cleared';
   if(game.practice){message('Practice complete.');setNext('Play again',newRound);return}
   progress();
+  const ready=VILLAGE_CONTRACTS.result(game.contract,{level:game.level});
+  const contractMessage=ready?' Contract ready to claim at the Astravale noticeboard.':'';
   if(game.level>=cap()){
-   message(game.level===30?'Arcane Mind earned. · Level 30 complete.':'Level '+game.level+' complete. Advanced levels open after the Star Warden.');
+   message((game.level===30?'Arcane Mind earned. · Level 30 complete.':'Level '+game.level+' complete. Advanced levels open after the Star Warden.')+contractMessage);
    setNext('Return to Cael',()=>{leave();menu(fromFestival)});
   }else{
-   message('Level '+game.level+' complete.'+(game.level%6===0?' Checkpoint saved.':''));
+   message('Level '+game.level+' complete.'+(game.level%6===0?' Checkpoint saved.':'')+contractMessage);
    setNext('Next level',()=>{game.level++;if(game.level===25)game.perfect=true;newRound()});
   }
  }
@@ -216,5 +219,5 @@ const ASTRA_RUNES=(()=>{
    if(e.key==='Escape')leave();else if(!e.repeat)choose(i);
   }
  },true);
- return {menu,grade,best,record};
+ return {menu,grade,best,record,contractRound:()=>{fromFestival=false;open(1,false)}};
 })();

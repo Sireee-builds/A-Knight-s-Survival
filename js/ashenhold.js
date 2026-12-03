@@ -8,8 +8,8 @@ const ASHENHOLD=(()=>{
  const state=id=>((D().quests??={})[id]??={});
  const key=map=>map.id??map.n;
  const unlocked=()=>PILGRIMAGE.cleared(10);
- const current=()=>story.find(m=>!state(m.n).complete);
- const canPlay=m=>unlocked()&&(m.n===11||state(m.n-1).complete);
+ const current=()=>story.find(m=>!state(m.n).complete&&!(m.n===11&&D().gate));
+ const canPlay=m=>unlocked()&&(m.n===11||m.n===12&&!!D().gate||state(m.n-1).complete);
  const say=(title,line)=>{banner(title,line,3);sfx('blip')};
  const note=(title,line)=>{save();say(title,line)};
  const ore=(amount=0)=>{const d=D();d.ore=(d.ore??0)+amount;return d.ore};
@@ -17,9 +17,9 @@ const ASHENHOLD=(()=>{
  const give=id=>{(D().items??={})[id]=true};
  const award=(id,name)=>{(D().trophies??={})[id]??={name,day:SAVE.day||1}};
  const chapters=story.map(m=>({...m,teaser:m.hint,steps:[
-  [m.n===11?'Cross the First Gate':'Set out for '+m.place,m.hint,()=>!!state(m.n).entered],
-  [m.job,m.job,()=>!!state(m.n).won],
-  [m.claim,m.claim,()=>!!state(m.n).complete]
+  [m.n===11?'Cross the First Gate':'Set out for '+m.place,m.hint,()=>!!state(m.n).entered||m.n===11&&!!D().discovered],
+  [m.job,m.job,()=>!!state(m.n).won||m.n===11&&!!D().discovered],
+  [m.claim,m.claim,()=>!!state(m.n).complete||m.n===11&&!!D().gate]
  ]}));
  const foes={
   ash_wolf:['Ash Wolf',53,10,128,15,50],

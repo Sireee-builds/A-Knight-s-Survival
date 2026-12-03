@@ -159,7 +159,8 @@ const ASHEN_TOWN=(()=>{
     if(!bounty)ore(-goal);contracts[kind]={paid:cycle};
     SAVE.gold+=bounty?650:370;note('Contract paid','Check the boards again in a few days.');
    }},
-   {label:'Abandon',disabled:!accepted?.active,fn:()=>{delete contracts[kind];save();contract(kind)}}
+   {label:'Abandon',disabled:!accepted?.active,fn:()=>{delete contracts[kind];save();contract(kind)}},
+   ...(!bounty?VILLAGE_CONTRACTS.option('ashenhold'):[])
   ]);
  }
  function mailbox(){
@@ -238,7 +239,7 @@ const ASHEN_TOWN=(()=>{
  const previousVillage=enterVillage;
  enterVillage=function(){
   const result=previousVillage.apply(this,arguments),sc=G.scene;
-  if(sc.type!=='village'||!D().discovered||sc.regionalHall)return result;
+  if(sc.type!=='village'||sc.regionalHall)return result;
   sc.regionalHall=true;
   if(!sc.hallApproach){sc.hallApproach=true;sc.bg=renderVillageBg();}
   const {x,y,width}=THORNWICK_HALL;

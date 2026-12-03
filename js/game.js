@@ -394,7 +394,7 @@ const ROAD_W=58,SQUARE={x:800,y:860,r:150};
 const THORNWICK_HALL={x:1163,y:315,width:258};
 const HALL_ROAD=[[800,385],[THORNWICK_HALL.x,385],[THORNWICK_HALL.x,THORNWICK_HALL.y+24]];
 const HALL_FOUNDATION=[THORNWICK_HALL.x-126,THORNWICK_HALL.y-40,252,77];
-const thornwickHallOpen=()=>!!SAVE.ashenhold?.discovered;
+const thornwickHallOpen=()=>true;
 function pathBounds(roads){
   return roads.flatMap(road=>road.slice(1).map(([x,y],i)=>{
     const [ax,ay]=road[i];
@@ -918,6 +918,7 @@ function clearWorld(){enemies=[];projs=[];parts=[];texts=[];picks=[];hazards=[];
 function startRun(){
   transition(()=>{
     RUN={act:1,room:0,gold:0,shards:0,kills:0,bc:{},list:[],whet:SAVE.whet,stew:SAVE.stew,t:0};
+    RUN.villageContract=VILLAGE_CONTRACTS.ticket('spire');
     if(typeof SUPPLIES!=='undefined')SUPPLIES.begin();
     SAVE.whet=false;SAVE.stew=false;SAVE.runs++;save();
     newPlayer(0,0);computeStats();P.hp=P.maxHp;
@@ -1007,12 +1008,14 @@ function endRun(victory,why){
   if(victory){SAVE.wins++;SAVE.curse++}
   save();
   const r=RUN;RUN=null;
+  const contractReady=VILLAGE_CONTRACTS.result(r.villageContract,{act:r.act,kills:r.kills,victory});
   G.modal=true;$('summary').hidden=false;$('sumTitle').textContent=victory?'Victory':'You fell';
   if(why&&why.startsWith('You retreated'))$('sumTitle').textContent='Retreat';
   $('sumWhy').textContent=why;
   const mins=Math.floor(r.t/60),secs=Math.floor(r.t%60);
   const rows=[['Depth reached',`Act ${ROMAN[Math.min(3,r.act)]}`],['Foes slain',r.kills],['Crowns carried home',r.gold],['Iron shards',r.shards],['Blessings taken',r.list.length],['Time',`${mins}:${String(secs).padStart(2,'0')}`]];
   if(victory)rows.push(['Curse deepens to tier',SAVE.curse]);
+  if(contractReady)rows.push(['Village contract','Ready to claim in Thornwick']);
   $('sumTable').innerHTML='';for(const[k,v]of rows){const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td>';tr.children[0].textContent=k;tr.children[1].textContent=v;$('sumTable').appendChild(tr)}
   sfx(victory?'win':'lose');
   setTimeout(()=>$('sumBtn').focus({preventScroll:true}),50);
@@ -1390,7 +1393,7 @@ function drawNpc(n){if(n.chicken){const frame=Math.abs(n.vx)+Math.abs(n.vy)<8?Ma
   if(name==='teo'&&typeof TEO_SPRITE!=='undefined'&&TEO_SPRITE.ready()){shadow(n.x,n.y+1,11,4.5);TEO_SPRITE.draw(n)}else if(NPC_ART[name]?.naturalWidth){shadow(n.x,n.y+1,11,4.5);artCell(NPC_ART[name],col,row,64,96,n.x,n.y,n.artScale??0.625)}else human(n.x,n.y,Object.assign({walk:n.walk,moving:n.moving,face:n.face,scale:n.scale},n.look));
   // quest marks are drawn after the whole room (see render), so a sign, shelf or roof in front never hides them
   const mark=n.tavernGuest?-1:window.RavenArt?.questFrame(n)??-1;if(mark>=0)QUEST_MARKS.push([n,mark]);
-  if(!n.tavernGuest&&Math.hypot(P.x-n.x,P.y-n.y)<200&&!(G.prompt&&G.prompt.npc===n)){label(n.name,n.x,n.y-(name==='wren'?50:64)-(mark>=0?24:0),'rgba(234,223,198,0.9)',true)}}
+  if(!n.tavernGuest&&!n.hideName&&Math.hypot(P.x-n.x,P.y-n.y)<200&&!(G.prompt&&G.prompt.npc===n)){label(n.name,n.x,n.y-(name==='wren'?50:64)-(mark>=0?24:0),'rgba(234,223,198,0.9)',true)}}
 /* ---- hero sprites from Sire's sheets: atlas of 56x48 cells; rows: walk(down,left,right,up), attack x4, roll x4 ---- */
 const HERO_IMG=new Image();let HERO_OK=false,HERO_W=null;
 HERO_IMG.onload=()=>{HERO_OK=true;const c=mk(HERO_IMG.width,HERO_IMG.height),g=c.getContext('2d');g.drawImage(HERO_IMG,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);HERO_W=c};

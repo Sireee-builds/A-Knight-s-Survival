@@ -36,7 +36,7 @@ const SESSION_SAVE=(()=>{
   return Object.hasOwn(REGIONAL_TROPHIES.regions,region)?region:'ashenhold';
  }
  const hallUnlocked={
-  thornwick:()=>!!ASHENHOLD.D().discovered,
+  thornwick:()=>true,
   ashenhold:()=>ASHENHOLD.unlocked(),
   reedhaven:()=>REEDHAVEN.unlocked(),
   astravale:()=>ASTRAVALE.unlocked(),

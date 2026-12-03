@@ -63,6 +63,7 @@ const REED_FISHING=(()=>{
   transition(()=>{
    const sc=REED_TOWN.build('hub');
    sc.enc.tournament={rank,left:roundTime,score:[0,0,0,0],rivals:rivals.map((_,i)=>makeRival(i)),perfect:0,started:false};
+   sc.enc.tournament.contract=VILLAGE_CONTRACTS.ticket('fishing');
    A.present(sc,[16.1,25.66]);save();
    banner(cupNames[rank-1]+' Cup','The clock starts with your first cast.',2.1);
   });
@@ -95,7 +96,9 @@ const REED_FISHING=(()=>{
   const tie=round.score.slice(1).includes(round.score[0]);
   const podium=place===1&&tie?'Tied for first':(['','First','Second','Third','Fourth'][place]+' place');
   const headline=quit?'Tournament ended':won?'Cup won':'Round complete';
-  const summary=quit?'You left the round.':podium+' · '+round.score[0]+' points · '+round.perfect+' perfect catches.';
+  const ready=!quit&&VILLAGE_CONTRACTS.result(round.contract,{score:round.score[0],perfect:round.perfect});
+  const summary=quit?'You left the round.':podium+' · '+round.score[0]+' points · '+round.perfect+' perfect catches.'+
+   (ready?' Contract ready to claim at the Reedhaven bounty board.':'');
   const requirement=!quit&&!won&&place===1&&!tie
    ?(round.score[0]<qualify[round.rank-1]?' Reach '+qualify[round.rank-1]+' points to win this cup.':' Land five perfect catches to win this cup.'):'';
   A.dialogue('marla',headline,summary+requirement,[
@@ -234,5 +237,5 @@ const REED_FISHING=(()=>{
  };
  function bagItems(){return fish.flatMap(f=>A.D().fish?.[f.index]?[{id:f.id,group:'farm',name:f.name,
   description:'Caught at Reedhaven.',html:icon('reed_fish_icons',f.index),qty:A.D().fish[f.index]}]:[])}
- return {menu,freeCast,tick,drawDock,bagItems};
+ return {menu,freeCast,tick,drawDock,bagItems,contractRound:()=>start(1)};
 })();

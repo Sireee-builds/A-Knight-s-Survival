@@ -85,7 +85,12 @@ const ASTRA_TOWN=(()=>{
   prop(sc,'astra_terrace_edges',1,[31.1,11.18],85);
   ASTRA_ART.portal(sc,sites.riftPortal,100,{foot:51});
   prop(sc,'astra_boards',0,sites.noticeboard,86,49);
-  A.interact(sc,front(sites.noticeboard),'Read','Village noticeboard',A.routeMenu,65);
+  A.interact(sc,front(sites.noticeboard),'Read','Village noticeboard',()=>{
+   const contracts=VILLAGE_CONTRACTS.option('astravale');
+   if(!contracts.length){A.routeMenu();return}
+   A.speak('cael','Village noticeboard','Check the latest posting or revisit the Starfall Frontier.',
+    [{label:'Astravale expeditions',fn:A.routeMenu},...contracts]);
+  },65);
   prop(sc,'astra_boards',1,sites.bountyBoard,86,49);
   A.interact(sc,front(sites.bountyBoard),'Read','Starguard bounty board',()=>talk('elian'),65);
   prop(sc,'astra_props',5,[25.81,22.82],68,31);

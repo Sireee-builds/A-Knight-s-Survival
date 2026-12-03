@@ -6,6 +6,44 @@ const ASTRA_CAMPAIGN=(()=>{
  const complete=n=>n===31?!!A.D().complete:!!A.D().progress?.[n]?.complete;
  const current=()=>story.find(ch=>!complete(ch.n));
  const has=id=>byId.has(id);
+ const routeChecks={
+  32:[s=>s.lore?.[0]&&s.lore?.[1],'Copy Ilse’s chapel rubbing and Brannoc’s bell pattern in the Four Lenses briefing.'],
+  36:[s=>s.repaired,'Ask Lysa to fit the repaired lens in the Clock of Stars briefing.'],
+  37:[s=>[0,1,2].every(i=>s.correspondents?.[i]),'Review Ilse’s, Old Moss’s, and Orin’s notes in the Silent Map briefing.'],
+  38:[s=>s.signal,'Read Ivo’s dispatch in the Shattered Gate briefing.']
+ };
+ function prerequisite(n){
+  const check=routeChecks[n];
+  return check&&!check[0](state(n))?check[1]:null;
+ }
+ function entryMap(n){
+  return byId.get(n===38&&state(n).won?.['38']&&!complete(n)?'38-rift':String(n));
+ }
+ function passageName(id,n){
+  return ({32:'Observatory lens desk',33:'Next terrace',34:'Sealed atlas',35:'Pact seal',36:'Starclock atlas',
+   37:id==='37-history'?'Unwritten record':'Sera’s reading desk',38:id==='38'?'Astravale waygate':'Secured anchor',
+   39:'Mirrorfold exit',40:'Star Fragment'})[n];
+ }
+ function routeGuide(n){
+  const active=byId.get(RUN?.astra);
+  if(active?.n!==n||G.scene?.id!==active.id){
+   const missing=prerequisite(n);
+   return {objective:missing??'Set out for '+entryMap(n).place+' from the Grand Observatory.'};
+  }
+  const sc=G.scene,s=state(n),id=active.id,at=active.place;
+  let objective;
+  if(sc.enc.wave)objective=sc.enc.anchor?'Protect the rift anchor and clear the enemies.':'Defeat the guardians.';
+  else if(n===33&&id!=='33-anchor'&&!s.anchors?.[id])objective='Set the Pilgrim anchor on this terrace.';
+  else if(alignments[n]&&!s.aligned)objective=({32:'Turn the four lenses to match the briefing notes.',34:'Align the three mirrors and use the timed bridge.',36:'Set the three Starclock dials with Lysa’s lens.'})[n];
+  else if(n===35&&!s.pact)objective='Speak to Starguard Elian at the Pact Terrace.';
+  else if(n===37&&id==='37'&&![0,1,2].every(i=>s.notes?.[i]))objective='Copy the three original inscriptions, then meet Sera.';
+  else if(n===38&&!isWon(sc))objective='Interact with the Rift anchor to begin the defense.';
+  else if(n===39&&![0,1,2].every(i=>s.keys?.[i]))objective='Use the echo mirrors to recover the Shrine, Kiln, and Levee keys.';
+  else if(n===40&&!isWon(sc)&&!sc.enc.pylons?.every(Boolean))objective='Align the four star lenses around the dome.';
+  else if(n===40&&!isWon(sc))objective='Challenge the Star Warden at the Star Fragment.';
+  else objective='Check '+passageName(id,n)+' to continue.';
+  return {place:at,objective};
+ }
  const note=(title,line)=>{save();sfx('relic');banner(title,line,2.8)};
  const rewards={
   32:'Aligned lens',33:'Pilgrim anchor sigil',34:'Cavern atlas',35:'Skybound Pact',
@@ -57,20 +95,18 @@ const ASTRA_CAMPAIGN=(()=>{
  }
  function brief(n){
   const ch=byId.get(String(n)),s=state(n),choices=[];
-  if(n===32&&!s.lore?.every(Boolean)){
+  if(n===32&&prerequisite(n)){
    for(const [i,[,name,line]] of outerLore.entries()){
     choices.push({label:(s.lore?.[i]?'Read ':'Copy ')+name,fn:()=>record(name,line,()=>s.lore?.[i],()=>{(s.lore??=[false,false])[i]=true})});
    }
   }
   if(n===36&&!s.repaired)choices.push({label:'Ask Lysa to fit the repaired lens',fn:repairLens});
   if(n===37)choices.push({label:'Review the correspondents’ notes',fn:archiveBrief});
-  if(n===32&&!s.lore?.every(Boolean))
+  if(n===32&&prerequisite(n))
    choices.push({label:'Visit Ilse and Brannoc in Thornwick',fn:()=>transition(()=>enterVillage('gate'))});
   if(n===38&&!s.signal)choices.push({label:'Read Ivo’s dispatch',fn:readSignal});
-  const ready=(n!==32||s.lore?.every(Boolean))&&(n!==36||s.repaired)&&(n!==38||s.signal)&&
-   (n!==37||s.correspondents?.every(Boolean));
-  const id=n===38&&s.won?.['38']&&!complete(38)?'38-rift':String(n);
-  choices.push({label:(complete(n)?'Revisit ':'Travel to ')+byId.get(id).place,disabled:!ready,fn:()=>start(id)});
+  const entry=entryMap(n);
+  choices.push({label:(complete(n)?'Revisit ':'Travel to ')+entry.place,disabled:!!prerequisite(n),fn:()=>start(entry.id)});
   choices.push({label:'Back to chapter routes',fn:menu});
   A.speak(n===33?'vey':n===36?'lysa':n===35||n===38?'elian':'cael',ch.title,ch.goal,choices);
  }
@@ -108,8 +144,7 @@ const ASTRA_CAMPAIGN=(()=>{
   const map=byId.get(id);
   if(!map||!A.unlocked()||!complete(map.n-1)||RUN||G.fadeDir)return;
   const s=state(map.n);
-  if(map.n===32&&!s.lore?.every(Boolean)||map.n===36&&!s.repaired||map.n===38&&!s.signal||
-     map.n===37&&!s.correspondents?.every(Boolean))return;
+  if(prerequisite(map.n))return;
   transition(()=>{
    s.entered=true;
    RUN={act:1,room:0,astra:id,gold:0,shards:0,kills:0,list:[],bc:{},t:0};
@@ -421,12 +456,11 @@ const ASTRA_CAMPAIGN=(()=>{
   if(id==='38-rift')A.actor(sc,'vey','Cartographer Vey',[17.75,12.28],()=>A.speak('vey','Cartographer Vey','I’ll keep the portal open while you protect the anchor.'));
   if(map.n===37)prop(sc,'map_astral',2,[map.exit[0]-.73,map.exit[1]-.42],56);
   if(map.n===40)prop(sc,'map_astral',3,[15.5,4.23],64);
-  const exitNames={32:'Observatory lens desk',33:'Next terrace',34:'Sealed atlas',35:'Pact seal',36:'Starclock atlas',
-   37:id==='37-history'?'Unwritten record':'Sera’s reading desk',38:id==='38'?'Astravale waygate':'Secured anchor',39:'Mirrorfold exit',40:'Star Fragment'};
+  const exitName=passageName(id,map.n);
   if(map.n===32||map.n===34||map.n===35||map.n===36||map.n===37||map.n===40){
    prop(sc,'items_keys_astra',map.n===40?7:map.n===35?2:map.n===36?3:1,[map.exit[0],map.exit[1]-.36],map.n===40?79:62);
-   place(sc,map.exit,exitNames[map.n],()=>endRoute(sc),map.n===40?'Recover':'Check',80);
-  }else portal(sc,map.exit,exitNames[map.n],()=>endRoute(sc),109);
+   place(sc,map.exit,exitName,()=>endRoute(sc),map.n===40?'Recover':'Check',80);
+  }else portal(sc,map.exit,exitName,()=>endRoute(sc),109);
   if(map.n===39)fx(sc,map.exit,()=>state(39).keys?.every(Boolean),73);
   if(map.n===36){
    const spots=[[12.37,15.56],[17.64,10.1],[23.51,7.2]];
@@ -523,5 +557,5 @@ const ASTRA_CAMPAIGN=(()=>{
   const more=sub==='Astravale'?[]:storyOptions(name);
   return previousDialog(name,words,more.length?[...more,...(choices??[])]:choices,sub);
  };
- return {menu,brief,build,has,complete,syncGate,tick,damageAllowed,resetLensWard,hitAnchor,bagItems,chapters,repairLens};
+ return {menu,brief,build,has,complete,syncGate,tick,damageAllowed,resetLensWard,hitAnchor,bagItems,chapters,repairLens,routeGuide};
 })();

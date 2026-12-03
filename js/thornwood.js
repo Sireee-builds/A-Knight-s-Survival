@@ -671,6 +671,7 @@ function storyStep(){const tw=T();
   if(tw.q2===1)return tw.letter?'Bring the satchel to Mira':'Clear the bandit camp';
   return'Ask Aldous to part the thorns'}
 window.STORY_JOURNAL=function(){const tw=T(),L=[];
+  if(typeof MAIN_STORY!=='undefined'&&MAIN_STORY.current()?.n===2)return L;
   if(tw.briar){if(!tw.epilogue)L.push('• Heart of the Briar: tell Mira what became of Teo.');return L}
   if(tw.q4===1){L.push('• Heart of the Briar: go north through the parted thorns to the Heart Glade.');return L}
   if(tw.q1===0){if(unlocked())L.push('• Smoke on the West Road: Captain Hale has news from the west gate.');return L}

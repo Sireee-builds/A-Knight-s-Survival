@@ -43,7 +43,49 @@ const EASTWARD_RESCUE=(()=>{
  function trail(sc){if(sc._miloTrail)return;sc._miloTrail=true;sc.props.push({y:655,draw:()=>{if(active())UPDATE_ART.draw('tw_signs',1,0,2310,655,34)}});
   sc.inter.push({x:2310,y:660,label:'Follow',name:'The Kindling Road',range:56,fn:()=>active()?dialog('The Kindling Road',signText()+'\n\nFalling or walking back ends the trip; you keep what you carry, and everything you have done on the road.'+recLine(),[{label:`Set out for ${STOP_NAMES[PATH().stage]}`,fn:start},{label:'Prepare first'}]):dialog('The Kindling Road','The lane is quiet.',[{label:'Back to the village'}])})}
  const recLine=()=>{const r=typeof CHAPTER_SCALING!=='undefined'&&CHAPTER_SCALING.recommended(3);return r?`\n\nRecommended level ${r}. You are level ${SAVE.level||1}.`:''};
- function homeChild(sc){sc.npcs=sc.npcs.filter(n=>!n.milo);sc.inter=sc.inter.filter(i=>!i.npc?.milo);if(!D().childHome)return;const night=VILLAGE_LIFE.hour()>=20||VILLAGE_LIFE.hour()<7;if(sc.type==='village'&&!night)addChild(sc,1805,670);else if(sc.id==='east_bakery'&&night)addChild(sc,405,245)}
+ function homeChild(sc){
+  sc.npcs=sc.npcs.filter(n=>!n.milo);
+  sc.inter=sc.inter.filter(i=>!i.npc?.milo);
+  sc.miloAtHome=D().childHome?VILLAGE_LIFE.residentsHome()?'inside':'outside':null;
+  if(sc.miloAtHome==='outside'&&sc.type==='village')addChild(sc,1795,686);
+  if(sc.miloAtHome==='inside'&&sc.id==='east_bakery')addChild(sc,425,285);
+ }
+ function familyWalk(sc,dt){
+  const milo=sc.npcs.find(n=>n.milo);
+  if(!milo)return;
+  const parents=sc.npcs.filter(n=>n.id==='nessa'||n.id==='corin');
+  const family=[milo,...parents];
+  const distanceToPlayer=n=>Math.hypot(P.x-n.x,P.y-n.y);
+  const nearest=family.reduce((a,b)=>distanceToPlayer(a)<=distanceToPlayer(b)?a:b);
+  for(const member of family){
+   member.hideName=member!==nearest&&Math.hypot(member.x-nearest.x,member.y-nearest.y)<136;
+  }
+  if(!parents.length||distanceToPlayer(milo)<48){milo.moving=false;return}
+  const lead=parents[0],center=parents.reduce((point,parent)=>({
+   x:point.x+parent.x/parents.length,y:point.y+parent.y/parents.length
+  }),{x:0,y:0});
+  const heading=lead.moving?lead.face:Math.PI*-0.5;
+  let target=[center.x-Math.cos(heading)*55,center.y-Math.sin(heading)*55];
+  if(parents.some(parent=>Math.hypot(parent.x-target[0],parent.y-target[1])<32)){
+   target=[center.x-Math.sin(heading)*49,center.y+Math.cos(heading)*49];
+  }
+  const walk=milo.familyWalk??={path:[],replan:0};
+  if(Math.hypot(target[0]-milo.x,target[1]-milo.y)<19){milo.moving=false;walk.path=[];return}
+  if(G.time>=walk.replan){
+   walk.path=VILLAGER_ROUTINES.smoothRoute(sc,milo,target);
+   walk.replan=G.time+.58;
+  }
+  const next=walk.path[0];
+  if(!next){milo.moving=false;return}
+  const dx=next[0]-milo.x,dy=next[1]-milo.y,distance=Math.hypot(dx,dy);
+  const step=Math.min(distance,56*dt),x=milo.x,y=milo.y;
+  if(distance){milo.x+=dx/distance*step;milo.y+=dy/distance*step}
+  collideRects(milo,sc.walls);
+  const moved=Math.hypot(milo.x-x,milo.y-y);
+  milo.moving=moved>.02;
+  if(milo.moving){milo.face=Math.atan2(milo.y-y,milo.x-x);milo.walk+=moved*Math.PI/12}
+  if(Math.hypot(next[0]-milo.x,next[1]-milo.y)<2)walk.path.shift();
+ }
  // Rook, if you spared him, keeps Hale's night watch by the north gate
  function rookAtGate(sc){if(sc.type!=='village'||!D().childHome||PATH().rook!=='spared'||sc.npcs.some(n=>n.id==='rook'))return;
   const n=mkNpc({id:'rook',name:'Rook',x:690,y:250,look:ROOK_LOOK,face:Math.PI/2});sc.npcs.push(n);   // stands his post
@@ -395,15 +437,19 @@ const EASTWARD_RESCUE=(()=>{
   while(trailPts.length>1&&Math.hypot(trailPts[0][0]-n.x,trailPts[0][1]-n.y)<14)trailPts.shift();
   const goal=trailPts[0]||[P.x,P.y],dx=goal[0]-n.x,dy=goal[1]-n.y,d=Math.hypot(dx,dy),far=Math.hypot(P.x-n.x,P.y-n.y),spd=far>260?n.speed*1.4:n.speed,s=Math.min(d,spd*dt);
   n.x+=dx/(d||1)*s;n.y+=dy/(d||1)*s;n.face=Math.atan2(dy,dx);n.walk+=s*Math.PI/12;n.moving=s>.01}
- let homePhase=null,pendingReturn=null,mapOpen=false;
- const upd=update;update=function(dt){const r=upd.apply(this,arguments),sc=G.scene;if(!G.started||!sc)return r;const phase=(VILLAGE_LIFE.hour()>=20||VILLAGE_LIFE.hour()<7)?'night':'day';if(sc.type==='village'&&homePhase!==phase){homePhase=phase;homeChild(sc)}
+ let pendingReturn=null,mapOpen=false;
+ const upd=update;update=function(dt){const r=upd.apply(this,arguments),sc=G.scene;if(!G.started||!sc)return r;
+  const familyScene=sc.type==='village'||sc.id==='east_bakery';
+  if(familyScene){
+   const home=D().childHome?VILLAGE_LIFE.residentsHome()?'inside':'outside':null;
+   if(sc.miloAtHome!==home)homeChild(sc);
+   if(home&&!G.modal)familyWalk(sc,dt);
+  }
   if(sc.kroad&&RUN&&!G.modal&&P){tickEnc(sc,dt);
    for(const c of CLEAR)if(Math.hypot(P.x-c.x,P.y-c.y)<c.r*.7&&!sc.seenCl?.[c.id]){(sc.seenCl??={})[c.id]=true;const fl=(D().found??=[]);if(!fl.includes(c.id)){fl.push(c.id);save();if(c.id!=='lane')banner(c.name,c.sub,1.8)}}
    if(sc.child)follow(sc,sc.child,dt);
    // the bridge barricade: a hint when you reach it
    if(sc.walls.some(isBar)&&Math.hypot(P.x-1800,P.y-1580)<90&&(!sc.barHint||G.time-sc.barHint>6)){sc.barHint=G.time;ftext(1800,1500,PATH().clues.length<3?'A toll barricade. Edda the miller may know who holds it.':'The toll-takers’ barricade','#eadfc6',13)}}
-  // Milo at home in Eastward
-  const n=sc.type!=='rescue'&&sc.npcs.find(n=>n.milo);if(n&&!G.modal&&D().childHome){const target=sc.type==='village'?sc.npcs.find(n=>n.id==='nessa'):{x:385+Math.sin(G.time/8)*80,y:270};if(target){const dx=target.x-n.x,dy=target.y-n.y,d=Math.hypot(dx,dy);if(d>45){const s=Math.min(d,60*dt);n.x+=dx/d*s;n.y+=dy/d*s;collideRects(n,sc.walls);n.face=Math.atan2(dy,dx);n.walk+=s*Math.PI/12;n.moving=true}else n.moving=false}}
   return r};
  const end=endRun;endRun=function(victory,why){if(!RUN?.rescueChild)return end.apply(this,arguments);mapOpen=false;
   // only walking him out to the East Lane brings Milo home; falling on the way leaves him safe at Edda's mill
@@ -446,7 +492,7 @@ const EASTWARD_RESCUE=(()=>{
   g.fillStyle='#2a1c10';g.font=`600 ${Math.max(12,Math.round(mw/36))}px "Alegreya Sans", sans-serif`;g.fillText('The Kindling Road  ·  Next: '+roadStep(),vw/2,y0+mh-10);
   g.font='12px "Alegreya Sans", sans-serif';g.fillStyle='rgba(42,28,16,.75)';g.fillText('Tab, Esc or tap to close',vw/2,y0+mh+4);g.restore();return r};
  // the quest journal
- const journal=window.STORY_JOURNAL;window.STORY_JOURNAL=function(){const L=journal?journal():[];if(active())L.push('• The Kindling Road: '+roadStep().toLowerCase()+'. (Tab shows the road’s map.)');return L};
+ const journal=window.STORY_JOURNAL;window.STORY_JOURNAL=function(){const L=journal?journal():[];if(active()&&(typeof MAIN_STORY==='undefined'||MAIN_STORY.current()?.n!==3))L.push('• The Kindling Road: '+roadStep().toLowerCase()+'. (Tab shows the road’s map.)');return L};
 
  // session_save.js rebuilds a saved scene through this
  function buildCamp(){return buildRoad()}
