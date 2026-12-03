@@ -29,6 +29,7 @@ function resize(){DPR=Math.min(GFX.dprCap,window.devicePixelRatio||1);W=innerWid
   if(S>1.2)S=Math.max(1.2,S*CAM_ZOOM);baseViewScale=S*GFX.zoom;S=baseViewScale;PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));}
 addEventListener('resize',resize);resize();
 function viewScale(sc){
+  if(typeof COTTAGE_LAYOUT!=='undefined'&&COTTAGE_LAYOUT.active)return;
   const framed=(sc?.type==='reed'||sc?.type==='astra')&&sc.map?.interior&&W>=900&&W>H;
   if(!framed&&!reedInteriorView)return;
   reedInteriorView=framed;
@@ -226,7 +227,7 @@ function modalKey(e){
 }
 function togglePause(){
   if(!G.started)return;
-  if($('pause').hidden){if(G.modal)return;G.modal=true;$('pause').hidden=false;$('abandonBtn').hidden=!RUN;$('abandonBtn').textContent=G.scene?.type==='astra'?'Retreat to Astravale':'Retreat to Thornwick';$('abandonBtn').dataset.c='';
+  if($('pause').hidden){if(G.modal)return;G.modal=true;$('pause').hidden=false;$('abandonBtn').hidden=!RUN;$('abandonBtn').textContent=G.scene?.map?.chapter?(G.scene.map.n===46?'Return to witness':'Retreat to Aurelhaven'):G.scene?.type==='astra'?'Retreat to Astravale':'Retreat to Thornwick';$('abandonBtn').dataset.c='';
     $('pauseWhere').textContent=G.scene.label||'';$('resumeBtn').focus({preventScroll:true})}
   else{$('pause').hidden=true;G.modal=false;clearKeys()}
 }
@@ -882,7 +883,9 @@ function talkTavern(){
 function talkGorm(){dialog('Gorm the Drunk',choice(['I fought in the Spire once. Twice. Maybe never. Buy me a drink and I’ll remember.','The trick with ghouls... hic... is to hit them before they hit you.','Moonblade! Get the Moonblade blessing. Shoots a little moon. Lovely.']),[{label:'Leave Gorm to his ale.'}])}
 function talkChapel(){
   const cc={gold:100,shards:3};
+  const witness=typeof AUREL_CAMPAIGN==='undefined'?null:AUREL_CAMPAIGN.witnessOption('ilse');
   dialog('Sister Ilse','The light remembers everyone who walks into the dark. '+goldStr(),[
+    ...(witness?[witness]:[]),
     {label:SAVE.potCap>=6?'Vigil Candle (all candles lit)':`Light a Vigil Candle: carry +1 draught (now ${SAVE.potCap})`,cost:`${cc.gold}c · ${cc.shards} shards`,disabled:SAVE.potCap>=6||!canPay(cc.gold,cc.shards),fn:()=>{pay(cc.gold,cc.shards);SAVE.potCap++;SAVE.candles++;save();dialog('Sister Ilse','The flame takes. You’ll find your satchel a little roomier.',[{label:'Thank you, Sister.'}],'Keeper of the Chapel')}},
     {label:SAVE.dawn?'Dawn Prayer (already blessed)':'Dawn Prayer: choose a blessing before your next run',cost:'70c',disabled:!canPay(70)||SAVE.dawn,fn:()=>{pay(70);SAVE.dawn=true;save();dialog('Sister Ilse','When you reach the Spire’s door, the light will offer you a gift. Choose well.',[{label:'Thank you, Sister.'}],'Keeper of the Chapel')}},
     {label:'Tell me about the Spire.',fn:()=>dialog('Sister Ilse','It was a lighthouse for pilgrims, long ago. Then a king climbed it and refused to come down, even after he died. His grief became the curse. The Heartstones were our answer.',[{label:'Leave the chapel'}],'Keeper of the Chapel')},
@@ -1330,7 +1333,9 @@ function render(){
   cx=lcx;G.labels=[];
   cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.fillStyle=(sc.type==='reed'||sc.type==='astra')&&sc.map?.interior?'#241d24':'#0a080d';cx.fillRect(0,0,lw,lh);
   cx.setTransform(1/PXU,0,0,1/PXU,hw-camx/PXU,hh-camy/PXU);
-  if(sc.map?.sky&&sc.type==='astra')ASTRA_ART.sky(sc);
+  if(sc.map?.sky&&sc.type==='astra'){
+   if(sc.map.region==='aurel')AUREL_ART.sky(sc);else ASTRA_ART.sky(sc);
+  }
   if(sc.bg){cx.imageSmoothingEnabled=PXU>0.5;cx.drawImage(sc.bg,0,0,sc.w,sc.h);cx.imageSmoothingEnabled=false}
   if(sc.combat)drawFloorLayer(sc);
   const list=[];for(const p of sc.props)list.push(p);
@@ -1347,6 +1352,7 @@ function render(){
   if(sc.combat){cx.globalCompositeOperation='lighter';for(const[tx,ty]of sc.torches){const f=0.8+Math.sin(G.time*8+tx)*0.1+Math.random()*0.05;glow(tx-7,ty-14,120,'#e8a33d',0.22*f)}cx.globalCompositeOperation='source-over';
     for(const[tx,ty]of sc.torches)drawTorch(tx,ty,sc.act.glow)}
   if(sc.type==='village'){cx.globalCompositeOperation='lighter';for(const[lx,ly]of sc.lamps)glow(lx,ly,70,'#ffb050',0.35);cx.globalCompositeOperation='source-over'}
+  if(sc.map?.region==='aurel')AUREL_ART.shade();
   if(G.prompt&&!G.modal){const it=G.prompt,x=it.npc?it.npc.x:it.x,y=it.npc?it.npc.y-62:it.y-50;label((G.touch?'':'E  ')+it.label+': '+it.name,x,y,'#e8a33d')}
   // upscale to the screen
   cx=mainCx;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;

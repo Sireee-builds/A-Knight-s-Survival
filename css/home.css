@@ -90,3 +90,17 @@ body.tavern-ui #dlg .ledger-row.is-built .lg-title{color:#d9c9a8}
   #dlg .lg-cost{font-size:13.5px}
   #dlg .lg-purse{display:flex;margin:4px 0 0}
 }
+
+#hall .hall-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:13px 0 12px;flex:none}
+#hall .hall-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px;color:#d9b878}
+#hall .hall-filters label:not([hidden]){display:flex;align-items:center;gap:7px}
+#hall .hall-filters select{min-height:37px;min-width:118px;padding:4px 8px;border:1px solid #927044;border-radius:2px;background:#251a22;color:#f4e3c3;font:600 14px var(--body);box-shadow:inset 0 0 0 2px #120d13}
+#hall .hall-filters select:focus-visible{outline:2px solid #efc379;outline-offset:2px}
+#hall .hall-progress{flex:1 1 175px;margin:0}
+#hall .hall-empty{grid-column:1/-1;margin:15px;text-align:center;color:#d9b878}
+#hall .hall-t:not(.is-on) .trophy-base{filter:grayscale(.82) brightness(.73)}
+@media(max-width:540px){
+  #hall .hall-header h2{font-size:clamp(20px,5.5vw,28px)}
+  #hall .hall-filters{gap:8px}
+  #hall .hall-filters select{min-width:104px}
+}

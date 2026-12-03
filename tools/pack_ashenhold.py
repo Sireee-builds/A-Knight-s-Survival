@@ -12,7 +12,7 @@ from pack_pilgrimage import RESAMPLE, ROOT, quilt, sprites, wrap_floor
 DEST = ROOT/"assets/ashenhold"
 SHARED = {"npc_vaeron", "npc_aldren", "npc_zareth", "portrait_vaeron", "portrait_aldren",
           "portrait_zareth", "hall_interior_tiles", "memory_tiles", "memory_props",
-          "trophies_09_16", "vaeron_signpost", "bld_hall_thornwick", "hall_display_slot",
+          "trophies_09_16", "trophies_65_72", "vaeron_signpost", "bld_hall_thornwick", "hall_display_slot",
           "hall_pedestal", "hall_gems", "hall_decor_props"}
 
 

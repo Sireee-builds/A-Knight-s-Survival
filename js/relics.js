@@ -58,7 +58,8 @@ function drawRelic(r,prop){
   shadow(r.x,r.y,10,4,0.35);glow(x,y,46,c,0.55+Math.sin(G.time*5)*0.12);
   cx.save();cx.translate(x,y);cx.rotate(Math.sin(G.time*2)*0.25);
   const ri=LIST.findIndex(v=>v.id===r.id);   // the art sheet holds 14 relics; later ones are drawn as a gem
-  if(r.id==='fang'&&UPDATE_ART.draw('relic_fang',0,0,0,0,26,cx,false,true)){}
+  if(r.badge&&UPDATE_ART.draw(r.badge[0],r.badge[1]%UPDATE_ART.sizes[r.badge[0]][2],Math.floor(r.badge[1]/UPDATE_ART.sizes[r.badge[0]][2]),0,0,26,cx,false,true)){}
+  else if(r.id==='fang'&&UPDATE_ART.draw('relic_fang',0,0,0,0,26,cx,false,true)){}
   else if(GAME_ART.relics?.naturalWidth&&ri<14){cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.relics,ri%7*32,Math.floor(ri/7)*32,32,32,-13,-13,26,26)}else{
   cx.fillStyle='#1a1418';cx.beginPath();cx.moveTo(0,-13);cx.lineTo(10,0);cx.lineTo(0,13);cx.lineTo(-10,0);cx.closePath();cx.fill();
   cx.fillStyle=c;cx.beginPath();cx.moveTo(0,-10);cx.lineTo(7,0);cx.lineTo(0,10);cx.lineTo(-7,0);cx.closePath();cx.fill();

@@ -130,22 +130,54 @@ ov.innerHTML=`<div class="box plaque">
   <div class="hall-header"><h2 id="hallTitle">Trophy Hall</h2><button type="button" class="ghost" id="hallCloseBtn">Back</button></div>
   <div class="hall-rule" aria-hidden="true"><span></span></div>
   <div class="hall-stats" id="hallStats"></div>
-  <div class="hall-progress" id="hallProgress"></div>
+  <div class="hall-controls">
+    <div class="hall-filters">
+      <label id="hallRegionField">Village <select id="hallRegion"></select></label>
+      <label>Show <select id="hallStatus"><option value="all">All trophies</option><option value="earned">Earned</option><option value="unearned">To earn</option></select></label>
+    </div>
+    <div class="hall-progress" id="hallProgress" aria-live="polite"></div>
+  </div>
   <div class="hall-grid" id="hallGrid"></div>
 </div>`;
 document.body.appendChild(ov);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function renderHall(){const S=H(),got=TR.filter(t=>S.troph[t.id]).length;
-  const stat=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  $('hallStats').innerHTML=`<dl>${stat('Expeditions',S.runs||0)}${stat('Victories',S.wins||0)}${stat('Deepest',S.bestAct?'Act '+ROMAN[S.bestAct]:'None')}${stat('Foes slain',tk(S))}${stat('Level',S.level||1)}${stat('Curse tier',S.curse||0)}</dl>`;
-  $('hallProgress').innerHTML=`<span>${got} of ${TR.length} trophies</span><span class="hall-bar"><i style="width:${got/TR.length*100}%"></i></span>`;
-  $('hallGrid').innerHTML=TR.map((t,i)=>{const on=!!S.troph[t.id];
-    return `<div class="hall-t${on?' is-on':''}">${t.badge&&UPDATE_ART.has(t.badge[0])?'<span class="hall-shield has-art" aria-hidden="true">'+UPDATE_ART.icon(t.badge[0],t.badge[1],'trophy-base')+'</span>':UPDATE_ART.has('trophy_shield')?'<span class="hall-shield has-art" aria-hidden="true">'+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_shield')?'ui_trophy_shield':'trophy_shield',on?1:0,'trophy-base')+UPDATE_ART.icon(UPDATE_ART.has('ui_trophy_icons')?'ui_trophy_icons':'trophy_icons',i,'trophy-emblem')+'</span>':'<span class="hall-shield" aria-hidden="true"></span>'}<div class="hall-txt"><div class="hall-name">${esc(t.name)}</div><div class="hall-desc">${esc(t.desc)}</div>
-      <div class="hall-meta">${on?`Earned on expedition ${S.troph[t.id]}`:progLine(t,S)}</div></div></div>`}).join('')}
+let hallRegion='thornwick';
+function renderHall(){
+  const S=H(),{regions,collection,icon}=REGIONAL_TROPHIES;
+  const filter=hallRegion==='thornwick'?$('hallRegion').value:hallRegion;
+  const status=$('hallStatus').value;
+  const trophies=collection(hallRegion).filter(t=>filter==='all'||t.region===filter).map(t=>[t,t.progress()]);
+  const earned=trophies.filter(([,progress])=>progress).length;
+  const visible=trophies.filter(([,progress])=>status==='all'||(status==='earned')===!!progress);
+  const grid=$('hallGrid');
+  $('hallProgress').innerHTML=`<span>${earned} of ${trophies.length} earned</span><span class="hall-bar" aria-hidden="true"><i style="width:${trophies.length?100*earned/trophies.length:0}%"></i></span>`;
+  grid.innerHTML=visible.map(([t,progress])=>{
+    const art=icon(t);
+    return `<div class="hall-t${progress?' is-on':''}"><span class="hall-shield${art?' has-art':''}" aria-hidden="true">${art}</span>
+      <div class="hall-txt"><div class="hall-name">${esc(t.name)}</div><div class="hall-desc">${esc(t.desc)}</div>
+      <div class="hall-meta">${esc(progress?.label??progLine(t,S))}${filter==='all'?' · '+regions[t.region]:''}</div></div></div>`;
+  }).join('')||`<p class="hall-empty">${status==='earned'?'No trophies earned here yet.':'No trophies match this filter.'}</p>`;
+  grid.scrollTop=0;
+}
 function progLine(t,S){const parts=[];
   if(t.prog){const[n,need]=t.prog(S);parts.push(`${Math.min(n,need).toLocaleString()} / ${need.toLocaleString()}`)}
   parts.push(t.gold&&!(S.trophPaid&&S.trophPaid[t.id])?`Reward: ${t.gold} crowns`:'Not yet earned');return parts.join(' · ')}
-function openHall(){if(!$('hall').hidden||G.modal)return;check();G.modal=true;renderHall();ov.hidden=false;sfx('blip');$('hallCloseBtn').focus({preventScroll:true})}
+function openHall(requested){
+  if(!ov.hidden||G.modal)return;
+  const {regions}=REGIONAL_TROPHIES,S=H();
+  hallRegion=typeof requested==='string'&&Object.hasOwn(regions,requested)?requested:G.scene?.hallRegion??'thornwick';
+  const all=hallRegion==='thornwick',select=$('hallRegion');
+  $('hallTitle').textContent=all?'Hall of Legends':regions[hallRegion]+' Trophy Hall';
+  $('hallRegionField').hidden=!all;
+  if(all)select.replaceChildren(new Option('All villages','all'),...Object.entries(regions).map(([id,name])=>new Option(name,id)));
+  $('hallStatus').value='all';
+  const stats=$('hallStats'),stat=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  stats.hidden=!all;
+  if(all)stats.innerHTML=`<dl>${stat('Expeditions',S.runs||0)}${stat('Victories',S.wins||0)}${stat('Deepest',S.bestAct?'Act '+ROMAN[S.bestAct]:'None')}${stat('Foes slain',tk(S))}${stat('Level',S.level||1)}${stat('Curse tier',S.curse||0)}</dl>`;
+  check();G.modal=true;renderHall();ov.hidden=false;sfx('blip');$('hallCloseBtn').focus({preventScroll:true});
+}
+for(const id of ['hallRegion','hallStatus'])$(id).addEventListener('change',renderHall);
+addEventListener('updateartload',e=>{if(!ov.hidden&&e.detail.startsWith('troph'))renderHall()});
 function closeHall(){if(ov.hidden)return;ov.hidden=true;G.modal=false;clearKeys()}
 $('hallCloseBtn').addEventListener('click',closeHall);
 ov.addEventListener('click',e=>{if(e.target===ov)closeHall()});

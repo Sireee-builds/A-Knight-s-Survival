@@ -24,11 +24,31 @@ const SESSION_SAVE=(()=>{
  for(const name of ['enterRoom','enterSiege']){const fn=window[name];window[name]=function(){const seed=forcedSeed??Math.floor(Math.random()*0x7fffffff);const r=seeded(()=>fn.apply(this,arguments),seed);G.scene.resumeSeed=seed;queue();return r}}
  const transitionScene=transition;transition=function(fn){return transitionScene.call(this,()=>{const r=fn();queue();return r})};
  const end=endRun;endRun=function(){endingRun=clone(RUN);summaryReturn=returnAt(G.scene);const r=end.apply(this,arguments);if(G.scene?.type==='rescue')summaryReturn=returnAt(G.scene);queue();return r};
- function valid(s){return s?.version===VERSION&&types.includes(s.scene?.type)&&Number.isFinite(s.player?.x)&&Number.isFinite(s.player?.y)&&s.player.x>=0&&s.player.y>=0&&s.player.x<=s.scene.w&&s.player.y<=s.scene.h&&(!s.run||s.run.act>=1&&s.run.act<=3)&&(!['room','siege','wild','rescue','pilgrimage'].includes(s.scene.type)||s.run||s.summary)&&
+ function savedHall(s){
+  const {scene}=s??{};
+  if(scene?.type==='reed'&&scene.id==='hall')return 'reedhaven';
+  if(scene?.type==='astra'){
+   if(scene.id==='hall')return 'astravale';
+   if(scene.id==='aurel-hall')return 'aurelhaven';
+  }
+  if(scene?.type!=='ashen'||!['hall','memory'].includes(scene.id))return null;
+  const region=scene.state?.enc?.hallRegion??ASHENHOLD.D().hallRegion;
+  return Object.hasOwn(REGIONAL_TROPHIES.regions,region)?region:'ashenhold';
+ }
+ const hallUnlocked={
+  thornwick:()=>!!ASHENHOLD.D().discovered,
+  ashenhold:()=>ASHENHOLD.unlocked(),
+  reedhaven:()=>REEDHAVEN.unlocked(),
+  astravale:()=>ASTRAVALE.unlocked(),
+  aurelhaven:()=>AURELHAVEN.unlocked()&&AURELHAVEN.discovered()
+ };
+ function valid(s){const region=savedHall(s);return structurallyValid(s,region)}
+ function structurallyValid(s,region){return s?.version===VERSION&&types.includes(s.scene?.type)&&Number.isFinite(s.player?.x)&&Number.isFinite(s.player?.y)&&s.player.x>=0&&s.player.y>=0&&s.player.x<=s.scene.w&&s.player.y<=s.scene.h&&(!s.run||s.run.act>=1&&s.run.act<=3)&&(!['room','siege','wild','rescue','pilgrimage'].includes(s.scene.type)||s.run||s.summary)&&
   (s.scene.type!=='pilgrimage'||PILGRIMAGE_MAPS.some(m=>String(m.n)===s.scene.id&&m.n===(s.run||s.summary?.displayRun)?.pilgrimage))&&
-  (s.scene.type!=='ashen'||ASHENHOLD.checkSave(s.scene.id,s.run))&&
-  (s.scene.type!=='reed'||REEDHAVEN.checkSave(s.scene.id,s.run))&&
-  (s.scene.type!=='astra'||ASTRAVALE.checkSave(s.scene.id,s.run))}
+  (region?!s.run&&hallUnlocked[region]():
+   (s.scene.type!=='ashen'||ASHENHOLD.checkSave(s.scene.id,s.run))&&
+   (s.scene.type!=='reed'||REEDHAVEN.checkSave(s.scene.id,s.run))&&
+   (s.scene.type!=='astra'||ASTRAVALE.checkSave(s.scene.id,s.run)))}
  function applyActors(sc,saved){for(const v of saved||[]){let n=sc.npcs.find(n=>v.id?n.id===v.id:n.name===v.name);if(!n&&v.ally&&typeof TW.restoreAlly==='function')n=TW.restoreAlly(sc,v);if(!n)continue;for(const[k,x]of Object.entries(v))if(x!==undefined&&!['id','name'].includes(k))n[k]=clone(x)}}
  function applyScene(sc,s){for(const[k,v]of Object.entries(s.state||{}))sc[k]=clone(v);
   if(s.door&&sc.door)Object.assign(sc.door,clone(s.door));if(s.hs&&sc.hs)Object.assign(sc.hs,clone(s.hs));if(s.slots)sc.slots=clone(s.slots);
@@ -62,7 +82,9 @@ const SESSION_SAVE=(()=>{
     enemies:[],projs:[],picks:[],hazards:[],turrets:[],combatFx:null};
   }
   G.time=s.time||0;G.fade=0;G.fadeDir=0;G.fadeCb=null;G.hitstop=0;G.modal=false;G.banner=null;clearKeys();clearWorld();RUN=clone(s.run||s.summary?.displayRun);if(!RUN&&['room','siege'].includes(s.scene.type))RUN={act:1,room:0,bc:{},list:[],homeDone:true};newPlayer(s.player.x,s.player.y);forcedSeed=s.scene.seed??1;
-  if(s.scene.type==='village'){RUN=null;VILLAGE=null;enterVillage()}
+  const region=savedHall(s),migratingHall=region&&s.scene.type!=='ashen';
+  if(region)G.scene=ASHEN_TOWN.build(s.scene.id==='memory'?'memory':'hall',region);
+  else if(s.scene.type==='village'){RUN=null;VILLAGE=null;enterVillage()}
   else if(s.scene.type==='interior'){RUN=null;enterInterior(INTERIORS[s.scene.id]?s.scene.id:'home')}
   else if(s.scene.type==='room')enterRoom();else if(s.scene.type==='siege')enterSiege();else if(s.scene.type==='wild')G.scene=TW.buildWild();
   else if(s.scene.type==='pilgrimage')G.scene=PILGRIMAGE.build(Number(s.scene.id));
@@ -77,7 +99,7 @@ const SESSION_SAVE=(()=>{
   applyScene(G.scene,layoutChanged||astraMoved?{...s.scene,npcs:[]}:s.scene);Object.assign(P,clone(s.player));computeStats();P.hp=clamp(s.player.hp,0,P.maxHp);P.vx=P.vy=0;P.moving=false;P.trail=[];P.outfitTrail=[];
   enemies=clone(s.enemies||[]);projs=clone(s.projs||[]);picks=clone(s.picks||[]);hazards=clone(s.hazards||[]);turrets=clone(s.turrets||[]);EID=Math.max(0,...enemies.map(e=>e.id||0));HS=G.scene.hs||null;
   if(s.scene.type==='pilgrimage')PILGRIMAGE.syncGates(G.scene);
-  if(s.scene.type==='reed')REEDHAVEN.syncWater(G.scene);
+  if(G.scene.type==='reed')REEDHAVEN.syncWater(G.scene);
   GEAR.restoreDrops?.(s.drops?.gear||[]);RELICS.restoreDrops?.(s.drops?.relics||[]);TAVERN.restore?.(s.tipsy);NEWFOES.restore?.(s.combatFx);Object.assign(G.cam,s.cam||{x:P.x,y:P.y-14});
   if(expanded&&pointInWalls(P.x,P.y))Object.assign(P,ASHEN_ART.point(ASHEN_MAPS.hub.entry));
   if(G.scene.type==='reed'){
@@ -99,6 +121,12 @@ const SESSION_SAVE=(()=>{
     Object.assign(n,n.work);delete n.routine;
    }
    if(repositioned||s.scene.w!==G.scene.w||s.scene.h!==G.scene.h)snapCamera();
+  }
+  if(region){
+   G.scene.enc.hallRegion=region;
+   if(migratingHall||pointInWalls(P.x,P.y)){
+    Object.assign(P,ASHEN_ART.point(G.scene.map.entry));snapCamera();
+   }
   }
   if(G.scene.type==='astra')ASTRAVALE.validateCheckpoint(G.scene,astraMoved?s.scene:null);
   if(moved||expanded)snapCamera();

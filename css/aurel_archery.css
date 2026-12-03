@@ -1,0 +1,27 @@
+#aurelArchery{--range-gold:#d9a95c;--range-ink:#1c1624;padding:12px;background:#100c17e8}
+#aurelArchery .box.aurel-archery-panel{box-sizing:border-box;width:min(1120px,100%,max(410px,calc(194svh - 300px)));max-width:none;max-height:97svh;overflow:auto;text-align:left;padding:14px 18px}
+.archery-header,.archery-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#aurelArchery h2{color:#f3d398;font-size:clamp(24px,4vw,35px);line-height:1.04;margin:0}
+#archeryRank{color:#cdbb9d;margin:4px 0 0;font-size:14px}
+.archery-tallies{display:flex;align-items:stretch;gap:7px;margin-left:auto}
+.archery-tallies span{display:flex;align-items:center;gap:9px;border:1px solid #755836;padding:7px 10px;background:#1d1723}
+.archery-tallies small{color:#c7b696;font-size:12px}
+.archery-tallies b{color:#ffdfa2;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right;white-space:nowrap}
+.archery-field{position:relative;margin:11px 0 5px;border:2px solid #9d7846;background:var(--range-ink);box-shadow:0 0 0 2px #160f1d,0 7px 20px #0c091480}
+#archeryRange{display:block;width:100%;height:auto;background:var(--range-ink);image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.archery-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.archery-footer{min-height:55px}
+#archeryMessage{color:#dfd1bb;margin:0;font-size:14px}
+.archery-actions{display:flex;align-items:center;gap:7px;flex:none}
+#archeryShoot,#archeryClose,#archeryAim{min-height:44px;padding:7px 13px}
+#archeryAim[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #f3cc84;color:#ffdfa3}
+#archeryShoot{color:#fff0d1;border-color:var(--range-gold)}
+@media (max-width:520px){
+ #aurelArchery{padding:5px}
+ #aurelArchery .box.aurel-archery-panel{padding:10px}
+ .archery-header{display:grid;grid-template-columns:1fr auto;gap:7px}
+ .archery-tallies{grid-row:2;grid-column:1/-1;margin-left:0}
+ #archeryClose{grid-row:1;grid-column:2}
+ .archery-footer{align-items:flex-start;flex-direction:column;min-height:89px;justify-content:flex-start;gap:6px;padding-top:7px}
+ .archery-actions{align-self:flex-end}
+}

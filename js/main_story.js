@@ -63,7 +63,7 @@ const MAIN_STORY=(()=>{
   {n:5,title:'The Hollow Throne',teaser:'The light the curse fears, carried to the top of the Spire.',steps:[
    ['Answer Hale’s summons','Meet Captain Hale at the north gate',()=>!!ms().council],
    ['Break the Hollow King','Climb the Spire with the Moonwell’s light and break the Hollow King',()=>!!ms().kingBroken],
-   ['Return to Thornwick','Return to Thornwick',()=>!!ms().epilogue]]},...PILGRIMAGE.chapters,...ASHENHOLD.chapters,...REEDHAVEN.chapters,...ASTRAVALE.chapters,...ASTRA_CAMPAIGN.chapters];
+   ['Return to Thornwick','Return to Thornwick',()=>!!ms().epilogue]]},...PILGRIMAGE.chapters,...ASHENHOLD.chapters,...REEDHAVEN.chapters,...ASTRAVALE.chapters,...ASTRA_CAMPAIGN.chapters,...AURELHAVEN.campaigns,...AUREL_CAMPAIGN.chapters];
 
  /* ---------- progress ---------- */
  const doneSteps=c=>c.steps.filter(s=>s[2]()).length;
@@ -81,7 +81,7 @@ const MAIN_STORY=(()=>{
  const seedOpen=()=>(!!ms().towerLead&&!!sos().told)||(sos().seed||0)>=1;
  const finaleReady=()=>!!ms().council&&!ms().kingBroken;
  // where the player should go for the current step
- function hint(){const c=current();if(!c)return 'The White Stair leads towards Aurelhaven.';if(c.n===21&&!REEDHAVEN.D().chapters?.[21]?.entered)return'Read Sera’s Silverrun record in the Emberwake Archive.';const s=nextStep(c),t=L(s,1);
+ function hint(){const c=current();if(!c)return AUREL_CAMPAIGN.endingLine();if(c.n===21&&!REEDHAVEN.D().chapters?.[21]?.entered)return'Read Sera’s Silverrun record in the Emberwake Archive.';const s=nextStep(c),t=L(s,1);
   if(c.n===3&&s===c.steps[1]&&slotsFull())return t+' (finish one of your three quests first)';
   if(c.n===3&&s===c.steps[2])return t+` (${(ea().path?.clues||[]).length} of 3 found)`;
   if(c.n===4&&s===c.steps[4]&&(sos().petals||[]).length)return t+` (${sos().petals.length} of 3 picked)`;
@@ -113,6 +113,8 @@ const MAIN_STORY=(()=>{
    say('Dace’s watch-log. Aldous’s seed. Every root in that forest bent toward one place, and it was never the Briar. It was the Spire. The Hollow King is the heart of this curse, and every victory we have had only sent it somewhere else.\n\nBut the Moonwell is clear, and its light is the one thing the curse fears. Carry it up the Spire. Break the King while he is weak, and this time he stays broken.\n\n'+(with_.length?`You won’t climb alone. ${with_.join(with_.length>2?', ':' and ').replace(/, (?=[^,]*$)/,' and ')} ${with_.length>1?'are':'is'} waiting at the gate. They’ll guard your back the whole way up.`:'Nobody else from those roads is coming. It will be you and the light. It will be enough.'),
     [{label:'To the Hollow Throne.',fn:()=>{m.council=true;save();xp(150);sfx('bless');banner('Chapter 5: The Hollow Throne','Climb the Spire and break the Hollow King',3.4)}}])}}
  const extra=window.NPC_EXTRA;window.NPC_EXTRA=function(id){const o=extra?extra(id)||[]:[];
+  const witness=AUREL_CAMPAIGN.witnessOption(id);if(witness)o.unshift(witness);
+  if(id==='hale'&&AURELHAVEN.D().ending)o.push(AUREL_CAMPAIGN.endingNews('Captain Hale','Thornwick'));
   if(id==='hale'){const k=haleNews();if(ms().epilogue)o.unshift({label:'Where does the pilgrim road lead?',fn:()=>talkHale()});
    else if(k)o.unshift({label:{brief:'What’s stirring in the Spire?',tracks:'I found tracks in the Crypts.',east:'Any news from the roads?',tower:'Milo is home.',council:'The Moonwell is clear.'}[k],fn:()=>haleTalk(k)})}
   return o};
@@ -154,7 +156,7 @@ const MAIN_STORY=(()=>{
 
  /* ---------- the quest journal and the noticeboard show the main story first ---------- */
  const journal=window.STORY_JOURNAL;window.STORY_JOURNAL=function(){const L=journal?journal():[],c=current();
-  L.unshift(c?`• Main story, Chapter ${c.n} (${c.title}): ${hint()}.`:'• Main story: Ashenhold is restored. Read Sera’s report for the road to Silverrun.');return L};
+  L.unshift(c?`• Main story, Chapter ${c.n} (${c.title}): ${hint()}.`:'• Main story: '+hint());return L};
  {const h=document.querySelector('#questBoardStory h3');if(h)h.textContent='The story'}
 
  /* ---------- the Chronicle panel ---------- */
@@ -169,7 +171,7 @@ const MAIN_STORY=(()=>{
  </div>`;
  document.body.appendChild(ov);
  function render(){const c=current(),done=CHAPTERS.filter(complete).length;
-  $('chronProgress').innerHTML=`<span>${c?`Chapter ${c.n}: ${esc(hint())}`:'The main story is complete'}</span><span class="chron-count">${done} of ${CHAPTERS.length} chapters</span><span class="chron-bar"><i style="width:${done/CHAPTERS.length*100}%"></i></span>`;
+  $('chronProgress').innerHTML=`<span>${c?`Chapter ${c.n}: ${esc(hint())}`:'Chapter '+CHAPTERS.at(-1).n+' complete'}</span><span class="chron-count">${done} of ${CHAPTERS.length} chapters</span><span class="chron-bar"><i style="width:${done/CHAPTERS.length*100}%"></i></span>`;
   $('chronList').innerHTML=CHAPTERS.map(ch=>{const isDone=complete(ch),isCur=ch===c,locked=!isDone&&!open(ch.n),
     state=isDone?'Complete':isCur||!locked?`${doneSteps(ch)} of ${ch.steps.length}`:'<span class="chron-lock-ico" aria-hidden="true"></span>Locked';
     const steps=locked?`<p class="chron-lock">Finish Chapter ${ch.n-1} to begin.</p>`:`<ol class="chron-steps">${ch.steps.map(s=>{const d=s[2](),now=!d&&isCur&&s===nextStep(ch);return`<li class="${d?'is-done':now?'is-now':''}"><span class="chron-tick" aria-hidden="true"></span><span>${esc(L(s,1))}</span>${d?'<span class="sr">(done)</span>':now?'<span class="sr">(current)</span>':''}</li>`}).join('')}</ol>`;
@@ -191,8 +193,8 @@ const MAIN_STORY=(()=>{
   line.addEventListener('click',e=>{e.stopPropagation();if(typeof auInit==='function')auInit();openPanel()})}
  let lastKey='';
  function tick(){const c=current(),m=ms();
-  if(line){const k=c?c.n+'|'+L(nextStep(c),0):'done';if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent=c?`Ch. ${c.n}`:'Story';line.querySelector('.cc-story-t').textContent=c?L(nextStep(c),0):'Complete';
-   line.setAttribute('aria-label',c?`Main story, chapter ${c.n}, ${c.title}: ${hint()}. Open the Chronicle`:'Main story complete. Open the Chronicle')}}
+  if(line){const k=c?c.n+'|'+L(nextStep(c),0):'done';if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent='Ch. '+(c?.n??CHAPTERS.at(-1).n);line.querySelector('.cc-story-t').textContent=c?L(nextStep(c),0):'Complete';
+   line.setAttribute('aria-label',c?`Main story, chapter ${c.n}, ${c.title}: ${hint()}. Open the Chronicle`:'Chapter '+CHAPTERS.at(-1).n+' complete. Open the Chronicle')}}
   const n=c?c.n:CHAPTERS.length+1;
   if(m.seenCh===undefined){m.seenCh=n;save()}
   else if(n>m.seenCh&&G.started&&!G.modal&&!G.banner){m.seenCh=n;save();if(c&&c.n>1)banner(`Chapter ${c.n}: ${c.title}`,L(nextStep(c),1),3.2)}

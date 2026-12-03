@@ -25,8 +25,8 @@ const ASTRAVALE=(()=>{
   const {grid}=map,w=grid[0].length*CELL,h=grid.length*CELL;
   const sc={type:'astra',id:map.id,map,w,h,label:map.place,combat:!!map.combat||map.id==='31',talk:true,
    walls:[],circles:[],props:[],inter:[],zones:[],npcs:[],torches:[],lamps:[],act:{...ACTS[1],glow:'#b095e2'},
-   enc:{},hint:map.id==='31'?'Follow the marked road past the meteor craters':
-    map.interior?'Use the doorway to leave':'The Grand Observatory is north of Star Plaza'};
+   enc:{},hint:map.hint??(map.id==='31'?'Follow the marked road past the meteor craters':
+    map.interior?'Use the doorway to leave':'The Grand Observatory is north of Star Plaza')};
   let active=new Map();
   for(let y=0;y<grid.length;y++){
    const next=new Map();
@@ -40,8 +40,9 @@ const ASTRAVALE=(()=>{
    }
    active=next;
   }
-  sc.bg=ASTRA_ART.prepare(sc);
-  sc.props.push({y:Infinity,draw:()=>ASTRA_ART.drawFx(sc)});
+  const aurel=map.region==='aurel';
+  sc.bg=aurel?AUREL_ART.prepare(sc):ASTRA_ART.prepare(sc);
+  sc.props.push({y:Infinity,draw:()=>aurel?AURELHAVEN.effects(sc):ASTRA_ART.drawFx(sc)});
   return sc;
  }
  function present(sc,at,heal=false){
@@ -70,7 +71,13 @@ const ASTRAVALE=(()=>{
   ]);
  }
  function cael(){
-  if(D().complete)return ASTRA_CAMPAIGN.menu();
+  if(D().complete){
+   if(AURELHAVEN.D().ending)return speak('cael','Cael','The observatory has received word from Aurelhaven.',[
+    {label:'Ask about the new dawn',fn:()=>AUREL_CAMPAIGN.endingNews('Cael','Astravale').fn()},
+    {label:'Review the Starfall Frontier routes',fn:ASTRA_CAMPAIGN.menu}
+   ]);
+   return ASTRA_CAMPAIGN.menu();
+  }
   if(D().escorted){
    return speak('cael','Astronomer Cael','All three lenses came back whole. And so did the people who carried them. Thank you.',[
     {label:'Hand over the recovered lenses',fn:()=>{
@@ -86,7 +93,13 @@ const ASTRAVALE=(()=>{
   ]);
  }
  function routeMenu(){
-  if(D().complete)return ASTRA_CAMPAIGN.menu();
+  if(D().complete){
+   if(AURELHAVEN.D().ending)return speak('cael','Cael','The observatory has received word from Aurelhaven.',[
+    {label:'Ask about the new dawn',fn:()=>AUREL_CAMPAIGN.endingNews('Cael','Astravale').fn()},
+    {label:'Review the Starfall Frontier routes',fn:ASTRA_CAMPAIGN.menu}
+   ]);
+   return ASTRA_CAMPAIGN.menu();
+  }
   if(!D().charted)return speak('cael','Grand Observatory','Take Sera’s chart to Cael before heading to the Meteor Plain.',[{label:'Review the chart',fn:cael}]);
   speak('cael','The Fallen Star',D().complete?'The road across the Meteor Plain remains open.':
    D().escorted?'The crew is safe. Report to Cael with the lenses.':
@@ -168,7 +181,7 @@ const ASTRAVALE=(()=>{
   }});
   return sc;
  }
- const build=id=>id==='31'?meteorScene():ASTRA_CAMPAIGN.has(id)?ASTRA_CAMPAIGN.build(id):
+ const build=id=>AURELHAVEN.has(id)?AURELHAVEN.build(id):id==='31'?meteorScene():ASTRA_CAMPAIGN.has(id)?ASTRA_CAMPAIGN.build(id):
   ASTRA_SIDE.has(id)?ASTRA_SIDE.build(id):ASTRA_TOWN.build(id);
  function walk(n,target,dt,offset=0){
   const dx=target.x+offset-n.x,dy=target.y-n.y,len=Math.hypot(dx,dy);
@@ -230,7 +243,8 @@ const ASTRAVALE=(()=>{
   }
   const result=oldUpdate.apply(this,arguments),sc=G.scene;
   if(!G.started||!here()||G.fadeDir||G.modal||!P||P.dead)return result;
-  if(sc.id==='31'){escort(sc,dt);meteorShower(sc)}
+  if(sc.map.region==='aurel')AURELHAVEN.tick(sc,dt);
+  else if(sc.id==='31'){escort(sc,dt);meteorShower(sc)}
   else if(ASTRA_SIDE.has(sc.id))ASTRA_SIDE.tick(sc);
   else if(sc.combat)ASTRA_CAMPAIGN.tick(sc,dt);
   else ASTRA_TOWN.tick(sc,dt);
@@ -245,6 +259,8 @@ const ASTRAVALE=(()=>{
  const oldEnd=endRun;
  endRun=function(){
   if(!RUN?.astra)return oldEnd.apply(this,arguments);
+  if(RUN.astra==='41')return AURELHAVEN.retreat();
+  if(AUREL_CAMPAIGN.has(RUN.astra))return AUREL_CAMPAIGN.exitRoute(G.scene);
   backFromMeteor();
  };
  EDEF.star_scavenger={name:'Star Scavenger',hp:82,dmg:13,spd:125,r:15,gold:19};
@@ -310,8 +326,10 @@ const ASTRAVALE=(()=>{
   ['Escort the refugees','Lead the refugees from the Meteor Plain shelter to Atlas waygate.',()=>!!D().escorted],
   ['Return to Cael','Hand over the lenses at the Grand Observatory.',()=>!!D().complete]
  ]}];
- function checkSave(id,run){return unlocked()&&(id==='31'||ASTRA_CAMPAIGN.has(id)||ASTRA_SIDE.has(id)?String(run?.astra)===id:!run&&(id==='hub'||rooms.has(id)))}
+ function checkSave(id,run){if(AURELHAVEN.has(id))return AURELHAVEN.checkSave(id,run);
+  return unlocked()&&(id==='31'||ASTRA_CAMPAIGN.has(id)||ASTRA_SIDE.has(id)?String(run?.astra)===id:!run&&(id==='hub'||rooms.has(id)))}
  function validateCheckpoint(sc,oldHub){
+  if(sc.map.region==='aurel')return AURELHAVEN.validate(sc);
   if(oldHub){
    const x=P.x*sc.w/oldHub.w,y=P.y*sc.h/oldHub.h,pad=P.r+2;
    const fits=(a,b)=>a>=pad&&b>=pad&&a<=sc.w-pad&&b<=sc.h-pad&&

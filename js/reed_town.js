@@ -36,8 +36,6 @@ const REED_TOWN=(()=>{
    ['Memories Beneath the Tide','Recover the Drowned Court’s decree.',()=>complete(28)],
    ['Treasure of the Drowned King','Recover the treasure from the Sunken Treasury.',()=>complete('treasury')]]
  };
- const trophyNames=['Ferryman’s Gratitude','Master of Tides','Pearl of Unity','Moonlit Spirit',
-  'Drowned Royalty','Guardian of the Levee','Tidemother’s Blessing'];
  const salary=()=>SAVE.gold.toLocaleString()+' crowns';
  function rest(){
   const elapsed=(31-VILLAGE_LIFE.hour())%24||24;
@@ -136,6 +134,8 @@ const REED_TOWN=(()=>{
   if(!info[id])return A.dialogue(id,person.name,person.barks[(Math.floor(G.time/7))%person.barks.length]);
   const opts=[{label:'Help '+person.name.split(' ')[0],fn:()=>sideQuest(id)}];
   if(id==='neris'){
+   const witness=AUREL_CAMPAIGN.witnessOption(id);if(witness)opts.unshift(witness);
+   if(AURELHAVEN.D().ending)opts.push(AUREL_CAMPAIGN.endingNews(person.name,'Reedhaven'));
    opts.unshift({label:'Discuss the main story',fn:A.routeMenu});
    if(complete(30))opts.unshift({label:'Show Sera the star chart',fn:starChart});
   }
@@ -283,7 +283,7 @@ const REED_TOWN=(()=>{
  }
  const furniturePoint=[[2.15,2.8],[8.3,2.8],[2.1,5.7],[7.6,4.8]];
  const workrooms=new Set(['marla','olan','selka','tournament','supplies']);
- const stoneRooms=new Set(['neris','selka','hall','home_selka','home_neris','wayfarer']);
+ const stoneRooms=new Set(['neris','selka','home_selka','home_neris','wayfarer']);
  // Use the same reference floor for placements in rooms with different dimensions.
  const roomDecor={
   cottage:[['reed_boardwalk_planter',0,[7.91,6.4],111,70],['reed_props',5,[4.05,2.74],58],['reed2_props',7,[2.54,3.95],58]],
@@ -305,60 +305,17 @@ const REED_TOWN=(()=>{
   tournament:[['mg_tourney_board',0,[5,3],164,80],['reed_cottage_furniture',3,[2.61,4.4],140,86],['mg_tourney_cups',0,[2.61,4.07],49],['mg_tourney_cups',2,[7.8,3.1],77],['reed_props',3,[8.36,5.85],94]],
   wayfarer:[['pilgrim_gate_reed',0,[5,2.95],132,71],['reed_boards',0,[2.33,3.37],108,55],['reed_props',4,[7.78,3.1],96],['reed_props',2,[8.2,5.6],74]]
  };
- function silverrunCollection(){
-  const rare=['The Midnight Angler','Mind Beyond the Stars','Between Two Worlds','Arrow of Perfection',
-   'Beyond the Final Dawn','Fang of the Abyss','Heart of the Void','Wings of the Forsaken'];
-  A.dialogue('','Silverrun collection','Trophies earned on the Silverrun and on the routes beyond it.',[
-   {label:'View level crests',fn:levelCrests},{label:'Open the full Hall of Legends',fn:()=>HOME.openHall()}
-  ]);
-  A.displayArt([
-   ...trophyNames.map((name,index)=>({name,sheet:'trophies_25_32',index,
-    detail:complete(index+24)?'Earned':'Chapter '+(index+24)})),
-   {name:'Fallen Star',sheet:'trophies_25_32',index:7,detail:'Future chapter'},
-   ...rare.map((name,index)=>({name,sheet:'trophies_73_80',index,detail:index===0?
-    D().nightKoi?'Earned':'Catch a Moonveil Koi at night':index===5?
-    complete('treasury')?'Earned':'Defeat Nythrassa':'Future chapter'}))
-  ]);
- }
- function levelCrests(){
-  A.dialogue('','Level crests','Milestones for the knight’s journey.',[{label:'Back to Silverrun collection',fn:silverrunCollection}]);
-  A.displayArt([60,80,100].map((level,index)=>({sheet:'ui_level_badge_100',index,name:'Level '+level,
-   detail:SAVE.level>=level?'Earned':index===0?'Reach level 60':'Future level cap'})));
- }
- function hall(sc,fit){
-  for(const x of [2.3,7.7])prop(sc,'drownedcourt_props',7,fit([x,2.7]),118);
-  const w=170;
-  for(let i=0;i<trophyNames.length;i++){
-   const at=fit([1.48+(i%4)*2.15,3.09+Math.floor(i/4)*1.9]);
-   sc.props.push({y:point(at).y,draw(){const p=point(at);ASHEN_ART.draw('hall_pedestal',0,p.x,p.y,w*.47)}});
-   sc.walls.push({x:point(at).x-22,y:point(at).y-17,w:44,h:18});
-   if(complete(i+24))prop(sc,'trophies_25_32',i,[at[0],at[1]-.43],81);
-   A.interact(sc,[at[0],at[1]+.42],'Inspect',trophyNames[i],()=>A.dialogue('',trophyNames[i],
-    complete(i+24)?'Earned in Reedhaven.':'Earn this trophy by completing Chapter '+(i+24)+'.'),55);
-  }
-  prop(sc,'drownedcourt_props',1,fit([5.5,5.43]),91,{foot:44});
-  A.interact(sc,fit([5.5,5.8]),'Read','Silverrun collection',silverrunCollection,63);
-  const afterDark=!!D().nightKoi,cup=(D().tourneyRank??0)>=5;
-  for(const trophy of [
-   {name:'The Midnight Angler',at:[6.95,5.94],asset:'trophies_73_80',frame:0,earned:afterDark,
-    text:afterDark?'A Moonveil Koi caught after dark.':'Catch a Moonveil Koi after dark to earn this trophy.'},
-   {name:'Golden Angler',at:[8,5.94],asset:'mg_tourney_cups',frame:4,earned:cup,
-    text:cup?'Won at the Reedhaven docks.':'Win the fifth tournament rank to earn this cup.'},
-   {name:'Fang of the Abyss',at:[9.05,5.94],asset:'trophies_73_80',frame:5,earned:complete('treasury'),
-    text:complete('treasury')?'Won in the Sunken Treasury.':'Defeat Nythrassa in the Sunken Treasury to earn this trophy.'}
-  ]){
-   const at=fit(trophy.at),p=point(at);
-   sc.props.push({y:p.y,draw(){if(inView(p.x,p.y,84))ASHEN_ART.draw('hall_pedestal',0,p.x,p.y,76)}});
-   sc.walls.push({x:p.x-21,y:p.y-18,w:42,h:19});
-   if(trophy.earned)prop(sc,trophy.asset,trophy.frame,[at[0],at[1]-.34],60,{sort:p.y+.01});
-   A.interact(sc,[at[0],at[1]+.52],'Inspect',trophy.name,()=>A.dialogue('',trophy.name,trophy.text),55);
-  }
+ function leaveHall(){
+  if(G.fadeDir)return;
+  const {door}=byId.get('hall');
+  transition(()=>A.present(hubScene(),[door[0],door[1]+.46]));
  }
  function room(b){
-  const privateRoom=b.id==='cottage'||b.id.startsWith('home_'),isHall=b.id==='hall';
+  if(b.id==='hall')return ASHEN_TOWN.build('hall','reedhaven');
+  const privateRoom=b.id==='cottage'||b.id.startsWith('home_');
   const spacious=['tavin','selka','tournament'].includes(b.id);
-  const wide=isHall?16:privateRoom?12:spacious?14:13,high=isHall?11:spacious?10:9,mid=(wide-1)/2;
-  const style=isHall||b.id==='neris'||b.id==='home_neris'?'hall':privateRoom?'residence':'services';
+  const wide=privateRoom?12:spacious?14:13,high=spacious?10:9,mid=(wide-1)/2;
+  const style=b.id==='neris'||b.id==='home_neris'?'hall':privateRoom?'residence':'services';
   const panels=[...b.id].reduce((a,c)=>a+c.charCodeAt(0),0)%6;
   const sc=A.scene({id:b.id,place:b.name,entry:[mid,high-3.04],art:'reed',interior:true,wall:style,panels,stone:stoneRooms.has(b.id),rug:!workrooms.has(b.id),
    grid:grid(wide,high,[[1,1,wide-2,high-2]],'#')});
@@ -368,7 +325,6 @@ const REED_TOWN=(()=>{
   A.interact(sc,exit,'Exit',b.name,leave,63);
   sc.zones.push({x:p.x-34,y:p.y-5,w:68,h:25,onEnter:leave});
   const fit=([x,y])=>[1+(x-1)*(wide-3)/8,1+(y-1)*(high-3)/6];
-  if(isHall){hall(sc,fit);return sc}
   const hook=indoorChimes[b.id];
   if(hook)shellChime(sc,point(fit([hook,1])).x,CELL+31,51);
   furniturePoint.forEach((pos,i)=>{
@@ -488,5 +444,5 @@ const REED_TOWN=(()=>{
  const pauseObserver=new MutationObserver(()=>{areaButton.hidden=G.scene?.type!=='reed'});
  pauseObserver.observe($('pause'),{attributes:true,attributeFilter:['hidden']});
  addEventListener('keydown',event=>{if(event.code==='Tab'&&!event.repeat&&G.scene?.type==='reed'&&!G.modal){event.preventDefault();mapView()}});
- return {build:id=>id==='hub'?hubScene():room(byId.get(id)),tick,talk,mapView,forge,travel,starChart};
+ return {build:id=>id==='hub'?hubScene():room(byId.get(id)),tick,talk,mapView,forge,travel,starChart,leaveHall};
 })();

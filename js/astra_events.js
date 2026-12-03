@@ -197,24 +197,5 @@ const ASTRA_EVENTS=(()=>{
    sc.walls=sc.walls.filter(w=>!sc.festivalWalls.includes(w));
   }
  }
- function hall(sc,fit){
-  const details=[
-   ['Arcane Mind','trophy_arcane_mind',()=>ASTRA_RUNES.grade()===5,
-    'Complete level 30 of Rune Memory in the Chamber of Runes.',[3.34,4.61]],
-   ['Heart of the Void','trophy_heart_void',()=>!!ASTRA_SIDE.state().xyDefeated,
-    'Defeat Xytherion and recover the heart from the Fractured Dimension.',[6.66,4.61]]
-  ];
-  for(const [name,asset,earned,description,at] of details){
-   const mapped=fit(at),p=point(mapped);
-   sc.props.push({y:p.y,draw(){
-    if(!inView(p.x,p.y,100))return;
-    ASHEN_ART.draw('hall_pedestal',0,p.x,p.y,76);
-    if(earned())sprite(asset,0,p.x,p.y-20,65,true);
-   }});
-   sc.walls.push({x:p.x-23,y:p.y-17,w:46,h:18});
-   A.interact(sc,[mapped[0],mapped[1]+.41],'Inspect',name,
-    ()=>A.speak('',name,earned()?'Earned on the Starfall Frontier.':description),59);
-  }
- }
- return {mealMenu,foodItems,workshop,activities,programme,festival,sync,hall};
+ return {mealMenu,foodItems,workshop,activities,programme,festival,sync};
 })();

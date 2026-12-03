@@ -61,6 +61,8 @@ const ASHEN_TOWN=(()=>{
    if(m.n===17&&!item('pattern'))choices.push({label:'Visit Brannoc for the bellows pattern',fn:A.goHome});
    else choices.push({label:'Set out for '+m.place,fn:()=>A.start(m.n)});
   }
+  const witness=AUREL_CAMPAIGN.witnessOption(id);if(witness)choices.unshift(witness);
+  if(id==='yara'&&AURELHAVEN.D().ending)choices.push(AUREL_CAMPAIGN.endingNews(name,'Ashenhold'));
   if(id==='yara'&&lit(13))choices.push({label:'Use the workshop',fn:forge});
   if(id==='orin')choices.push({label:'View equipment commissions',fn:forge});
   if(id==='bessa')choices.push({label:'Order a meal or rest',fn:meals});
@@ -221,11 +223,13 @@ const ASHEN_TOWN=(()=>{
  }
  function enterHall(region){
   if(G.fadeDir)return;
-  D().hallRegion=region;
-  door('hall')();
+  transition(()=>{ASTRAVALE.present(hall(region));G.banner=null});
  }
- function leaveHall(){
-  if(D().hallRegion!=='thornwick')return returnToDoor('aldren');
+ function leaveHall(region){
+  if(region==='ashenhold')return returnToDoor('aldren');
+  if(region==='reedhaven')return REED_TOWN.leaveHall();
+  if(region==='astravale')return ASTRA_TOWN.leaveHall();
+  if(region==='aurelhaven')return AUREL_TOWN.leaveHall();
   transition(()=>{
    enterVillage();
    P.x=THORNWICK_HALL.x;P.y=THORNWICK_HALL.y+35;snapCamera();save();
@@ -404,36 +408,40 @@ const ASHEN_TOWN=(()=>{
   roomExit(sc,'Ashenhold',()=>returnToDoor(id));
   return sc;
  }
- function register(){
-  const got=Object.values(D().trophies??{});
-  dialogue('aldren','Aldren','Ashenhold’s collection has '+got.length+' earned pieces. The registry also carries all your Thornwick trophies.',[
-   {label:'View Thornwick collection',fn:()=>HOME.openHall()},
-   ...got.map(t=>({label:t.name,fn:()=>dialogue('aldren',t.name,'Earned on day '+t.day+'.')})),
+ function register(region){
+  const {regions,collection}=REGIONAL_TROPHIES;
+  const got=collection(region).filter(t=>t.progress()).length;
+  const description=region==='thornwick'?'The registry brings together the trophies from all five villages.':
+   'This hall shows the trophies earned around '+regions[region]+'.';
+  dialogue('aldren','Aldren',description+' You have earned '+got+'.',[
+   {label:'Open trophy registry',fn:()=>HOME.openHall(region)},
    {label:'World Bestiary',fn:book}
-  ]);
+  ],regions[region]);
  }
- function hall(){
-  const sc=room('hall','hall_interior','Hall of Legends'),owned=D().trophies??{};
-  const places=[];
-  for(let i=0;i<28;i++){
-   places.push([[3.4+i%14*.87,1.95+Math.floor(i/14)*.81],i+1]);
-   places.push([[1.75+Math.floor(i/14)*.79,3.1+i%14*.64],i+29]);
-   places.push([[16.25-Math.floor(i/14)*.79,3.1+i%14*.64],i+57]);
-  }
-  for(const [at,id] of places){
-   const pos=point(at),legacy=id<=HOME.TR.length&&SAVE.troph?.[HOME.TR[id-1]?.id];
-   const earned=!!owned[id]||!!legacy;
+ function gallerySlots(count){
+  if(count<=14)return Array.from({length:count},(_,i)=>[9+(i-(count-1)/2)*.87,2.31]);
+  const north=Array.from({length:28},(_,i)=>[3.4+i%14*.87,1.95+Math.floor(i/14)*.81]);
+  const wings=Array.from({length:count-28},(_,i)=>{
+   const side=i%2,slot=Math.floor(i/2),x=1.75+Math.floor(slot/14)*.79;
+   return [side?18-x:x,3.1+slot%14*.64];
+  });
+  return [...north,...wings].slice(0,count);
+ }
+ function hall(region){
+  const sc=room('hall','hall_interior','Hall of Legends');
+  sc.hallRegion=sc.enc.hallRegion=region;
+  const trophies=REGIONAL_TROPHIES.collection(region);
+  for(const [i,at] of gallerySlots(trophies.length).entries()){
+   const t=trophies[i],pos=point(at),slotWidth=i<28?62:52;
    sc.props.push({y:pos.y,draw(){
-    if(!inView(pos.x,pos.y,79))return;
-    const slotWidth=id<=28?62:52;
+    if(!inView(pos.x,pos.y,85))return;
+    const earned=!!t.progress();
     shadow(pos.x,pos.y-1,slotWidth*.42,slotWidth*.08,.38);
     draw('hall_display_slot',earned?1:0,pos.x,pos.y,slotWidth);
-    if(earned){
-     const upper=id>=17&&id<=24;
-     draw(upper?'trophies_17_24':'trophies_09_16',upper?id-17:(id-1)%8,
-      pos.x,pos.y-(id<=28?17:14),id<=28?46:40);
-    }
+    if(earned)REGIONAL_TROPHIES.draw(t,pos.x,pos.y-(i<28?17:14),i<28?52:43);
    }});
+   if(trophies.length<=14)interact(sc,[at[0],at[1]+.49],'Inspect',t.name,
+    ()=>dialogue('',t.name,t.desc+(t.progress()?' Earned.':''),[],REGIONAL_TROPHIES.regions[region]),42);
   }
   const pedestal=point([9,7]),width=186;
   sc.walls.push({x:pedestal.x-54,y:pedestal.y-17,w:108,h:20});
@@ -445,29 +453,30 @@ const ASHEN_TOWN=(()=>{
    draw('hall_pedestal',0,x,y,width);
    const sockets=[[159,127],[105,152],[213,152],[128,187],[191,187]];
    sockets.forEach(([sx,sy],i)=>{
-    const gem=i===1&&(D().hammerStars??0)===5?6:i;
+    const gem=(region==='thornwick'||region==='ashenhold')&&i===1&&(D().hammerStars??0)===5?6:i;
     draw('hall_gems',gem,x+(sx-160)*width/320,y+(sy-320)*width/320+9,24);
    });
   }});
-  interact(sc,[9,7.8],'Inspect','Grandmaster pedestal',()=>say('Grandmaster pedestal','Ashenhold · '+linesFor(D().hammerStars??0)+'. Mastery is shared across the regional halls.'));
-  npc(sc,'aldren','Aldren',[11.4,10.2],register);
-  interact(sc,[13.5,11],'Enter','Memory Chamber',door('memory'));
-  roomExit(sc,D().hallRegion==='thornwick'?'Thornwick':'Ashenhold',leaveHall);
+  interact(sc,[9,7.8],'Read','Trophy registry',()=>HOME.openHall(region));
+  npc(sc,'aldren','Aldren',[11.4,10.2],()=>register(region));
+  interact(sc,[13.5,11],'Enter','Memory Chamber',()=>transition(()=>ASTRAVALE.present(memory(region))));
+  roomExit(sc,REGIONAL_TROPHIES.regions[region],()=>leaveHall(region));
   return sc;
  }
- function memory(){
+ function memory(region){
   const sc=room('memory','memory','Memory Chamber');
+  sc.hallRegion=sc.enc.hallRegion=region;
   prop(sc,'memory_props',2,[5,2.5],144,52,{glow:'#ab90e2'});
   interact(sc,[5,3],'Read','Ashenhold memories',()=>dialogue('aldren','Aldren','These echoes remember achievements from the highlands.',[
    {label:'Cinder Regent',disabled:!lit(20),fn:()=>dialogue('cinder_regent','Cinder Regent','The vents exposed the flame behind the iron. You gave it back to the forge.')},
    {label:'Gorvath',disabled:!lit('titan'),fn:()=>say('Gorvath','The three mining braziers summoned the Obsidian Titan.')}
   ]));
-  interact(sc,[5,7.1],'Return','Hall of Legends',door('hall'));return sc;
+  interact(sc,[5,7.1],'Return','Hall of Legends',()=>enterHall(region));return sc;
  }
- function build(id){
+ function build(id,region='ashenhold'){
   if(id==='cottage')return cottage();
-  if(id==='hall')return hall();
-  if(id==='memory')return memory();
+  if(id==='hall')return hall(region);
+  if(id==='memory')return memory(region);
   if(typeof id==='string'&&id.startsWith('home_'))return residence(id);
   return buildHub(id);
  }
@@ -531,5 +540,5 @@ const ASHEN_TOWN=(()=>{
  function optionalReady(id){
   return {defense:lit(14),pocket:item('regulator'),titan:(D().eliteHusks??0)>=10,vault:item('burning_map'),elites:lit(17)}[id];
  }
- return {build,tick,optionalReady,report,book};
+ return {build,tick,optionalReady,report,book,enterHall};
 })();

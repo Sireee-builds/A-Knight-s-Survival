@@ -7,8 +7,6 @@ const ASTRA_CAMPAIGN=(()=>{
  const current=()=>story.find(ch=>!complete(ch.n));
  const has=id=>byId.has(id);
  const note=(title,line)=>{save();sfx('relic');banner(title,line,2.8)};
- const trophies=['Pilgrim’s Compass','Hollow Atlas','Skybound Seal','Starclock Key','Silent Chart',
-  'Anchor of Resolve','Echo Walker','Warden’s Constellation'];
  const rewards={
   32:'Aligned lens',33:'Pilgrim anchor sigil',34:'Cavern atlas',35:'Skybound Pact',
   36:'Starclock atlas',37:'Silent Map',38:'Twin anchor sigil',40:'Star Fragment III'
@@ -482,18 +480,6 @@ const ASTRA_CAMPAIGN=(()=>{
   target.hp=Math.max(0,target.hp-SUPPLIES.heartstone(damage)*.31);
   target.flashUntil=G.time+.21;
  }
- function hall(sc,fit){
-  for(const [i,name] of trophies.entries()){
-   const at=fit([1.5+i,2.05]),p=point(at);
-   sc.walls.push({x:p.x-22,y:p.y-19,w:44,h:21});
-   sc.props.push({y:p.y,draw(){
-    if(inView(p.x,p.y,63))ASHEN_ART.draw('hall_pedestal',0,p.x,p.y,64);
-   }});
-   if(complete(i+33))prop(sc,'trophies_33_40',i,[at[0],at[1]-.15],58);
-   place(sc,at,name,()=>A.speak('',name,complete(i+33)?'Earned in '+story[i+1].title+'.':
-    'Complete Chapter '+(i+33)+' to earn this trophy.'),'Inspect',53);
-  }
- }
  function bagItems(){
   const cards=Object.entries(rewards).filter(([n])=>complete(+n)).map(([n,name])=>({
    id:'astra-'+n,group:'quest',name,description:'Recovered on the Starfall Frontier.',qty:1,
@@ -537,5 +523,5 @@ const ASTRA_CAMPAIGN=(()=>{
   const more=sub==='Astravale'?[]:storyOptions(name);
   return previousDialog(name,words,more.length?[...more,...(choices??[])]:choices,sub);
  };
- return {menu,brief,build,has,complete,syncGate,tick,damageAllowed,resetLensWard,hitAnchor,hall,bagItems,chapters,repairLens};
+ return {menu,brief,build,has,complete,syncGate,tick,damageAllowed,resetLensWard,hitAnchor,bagItems,chapters,repairLens};
 })();

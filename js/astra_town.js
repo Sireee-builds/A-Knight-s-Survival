@@ -91,8 +91,7 @@ const ASTRA_TOWN=(()=>{
   prop(sc,'astra_props',5,[25.81,22.82],68,31);
   const whiteStair=ASTRA_CAMPAIGN.complete(40);
   A.interact(sc,front(sites.easternStair,.12),'Follow',whiteStair?'White Stair':'Eastern trails',whiteStair?
-   ()=>A.speak('elian','White Stair','The Star Fragment lights the way to Aurelhaven. The next expedition begins here.'):
-   A.routeMenu,74);
+   AURELHAVEN.entrance:A.routeMenu,74);
   for(const [name,index,x,y,width] of byTheRoad)ambient(sc,[x,y],index,width,name);
   for(const [i,x,y,w] of [[0,22.95,7.54,70],[1,28,9.82,66],[3,31.1,13.52,86],[5,5.28,9.49,70],[6,22.51,10.17,94]])
    prop(sc,'astra2_props',i,[x,y],w);
@@ -124,10 +123,11 @@ const ASTRA_TOWN=(()=>{
   inn:{size:[13,9],wood:true,wall:1,key:3,spot:[3.05,2.77],hearth:[7.83,2.65]},
   barracks:{size:[12,8],wall:3,key:4,spot:[6.95,2.79],bed:[2.4,3.5]},
   supplies:{size:[11,8],wood:true,wall:1,key:3,spot:[5.13,3.06]},
-  hall:{size:[14,9],wall:3,key:0,spot:[5,2.94]},
   station:{size:[11,8],wall:3,key:1,spot:[5,2.95]}
  };
+ function leaveHall(){A.visit('hub',doorstep(places.get('hall')))}
  function interior(b){
+  if(b.id==='hall')return ASHEN_TOWN.build('hall','astravale');
   const def=rooms[b.id],[wide,high]=def.size,mid=(wide-1)/2;
   const sc=A.scene({...def,id:b.id,place:b.name,art:'astra',interior:true,
    entry:[mid,high-2.48],grid:grid(wide,high,[[1,1,wide-2,high-2]])});
@@ -152,11 +152,6 @@ const ASTRA_TOWN=(()=>{
    prop(sc,'astra_home_furnishings',0,fit([8.04,3.78]),96,50);
    const console=fit([def.spot[0],def.spot[1]+.49]);
    A.interact(sc,console,'Read','Lens console',A.cael,74);
-  }else if(b.id==='hall'){
-   ASTRA_CAMPAIGN.hall(sc,fit);
-   ASTRA_EVENTS.hall(sc,fit);
-   prop(sc,'astra_props',4,fit([7.94,6.14]),76,36);
-   A.interact(sc,fit([5,3.45]),'Read','Trophy registry',()=>HOME.openHall(),70);
   }else{
    const features={
     runes:['Play','Rune Memory',()=>ASTRA_RUNES.menu()],
@@ -213,5 +208,5 @@ const ASTRA_TOWN=(()=>{
    n.bark=lines[Math.floor(G.time/9)%lines.length];n.barkUntil=G.time+2.8;
   }
  }
- return {build:id=>id==='hub'?hubScene():interior(places.get(id)),tick};
+ return {build:id=>id==='hub'?hubScene():interior(places.get(id)),tick,leaveHall};
 })();

@@ -4,12 +4,12 @@
    then what he carries and his purse.
    Open it with the armor button next to pause, the I key, or "Equipment" in the pause menu.
    Levels: kills give XP (more for elites and bosses); each level gives 3 points for Strength, Vitality, Agility or Focus,
-   up to level 60. Past 25 points a stat gives half as much per point, and speed and cooldowns have hard limits.
+   up to level 100. Past 25 points a stat gives half as much per point, and speed and cooldowns have hard limits.
    Foes grow a little with your level too (diff() in game.js).
    Like npc.js and relics.js, this file adds to game.js without editing it. */
 (function(){
 const ICON={ward:0,whet:1,stew:2,candle:3,dawn:4,sword:5,armor:6,gold:7,shard:8};   // assets/art/icons_items.png, 3x3 grid
-const MAX_LEVEL=80,PTS_PER_LEVEL=3;
+const MAX_LEVEL=100,PTS_PER_LEVEL=3;
 // Append after Thornwood's six trophies so every existing emblem keeps its index.
 HOME.addTrophy({id:'lv50',name:'Legend of Thornwick',desc:'Reach level 50.',gold:500,test:S=>(S.level||1)>=50,prog:S=>[S.level||1,50]});
 // diminishing returns: the first SOFT_CAP points in a stat count fully, each point after that counts PAST_CAP
