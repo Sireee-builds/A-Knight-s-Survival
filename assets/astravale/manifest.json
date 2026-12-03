@@ -1,0 +1,746 @@
+{
+  "astra_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "bld_astra_observatory": [
+    640,
+    620,
+    1,
+    1
+  ],
+  "bld_astra_rune_chamber": [
+    448,
+    384,
+    1,
+    1
+  ],
+  "bld_astra_atlas_hall": [
+    512,
+    384,
+    1,
+    1
+  ],
+  "bld_astra_crystal_workshop": [
+    384,
+    352,
+    1,
+    1
+  ],
+  "bld_astra_inn": [
+    448,
+    384,
+    1,
+    1
+  ],
+  "bld_astra_barracks": [
+    448,
+    352,
+    1,
+    1
+  ],
+  "bld_astra_supplies": [
+    384,
+    320,
+    1,
+    1
+  ],
+  "bld_astra_cottage_player": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "bld_astra_hall": [
+    512,
+    448,
+    1,
+    1
+  ],
+  "bld_astra_wayfarer": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "bld_astra_house_a": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "bld_astra_house_b": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "bld_astra_house_c": [
+    320,
+    288,
+    1,
+    1
+  ],
+  "pilgrim_gate_astra": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "astra_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "astra2_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "astra_boards": [
+    192,
+    224,
+    2,
+    1
+  ],
+  "astra_armillary": [
+    384,
+    384,
+    4,
+    1
+  ],
+  "astra_aurora": [
+    512,
+    256,
+    4,
+    1
+  ],
+  "astra_portal": [
+    256,
+    320,
+    4,
+    1
+  ],
+  "astra_armillary_states": [
+    384,
+    384,
+    2,
+    1
+  ],
+  "astra_lens_states": [
+    192,
+    192,
+    2,
+    1
+  ],
+  "astra_cottage_room": [
+    256,
+    256,
+    4,
+    1
+  ],
+  "astra_cottage_furniture": [
+    192,
+    192,
+    4,
+    1
+  ],
+  "fest_astra_props": [
+    192,
+    192,
+    8,
+    1
+  ],
+  "meteor_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "meteor_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "observatory_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "observatory_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "portalruins_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "portalruins_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "crystalcave_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "crystalcave_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "astraldesert_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "astraldesert_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "buriedarchive_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "buriedarchive_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "riftroad_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "riftroad_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "mirrorfold_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "mirrorfold_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "riftguard_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "riftguard_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "fractured_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "fractured_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "astralchamber_tiles": [
+    256,
+    256,
+    5,
+    1
+  ],
+  "astralchamber_props": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "npc_cael": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_cael": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_vey": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_vey": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_lysa": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_lysa": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_fenric": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_fenric": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_elian": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_elian": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "npc_astra_scholar": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "npc_astra_starguard": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "portrait_star_warden": [
+    384,
+    384,
+    1,
+    1
+  ],
+  "star_scavenger_walk": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "star_scavenger_actions": [
+    128,
+    192,
+    3,
+    1
+  ],
+  "star_scavenger_death": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "lens_guardian_walk": [
+    128,
+    128,
+    3,
+    4
+  ],
+  "lens_guardian_actions": [
+    128,
+    128,
+    3,
+    1
+  ],
+  "lens_guardian_death": [
+    128,
+    128,
+    4,
+    1
+  ],
+  "void_hound_walk": [
+    128,
+    128,
+    3,
+    4
+  ],
+  "void_hound_actions": [
+    128,
+    128,
+    3,
+    1
+  ],
+  "void_hound_death": [
+    128,
+    128,
+    4,
+    1
+  ],
+  "astral_sentry_walk": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "astral_sentry_actions": [
+    128,
+    192,
+    3,
+    1
+  ],
+  "astral_sentry_death": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "gate_zealot_walk": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "gate_zealot_actions": [
+    128,
+    192,
+    3,
+    1
+  ],
+  "gate_zealot_death": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "clockwork_knight_walk": [
+    128,
+    192,
+    3,
+    4
+  ],
+  "clockwork_knight_actions": [
+    128,
+    192,
+    3,
+    1
+  ],
+  "clockwork_knight_death": [
+    128,
+    192,
+    4,
+    1
+  ],
+  "archive_phantom_walk": [
+    128,
+    128,
+    3,
+    4
+  ],
+  "archive_phantom_actions": [
+    128,
+    128,
+    3,
+    1
+  ],
+  "archive_phantom_death": [
+    128,
+    128,
+    4,
+    1
+  ],
+  "rift_beast_walk": [
+    192,
+    192,
+    3,
+    4
+  ],
+  "rift_beast_actions": [
+    192,
+    192,
+    3,
+    1
+  ],
+  "rift_beast_death": [
+    192,
+    192,
+    4,
+    1
+  ],
+  "boss_star_warden_walk": [
+    384,
+    384,
+    3,
+    4
+  ],
+  "boss_star_warden_attack": [
+    384,
+    384,
+    4,
+    2
+  ],
+  "boss_star_warden_skill": [
+    384,
+    384,
+    4,
+    2
+  ],
+  "boss_star_warden_death": [
+    384,
+    384,
+    6,
+    1
+  ],
+  "boss_xytherion_walk": [
+    512,
+    512,
+    3,
+    4
+  ],
+  "boss_xytherion_attack": [
+    512,
+    512,
+    4,
+    2
+  ],
+  "boss_xytherion_skill": [
+    512,
+    512,
+    4,
+    2
+  ],
+  "boss_xytherion_death": [
+    512,
+    512,
+    6,
+    1
+  ],
+  "trophies_33_40": [
+    128,
+    128,
+    8,
+    1
+  ],
+  "mg_rune_bg": [
+    1599,
+    900,
+    1,
+    1
+  ],
+  "mg_runes": [
+    128,
+    128,
+    12,
+    2
+  ],
+  "mg_rune_fx": [
+    128,
+    128,
+    4,
+    2
+  ],
+  "mg_rune_lives": [
+    64,
+    64,
+    2,
+    1
+  ],
+  "items_keys_astra": [
+    96,
+    96,
+    8,
+    1
+  ],
+  "map_astral": [
+    128,
+    128,
+    4,
+    1
+  ],
+  "gear_set_starwoven": [
+    192,
+    192,
+    5,
+    1
+  ],
+  "food_astra": [
+    96,
+    96,
+    4,
+    1
+  ],
+  "fx_astra": [
+    128,
+    128,
+    4,
+    5
+  ],
+  "bld_astra_home_fenric": [
+    320,
+    280,
+    1,
+    1
+  ],
+  "bld_astra_home_elian": [
+    320,
+    276,
+    1,
+    1
+  ],
+  "astra_residence_walls": [
+    256,
+    256,
+    4,
+    1
+  ],
+  "astra_home_furnishings": [
+    200,
+    200,
+    3,
+    2
+  ],
+  "astra_terrace_edges": [
+    240,
+    184,
+    3,
+    1
+  ],
+  "meteor_refugee_shelter": [
+    352,
+    284,
+    1,
+    1
+  ],
+  "meteor_lens_case": [
+    172,
+    164,
+    1,
+    1
+  ],
+  "meteor_trail_floor": [
+    768,
+    768,
+    1,
+    1
+  ],
+  "astra_courtyard_floor": [
+    768,
+    768,
+    1,
+    1
+  ],
+  "astra_woven_rug": [
+    370,
+    140,
+    1,
+    1
+  ],
+  "astra_interior_exit": [
+    286,
+    148,
+    1,
+    1
+  ],
+  "astra_sky_aurora": [
+    2048,
+    294,
+    1,
+    1
+  ],
+  "astra_courtyard_detail_floor": [
+    1024,
+    1024,
+    1,
+    1
+  ],
+  "astra_floating_cliffs": [
+    512,
+    496,
+    3,
+    1
+  ],
+  "astra_stone_stair": [
+    300,
+    172,
+    1,
+    1
+  ],
+  "observatory_snow_cobble": [
+    768,
+    768,
+    1,
+    1
+  ],
+  "crystalcave_entrance": [
+    314,
+    166,
+    1,
+    1
+  ],
+  "riftroad_edge_kit": [
+    240,
+    220,
+    3,
+    1
+  ],
+  "trophy_arcane_mind": [
+    192,
+    192,
+    1,
+    1
+  ],
+  "trophy_heart_void": [
+    192,
+    192,
+    1,
+    1
+  ],
+  "festival_firework_brazier": [
+    200,
+    154,
+    1,
+    1
+  ]
+}

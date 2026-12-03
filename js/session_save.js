@@ -1,6 +1,6 @@
 /* Atomic local checkpoints: persistent progress and its live scene are saved together. */
 const SESSION_SAVE=(()=>{
- const VERSION=1,types=['village','interior','room','siege','wild','rescue','pilgrimage','ashen','reed'];
+ const VERSION=1,types=['village','interior','room','siege','wild','rescue','pilgrimage','ashen','reed','astra'];
  const originalSave=save;let restoring=false,queued=false,lastWrite=0,lastOwner=SAVE,forcedSeed=null,endingRun=null,summaryReturn=null;
  const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v,(k,x)=>x instanceof Set?{$set:[...x]}:typeof x==='function'?undefined:x),(k,x)=>x&&Array.isArray(x.$set)?new Set(x.$set):x);
  const fields=['queue','spawnT','first','cleared','clearT','wave','waveT','waveActive','lost','hurt','trophyChecked','relicDropped','enteredAt','fires','enc','seen','spikes','freed','openAt','_visualOpenAt','cried'];
@@ -27,7 +27,8 @@ const SESSION_SAVE=(()=>{
  function valid(s){return s?.version===VERSION&&types.includes(s.scene?.type)&&Number.isFinite(s.player?.x)&&Number.isFinite(s.player?.y)&&s.player.x>=0&&s.player.y>=0&&s.player.x<=s.scene.w&&s.player.y<=s.scene.h&&(!s.run||s.run.act>=1&&s.run.act<=3)&&(!['room','siege','wild','rescue','pilgrimage'].includes(s.scene.type)||s.run||s.summary)&&
   (s.scene.type!=='pilgrimage'||PILGRIMAGE_MAPS.some(m=>String(m.n)===s.scene.id&&m.n===(s.run||s.summary?.displayRun)?.pilgrimage))&&
   (s.scene.type!=='ashen'||ASHENHOLD.checkSave(s.scene.id,s.run))&&
-  (s.scene.type!=='reed'||REEDHAVEN.checkSave(s.scene.id,s.run))}
+  (s.scene.type!=='reed'||REEDHAVEN.checkSave(s.scene.id,s.run))&&
+  (s.scene.type!=='astra'||ASTRAVALE.checkSave(s.scene.id,s.run))}
  function applyActors(sc,saved){for(const v of saved||[]){let n=sc.npcs.find(n=>v.id?n.id===v.id:n.name===v.name);if(!n&&v.ally&&typeof TW.restoreAlly==='function')n=TW.restoreAlly(sc,v);if(!n)continue;for(const[k,x]of Object.entries(v))if(x!==undefined&&!['id','name'].includes(k))n[k]=clone(x)}}
  function applyScene(sc,s){for(const[k,v]of Object.entries(s.state||{}))sc[k]=clone(v);
   if(s.door&&sc.door)Object.assign(sc.door,clone(s.door));if(s.hs&&sc.hs)Object.assign(sc.hs,clone(s.hs));if(s.slots)sc.slots=clone(s.slots);
@@ -67,10 +68,13 @@ const SESSION_SAVE=(()=>{
   else if(s.scene.type==='pilgrimage')G.scene=PILGRIMAGE.build(Number(s.scene.id));
   else if(s.scene.type==='ashen')G.scene=ASHENHOLD.build(s.scene.id);
   else if(s.scene.type==='reed')G.scene=REEDHAVEN.build(s.scene.id);
+  else if(s.scene.type==='astra')G.scene=ASTRAVALE.build(s.scene.id);
   else G.scene=EASTWARD_RESCUE.buildCamp();
   forcedSeed=null;
-  const layoutChanged=G.scene.type==='reed'&&G.scene.map.interior&&(s.scene.w!==G.scene.w||s.scene.h!==G.scene.h);
-  applyScene(G.scene,layoutChanged?{...s.scene,npcs:[]}:s.scene);Object.assign(P,clone(s.player));computeStats();P.hp=clamp(s.player.hp,0,P.maxHp);P.vx=P.vy=0;P.moving=false;P.trail=[];P.outfitTrail=[];
+  const resizedScene=s.scene.w!==G.scene.w||s.scene.h!==G.scene.h;
+  const layoutChanged=G.scene.type==='reed'&&G.scene.map.interior&&resizedScene;
+  const astraMoved=G.scene.type==='astra'&&G.scene.id==='hub'&&resizedScene;
+  applyScene(G.scene,layoutChanged||astraMoved?{...s.scene,npcs:[]}:s.scene);Object.assign(P,clone(s.player));computeStats();P.hp=clamp(s.player.hp,0,P.maxHp);P.vx=P.vy=0;P.moving=false;P.trail=[];P.outfitTrail=[];
   enemies=clone(s.enemies||[]);projs=clone(s.projs||[]);picks=clone(s.picks||[]);hazards=clone(s.hazards||[]);turrets=clone(s.turrets||[]);EID=Math.max(0,...enemies.map(e=>e.id||0));HS=G.scene.hs||null;
   if(s.scene.type==='pilgrimage')PILGRIMAGE.syncGates(G.scene);
   if(s.scene.type==='reed')REEDHAVEN.syncWater(G.scene);
@@ -96,6 +100,7 @@ const SESSION_SAVE=(()=>{
    }
    if(repositioned||s.scene.w!==G.scene.w||s.scene.h!==G.scene.h)snapCamera();
   }
+  if(G.scene.type==='astra')ASTRAVALE.validateCheckpoint(G.scene,astraMoved?s.scene:null);
   if(moved||expanded)snapCamera();
   if(s.summary)showSummary(s.summary);else{restorePick(s.pick);if(G.scene.type==='wild')TW.resumeScene?.(G.scene);if(s.finish)endRun(s.finish.victory,s.finish.why)}
   return true;

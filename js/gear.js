@@ -84,8 +84,8 @@ function roll(k,minR=0){const r0=Math.random(),r=Math.max(minR,r0<0.6?0:r0<0.88?
   // traits marked with a zone only roll there (the Thornwood's traits only drop in the Thornwood)
   const pool=Object.keys(TRAITS).filter(t=>(!TRAITS[t].only||TRAITS[t].only===k)&&(!TRAITS[t].zone||(RUN&&RUN.zone===TRAITS[t].zone))),t=[];
   while(t.length<r&&pool.length)t.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-  const g=D(),it={uid:'g'+(g.n++),k,b,r,t};if(r>=2&&Math.random()<.35){const ids=Object.keys(NAMED).filter(id=>NAMED[id].k===k),id=ids[Math.floor(Math.random()*ids.length)],n=NAMED[id];Object.assign(it,{b:n.b,pattern:id,title:n.title})}return it}
-function makeNamed(id){const n=NAMED[id];if(!n)return null;return{uid:'g'+(D().n++),k:n.k,b:n.b,r:2,t:[],pattern:id,title:n.title}}
+  const g=D(),it={uid:'g'+(g.n++),k,b,r,t};if(r>=2&&Math.random()<.35){const ids=Object.keys(NAMED).filter(id=>NAMED[id].k===k&&!NAMED[id].regional),id=ids[Math.floor(Math.random()*ids.length)],n=NAMED[id];Object.assign(it,{b:n.b,pattern:id,title:n.title})}return it}
+function makeNamed(id){const n=NAMED[id];if(!n)return null;return{uid:'g'+(D().n++),k:n.k,b:n.b,r:n.r??2,t:[],pattern:id,title:n.title}}
 function buyNamed(id){const n=NAMED[id],g=D();if(!n||g.items.length>=cap()||!canPay(n.gold,n.shards)||g.items.some(it=>it.pattern===id))return false;pay(n.gold,n.shards);g.items.push(makeNamed(id));window.RavenAvatar?.obtain(g.items[g.items.length-1]);save();sfx('buy');return true}
 function add(it,quiet){window.RavenAvatar?.obtain(it);const g=D();
   if(g.items.length>=cap()){const v=SALVAGE[it.r];SAVE.gold+=v.gold;SAVE.shards+=v.shards;save();
@@ -114,7 +114,17 @@ const ICONS={};
 // (a "tainted" canvas). The icon then links the picture file itself, or keeps its sheet cell (c.sprite) for screens to show as a CSS sprite.
 function link(c,fallback){try{c.url=c.toDataURL()}catch(e){c.url=fallback||''}return c}
 function html(it,cls){const c=icon(it);return c.url?'<img class="'+cls+'" src="'+c.url+'" alt="">':c.sprite?UPDATE_ART.icon(c.sprite.name,c.sprite.index,cls):'<span class="'+cls+'"></span>'}
-function icon(it){const variant=typeof WEAPON_ART!=='undefined'?WEAPON_ART.key(it):null;if(variant&&UPDATE_ART.has(variant)){const key='variant|'+variant;if(ICONS[key])return ICONS[key];const c=mk(96,96),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(UPDATE_ART.images[variant],0,0,96,96);link(c,UPDATE_ART.images[variant].src);return ICONS[key]=c}if(it.pattern&&UPDATE_ART.has('gear_'+it.pattern)){const key='named|'+it.pattern;if(ICONS[key])return ICONS[key];const c=mk(96,96),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(UPDATE_ART.images['gear_'+it.pattern],0,0,96,96);link(c,UPDATE_ART.images['gear_'+it.pattern].src);return ICONS[key]=c}const high=UPDATE_ART.has('ui_gear_icons');if(high||UPDATE_ART.has('gear_icons')){const key=(high?'ui|':'png|')+it.k+'|'+it.b+'|'+it.r+'|'+(it.title||'');if(ICONS[key])return ICONS[key];
+function icon(it){
+ const atlas=NAMED[it.pattern]?.atlas;
+ if(atlas&&UPDATE_ART.has(atlas[0])){
+  const [name,index]=atlas,key='named|'+it.pattern;
+  if(ICONS[key])return ICONS[key];
+  const [cw,ch,cols]=UPDATE_ART.sizes[name],c=mk(96,96),g=c.getContext('2d');
+  g.imageSmoothingEnabled=false;
+  g.drawImage(UPDATE_ART.images[name],index%cols*cw,Math.floor(index/cols)*ch,cw,ch,0,0,96,96);
+  c.sprite={name,index};link(c,'');return ICONS[key]=c;
+ }
+ const variant=typeof WEAPON_ART!=='undefined'?WEAPON_ART.key(it):null;if(variant&&UPDATE_ART.has(variant)){const key='variant|'+variant;if(ICONS[key])return ICONS[key];const c=mk(96,96),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(UPDATE_ART.images[variant],0,0,96,96);link(c,UPDATE_ART.images[variant].src);return ICONS[key]=c}if(it.pattern&&UPDATE_ART.has('gear_'+it.pattern)){const key='named|'+it.pattern;if(ICONS[key])return ICONS[key];const c=mk(96,96),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(UPDATE_ART.images['gear_'+it.pattern],0,0,96,96);link(c,UPDATE_ART.images['gear_'+it.pattern].src);return ICONS[key]=c}const high=UPDATE_ART.has('ui_gear_icons');if(high||UPDATE_ART.has('gear_icons')){const key=(high?'ui|':'png|')+it.k+'|'+it.b+'|'+it.r+'|'+(it.title||'');if(ICONS[key])return ICONS[key];
   const index=(it.k==='w'?['sword','spear','daggers','hammer','axe']:['plate','leather','heavy','thorn','robe']).indexOf(it.b)+(it.k==='w'?0:5),cell=high?96:32,size=high?96:48,c=mk(size,size),g=c.getContext('2d');g.imageSmoothingEnabled=false;
   if(it.title==='Briarheart Mail'&&UPDATE_ART.has(high?'ui_tw_items':'tw_items')){g.drawImage(UPDATE_ART.images[high?'ui_tw_items':'tw_items'],0,0,cell,cell,0,0,size,size);c.sprite={name:high?'ui_tw_items':'tw_items',index:0}}else{g.drawImage(UPDATE_ART.images[high?'ui_gear_icons':'gear_icons'],index%5*cell,Math.floor(index/5)*cell,cell,cell,0,0,size,size);c.sprite={name:high?'ui_gear_icons':'gear_icons',index}}link(c,'');return ICONS[key]=c}
   const key=it.b+'|'+it.r;if(ICONS[key])return ICONS[key];

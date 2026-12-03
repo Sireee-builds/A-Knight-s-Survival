@@ -29,7 +29,7 @@ function resize(){DPR=Math.min(GFX.dprCap,window.devicePixelRatio||1);W=innerWid
   if(S>1.2)S=Math.max(1.2,S*CAM_ZOOM);baseViewScale=S*GFX.zoom;S=baseViewScale;PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));}
 addEventListener('resize',resize);resize();
 function viewScale(sc){
-  const framed=sc?.type==='reed'&&sc.map?.interior&&W>=900&&W>H;
+  const framed=(sc?.type==='reed'||sc?.type==='astra')&&sc.map?.interior&&W>=900&&W>H;
   if(!framed&&!reedInteriorView)return;
   reedInteriorView=framed;
   S=framed?Math.min(baseViewScale,Math.max(.68,(H-30)/(sc.h-100))):baseViewScale;
@@ -226,7 +226,7 @@ function modalKey(e){
 }
 function togglePause(){
   if(!G.started)return;
-  if($('pause').hidden){if(G.modal)return;G.modal=true;$('pause').hidden=false;$('abandonBtn').hidden=!RUN;$('abandonBtn').textContent='Retreat to Thornwick';$('abandonBtn').dataset.c='';
+  if($('pause').hidden){if(G.modal)return;G.modal=true;$('pause').hidden=false;$('abandonBtn').hidden=!RUN;$('abandonBtn').textContent=G.scene?.type==='astra'?'Retreat to Astravale':'Retreat to Thornwick';$('abandonBtn').dataset.c='';
     $('pauseWhere').textContent=G.scene.label||'';$('resumeBtn').focus({preventScroll:true})}
   else{$('pause').hidden=true;G.modal=false;clearKeys()}
 }
@@ -503,7 +503,7 @@ function buildVillage(){
 function mkNpc(o){return Object.assign({r:12,walk:0,face:Math.PI/2,scale:1.25,moving:false,t:rnd(3),tx:o.x,ty:o.y,speed:45},o)}
 /* ---- Sire's tilesets: atlas of 128px tiles. rows: 0 village, 1 interior, 2 Gloomhalls, 3 Crypts, 4 Throne; 8 tiles per row ---- */
 const TATL=new Image();let TILES_OK=false;
-TATL.onload=()=>{TILES_OK=true;if(VILLAGE)VILLAGE.bg=renderVillageBg();const sc=G.scene;if(sc&&sc!==VILLAGE){if(sc.type==='interior')sc.bg=renderInteriorBg(sc.data);else if(sc.combat)sc.bg=renderDungeonBg(sc.w,sc.h,sc.act,sc.type==='room')}};
+TATL.onload=()=>{TILES_OK=true;if(VILLAGE)VILLAGE.bg=renderVillageBg();const sc=G.scene;if(sc&&sc!==VILLAGE){if(sc.type==='interior')sc.bg=renderInteriorBg(sc.data);else if(['room','siege'].includes(sc.type))sc.bg=renderDungeonBg(sc.w,sc.h,sc.act,sc.type==='room')}};
 TATL.src='assets/tiles_atlas.png';
 function TL(g,row,idx,x,y,w,h){g.drawImage(TATL,idx*128,row*128,128,128,x,y,w,h)}
 function tileRect(g,row,pick,x,y,w,h,ts=64){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();for(let yy=y;yy<y+h;yy+=ts)for(let xx=x;xx<x+w;xx+=ts)TL(g,row,pick(xx,yy),xx,yy,ts,ts);g.restore()}
@@ -576,7 +576,7 @@ function renderInteriorBgT(d){if(INT_OK)return renderInteriorSeamless(d);const k
    0 main floor (wraps x+y), 1 wall face (wraps x), 2 wall top (wraps x+y), 3 bones decal, 4 portcullis, 5 open archway. Sizes are the native px of each cell. ---- */
 const FLOORS=new Image();let FLOORS_OK=false;
 const FLOORS_META={"2":[[95,84],[98,128],[107,83],[128,128],[128,128],[128,128]],"3":[[86,104],[95,128],[88,81],[128,128],[128,128],[128,128]],"4":[[116,94],[87,128],[81,97],[128,128],[128,128],[128,128]]};
-FLOORS.onload=()=>{FLOORS_OK=true;const sc=G.scene;if(sc&&sc.combat&&sc!==VILLAGE)sc.bg=renderDungeonBg(sc.w,sc.h,sc.act,sc.type==='room')};
+FLOORS.onload=()=>{FLOORS_OK=true;const sc=G.scene;if(sc&&['room','siege'].includes(sc.type))sc.bg=renderDungeonBg(sc.w,sc.h,sc.act,sc.type==='room')};
 FLOORS.src='assets/floors_atlas.png';
 function actRow(a){return 1+Math.max(1,ACTS.indexOf(a))}
 // Act III's wall face has banners baked in; they repeat too often, so its walls use the plain brick cell
@@ -902,7 +902,7 @@ function enterVillage(at){
 // put the camera on the player at once, kept inside the scene's edges (the same limits update() applies every frame),
 // so an arrival seen while the game is paused (a fade, a dialogue) never shows the empty space past the map
 function cameraBounds(sc,x,y){
-  const vw=W/S,vh=H/S,strict=sc.type==='reed'&&(sc.map?.design||sc.map?.interior),pad=strict?2:0;
+  const vw=W/S,vh=H/S,strict=(sc.type==='reed'&&(sc.map?.design||sc.map?.interior)||sc.type==='astra'),pad=strict?2:0;
   return {x:sc.w<=vw+2*pad?sc.w/2:clamp(x,vw/2+pad,sc.w-vw/2-pad),
     y:sc.h<=vh+2*pad?sc.h/2:clamp(y,vh/2+(strict?pad:-60),sc.h-vh/2-pad)};
 }
@@ -1143,7 +1143,9 @@ function fireRing(e,n,spd,off){for(let i=0;i<n;i++){const a=off+TAU*i/n;projs.pu
 function hurtEnemy(e,dmg,ang,kb,quiet){if(e.dead)return false;
   if(typeof SUPPLIES!=='undefined')dmg=SUPPLIES.damage(e,dmg);
   let crit=false;if(!quiet&&Math.random()<P.st.crit){crit=true;dmg*=2}
-  dmg=Math.max(1,Math.round(dmg));e.hp-=dmg;e.flash=0.12;e.aggro=3;
+  dmg=Math.max(1,Math.round(dmg));
+  if(e.healthFloor!==undefined)dmg=Math.min(dmg,Math.max(0,Math.floor(e.hp-e.healthFloor)));
+  e.hp-=dmg;e.flash=0.12;e.aggro=3;
   if(kb&&!e.boss){const res=e.type==='brute'||e.elite?0.4:1;e.kx+=Math.cos(ang)*kb*res;e.ky+=Math.sin(ang)*kb*res;if(e.state==='wind'&&e.type!=='brute'&&kb>200){e.state='rec';e.t=0.3}}
   ftext(e.x,e.y-e.r-18,crit?dmg+'!':dmg,crit?'#ffd23a':quiet?'#ff9a4a':'#fff',crit?20:quiet?12:15);
   if(!quiet){burst(e.x,e.y-e.r*0.8,e.type==='wisp'?'#bfe8ff':'#d84a4a',crit?10:6,crit?220:160,3,0.35);sfx(crit?'crit':'hit');if(crit){G.hitstop=Math.max(G.hitstop,0.06);shake(4)}
@@ -1256,7 +1258,8 @@ function update(dt){
   parts=parts.filter(p=>p.life>0);if(parts.length>600)parts.splice(0,parts.length-600);
   for(const t of texts){t.t-=dt;t.y+=t.vy*dt;t.vy*=Math.max(0,1-dt*3)}texts=texts.filter(t=>t.t>0);
   // camera
-  const tx=P.x,ty=P.y-14;G.cam.x=lerp(G.cam.x,tx,Math.min(1,dt*8));G.cam.y=lerp(G.cam.y,ty,Math.min(1,dt*8));
+  const target=sc.festivalFirework?.show?ASTRA_FIREWORK.cameraFocus(sc,P.x,P.y-14):{x:P.x,y:P.y-14};
+  G.cam.x=lerp(G.cam.x,target.x,Math.min(1,dt*8));G.cam.y=lerp(G.cam.y,target.y,Math.min(1,dt*8));
   Object.assign(G.cam,cameraBounds(sc,G.cam.x,G.cam.y));
   G.shake=Math.max(0,G.shake-dt*30);if(G.hurt>0)G.hurt=Math.max(0,G.hurt-dt);
   IN.press={};
@@ -1321,12 +1324,13 @@ function render(){
   // world is drawn into a low-resolution buffer (1 pixel = 2 world units), then scaled up with crisp nearest-neighbour pixels
   const lw=Math.ceil(W/(S*PXU))+4,lh=Math.ceil(H/(S*PXU))+4;if(lc.width!==lw||lc.height!==lh){lc.width=lw;lc.height=lh}
   const shx=(Math.random()-0.5)*G.shake,shy=(Math.random()-0.5)*G.shake;
-  const target=sc.type==='reed'&&(sc.map?.design||sc.map?.interior)?cameraBounds(sc,G.cam.x+shx,G.cam.y+shy):{x:G.cam.x+shx,y:G.cam.y+shy};
+  const target=(sc.type==='reed'&&(sc.map?.design||sc.map?.interior)||sc.type==='astra')?cameraBounds(sc,G.cam.x+shx,G.cam.y+shy):{x:G.cam.x+shx,y:G.cam.y+shy};
   const camx=Math.round(target.x/PXU)*PXU,camy=Math.round(target.y/PXU)*PXU;G.camR.x=camx;G.camR.y=camy;
   const hw=Math.floor(lw/2),hh=Math.floor(lh/2);
   cx=lcx;G.labels=[];
-  cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.fillStyle=sc.type==='reed'&&sc.map?.interior?'#241d24':'#0a080d';cx.fillRect(0,0,lw,lh);
+  cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.fillStyle=(sc.type==='reed'||sc.type==='astra')&&sc.map?.interior?'#241d24':'#0a080d';cx.fillRect(0,0,lw,lh);
   cx.setTransform(1/PXU,0,0,1/PXU,hw-camx/PXU,hh-camy/PXU);
+  if(sc.map?.sky&&sc.type==='astra')ASTRA_ART.sky(sc);
   if(sc.bg){cx.imageSmoothingEnabled=PXU>0.5;cx.drawImage(sc.bg,0,0,sc.w,sc.h);cx.imageSmoothingEnabled=false}
   if(sc.combat)drawFloorLayer(sc);
   const list=[];for(const p of sc.props)list.push(p);

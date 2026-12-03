@@ -5,6 +5,7 @@
      4 The Seed of Sorrow   the Black Seed, the watch-log (now required) and the Moonwell           (thornwood_seed.js)
      5 The Hollow Throne    the final climb with the Moonwell's light; an epilogue shaped by Teo, Rook and Bram
      6–10 The Forgotten Pilgrimage and the First Gate                                             (pilgrimage.js)
+   31–40 Astravale and the Starfall Frontier                                              (astravale.js, astra_campaign.js)
    21–30 Reedhaven and the Silverrun Expanse                                                   (reedhaven.js)
    11–20 Ashenhold and the Emberwake Highlands                                                    (ashenhold.js)
    Captain Hale carries the story between chapters. Each chapter opens only when the one before it is complete,
@@ -62,7 +63,7 @@ const MAIN_STORY=(()=>{
   {n:5,title:'The Hollow Throne',teaser:'The light the curse fears, carried to the top of the Spire.',steps:[
    ['Answer Hale’s summons','Meet Captain Hale at the north gate',()=>!!ms().council],
    ['Break the Hollow King','Climb the Spire with the Moonwell’s light and break the Hollow King',()=>!!ms().kingBroken],
-   ['Return to Thornwick','Return to Thornwick',()=>!!ms().epilogue]]},...PILGRIMAGE.chapters,...ASHENHOLD.chapters,...REEDHAVEN.chapters];
+   ['Return to Thornwick','Return to Thornwick',()=>!!ms().epilogue]]},...PILGRIMAGE.chapters,...ASHENHOLD.chapters,...REEDHAVEN.chapters,...ASTRAVALE.chapters,...ASTRA_CAMPAIGN.chapters];
 
  /* ---------- progress ---------- */
  const doneSteps=c=>c.steps.filter(s=>s[2]()).length;
@@ -80,7 +81,7 @@ const MAIN_STORY=(()=>{
  const seedOpen=()=>(!!ms().towerLead&&!!sos().told)||(sos().seed||0)>=1;
  const finaleReady=()=>!!ms().council&&!ms().kingBroken;
  // where the player should go for the current step
- function hint(){const c=current();if(!c)return REEDHAVEN.D().chartRead?'The star chart points to Astravale.':'Bring the star chart to Steward Hall in Reedhaven.';if(c.n===21&&!REEDHAVEN.D().chapters?.[21]?.entered)return'Read Sera’s Silverrun record in the Emberwake Archive.';const s=nextStep(c),t=L(s,1);
+ function hint(){const c=current();if(!c)return 'The White Stair leads towards Aurelhaven.';if(c.n===21&&!REEDHAVEN.D().chapters?.[21]?.entered)return'Read Sera’s Silverrun record in the Emberwake Archive.';const s=nextStep(c),t=L(s,1);
   if(c.n===3&&s===c.steps[1]&&slotsFull())return t+' (finish one of your three quests first)';
   if(c.n===3&&s===c.steps[2])return t+` (${(ea().path?.clues||[]).length} of 3 found)`;
   if(c.n===4&&s===c.steps[4]&&(sos().petals||[]).length)return t+` (${sos().petals.length} of 3 picked)`;

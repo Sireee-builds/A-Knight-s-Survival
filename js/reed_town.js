@@ -115,7 +115,8 @@ const REED_TOWN=(()=>{
  }
  function starChart(){
   A.dialogue('','Sera','The chart under the drowned palace follows an original pilgrim route. Astravale’s Grand Observatory can read its coordinates.',[
-   {label:'Study the chart',fn:()=>{D().chartRead=true;save();banner('The road to Astravale','The Grand Observatory is the next stop.',3)}}
+   D().chartRead?{label:'Travel to Astravale',fn:()=>ASTRAVALE.arrive()}:
+    {label:'Study the chart',fn:()=>{D().chartRead=true;save();starChart()}}
   ]);
  }
  function takeFerry(){

@@ -23,6 +23,7 @@ const BAG=(()=>{
   if(typeof PILGRIMAGE!=='undefined')a.push(...PILGRIMAGE.bagItems());
   if(typeof ASHENHOLD!=='undefined')a.push(...ASHENHOLD.bagItems());
   if(typeof REEDHAVEN!=='undefined')a.push(...REEDHAVEN.bagItems(),...REED_FISHING.bagItems());
+  if(typeof ASTRA_CAMPAIGN!=='undefined')a.push(...ASTRA_CAMPAIGN.bagItems(),...ASTRA_SIDE.bagItems(),...ASTRA_EVENTS.foodItems());
   if(s.seed&&!s.cleansed)q('blackseed','The Black Seed','Bring it to the Moonwell.',icon('sos_seed_items',0));if(s.petals?.length&&!s.lantern)q('petals','Moonpetals','Old Moss needs three night-blooming flowers.',icon('sos_seed_items',1),s.petals.length);if(s.lantern)q('moonlantern','Moonpetal Lantern','Its light parts the Moonwell mist.',icon('sos_seed_items',2));if(s.token)q('bramtoken','Wenna’s carved antler','A keepsake for Bram.',icon('sos_seed_items',3));if(s.log)q('watchlog','Watch-log notes','The old watchtower’s account of the roots.',icon('sos_seed_items',4));
   return a;
  }
@@ -50,6 +51,7 @@ const BAG=(()=>{
  const tagCls={Worn:'is-worn',Equipped:'is-worn',Forged:'is-plain',Relic:'is-plain',Quest:'is-quest'};
  function inspect(i){if(!i)return'';const tags=[...(i.tags||[]),...(i.note?[i.note]:[]),...(i.group==='quest'?['Quest']:[])].filter(Boolean),rarity=i.group==='gear'?tags.find(t=>!tagCls[t]):null;
   const acts=i.id==='draught'?`<button type="button" data-drink ${!P||P.hp>=P.maxHp?'disabled':''}>${P&&P.hp>=P.maxHp?'Already at full health':'Drink a draught'}</button>`
+   :i.consume?`<button type="button" data-consume ${i.consume.disabled?'disabled':''}>${esc(i.consume.label)}</button>`
    :i.group==='gear'||i.group==='relics'?`<button type="button" data-equip>Manage in Equipment</button>`:'';
   return `<div class="bag-hero" style="--rc:${esc(colour(i))}">${art(i)}${i.qty>1?`<b class="bag-quantity">${i.qty}</b>`:''}</div>
    <h3 class="bag-title" style="--rc:${esc(colour(i))}">${esc(i.name)}</h3>
@@ -70,6 +72,7 @@ const BAG=(()=>{
  button.onclick=()=>open();   // open() decides: a plain message is dismissed, a question waits
  $('bagClose').onclick=close;$('bagEquipment').onclick=()=>{close();EQUIPMENT.open()};$('bagTabs').onclick=e=>{const b=e.target.closest('[data-category]');if(b){category=b.dataset.category;render();$('bagTabs').querySelector(`[data-category="${category}"]`).focus({preventScroll:true})}};$('bagContents').onclick=e=>{const s=e.target.closest('[data-sel]');if(s){select(s.dataset.sel,true);return}
   if(e.target.closest('[data-drink]')){drinkPotion();render();$('bagContents').querySelector('[data-drink]:not(:disabled)')?.focus({preventScroll:true})}
+  else if(e.target.closest('[data-consume]')){const i=inventory().find(x=>x.id===selected);if(i?.consume&&!i.consume.disabled){i.consume.fn();render();$('bagClose').focus({preventScroll:true})}}
   else if(e.target.closest('[data-equip]')){close();EQUIPMENT.open()}};
  // arrow keys walk the grid (row length read from the live layout); Enter/Space on a slot moves focus to its action
  $('bagContents').addEventListener('keydown',e=>{if(!e.target.closest('[data-sel]'))return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];

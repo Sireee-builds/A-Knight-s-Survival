@@ -90,11 +90,33 @@ Walk up to a door or press E to enter. The private homes and village services ha
 
 Progress is saved in your browser automatically, and **Continue** returns you to where you left off. Clearing browser data removes the save.
 
+## Astravale
+
+31. **The Fallen Star.** Study the star chart at Steward Hall in Reedhaven, then travel to Astravale. Talk to Cael at the Grand Observatory, recover three lens cases on the Meteor Plain, escort the refugees to the Atlas waygate, and report back to Cael.
+
+32. **Four Lenses.** Consult Ilse and Brannoc or read their copies at the Grand Observatory. Match the four snowbound lenses and face the Lens Guardians.
+33. **The Broken Road.** Follow Vey’s paired waygates through three broken islands and restore the Pilgrim Anchor.
+34. **Hollow Observatory.** Aim three crystal mirrors, cross the timed bridge, and recover the cavern atlas.
+35. **The Skybound Pact.** Help Elian negotiate an agreement, then defend the terrace.
+36. **Clock of Stars.** Bring Lysa’s repaired lens to the desert clock. Align its dials and retrieve the atlas.
+37. **The Silent Map.** Reassemble the old inscriptions with Ilse, Old Moss, Orin, and Vey. Meet Sera in the Unwritten Chamber.
+38. **The Shattered Gate.** Read Ivo’s dispatch and defend the anchors at both ends of the breach.
+39. **The Mirror March.** Follow the mirrors to retrieve the Shrine, Kiln, and Levee keys.
+40. **The Star Warden.** Align the dome lenses, bring down the Warden’s renewed wards, and recover Star Fragment III with Elian.
+
+Astravale’s houses and service buildings have walk-in doors and a south exit. A wide path links the south waygate to Star Plaza and the Grand Observatory, with branches to the market and eastern terraces. The south waygate links Astravale to Reedhaven, Ashenhold, and Thornwick. Talk to Cael or read the village noticeboard to open the next expedition. The Hall of Legends displays trophies for Chapters 33–40.
+
+- **Rune Memory.** Play in the Chamber of Runes. Challenge mode has 30 levels, a three-life limit and a checkpoint every six levels. Advanced levels open after Chapter 40.
+- **Night of Falling Stars.** After Chapter 40, Star Plaza hosts the festival from 18:00 to midnight every fourth in-game day. Read the programme at Star Plaza to wait until opening. Visit the western terrace for stargazing and food, or head east for the rune competition and the eight-rocket show at the firework brazier.
+- **Riftwatch.** After Chapter 38, check the Starguard bounty board. Defeat ten elite Rift Beasts and light three anchors to reach Xytherion in the Fractured Dimension.
+- **Lost Atlas.** Vey records fragments from Chapters 33, 36 and 37. Solve the Forgotten Astral Chamber’s lenses to recover the star-glass for Starwoven Regalia. Lysa also commissions the Riftcleaver after Xytherion’s defeat.
+
 ## For developers
 Everything is plain HTML, CSS and JavaScript loaded by `index.html`. There is no build step or package to install.
 
 - `js/game.js` – the core: engine, village, dungeon runs, siege waves and saving (`SAVE` in local storage).
 - Most other scripts in `js/` add one feature each by wrapping the global functions they extend (for example `const old=spawnEnemy; spawnEnemy=function(){...}`), so `game.js` stays mostly unchanged. A few of them:
+  - `astravale.js`, `astra_town.js`, `astra_campaign.js`, `astra_chapter_maps.js` and `astra_art.js` – Astravale and the Starfall Frontier.
   - `main_story.js` – the campaign and Chronicle; `chapter_scaling.js` – recommended levels and enemy strength per chapter.
   - `pilgrimage.js`, `pilgrimage_maps.js`, `pilgrimage_art.js`, `pilgrimage_bosses.js` – chapters 6–10, their routes, terrain and guardian fights. Packed art lives in `assets/pilgrimage/`; rebuild it with `tools/pack_pilgrimage.py` and the P1 source-art directory. Run `tools/pack_pilgrimage_scenery.py` to rebuild the region-specific debris, timber gate and motion loops from shipped art. Run `tools/pack_pilgrimage_flames.py` with the transparent six-column teal/amber source strip to refresh the separated fixtures and fire frames.
   - `ashenhold.js` and `ashen_*.js` – chapters 11–20, Ashenhold, Hammer Duel, and Emberwake terrain and encounters. `tools/pack_ashenhold.py <P2-folder> --orin <Orin-strike-sheet.png>` imports art using the supplied P2 checklist and its sibling P1 folder.

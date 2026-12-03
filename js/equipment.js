@@ -9,7 +9,7 @@
    Like npc.js and relics.js, this file adds to game.js without editing it. */
 (function(){
 const ICON={ward:0,whet:1,stew:2,candle:3,dawn:4,sword:5,armor:6,gold:7,shard:8};   // assets/art/icons_items.png, 3x3 grid
-const MAX_LEVEL=60,PTS_PER_LEVEL=3;
+const MAX_LEVEL=80,PTS_PER_LEVEL=3;
 // Append after Thornwood's six trophies so every existing emblem keeps its index.
 HOME.addTrophy({id:'lv50',name:'Legend of Thornwick',desc:'Reach level 50.',gold:500,test:S=>(S.level||1)>=50,prog:S=>[S.level||1,50]});
 // diminishing returns: the first SOFT_CAP points in a stat count fully, each point after that counts PAST_CAP
