@@ -301,6 +301,23 @@ const ASHEN_TOWN=(()=>{
    [23.5,15.8,0,90],[3.3,17.5,5,81],[24.7,12.7,5,82],[11.8,6.8,7,78]]){
    setProp('ash_props',frame,[x,y],width,width*.3,frame===5?{glow:'#d98755'}:{});
   }
+  // Street dressing: ash trees in the gaps, lamps along the streets, and work clutter by each trade.
+  for(const [x,y,w] of [[2.5,10.4,118],[2.4,13.1,104],[12,3.3,112],[14.7,3.1,120],[20.3,3.5,108],[26.4,13.3,116],
+   [26.3,16.3,104],[20.1,21.3,112],[2.4,22.6,118],[7.9,22.9,104],[26.5,22.9,112],[19.9,15.3,98],[27.2,9.4,100]])
+   setProp('ashfall_props',(x*7+y*3|0)%3?0:1,[x,y],w,30);
+  for(const [x,y,i,w] of [[3.3,11.6,6,58],[13.3,3.9,2,56],[21.3,4.2,6,54],[25.6,14.6,6,60],[3.4,22.1,2,58],
+   [19.2,21.9,6,56],[27.1,22.3,2,54],[8.8,22.3,6,52],[18.8,15.9,2,52]])
+   setProp('ashfall_props',i,[x,y],w,0);
+  for(const [x,y] of [[11.9,21.7],[14.2,21.7],[7.4,17.35],[11.6,17.35],[15.5,19.4],[20.2,19.4],
+   [8.1,7.35],[14,7.35],[19.9,7.95],[10.1,9.55],[17.4,9.55],[3.6,16.2]])
+   setProp('ash_props',5,[x,y],76,20,{glow:'#d98755'});
+  for(const [x,y] of [[11.3,9.45],[16.6,9.45]])setProp('fest_ash_props',2,[x,y],70,18);
+  for(const [asset,i,x,y,w,foot] of [['ash2_props',7,7.1,19.4,74,48],['ash_props',2,2.9,21.2,52,30],['ash_props',2,3.5,21.5,48,28],
+   ['ashfall_props',5,25.5,17.4,68,40],['ash_props',2,26.1,18.1,50,28],['ashfall_props',4,25.9,20.3,92,60],
+   ['ash2_props',4,8.6,8,76,40],['ash_props',1,2.6,8.4,62,36],
+   ['ash_props',6,20.6,9.6,70,40],['ash_props',7,18.1,13.0,60,34],['ash_props',3,10.9,13.1,64,36],
+   ['ash2_props',5,12.2,15.2,70,40],['ash_props',1,15.6,15.4,58,32]])
+   setProp(asset,i,[x,y],w,foot);
   npc(sc,'vaeron','Vaeron',hubAt([18.35,22]),travel);
   npc(sc,'ash_apprentice','Forge apprentice',hubAt([11.1,10.8]),()=>say('Forge apprentice','Yara keeps the big anvil. The duel hall is across the plaza.'));
   npc(sc,'ash_miner','Ore worker',hubAt([5.4,7.7]),()=>say('Ore worker',lit(14)?'The lift runs again.':'The lift has been silent all week.'));
@@ -501,42 +518,69 @@ const ASHEN_TOWN=(()=>{
   ash_miner:[[4.18,8.75],[5.92,9.12],[5.89,7.29]],
   zareth:[[3.89,9.29],[3.13,10.67],[4.89,9.68]]
  };
+ // A resident's day: walk to work at dawn, run errands through the day, gather at the plaza or the inn at dusk, home at night.
+ const errands={plaza:[[13.2,11.9],[14.6,12.2],[12.4,10.9]],notice:[[11,13.55],[16.4,13.5]],
+  market:[[17.2,19.5],[23.2,19.5]],inn:[[5.4,21.45],[6.6,21.2],[4.6,21.1]],gate:[[13.6,19.5]]};
+ const evening={yara:'plaza',orin:'plaza',bessa:'inn',dren:'inn',talla:'inn',sera:'plaza',varric:'plaza',
+  ash_apprentice:'plaza',ash_miner:'inn'};
+ const remarks={
+  dawn:{yara:'Fire first, then breakfast.',orin:'Cold iron in the morning. Good.',bessa:'The stew pot is already on.',
+   dren:'First shift to the lift.',talla:'Wagons check out before sunup.',sera:'The ash fell soft last night.',
+   varric:'Changing of the guard.',ash_apprentice:'Yara wants the coals stacked.',ash_miner:'Another day under the stone.'},
+  day:{yara:'Keep the bellows steady.',orin:'Patience makes the edge.',bessa:'Bread’s out of the oven.',
+   dren:'Mind the rails.',talla:'Ore in, coin out.',sera:'Every ledger has a gap.',varric:'Eyes on the ridge.',
+   ash_apprentice:'More coal for the plaza furnace!',ash_miner:'Heavy load today.',vaeron:'The waygate hums at noon.'},
+  dusk:{yara:'The fire can rest a little.',orin:'A fair day’s work.',bessa:'Supper at the inn, everyone.',
+   dren:'Lift’s locked for the night.',talla:'Who’s buying the first round?',sera:'I’ll read by the furnace light.',
+   varric:'Lamps lit. Gate watched.',ash_apprentice:'My arms are done for today.',ash_miner:'Save me a seat by the hearth.'},
+  night:{yara:'Sleep. The forge waits.',bessa:'Kitchen’s closed.',varric:'Quiet night. Keep it that way.',vaeron:'The gate never sleeps.'}
+ };
+ const spot=list=>list[Math.floor(Math.random()*list.length)];
+ function plan(n,phase,outside,privateRoom,index){
+  if(!outside)return point((privateRoom?[[4.84,5.24],[5.86,4.37],[5.41,5.89]]:[[11.4,10.2],[12.23,8.84],[10.54,11.15]])[index%3]);
+  const own=(stops[n.ashenNpc]??[]).map(at=>point(hubAt(at))),gather=evening[n.ashenNpc];
+  if(phase==='night'||(phase==='dawn'&&index===0&&n.home)){
+   if(!n.home)return own[index%Math.max(1,own.length)];
+   const h=n.home;return [h,{x:h.x-60,y:h.y+30},{x:h.x+44,y:h.y+40}][index%3];
+  }
+  if(phase==='dawn')return n.work??own[index%Math.max(1,own.length)];
+  if(phase==='dusk'&&gather)return point(hubAt(spot(errands[gather])));
+  // Daytime: mostly at work, with a trip to the plaza, the boards or the market now and then.
+  if(index%5===3)return point(hubAt(spot(errands[['plaza','notice','market','gate'][(index+n.ashenNpc.length)%4]])));
+  if(n.work&&index%3===0)return n.work;
+  return own[index%Math.max(1,own.length)]??n.work;
+ }
  function tick(sc,dt){
   const outside=sc.id==='hub',privateRoom=sc.id.startsWith('home_');
   if(!outside&&!privateRoom&&sc.id!=='hall')return;
   if(outside)visitMerchant(sc);
-  const hour=VILLAGE_LIFE.hour(),shift=hour<8||hour>=19?'home':'work';
+  const phase=outside?(VILLAGE_LIFE.residentsHome()&&VILLAGE_LIFE.phase()!=='dawn'?'night':VILLAGE_LIFE.phase()):'patrol';
   for(const [i,n] of sc.npcs.entries()){
-   if(Math.hypot(P.x-n.x,P.y-n.y)<62){n.moving=false;continue}
-   const phase=outside&&n.home?shift:'patrol';
-   if(n.routine?.phase!==phase||!n.routine.smooth)
-    n.routine={phase,path:[],index:0,until:G.time+.28+i*.23,smooth:true};
+   if(Math.hypot(P.x-n.x,P.y-n.y)<62||n.barkUntil>G.time+1.6){n.moving=false;continue}
+   if(n.routine?.phase!==phase||!n.routine.daily)
+    n.routine={phase,path:[],index:0,until:G.time+.28+i*.23,daily:true};
    const routine=n.routine;
    if(!routine.path.length&&G.time>=routine.until){
-    let stopsForNpc;
-    if(!outside)stopsForNpc=(privateRoom?[[4.84,5.24],[5.86,4.37],[5.41,5.89]]:
-     [[11.4,10.2],[12.23,8.84],[10.54,11.15]]).map(point);
-    else if(phase==='home'){
-     const h=n.home;
-     stopsForNpc=[h,{x:h.x-75,y:h.y+34},{x:h.x+52,y:h.y+48}];
-    }else{
-     stopsForNpc=(stops[n.ashenNpc]??[]).map(at=>point(hubAt(at)));
-     if(n.work)stopsForNpc.push(n.work);
-    }
-    if(!stopsForNpc.length)continue;
-    const target=stopsForNpc[routine.index++%stopsForNpc.length];
+    const target=plan(n,phase,outside,privateRoom,routine.index++);
+    if(!target)continue;
     routine.path=VILLAGER_ROUTINES.smoothRoute(sc,n,[target.x,target.y]);
-    routine.until=G.time+2.3+(i+routine.index)%4*.61;
+    routine.until=G.time+(phase==='night'?9:phase==='dusk'?6:2.3)+(i+routine.index)%4*.61;
    }
    const step=routine.path[0];if(!step){n.moving=false;continue}
-   const dx=step[0]-n.x,dy=step[1]-n.y,d=Math.hypot(dx,dy),move=Math.min(d,57*dt);
+   const dx=step[0]-n.x,dy=step[1]-n.y,d=Math.hypot(dx,dy),move=Math.min(d,(phase==='dawn'?66:57)*dt);
    n.x+=dx/(d||1)*move;n.y+=dy/(d||1)*move;
    n.face=Math.atan2(dy,dx);n.walk+=move/29;n.moving=move>.01;
    if(d<=move+.01){
     routine.path.shift();
-    if(!routine.path.length)routine.until=G.time+2.3+(i+routine.index)%4*.61;
+    if(!routine.path.length)routine.until=G.time+(phase==='night'?9:phase==='dusk'?6:2.3)+(i+routine.index)%4*.61;
    }
   }
+  if(!outside||G.time<(sc.nextBark??4))return;
+  sc.nextBark=G.time+7+Math.random()*3;
+  const lines=remarks[phase]??{},near=sc.npcs.filter(n=>lines[n.ashenNpc]&&Math.hypot(n.x-P.x,n.y-P.y)<260);
+  if(!near.length)return;
+  const n=near[Math.floor(Math.random()*near.length)];
+  n.bark=lines[n.ashenNpc];n.barkUntil=G.time+3.2;
  }
  function optionalReady(id){
   return {defense:lit(14),pocket:item('regulator'),titan:(D().eliteHusks??0)>=10,vault:item('burning_map'),elites:lit(17)}[id];

@@ -1,5 +1,6 @@
 .ashen-hammer-panel {
- max-width: min(790px, calc(100vw - 28px));
+ max-width: min(1000px, calc(100vw - 28px));
+ width: min(1000px, calc(100vw - 28px));
  padding: 14px;
 }
 .ashen-hammer-panel header {
@@ -13,13 +14,18 @@
 .ashen-hammer-panel canvas {
  width: 100%;
  height: auto;
- max-height: 52vh;
+ max-height: 64vh;
+ cursor: pointer;
+ touch-action: manipulation;
  object-fit: contain;
  border: 1px solid #785033;
  background: #22191d;
 }
 .ashen-hammer-panel p { color: #dfc5a6; margin: 7px 0 }
-.ashen-hammer-panel #hammerStrike { min-width: 130px; min-height: 44px; margin-top: 3px }
+.ashen-hammer-panel #hammerStrike { min-width: 150px; min-height: 44px; flex: none }
+.ashen-hammer-panel .hammer-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px }
+.ashen-hammer-panel #hammerScore { font-variant-numeric: tabular-nums; margin: 0 }
+.ashen-hammer-panel #hammerExplain { font-size: .92em; opacity: .9 }
 .ashen-guard {
   position: fixed;
   z-index: 5;

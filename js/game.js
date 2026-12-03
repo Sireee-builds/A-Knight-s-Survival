@@ -30,7 +30,7 @@ function resize(){DPR=Math.min(GFX.dprCap,window.devicePixelRatio||1);W=innerWid
 addEventListener('resize',resize);resize();
 function viewScale(sc){
   if(typeof COTTAGE_LAYOUT!=='undefined'&&COTTAGE_LAYOUT.active)return;
-  const framed=(sc?.type==='reed'||sc?.type==='astra')&&sc.map?.interior&&W>=900&&W>H;
+  const framed=(sc?.type==='reed'||sc?.type==='astra'||sc?.type==='ashen')&&sc.map?.interior&&W>=900&&W>H;
   if(!framed&&!reedInteriorView)return;
   reedInteriorView=framed;
   S=framed?Math.min(baseViewScale,Math.max(.68,(H-30)/(sc.h-100))):baseViewScale;

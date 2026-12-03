@@ -101,6 +101,8 @@ const ASHEN_ART=(()=>{
   }});
  }
  const hubBackdrops=new Map();
+ // corner radius of the ground's outline: wider than a cell's quarter, so the stepped grid reads as worn rock
+ const ROUND=30;
  function prepare(sc){
   const floor=image(sc.map.art+'_floor'),tiles=image(sc.map.art+'_tiles');
   const textures=[floor,tiles];
@@ -109,6 +111,8 @@ const ASHEN_ART=(()=>{
   if(sc.map.art!=='mines'&&sc.map.grid.some(row=>row.includes('~')))textures.push(image('molten_basalt'));
   if(sc.map.turn||sc.map.tracks?.some(route=>route.deck))textures.push(image('riveted_grate_deck'));
   if(sc.map.tracks)textures.push(image('obsidian_rail_bed'));
+  if(!sc.map.interior)textures.push(...pavingSheets(sc.map));
+  if(!sc.map.interior&&sc.id!=='hub'&&ASHEN_ASSETS[sc.map.art+'_props'])textures.push(image(sc.map.art+'_props'));
   function bake(){
    if(sc.id!=='hub'||!textures.every(available))return background(sc.map);
    const quality=GFX.dprCap>1;
@@ -250,7 +254,7 @@ const ASHEN_ART=(()=>{
   const insert=ready&&crop?wallInsert(tiles,cell,crop):null;
   const face=['hub','hall','cottage','memory'].includes(map.id)?44:58;
   const isFace=(x,y)=>at(x,y)==='#'&&!blocked(at(x,y+1));
-  g.save();outline(g,cap,16);g.clip();
+  g.save();outline(g,cap,ROUND);g.clip();
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;){
    if(!isFace(x,y)){x++;continue}
    const from=x,b=(y+1)*CELL;
@@ -370,6 +374,66 @@ const ASHEN_ART=(()=>{
    g.closePath();
   }
  }
+ // Worn trails ('+') and paved squares ('p'), painted from each region's own tiles with soft edges.
+ const TRAIL={ash:['ash_tiles',0,104],ashfall:['ash_tiles',0,196],glassroad:['glassroad_tiles',4,230],peaks:['peaks_tiles',4,230],
+  gorvath:['gorvath_tiles',4,230],emberguard:['emberguard_tiles',4,220],mines:['mines_tiles',2,192],embervault:['embervault_tiles',4,220],
+  foundry:['foundry_tiles',4,220],burntarchive:['burntarchive_tiles',1,200],cathedral_forge:['cathedral_forge_tiles',1,230],
+  obsidianvault:['obsidianvault_tiles',4,220]};
+ const PLAZA=['ash_tiles',4,72];
+ // Scenery baked onto the rock around each chapter route, so the edges read as woods, slag and ruins rather than black.
+ const SCENERY={ashfall:[0,1,2,6,3],glassroad:[3,6,7],emberguard:[5,6,7],mines:[2,4,5,3,0],embervault:[2,6,7,5],
+  foundry:[4,6,7,5],burntarchive:[0,1,5,7],peaks:[2,4,5,6],cathedral_forge:[2,6,1],emberpocket:[1,3],gorvath:[2,4,5,7],obsidianvault:[2,0,7,6]};
+ function scenery(g,map){
+  const frames=SCENERY[map.art],sheet=map.art+'_props';
+  if(!frames||map.interior||map.id==='hub'||!ASHEN_ASSETS[sheet])return;
+  const grid=map.grid,h=grid.length,w=grid[0].length,open=(x,y)=>grid[y]?.[x]&&grid[y][x]!=='#';
+  const hash=(x,y,k)=>{const v=Math.sin(x*127.1+y*311.7+k*74.7+map.art.length*13.3)*43758.5453;return v-Math.floor(v)};
+  const spots=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   if(open(x,y)||open(x,y+1))continue; // keep the cliff face just above each floor clear
+   let near=9;
+   for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(open(x+i,y+j))near=Math.min(near,Math.max(Math.abs(i),Math.abs(j)));
+   if(near>3||hash(x,y,1)>(near===1?.55:near===2?.4:.2))continue;
+   spots.push([x,y,near]);
+  }
+  spots.sort((a,b)=>a[1]-b[1]);
+  for(const [x,y,near] of spots){
+   const frame=frames[Math.floor(hash(x,y,2)*frames.length)],width=CELL*(.85+hash(x,y,3)*.55)*(near===1?.9:1.1);
+   const px=(x+.15+hash(x,y,4)*.7)*CELL,py=(y+.6+hash(x,y,5)*.35)*CELL;
+   g.save();g.globalAlpha=near===1?.95:near===2?.82:.62;
+   g.fillStyle='rgba(8,6,10,.35)';g.beginPath();g.ellipse(px,py-2,width*.3,width*.07,0,0,Math.PI*2);g.fill();
+   draw(sheet,frame,px,py,width,g,hash(x,y,6)>.5);
+   g.restore();
+  }
+ }
+ const pavingSheets=map=>[TRAIL[map.art],map.id==='hub'&&PLAZA].filter(Boolean).map(([name])=>image(name));
+ function paving(g,map,W0,H0){
+  const layer=(match,[name,col,span],alpha,blur,tint,edge)=>{
+   const shape=contours(map.grid,match),img=image(name);
+   if(!shape.length||!available(img))return;
+   const canvas=mk(W0,H0),l=canvas.getContext('2d'),s=img.naturalHeight;
+   for(let y=0,j=0;y<H0;y+=span,j++)for(let x=0,i=0;x<W0;x+=span,i++){
+    l.save();l.translate(x+(i%2)*span,y+(j%2)*span);l.scale(i%2?-1:1,j%2?-1:1);
+    l.drawImage(img,col*s,0,s,s,0,0,span,span);l.restore();
+   }
+   for(const [op,colour] of tint){l.globalCompositeOperation=op;l.fillStyle=colour;l.fillRect(0,0,W0,H0)}
+   l.globalCompositeOperation='source-over';
+   l.globalCompositeOperation='destination-in';l.filter='blur('+blur+'px)';
+   outline(l,shape,40);l.fillStyle='rgba(0,0,0,'+alpha+')';l.fill();
+   g.drawImage(canvas,0,0,W0,H0);
+   if(edge){
+    g.save();outline(g,shape,40);
+    for(const [width,colour] of edge){g.lineWidth=width;g.strokeStyle=colour;g.stroke()}
+    g.restore();
+   }
+  };
+  const trail=TRAIL[map.art];
+  // the village's streets are lighter and warmer than the rock, with a curb; trails out in the wilds stay soft
+  if(trail)layer(t=>t==='+',trail,map.id==='hub'?1:.8,map.id==='hub'?2:9,
+   map.id==='hub'?[['screen','rgba(92,66,52,.55)']]:[['source-atop','rgba(24,16,22,.12)']],
+   map.id==='hub'&&[[8,'rgba(18,12,17,.45)'],[2.5,'rgba(176,138,104,.32)']]);
+  if(map.id==='hub')layer(t=>t==='p',PLAZA,1,2,[['screen','rgba(104,76,58,.45)']],[[10,'rgba(20,13,18,.5)'],[3.5,'rgba(190,150,108,.42)']]);
+ }
  function background(map){
   const w=map.grid[0].length,h=map.grid.length,W0=w*CELL,H0=h*CELL,px=GFX.dprCap>1?1.35:1;
   const canvas=mk(Math.round(W0*px),Math.round(H0*px)),g=canvas.getContext('2d');
@@ -380,7 +444,7 @@ const ASHEN_ART=(()=>{
   const shaft=map.art==='mines';
   const cap=contours(map.grid,t=>t==='#'),ground=contours(map.grid,t=>t&&(shaft?!blocked(t):t!=='#'));
   const heat=contours(map.grid,t=>t==='~');
-  const clip=shape=>{outline(g,shape,16);g.clip()};
+  const clip=shape=>{outline(g,shape,ROUND);g.clip()};
   function field(img,col,span,sx=0,sy=0,crop=0,ctx=g){
    if(!available(img))return;
    const s=img.naturalHeight;
@@ -389,8 +453,10 @@ const ASHEN_ART=(()=>{
     ctx.drawImage(img,col*s+sx,sy,crop||s,crop||s,0,0,span,span);ctx.restore();
    }
   }
+  // Ground stones drawn at a finer grain than before, so the knight reads at the same scale as in the other villages.
+  const grain=map.interior?792:map.id==='hub'?340:420;
   g.save();clip(cap);
-  field(base,0,792);g.fillStyle='rgba(15,13,18,.74)';g.fillRect(0,0,W0,H0);
+  field(base,0,grain);g.fillStyle=map.interior||map.id==='hub'?'rgba(15,13,18,.74)':'rgba(15,13,18,.6)';g.fillRect(0,0,W0,H0);
   g.restore();
   if(shaft&&heat.length){
    g.save();outline(g,heat,34);g.clip();g.fillStyle='#18151b';g.fillRect(0,0,W0,H0);
@@ -400,12 +466,13 @@ const ASHEN_ART=(()=>{
   }
   g.save();clip(ground);
   g.fillStyle=stone;g.fillRect(0,0,W0,H0);
-  field(base,0,792);
+  field(base,0,grain);
   if(map.art==='ash'&&(map.id==='cottage'||map.id?.startsWith('home_')))field(image('ash_cottage_room'),0,192);
-  g.fillStyle=map.id==='hub'?'rgba(20,11,20,.11)':'rgba(17,12,22,.18)';
+  g.fillStyle=map.id==='hub'?'rgba(20,11,20,.11)':map.interior?'rgba(17,12,22,.18)':'rgba(17,12,22,.07)';
   g.fillRect(0,0,W0,H0);
   if(map.id==='hall'&&available(tiles))hallRunner(g,tiles);
-  outline(g,ground,16);
+  if(!map.interior)paving(g,map,W0,H0);
+  outline(g,ground,ROUND);
   for(const [width,alpha] of [[37,.12],[17,.20],[6,.30]]){
    g.lineWidth=width;g.strokeStyle='rgba(16,12,16,'+alpha+')';g.stroke();
   }
@@ -419,6 +486,7 @@ const ASHEN_ART=(()=>{
    shore(layer,heat);layer.fillStyle='#fff';layer.fill();
    g.drawImage(pool,0,0);
   }
+  scenery(g,map);
   if(map.interior){
    roomWalls(g,map,W0,H0);
    if(map.id==='hall')hallSign(g,W0);
@@ -444,6 +512,7 @@ const ASHEN_ART=(()=>{
   if(!humanSprite(n))return;
   if(Math.hypot(P.x-n.x,P.y-n.y)<132&&G.prompt?.npc!==n)
    label(n.name,n.x,n.y-68,'rgba(240,220,180,.92)',true);
+  if(n.barkUntil>G.time&&!G.modal&&G.prompt?.npc!==n)label(n.bark,n.x,n.y-86,'#f1dfb7');
  };
  return{CELL,point,blocked,path,available,image,draw,icon,prop,time,prepare,background,portrait,rotationDeck};
 })();

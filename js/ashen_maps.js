@@ -141,6 +141,17 @@ const ASHEN_MAPS=(()=>{
  ].map(m=>({...m,grid:route((r,l,p)=>{r(9,16,19,21,2);r(6,5,22,15,2);
   l([[14,20],[14,12],[14,8]],1.8);if(m.id==='pocket'||m.id==='titan'){p(8,10,2,2);p(20,10,2,2)}})}));
  const hubCols=35,hubRows=29,hubAt=([x,y])=>[(x+.5)*hubCols/29-.5,(y+.5)*hubRows/24-.5];
+ // Ashenhold's streets, in the same planning units as the buildings: every door opens onto one of them.
+ const streets=[
+  [[13,21],[13,13]],                                   // waygate up to the forge plaza
+  [[13,16.7],[3.6,16.7]],[[4,15.6],[4,16.7]],          // west street: duel arena and the miners' houses
+  [[4.4,20.75],[11.5,20.75]],                          // south-west lane: inn and your cottage
+  [[13,18.75],[23.6,18.75]],[[17,18.75],[17,22.6]],[[23.4,18.75],[24,21.6]], // east street: hall, supplies, station
+  [[3,7.6],[6,6.7],[16.8,6.7],[22,7.6],[24.6,8.2]],   // north lane: mining office, smiths and the guardhouse
+  [[10.8,9.9],[10.8,6.7]],[[15.9,9.9],[15.9,6.7]],     // two lanes from the plaza to the north lane
+  [[9,5.5],[9,6.7]],[[17,5.5],[17,6.7]],[[24.85,4.7],[24.6,8.2]],[[24,11.6],[24.6,8.2]],
+  [[19,11.6],[17.2,11.6]],[[7,12.6],[10.4,12.4]]       // workshop and caravan depot to the plaza
+ ];
  const hub={id:'hub',place:'Ashenhold',art:'ash',entry:hubAt([13,21]),
   tracks:[
    {line:[[6.72,24],[6.72,19.54],[6.89,18.68],[7.37,17.55],[7.37,16.42],[7.38,15.35],[7.48,14.47],
@@ -155,6 +166,11 @@ const ASHEN_MAPS=(()=>{
     [14.64,16.05],[14.64,21.48],[14.56,22.1],[14.43,22.78],[14.43,24]]}
   ].map(route=>({line:route.line.map(hubAt)})),grid:plan(hubCols,hubRows,(r,l,p,s)=>{
   r(2,2,32,27,2);
+  // Paved squares ('p') and cobbled streets ('+') are walkable; they only change how the ground is painted.
+  const square=(x,y,ex,ey)=>{const [a,b]=hubAt([x,y]),[c,d]=hubAt([ex,ey]);r(Math.round(a),Math.round(b),Math.round(c),Math.round(d),1,'p')};
+  const street=(points,w=.62)=>l(points.map(hubAt),w);
+  for(const way of streets)street(way);
+  square(10.4,9.7,17.2,12.9);square(11.3,20.2,14.8,22.8);
   // Mark the two rail crossings through the lava on the same grid as collision.
   const [west,wy]=hubAt([7,17]),[east,ey]=hubAt([22,14]);
   p(Math.round(west),Math.round(wy),4,1);p(Math.round(east),Math.round(ey),5,1);
@@ -179,6 +195,7 @@ const ASHEN_MAPS=(()=>{
   ['house_a','Caravan House',24,21,212,'home_talla'],
   ['house_b','Guard Residence',24.85,4.1,212,'home_varric'],
   ['house_c','Innkeeper’s Quarters',3,7,208,'home_bessa']
- ].map(([art,name,x,y,width,role])=>[art,name,...hubAt([x,y]),width,role]);
+ // Drawn at about four-fifths of their first size so they sit at the same scale as Reedhaven and Astravale beside the knight.
+ ].map(([art,name,x,y,width,role])=>[art,name,...hubAt([x,y]),Math.round(width*(art==='emberforge'?.78:.82)),role]);
  return {story,extra,hub,hubAt,buildings};
 })();
