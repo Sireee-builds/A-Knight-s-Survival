@@ -1,4 +1,4 @@
-// The Mutated Wolf Alpha: 10 Alpha kills, then the next Alpha rises again as a boss; beating it earns Pack Breaker.
+// The Mutated Wolf Alpha: after 10 Alpha kills the next Alpha transforms on arrival and awards Pack Breaker.
 const {run}=require('../harness.js');const log=(...a)=>console.log(...a);
 const step=(n=1)=>{for(let i=0;i<n;i++)run('update(1/60);render();')};
 setTimeout(()=>{try{
@@ -11,7 +11,9 @@ setTimeout(()=>{try{
  const hit=()=>run(`(()=>{const e=__a;hurtEnemy(e,e.hp+50,0,0,true);return e.dead?'dead':e.state})()`);
  log('1 an Alpha with no kills yet: hp',alpha(),'| big hit ->',hit(),'| kills',run('TW.T().alphaKills'),'| Pack Breaker?',trophy());
  run('TW.T().alphaKills=9');alpha();log('2 the 10th Alpha ->',hit(),'| kills',run('TW.T().alphaKills'),'| ready for the change?',run('MUTATED_ALPHA.kills()-(TW.T().alphaSpent||0)>=10'));
- const hp0=alpha();log('3 the 11th Alpha (hp',hp0+') takes a killing blow ->',hit(),'| alive?',run('!__a.dead'),'| hp',run('__a.hp'));
+ const hp0=alpha();step(1);
+ if(!run("__a.mutating&&__a.state==='transform'&&!__a.dead"))throw Error('The eleventh Alpha must transform before taking damage');
+ log('3 the 11th Alpha transforms on arrival (base hp',hp0+')');
  log('   hit while changing does nothing:',run('hurtEnemy(__a,999,0,0,true)'),'| hp',run('__a.hp'));
  step(130);
  log('4 after the change: state',run('__a.state'),'| name',run('__a.name'),'| boss',run('!!__a.boss'),'| hp',run('Math.round(__a.hp)'),'(x'+run('(__a.maxHp/'+hp0+').toFixed(1)')+')','| draws with new art?',run(`UPDATE_ART.has('malpha_walk')`));

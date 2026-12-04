@@ -389,23 +389,29 @@ const EASTWARD_RESCUE=(()=>{
   if(e.burn>0){e.burn-=dt;e.burnT-=dt;if(e.burnT<=0){e.burnT=.45;hurtEnemy(e,2+P.st.dmg*.12*P.st.burn,0,0,true);if(e.dead)return}}
   if(e.state==='spawn'){e.t-=dt;if(e.t<=0){e.state='move';e.cd=1.2}return}
   if(e.state==='yield'){e.face=Math.PI/2;if(!e.asked){e.t-=dt;if(e.t<=0&&!G.modal)rookAsk(e)}return}
-  const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx),reach=e.r+13,f=e.hp/e.maxHp,ph=f>.6?1:f>.3?2:3;
-  if(ph!==e.ph){const first=e.ph===undefined;e.ph=ph;if(!first){if(ph===2){banner('Rook whistles','His last two men come running',2.2);for(let i=0;i<2;i++)spawnFoe('quarry',e.x,e.y,200,'cutthroat')}else{banner('Cornered','Rook fights like a wolf in a trap',2.2);shake(6)}sfx('wave')}}
-  const sp=ph===3?1.3:1;e.dcd=(e.dcd||0)-dt;
+  const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx),reach=e.r+13;
+  // Previous saves that already crossed Rook's old reinforcement trigger have counted this call.
+  if(e.ph>=2)e.calledMen=true;
+  e.dcd=(e.dcd||0)-dt;
   // a sidestep when you swing at him
-  if(P.atkT>0&&d<120&&e.dcd<=0&&e.state==='move'){e.dcd=ph===3?.75:1.1;const s=Math.random()<.5?-1:1;e.dash={vx:-dy/d*s*520,vy:dx/d*s*520,t:.16};burst(e.x,e.y,'rgba(200,190,170,.6)',6,120)}
+  if(P.atkT>0&&d<120&&e.dcd<=0&&e.state==='move'){e.dcd=1.1;const s=Math.random()<.5?-1:1;e.dash={vx:-dy/d*s*520,vy:dx/d*s*520,t:.16};burst(e.x,e.y,'rgba(200,190,170,.6)',6,120)}
   if(e.dash){e.x+=e.dash.vx*dt;e.y+=e.dash.vy*dt;e.dash.t-=dt;if(e.dash.t<=0)e.dash=null}
-  if(e.state==='move'){e.face=ang;e.cd-=dt*sp;
-   if(d>230)step(e,dx/d,dy/d,e.spd*sp,dt);else if(d<100)step(e,-dx/d,-dy/d,e.spd*.8,dt);else step(e,-dy/d*e.side,dx/d*e.side,e.spd*.7*sp,dt);if(e.hw)e.side*=-1;
-   if(e.cd<=0){const close=d<reach+50,opts=close?['combo','combo','charge']:ph===1?['fan','charge','fan']:['fan','charge','charge','fan'];const mv=opts[(e.mi=(e.mi||0)+1)%opts.length];
-    e.mv=mv;e.state='wind';e.t={combo:.38,fan:.5,charge:.65}[mv]/(ph===3?1.15:1);e.windTotal=e.t;e.hits=0;e.ca=ang}}
+  if(e.state==='move'){e.face=ang;e.cd-=dt;
+   if(d>230)step(e,dx/d,dy/d,e.spd,dt);else if(d<100)step(e,-dx/d,-dy/d,e.spd*.8,dt);else step(e,-dy/d*e.side,dx/d*e.side,e.spd*.7,dt);if(e.hw)e.side*=-1;
+   if(e.cd<=0){const opts=d<reach+50?['combo','combo','charge']:['fan','charge','fan'];const mv=opts[(e.mi=(e.mi||0)+1)%opts.length];
+    if(!e.calledMen&&e.mi>=3){
+     e.calledMen=true;banner('Rook whistles','His last two men come running',2.2);
+     for(let i=0;i<2;i++)spawnFoe('quarry',e.x,e.y,200,'cutthroat');
+     sfx('wave');
+    }
+    e.mv=mv;e.state='wind';e.t={combo:.38,fan:.5,charge:.65}[mv];e.windTotal=e.t;e.hits=0;e.ca=ang}}
   else if(e.state==='wind'){e.t-=dt;if(e.t>.14)e.ca=ang;e.face=e.ca;if(e.t<=0){
     if(e.mv==='combo'){e.state='slash';e.t=.12}
-    else if(e.mv==='fan'){TW.fan(e,ang,ph===3?5:3,.2,410);for(const q of projs.slice(-(ph===3?5:3)))q.kind='knife';e.state='rec';e.t=.45;if(ph>=2&&!e.second){e.second=true;e.state='wind';e.t=.35;e.mv='fan'}else e.second=false}
+    else if(e.mv==='fan'){TW.fan(e,ang,3,.2,410);for(const q of projs.slice(-3))q.kind='knife';e.state='rec';e.t=.45;if(!e.second){e.second=true;e.state='wind';e.t=.35;e.mv='fan'}else e.second=false}
     else{e.state='charge';e.t=.34;e.done=false;sfx('dash')}}}
-  else if(e.state==='slash'){e.face=ang;e.t-=dt;if(e.t<=0){step(e,Math.cos(ang),Math.sin(ang),900,1/60);if(d<reach+38)hitTarget(e,P,e.dmg);sfx('swing');e.hits++;if(e.hits<(ph===3?4:3)){e.t=.22}else{e.state='rec';e.t=.6}}}
+  else if(e.state==='slash'){e.face=ang;e.t-=dt;if(e.t<=0){step(e,Math.cos(ang),Math.sin(ang),900,1/60);if(d<reach+38)hitTarget(e,P,e.dmg);sfx('swing');e.hits++;if(e.hits<3){e.t=.22}else{e.state='rec';e.t=.6}}}
   else if(e.state==='charge'){e.t-=dt;step(e,Math.cos(e.ca),Math.sin(e.ca),560,dt);if(!e.done&&d<reach+12){e.done=true;hitTarget(e,P,e.dmg*1.4);P.vx+=Math.cos(e.ca)*420;P.vy+=Math.sin(e.ca)*420}if(e.t<=0||e.hw){e.state='rec';e.t=.75}}
-  else{e.t-=dt;if(e.t<=0){e.state='move';e.cd=ph===3?.55:ph===2?.8:1.05}}
+  else{e.t-=dt;if(e.t<=0){e.state='move';e.cd=1.05}}
   collideRects(e,G.scene.walls);e.x=clamp(e.x,20,G.scene.w-20);e.y=clamp(e.y,30,G.scene.h-20)}
  // beaten down to a tenth of his health, Rook yields instead of falling, and you choose how it ends
  // (his health is padded while a blow lands, so no crit or bonus can carry him past the floor; the padding comes straight off)
@@ -415,7 +421,6 @@ const EASTWARD_RESCUE=(()=>{
  const de=drawEnemy;drawEnemy=function(e){if(e.type!=='rook')return de.apply(this,arguments);
   const sp=e.state==='spawn',k=sp?clamp(1-e.t/1.4,0,1):1,wind=e.state==='wind',x=e.x+(wind?Math.round(Math.sin(G.time*60))*2:0),y=e.y,dir=heroDir(e.face),fl=e.flash>0;
   cx.save();cx.globalAlpha=sp?k:1;shadow(x,y+1,16,6,.4);
-  if(e.ph===3){cx.globalCompositeOperation='lighter';glow(x,y-30,46,'#ff5a3a',.22);cx.globalCompositeOperation='source-over'}
   const row=e.state==='yield'?0:(['wind','charge'].includes(e.state)&&e.mv!=='combo')||e.dash?4:dir,col=e.state==='yield'?0:wind||e.state==='slash'?2:e.moving?Math.floor(e.anim*6)%2:0;
   if(!UPDATE_ART.draw('kindling_rook_foe',col,row,x,y,72,cx,false,false,fl))human(x,y,Object.assign({},ROOK_LOOK,{face:e.face,moving:e.moving,walk:e.anim*8,flash:e.flash,scale:1.3}));
   if(wind&&e.mv==='charge'){cx.strokeStyle='rgba(255,120,80,.5)';cx.lineWidth=3;cx.beginPath();cx.moveTo(e.x,e.y-6);cx.lineTo(e.x+Math.cos(e.ca)*180,e.y-6+Math.sin(e.ca)*180);cx.stroke()}

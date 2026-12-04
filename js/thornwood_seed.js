@@ -307,18 +307,6 @@ const SOS=(()=>{
    else if(e.state==='rise'){e.sub=false;e.t-=dt;if(e.t<=0){e.state='wind';e.t=.35}}
    else if(e.state==='wind'){e.t-=dt;if(e.t<=0){if(d<reach+30){const hp=P.hp;hitTarget(e,P,e.dmg);if(P.hp<hp)TW.rootP(.6)}e.state='rec';e.t=1.1}}
    else{e.t-=dt;if(e.t<=0)e.state='move'}break;
-  case'hunter':{const ph=e.hp>e.maxHp*.5?1:2;if(ph!==e.ph){const first=e.ph===undefined;e.ph=ph;if(!first){banner('The antlers burn','The Hunter calls the old stag',2.4);shake(8)}}
-   const sp=ph===2?1.35:1;
-   if(e.state==='move'){e.face=ang;e.cd-=dt*sp;if(d>260)step(e,dx/d,dy/d,e.spd*sp,dt);else if(d<160)step(e,-dx/d,-dy/d,e.spd*.8,dt);else step(e,-dy/d*e.side,dx/d*e.side,e.spd*.7*sp,dt);if(e.hw)e.side*=-1;
-    if(e.cd<=0){const opts=ph===1?['spear','charge','spear','howl']:['spear','charge','stag','howl','charge'];let mv=opts[(e.mi=(e.mi||0)+1)%opts.length];
-     if(mv==='howl'&&enemies.filter(o=>!o.dead&&o.type==='wolf').length>=4)mv='spear';e.mv=mv;e.state='wind';e.t={spear:.55,charge:.65,howl:.8,stag:.9}[mv];e.ca=ang}}
-   else if(e.state==='wind'){e.t-=dt;if(e.t>.15)e.ca=ang;e.face=e.ca;if(e.t<=0){
-     if(e.mv==='spear'){TW.fan(e,ang,ph===2?3:1,.16,430);for(const p of projs.slice(-(ph===2?3:1)))p.kind='knife';e.state='rec';e.t=.5}
-     else if(e.mv==='charge'){e.state='charge';e.t=.5;e.hit=false}
-     else if(e.mv==='howl'){for(let i=0;i<2;i++){const q=TW.spotNear(e.x,e.y,160),w=spawnEnemy('wolf',q.x,q.y);w.enc=e.enc}sfx('wave');burst(e.x,e.y-30,'#c8c0a8',16,200);e.state='rec';e.t=.6}
-     else if(e.mv==='stag'){const side=Math.random()<.5?-1:1,y=P.y+rnd(-30,30),x0=P.x-side*520;projs.push({x:x0,y,vx:side*620,vy:0,r:28,dmg:e.dmg*1.4,from:'e',life:1.8,kind:'stag'});sfx('boss');e.state='rec';e.t=.7}}}
-   else if(e.state==='charge'){e.t-=dt;step(e,Math.cos(e.ca),Math.sin(e.ca),540,dt);if(!e.hit&&d<reach+12){e.hit=true;hitTarget(e,P,e.dmg*1.3);shake(5)}if(e.t<=0||e.hw){e.state='rec';e.t=.6}}
-   else{e.t-=dt;if(e.t<=0){e.state='move';e.cd=ph===2?.7:1.2}}break}
   case'rotheart':
    if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>reach+20)step(e,dx/d,dy/d,e.spd,dt);if(e.cd<=0){e.mv=d<170?'slam':(e.mi=(e.mi||0)+1)%2?'spores':'summon';e.state='wind';e.t={slam:.9,spores:.8,summon:.8}[e.mv]}}
    else if(e.state==='wind'){e.t-=dt;if(e.t<=0){
@@ -339,11 +327,11 @@ const SOS=(()=>{
   if(e.type==='mire'&&e.sub){cx.globalAlpha=.8;cx.strokeStyle='rgba(160,200,190,.45)';cx.lineWidth=2;cx.beginPath();cx.ellipse(e.x,e.y,16+Math.sin(G.time*6)*3,6,0,0,TAU);cx.stroke();cx.fillStyle='#d8f070';cx.fillRect(e.x-6,e.y-4,3,3);cx.fillRect(e.x+3,e.y-4,3,3);done=true}
   else if(has(name)){const[cw]=UPDATE_ART.sizes['sos_'+name];let row=dir,col=wind?2:mv?Math.floor(e.anim*6)%2:0;
    if(e.type==='boglight'){row=e.state==='swell'?4:0;col=e.state==='swell'?Math.min(3,Math.floor((1-e.t/.7)*4)):Math.floor(e.anim*4)%3}
-   if(e.type==='hunter'&&e.ph===2&&!wind)row+=6;
+   if(e.type==='hunter'&&e.phaseSequence?.index===1&&!wind)row+=6;
    draw(name,col,row,e.x,e.y,cw*scale,cx,false,false,fl);done=true}
   if(!done){
    if(e.type==='boglight'){const k=e.state==='swell'?1+(1-e.t/.7)*.8:1;cx.globalCompositeOperation='lighter';glow(e.x,e.y-16,26*k,'#9af060',.45);cx.globalCompositeOperation='source-over';cx.fillStyle=fl?'#fff':'#d8ff9a';cx.beginPath();cx.arc(e.x,e.y-16+Math.sin(e.anim*3)*3,6*k,0,TAU);cx.fill()}
-   else if(e.type==='hunter')drawHunterBody(e.x,e.y,e.face,fl,e.ph===2);
+   else if(e.type==='hunter')drawHunterBody(e.x,e.y,e.face,fl,e.phaseSequence?.index===1);
    else{const[fb,fs,filter]=FALLBACK[e.type];if(UPDATE_ART.has(fb)){const[cw]=UPDATE_ART.sizes[fb];shadow(e.x,e.y+1,e.r,e.r*.4);if('filter' in cx&&!fl)cx.filter=filter;UPDATE_ART.draw(fb,wind?2:mv?Math.floor(e.anim*6)%2:0,dir,e.x,e.y,cw*fs,cx,false,false,fl);cx.filter='none'}
     else{cx.fillStyle=fl?'#fff':'#4a6a5a';cx.beginPath();cx.ellipse(e.x,e.y-e.r,e.r,e.r*.9,0,0,TAU);cx.fill()}}}
   cx.restore();

@@ -11,7 +11,7 @@ function rayDistance(scene,x,y,angle,maxDistance,r=0){const dx=Math.cos(angle),d
 function chargeGeometry(e,scene){const boss=!!e.boss,speed=boss?540:430,duration=e.state==='charge'?Math.max(0,e.t):boss?0.6:0.55,r=e.r+(boss?10:8),angle=Number.isFinite(e.ca)?e.ca:Number.isFinite(e.face)?e.face:Math.PI/2;
  const travel=rayDistance(scene,e.x,e.y,angle,speed*duration,e.r);return{kind:'lane',asset:'charge',x:e.x-Math.cos(angle)*r,y:e.y-Math.sin(angle)*r,angle,length:travel+2*r,width:2*r,travel,radius:r,progress:e.state==='charge'?1:progress(e),active:e.state==='charge'};
 }
-function summonPoints(e,scene,act){const n=2+act+(e.hp<e.maxHp*0.5?1:0),points=[];for(let i=0;i<n;i++){const a=TAU*i/n,x=clamp(e.x+Math.cos(a)*80,70,scene.w-70),y=clamp(e.y+Math.sin(a)*80,80,scene.h-120);if(!blocked(scene,x,y))points.push({x,y})}return points}
+function summonPoints(e,scene,act){const n=2+act,points=[];for(let i=0;i<n;i++){const a=TAU*i/n,x=clamp(e.x+Math.cos(a)*80,70,scene.w-70),y=clamp(e.y+Math.sin(a)*80,80,scene.h-120);if(!blocked(scene,x,y))points.push({x,y})}return points}
 function describe(e,scene,act=1){const p=progress(e),circle=(asset,r,x=e.x,y=e.y)=>({kind:'circle',asset,x,y,r,progress:p});
  if(e.state==='spawn')return[circle('spawn',e.r+7)];
  if((e.type==='brute'&&e.state==='wind')||e.state==='chargeWind'||(e.state==='charge'&&!e.done&&(e.type==='brute'||e.boss)))return[chargeGeometry(e,scene)];

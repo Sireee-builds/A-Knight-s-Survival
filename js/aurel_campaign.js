@@ -128,6 +128,8 @@ const AUREL_CAMPAIGN=(()=>{
   if(sc.enc.groups[id])return false;
   sc.enc.groups[id]=true;
   for(const [type,x,y] of list){
+   if(type==='choir_commander')CHOIR_COMMANDER.warm();
+   if(type==='vaeltharion')VAELTHARION.warm();
    const q=point([x,y]),e=spawnEnemy(type,q.x,q.y);e.aurelGroup=id;
   }
   save();return true;
@@ -262,16 +264,17 @@ const AUREL_CAMPAIGN=(()=>{
  };
  function defense(sc,key,art,index,at,name,waves){
   const max=230;
-  sc.defensePlan={key,at,waves,max};
-  node(sc,art,index,at,{width:134,foot:78,lit:true,name,label:'Defend',approach:.63,action:()=>{
+  function begin(first=0){
    const p=record(sc.id),e=sc.enc;
    if(p.defended)return note(sc,name,'The position is secure.');
    if(e.defense&&!e.defense.failed)return;
    for(const foe of enemies)if(!foe.dead&&foe.aurelGroup?.startsWith(key))killEnemy(foe,true);
    for(const id of Object.keys(e.groups))if(id.startsWith(key))delete e.groups[id];
-   const q=point(at);e.defense={key,i:0,hp:max,max,x:q.x,y:q.y-18,r:26};
-   spawn(sc,key+'0',waves[0]);banner(name,'Hold your ground.',2);
-  }});
+   const q=point(at);e.defense={key,i:first,hp:max,max,x:q.x,y:q.y-18,r:26};
+   spawn(sc,key+first,waves[first]);banner(name,'Hold your ground.',2);
+  }
+  sc.defensePlan={key,at,waves,max,begin};
+  node(sc,art,index,at,{width:134,foot:78,lit:true,name,label:'Defend',approach:.63,action:()=>begin()});
  }
  function trial(sc){
   const p=record(sc.id),at=sc.map.exit,who=Object.values(witnesses).find(w=>w.id===sc.id);
@@ -365,7 +368,7 @@ const AUREL_CAMPAIGN=(()=>{
   ]);
  }
  function throne(sc){
-  initialGuide(sc,[20.6,26.85],'Avoid marked rays. When his wings spread, use two seal nodes to interrupt the channel. In the last phase, protect the Dawn Anchor and ground the shield at the third node.');
+  initialGuide(sc,[20.6,26.85],'Watch his sword and wings. When the second bar fills, open the West and East seals. In the last phase, protect the Dawn Anchor and ground his shield at the Crown seal.');
   node(sc,'throne_dawn_props',()=>record(50).boss?5:4,[18,21.7],{width:116,lit:true,label:'Challenge',name:'Vaeltharion’s seal',action:()=>{
    if(record(50).boss)return note(sc,'Vaeltharion','Approach the throne to decide what becomes of the Decree.');
    if(!complete(49)||!complete(46))return wait(sc,'Bring Dawn IV and the witness dossier.');
@@ -396,8 +399,6 @@ const AUREL_CAMPAIGN=(()=>{
  function changePhase(sc,phase){
   const e=sc.enc;
   e.phase=phase;e.open=false;e.seals=[];e.attacks=[];
-  const boss=enemies.find(o=>o.type==='vaeltharion'&&!o.dead);
-  if(boss){boss.state='rec';boss.t=1;boss.cd=1.2;boss.mi=0}
   if(phase===2)notify('Broken Seraph','Activate the west and east seal nodes.');
   if(phase===3){
    const q=point([18,17.9]);
@@ -420,7 +421,7 @@ const AUREL_CAMPAIGN=(()=>{
    if(!p.memory)return wait(sc,'Bring the three memories back to the altar.');
    if(p.seraphax)return note(sc,'Restored altar','Seraphax is at rest. The sanctuary is safe.');
    if(count(sc.id,'feathers')<3)return note(sc,'Restored altar','The forgotten feathers lie in the Hall of Feathers, the Fallen Gardens and the reliquary.');
-   if(!sc.enc.groups.forsaken)spawn(sc,'forsaken',[['seraphax',15,8.25]]);
+   if(!sc.enc.groups.forsaken){SERAPHAX.warm();spawn(sc,'forsaken',[['seraphax',15,8.25]]);}
   }});
  }
  const builders={...chapters42,'46-mercy':trial,'46-valor':trial,'46-unity':trial,47:bell,48:citadel,49:reliquary,50:throne,'aurel-unwritten':sanctuary};

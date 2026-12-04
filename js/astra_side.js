@@ -119,6 +119,7 @@ const ASTRA_SIDE=(()=>{
  }
  const dais=[14.5,8.9],seal=[14.5,11.4],fractures=[[10.7,10.15],[18.31,10.15],[11.05,13.54],[18.07,13.54]];
  function den(sc){
+  XYTHERION.warm();
   sc.hint='Use the seal to challenge Xytherion. Watch the ground for unstable platforms.';
   returnPortal(sc,[12.7,18.53]);
   for(const [i,x,y,w] of [[1,11.05,16.05,126],[5,18.04,16.1,104],[6,7.57,12.82,99],[2,21.52,12.74,112],
@@ -154,8 +155,9 @@ const ASTRA_SIDE=(()=>{
    {label:'Challenge Xytherion',fn:()=>{
     if(sc.enc.xy==='fight')return;
     const at=point(dais);sc.enc.xy='fight';sc.enc.nextFault=G.time+7;
+    sc.enc.xyKit={potions:SAVE.potions,ward:SAVE.ward};
     spawnEnemy('xytherion',at.x,at.y);
-    effect(sc,0,at.x,at.y+28,157,.8);sfx('orb');save();
+    sfx('orb');save();
    }}
   ]);
  }
@@ -233,77 +235,24 @@ const ASTRA_SIDE=(()=>{
  EDEF.xytherion_echo={name:'Xytherion’s double',hp:45,dmg:13,spd:125,r:22,gold:0};
  const isBoss=e=>e.type==='xytherion',isEcho=e=>e.type==='xytherion_echo';
  const previousUpdate=updateEnemy;
- function beginMove(e,move,t){
-  e.moveKind=move;e.state='wind';e.t=e.windTotal=t;
- }
- function echoPositions(e){
-  const sc=G.scene,angle=Math.atan2(P.y-e.y,P.x-e.x);
-  return [-1,1].map(s=>safe(sc,e.x+Math.cos(angle+s*1.65)*166,e.y+Math.sin(angle+s*1.65)*166,38));
- }
- function cloneBoss(e){
-  for(const at of echoPositions(e)){
-   if(enemies.filter(x=>isEcho(x)&&!x.dead).length>=3)break;
-   spawnEnemy('xytherion_echo',at.x,at.y);
-   effect(G.scene,4,at.x,at.y+14,94,.86);
-  }
- }
- function release(e,distance){
-  const sc=G.scene;
-  if(e.moveKind==='blink'){
-   effect(sc,2,e.x,e.y+20,140,.58);
-   Object.assign(e,e.blinkTo);delete e.blinkTo;
-   effect(sc,2,e.x,e.y+20,140,.58);sfx('orb');return;
-  }
-  if(e.moveKind==='echo'){cloneBoss(e);sfx('orb');return}
-  if(e.moveKind==='volley'){
-   const n=e.riftPhase>0?7:5;
-   for(let i=0;i<n;i++){
-    const a=e.face+(i-(n-1)/2)*.22;
-    projs.push({x:e.x,y:e.y-24,vx:Math.cos(a)*245,vy:Math.sin(a)*245,r:8,dmg:e.dmg*.64,
-     from:'e',life:2.9,kind:'orb',col:'#b185e4',sourceType:e.type});
-   }
-   effect(sc,0,e.x,e.y+11,125,.45);sfx('orb');return;
-  }
-  const angle=Math.atan2(P.y-e.y,P.x-e.x),reach=e.r+P.r+(isBoss(e)?36:16);
-  if(distance<reach&&Math.abs(angDiff(e.face,angle))<1.3)hurtPlayer(e.dmg,e);
-  if(isBoss(e)){effect(sc,3,e.x+Math.cos(e.face)*27,e.y+Math.sin(e.face)*27+12,106,.55);sfx('slam')}
- }
  updateEnemy=function(e,dt){
-  if(!isBoss(e)&&!isEcho(e))return previousUpdate.apply(this,arguments);
-  const boss=isBoss(e),sc=G.scene,dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);
+  if(!isEcho(e))return previousUpdate.apply(this,arguments);
+  const sc=G.scene,dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);
   e.anim+=dt;e.t-=dt;e.flash-=dt;e.moving=false;
   if(e.burn>0){
    e.burn-=dt;e.burnT-=dt;
    if(e.burnT<=0){e.burnT=.45;hurtEnemy(e,2+P.st.dmg*.12*P.st.burn,0,0,true);if(e.dead)return}
   }
-  if(boss&&e.state==='move'){
-   const phase=e.hp<e.maxHp*.33?2:e.hp<e.maxHp*.67?1:0;
-   if(phase>(e.riftPhase??0)){
-    e.riftPhase=phase;beginMove(e,'echo',.85);
-    effect(sc,4,e.x,e.y+19,142,.85);
-    banner('Xytherion divides','Watch for the doubles as the rift opens.',2.1);
-   }
-  }
   if(e.state==='move'){
    e.face=a;e.cd-=dt;
-   const sequence=boss?['strike','volley','blink','strike',e.riftPhase?'echo':'volley']:['strike'];
-   const move=sequence[e.mi%sequence.length],reach=move==='strike'?(boss?84:53):move==='volley'?345:480;
-   if(d>reach-12){
-    const heading=e.hw?a+e.side*Math.PI*.57:a;
-    step(e,Math.cos(heading),Math.sin(heading),e.spd,dt);
-   }
-   if(d<reach&&e.cd<=0){
-    e.mi++;beginMove(e,move,boss ? .78 : .48);
-    if(move==='blink'){
-     const angle=a+e.side*1.23;
-     e.blinkTo=safe(sc,P.x+Math.cos(angle)*118,P.y+Math.sin(angle)*118,39);
-     effect(sc,2,e.blinkTo.x,e.blinkTo.y+16,105,e.windTotal);
-    }
-   }
+   if(d>48){const heading=e.hw?a+e.side*Math.PI*.57:a;step(e,Math.cos(heading),Math.sin(heading),e.spd,dt);}
+   if(d<61&&e.cd<=0){e.state='wind';e.t=e.windTotal=.48;}
   }else if(e.state==='wind'&&e.t<=0){
-   release(e,d);e.state='rec';e.t=boss ? .68 : .43;e.cd=boss?1.26:.83;
+   if(d<e.r+P.r+16&&Math.abs(angDiff(e.face,a))<1.3)hurtPlayer(e.dmg,e);
+   e.state='rec';e.t=.43;e.cd=.83;
   }else if(e.state!=='wind'&&e.t<=0)e.state='move';
-  e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=Math.max(0,1-dt*9);e.ky*=Math.max(0,1-dt*9);
+  e.x+=e.kx*dt;e.y+=e.ky*dt;
+  e.kx*=Math.max(0,1-dt*9);e.ky*=Math.max(0,1-dt*9);
   collideRects(e,sc.walls);
  };
  const previousDraw=drawEnemy;
@@ -312,7 +261,7 @@ const ASTRA_SIDE=(()=>{
   const ghost=isEcho(e),dir=heroDir(e.face);
   let action='walk',index=dir*3+(e.moving?[1,0,2,0][Math.floor(e.anim*6)%4]:0);
   if(e.state==='wind'||e.state==='rec'){
-   action=e.moveKind==='strike'?'attack':'skill';
+   action=ghost||e.moveKind==='strike'?'attack':'skill';
    const t=1-clamp(e.t/(e.windTotal||1),0,1);
    index=(dir===3||dir===1?4:0)+(e.state==='rec'?3:Math.min(2,Math.floor(t*3)));
   }
@@ -333,11 +282,6 @@ const ASTRA_SIDE=(()=>{
    return previousKill(e,true);
   }
   if(real&&isBoss(e)&&sc.id==='xytherion'){
-   const start=G.time,until=start+1.02,at={x:e.x,y:e.y};
-   const art={y:at.y,draw(){
-    if(G.time<until)sprite('boss_xytherion_death',Math.min(5,Math.floor((G.time-start)*6)),at.x,at.y,178,true);
-   }};
-   sc.props.push(art);(sc.astraDeaths??=[]).push({prop:art,until});
    sc.enc.xy='won';delete sc.enc.fault;
    for(const clone of enemies.filter(o=>isEcho(o)&&!o.dead))killEnemy(clone,true);
    projs=projs.filter(p=>p.from!=='e');
@@ -359,5 +303,5 @@ const ASTRA_SIDE=(()=>{
    description:'Collected in the Forgotten Astral Chamber for Lysa’s Starwoven commission.',html:ASTRA_ART.icon('astra2_props',7,'bag-item-icon')});
   return cards;
  }
- return {has,build,tick,riftMenu,atlasMenu,state,bagItems};
+ return {has,build,tick,riftMenu,atlasMenu,state,bagItems,seal};
 })();

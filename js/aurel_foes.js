@@ -1,6 +1,6 @@
 /* Empyrean enemies and animation-backed attack tells. */
 const AUREL_FOES=(()=>{
- const F=AUREL_ART,C=AUREL_CAMPAIGN;
+ const F=AUREL_ART;
  const data={
   judicator:['Judicator',99,17,103,17,24,62,'sweep'],
   seraph_scribe:['Seraph Scribe',86,16,106,15,24,60,'ray'],
@@ -132,22 +132,6 @@ const AUREL_FOES=(()=>{
   }else if(e.t<=0)e.state='move';
   e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=Math.max(0,1-dt*9);e.ky*=Math.max(0,1-dt*9);
   collideRects(e,G.scene.walls);
- };
- const oldHurt=hurtEnemy;
- hurtEnemy=function(e,damage,angle,kb,quiet){
-  if(e.type!=='vaeltharion'||e.dead||!active(G.scene))return oldHurt.apply(this,arguments);
-  const sc=G.scene,phase=currentPhase();
-  if(charged(e)){
-   if(!quiet&&G.time>=(e.wardText??0)){e.wardText=G.time+.9;ftext(e.x,e.y-136,'Seal ward','#ffd890',17)}
-   return false;
-  }
-  const threshold=phase<3?Math.floor(e.maxHp*(phase===1?.675:.34)):null;
-  if(threshold!==null)e.healthFloor=threshold;
-  try{
-   const hit=oldHurt(e,damage,angle,kb,quiet);
-   if(!e.dead&&threshold!==null&&e.hp-threshold<1)C.changePhase(sc,phase+1);
-   return hit;
-  }finally{delete e.healthFloor}
  };
  const oldDraw=drawEnemy;
  drawEnemy=function(e){

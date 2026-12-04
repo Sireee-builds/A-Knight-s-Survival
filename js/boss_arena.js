@@ -2,7 +2,7 @@
 const BOSS_ARENA=(()=>{
  const WARDEN='arena_veilkeeper',ALPHA='arena_mutated_alpha',SAND='#eeb178';
  EDEF[ALPHA]={...EDEF.alpha,name:'Mutated Wolf Alpha',boss:true,hp:Math.max(800,EDEF.alpha.hp*3),moves:[]};
- EDEF[WARDEN]={name:'The Veiled Champion',hp:1850,dmg:32,spd:115,r:32,gold:0,boss:true,moves:[]};
+ EDEF[WARDEN]={name:'Sire, The Champion',hp:1850,dmg:32,spd:115,r:32,gold:0,boss:true,moves:[]};
  const byRegion=[
   ['The Spire',['warden','hexmother','king']],
   ['Thornwood',['briar','rook','hunter','rotheart',ALPHA]],
@@ -65,7 +65,7 @@ const BOSS_ARENA=(()=>{
  }));
  const bossArt={};
  const attackPatterns={
-  briar:['slam','volley','volley'],rook:['charge','charge','slam'],hunter:['charge','volley','charge'],
+  briar:['slam','volley','volley'],rook:['charge','charge','slam'],
   rotheart:['slam','volley'],[ALPHA]:['charge','slam','charge'],
   ember_vault_guard:['charge','slam'],
   tidemother:['volley','slam','volley'],nythrassa:['charge','volley','charge'],
@@ -90,36 +90,20 @@ const BOSS_ARENA=(()=>{
  for(const id of ['warden','hexmother','king']){
   bossArt[id]={attack:sheet('arena/'+id+'_attack.webp',4,1,193.33)};
  }
- bossArt[WARDEN]={walk:sheet('arena/veiled_champion_idle.webp',1,4,158),
-  attack:sheet('arena/veiled_champion_strike.webp',4,1,237)};
  bossArt[ALPHA]={walk:sheet('updates/mutated_wolf_alpha_walk.webp',3,4,122),
   attack:sheet('updates/mutated_wolf_alpha_attack.webp',6,1,122),frames:[0,1,3,5]};
- bossArt.hunter={walk:sheet('seed_of_sorrow/hunter_walk.webp',4,4,218),
-  attack:sheet('seed_of_sorrow/hunter_charge.webp',5,1,218),
-  skill:sheet('seed_of_sorrow/hunter_spear.webp',5,1,218),frames:[0,1,3,4]};
  bossArt.briar={walk:sheet('updates/boss_briar.png',3,8,115),
   layout:'briar',frames:[0,0,1,2]};
  bossArt.rotheart={walk:sheet('seed_of_sorrow/rotheart.png',3,6,160),
   layout:'rotheart',frames:[0,0,1,2]};
  bossArt.rook={walk:sheet('kindling_road/rook_foe.png',3,5,72),layout:'rook',frames:[0,1,2,0]};
+ const emberActions=sheet('arena/actions/ember_vault_guard.webp',4,2,121*1.3);
  bossArt.ember_vault_guard={walk:sheet('ashenhold/forge_revenant_walk.webp',3,4,121),
-  attack:sheet('ashenhold/forge_revenant_actions.webp',3,1,121),frames:[0,1,2,0]};
+  attack:emberActions,skill:emberActions,layout:'regional',skillMove:'slam',skillColor:'#ffb26c'};
  for(const art of Object.values(bossArt))art.attack??=art.walk;
- const regionalSkills={
-  ember_vault_guard:['slam','#ffb26c'],
-  tidemother:['volley','#86ddc6'],nythrassa:['volley','#81d5ef'],
-  star_warden:['volley','#c2b3ff'],xytherion:['volley','#ce90f5'],
-  choir_commander:['volley','#fff1af'],vaeltharion:['volley','#f6b755'],seraphax:['volley','#f5e9c7']
- };
- for(const [id,[move,color]] of Object.entries(regionalSkills)){
-  const art=bossArt[id];
-  art.attack=art.skill=sheet('arena/actions/'+id+'.webp',4,2,art.walk.width*1.3);
-  art.layout='regional';art.skillMove=move;art.skillColor=color;
-  delete art.frames;
- }
- const platePath=id=>'assets/arena/nameplates/'+id+'.webp?v='+(id==='star_warden'?'20261204starwarden':'20261204e');
+ const platePath=id=>'assets/arena/nameplates/'+id+'.webp?v='+(id==='star_warden'?'20261204starwarden':id==='xytherion'?'20261204xytherion':'20261204e');
  const plates=new Map();
- const plateTitleCenter={kiln_heart:.62,pale_heron:.65,unwritten:.58};
+ const plateTitleCenter={kiln_heart:.62,pale_heron:.65,unwritten:.58,xytherion:.57};
  function loadNameplate(id){
   if(!plates.has(id))plates.set(id,image(platePath(id)));
   return plates.get(id);
@@ -156,7 +140,7 @@ const BOSS_ARENA=(()=>{
    button.type='button';button.className='arena-nameplate';button.dataset.uiCustom='';
    button.style.setProperty('--arena-plate','url("'+new URL(platePath(id),document.baseURI)+'")');
    if(id==='kiln_heart')name.style.marginTop='14px';
-   if(id==='unwritten')name.style.transform='translateY(5px)';
+   if(id==='unwritten'||id==='xytherion')name.style.transform='translateY(5px)';
    name.textContent=EDEF[id].name;button.append(name);
    if(beaten(id)){
     const mark=document.createElement('i');
@@ -181,9 +165,11 @@ const BOSS_ARENA=(()=>{
   const town=regionOf(G.scene);
   showRegion(byRegion.some(([region])=>region===town)?town:byRegion[0][0]);
   $('arenaProgress').textContent=count()+' of '+roster.length+' bosses defeated';
-  $('arenaSecret').disabled=!unlocked();
-  $('arenaSecret').classList.toggle('arena-secret-ready',unlocked());
-  $('arenaHint').textContent=unlocked()?'The mysterious challenger awaits.':'Defeat every listed boss in the arena to unlock the mysterious challenger.';
+  const secretReady=unlocked(),secretButton=$('arenaSecret');
+  secretButton.disabled=!secretReady;
+  secretButton.classList.toggle('arena-secret-ready',secretReady);
+  secretButton.textContent=secretReady?EDEF[WARDEN].name:'Mysterious challenger';
+  $('arenaHint').textContent=secretReady?'The champion awaits.':'Defeat every listed boss in the arena to unlock the mysterious challenger.';
   dialogBox.hidden=false;G.modal=true;clearKeys();$('arenaClose').focus({preventScroll:true});
  }
  function close(){dialogBox.hidden=true;G.modal=false;clearKeys();}
@@ -301,14 +287,14 @@ const BOSS_ARENA=(()=>{
  }
  function spawn(){
   const round=RUN.arena,id=round.ids[round.index];
+  if(id===WARDEN)VEILED_CHAMPION.warm();
+  if(id==='hunter')HUNTER_BOSS.warm();
   round.cheerUntil=G.time+2.25;
   const e=spawnEnemy(id,620,365);
   const l=SAVE.level||1;
   e.arenaFoe=true;e.boss=true;e.dmg=Math.max(14,EDEF[id].dmg)*(1+l*.014);
   e.hp=e.maxHp=Math.max(620,EDEF[id].hp)*(1+l*.035);
   e.strikeIndex=0;e.t=1.2;e.cd=1.1;
-  const art=bossArt[id];
-  for(const spec of [art?.walk,art?.attack,art?.skill])if(spec&&!spec.image)spec.image=image(spec.path);
   loadNameplate(id);
   banner(e.name,round.ids.length>1?'Bout '+(round.index+1)+' of '+round.ids.length:'Defeat the challenger',2.4);
   sfx('boss');
@@ -401,8 +387,10 @@ const BOSS_ARENA=(()=>{
   const volley=e.strike==='volley';
   const skill=e.strike===(art.skillMove??'volley');
   const spec=attacking?(skill&&art.skill||art.attack):art.walk;
-  if(!spec?.image?.naturalWidth)return false;
-  const {image:im,cols,rows,width}=spec,cw=im.naturalWidth/cols,ch=im.naturalHeight/rows;
+  if(!spec)return false;
+  const im=spec.image??=image(spec.path);
+  if(!im.naturalWidth)return false;
+  const {cols,rows,width}=spec,cw=im.naturalWidth/cols,ch=im.naturalHeight/rows;
   const dir=heroDir(e.face),height=width*ch/cw;
   let row=dir,col=e.moving?Math.floor(e.anim*8)%(art.attack===art.walk?2:cols):0,flip=false;
   if(attacking){
