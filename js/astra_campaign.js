@@ -20,7 +20,7 @@ const ASTRA_CAMPAIGN=(()=>{
   return byId.get(n===38&&state(n).won?.['38']&&!complete(n)?'38-rift':String(n));
  }
  function passageName(id,n){
-  return ({32:'Observatory lens desk',33:'Next terrace',34:'Sealed atlas',35:'Pact seal',36:'Starclock atlas',
+  return ({32:'Observatory lens desk',33:id==='33-anchor'?'Pilgrim anchor sigil':'Next terrace',34:'Sealed atlas',35:'Pact seal',36:'Starclock atlas',
    37:id==='37-history'?'Unwritten record':'Sera’s reading desk',38:id==='38'?'Astravale waygate':'Secured anchor',
    39:'Mirrorfold exit',40:'Star Fragment'})[n];
  }
@@ -32,7 +32,10 @@ const ASTRA_CAMPAIGN=(()=>{
   }
   const sc=G.scene,s=state(n),id=active.id,at=active.place;
   let objective;
-  if(sc.enc.wave)objective=sc.enc.anchor?'Protect the rift anchor and clear the enemies.':'Defeat the guardians.';
+  if(active.orvane&&!isWon(sc))objective=sc.enc.wave?'Defeat High Zealot Orvane.':'Challenge High Zealot Orvane.';
+  else if(active.archive&&!isWon(sc))objective=sc.enc.wave?'Defeat The Unwritten.':'Challenge The Unwritten.';
+  else if(n===40&&sc.enc.wave)objective=sc.enc.pylons?.every(Boolean)?'Defeat the Star Warden.':'Relight the two dimmed star lenses.';
+  else if(sc.enc.wave)objective=sc.enc.anchor?'Protect the rift anchor and clear the enemies.':'Defeat the guardians.';
   else if(n===33&&id!=='33-anchor'&&!s.anchors?.[id])objective='Set the Pilgrim anchor on this terrace.';
   else if(alignments[n]&&!s.aligned)objective=({32:'Turn the four lenses to match the briefing notes.',34:'Align the three mirrors and use the timed bridge.',36:'Set the three Starclock dials with Lysa’s lens.'})[n];
   else if(n===35&&!s.pact)objective='Speak to Starguard Elian at the Pact Terrace.';
@@ -65,12 +68,12 @@ const ASTRA_CAMPAIGN=(()=>{
  };
  const trials={
   '32':['lens_guardian','lens_guardian','lens_guardian'],
-  '33-anchor':['void_hound','void_hound','void_hound','void_hound'],
+  '33-anchor':['high_zealot_orvane'],
   '34':['astral_sentry','astral_sentry'],
   '35':['gate_zealot','gate_zealot','gate_zealot','gate_zealot'],
   '36':['clockwork_knight','clockwork_knight','clockwork_knight'],
   '37':['archive_phantom','archive_phantom','archive_phantom','archive_phantom'],
-  '37-history':['archive_phantom','astral_sentry','archive_phantom'],
+  '37-history':['unwritten'],
   '38':['rift_beast','rift_beast','rift_beast'],
   '38-rift':['rift_beast','rift_beast','rift_beast','rift_beast'],
   '39':['archive_phantom','astral_sentry','void_hound'],
@@ -208,23 +211,34 @@ const ASTRA_CAMPAIGN=(()=>{
  function nextWave(sc){
   const {map,enc}=sc,types=trials[sc.id],wave=enc.wave;
   wave.index++;delete wave.nextAt;
+  if(map.orvane){
+   wave.orvane=true;
+   enc.orvaneKit??={potions:SAVE.potions,ward:SAVE.ward};
+  }
+  if(map.archive)ASTRA_UNWRITTEN.begin(sc);
+  if(map.wardenChallenge)enc.wardenKit??={potions:SAVE.potions,ward:SAVE.ward};
   const origin=map.arena??[map.exit[0]-.8,map.exit[1]+1.45];
   const pattern=map.spawn??[[-1.11,-.55],[1.11,-.5],[-.9,1.12],[.92,1.07]];
   const positions=map.spawn?pattern:pattern.map(([x,y])=>[origin[0]+x,origin[1]+y]);
   for(const [i,type] of types.entries()){
-   const at=type==='star_warden'?origin:positions[(i+wave.index-1)%positions.length];
+   const at=type==='star_warden'||map.orvane||map.archive?origin:positions[(i+wave.index-1)%positions.length];
    const p=floorPosition(sc,at);
    spawnEnemy(type,p.x,p.y);
    if(type==='archive_phantom')ASTRA_ART.effect(sc,4,p.x,p.y+12,95,.71);
   }
-  banner(enc.anchor?'Anchor defense':map.place,enc.anchor?'Wave '+wave.index+' of '+wave.total:'Defeat the guardians to open the route.',2.1);
+  const objective=map.archive?'“No one wrote you down.”':map.orvane?'Defeat High Zealot Orvane.':'Defeat the guardians to open the route.';
+  banner(enc.anchor?'Anchor defense':map.place,enc.anchor?'Wave '+wave.index+' of '+wave.total:objective,2.1);
   save();
  }
  function afterFight(sc){
-  (state(sc.map.n).won??={})[sc.id]=true;
+  const s=state(sc.map.n);
+  (s.won??={})[sc.id]=true;
+  if(sc.map.orvane&&sc.enc.spanBroken)s.orvaneBroken=true;
   delete sc.enc.wave;delete sc.enc.anchor;
   for(const p of picks)p.mag=true;
-  note('Passage secured',sc.id==='38'?'Use the waygate to reach Astravale’s anchor.':'Check the marked passage to continue.');
+  if(sc.map.archive){note('The Unwritten defeated','“…then let it be written.”');return;}
+  note('Passage secured',sc.map.orvane?'Recover the Pilgrim anchor sigil.':
+   sc.id==='38'?'Use the waygate to reach Astravale’s anchor.':'Check the marked passage to continue.');
  }
  function requireFight(sc){
   if(isWon(sc))return true;
@@ -439,6 +453,14 @@ const ASTRA_CAMPAIGN=(()=>{
  function build(id){
   const map=byId.get(id),sc=A.scene(map);
   sc.hint=map.goal;
+  if(map.orvane){
+   sc.orvaneWalls=sc.walls;
+   if(state(33).orvaneBroken){sc.enc.spanBroken=true;syncOrvaneBridge(sc);}
+   if(!isWon(sc)){
+    place(sc,map.orvane.challenge,'High Zealot Orvane',()=>requireFight(sc),'Challenge',76);
+    sc.orvaneChallenge=sc.inter.at(-1);
+   }
+  }
   for(const [index,x,y,w] of map.decor)
    prop(sc,map.art+'_props',index,[x,y],w);
   mountPortals(sc);
@@ -451,7 +473,7 @@ const ASTRA_CAMPAIGN=(()=>{
    prop(sc,'riftroad_edge_kit',i,[x,y],w);
   if(map.n===32)prop(sc,'map_astral',0,[map.entry[0]+1.2,map.entry[1]-.38],56);
   if(map.n===36)prop(sc,'map_astral',1,[map.exit[0],map.exit[1]-.61],52);
-  if(map.n===37)A.actor(sc,'sera','Steward Sera',[map.exit[0]+1.1,map.exit[1]+.64],()=>endRoute(sc));
+  if(map.n===37)A.actor(sc,'sera','Steward Sera',[map.exit[0]+1.1,map.exit[1]+(map.archive ? .27 : .64)],()=>endRoute(sc));
   if(id==='38')A.actor(sc,'elian','Starguard Elian',[13.12,13.63],()=>A.speak('elian','Starguard Elian','Ivo’s signal is clear. Once this anchor holds, take the waygate to Vey.'));
   if(id==='38-rift')A.actor(sc,'vey','Cartographer Vey',[17.75,12.28],()=>A.speak('vey','Cartographer Vey','I’ll keep the portal open while you protect the anchor.'));
   if(map.n===37)prop(sc,'map_astral',2,[map.exit[0]-.73,map.exit[1]-.42],56);
@@ -470,11 +492,40 @@ const ASTRA_CAMPAIGN=(()=>{
     fx(sc,at,()=>!state(36).aligned&&trapActive(i),86);
    }
   }
+  if(map.archive)ASTRA_UNWRITTEN.mount(sc,isWon(sc)?null:()=>requireFight(sc));
+  if(map.wardenChallenge&&!isWon(sc)){
+   ASTRA_STAR_WARDEN.warm();
+   place(sc,map.wardenChallenge,'Star Warden',()=>endRoute(sc),'Challenge',81);
+   sc.wardenChallenge=sc.inter.at(-1);
+  }
   return sc;
  }
  const trapActive=i=>(G.time+i*.93)%3.3>=2.28;
+ function syncOrvaneBridge(sc){
+  if(!sc.map.orvane||!sc.enc.spanBroken||sc.orvaneGaps)return;
+  const grid=sc.map.grid.map(row=>[...row]);
+  const gaps=sc.map.orvane.rim.map(([x0,y0,x1,y1])=>{
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)grid[y][x]=' ';
+   return {x:x0*CELL,y:y0*CELL,w:(x1-x0+1)*CELL,h:(y1-y0+1)*CELL};
+  });
+  sc.orvaneGaps=gaps;
+  sc.walls=[...sc.orvaneWalls,...gaps];
+  sc.map={...sc.map,grid:grid.map(row=>row.join('')),terrainKey:sc.id+'-broken'};
+  sc.bg=ASTRA_ART.prepare(sc);
+ }
  function tick(sc,dt){
   if(!has(sc.id))return;
+  if(sc.map.archive)ASTRA_UNWRITTEN.sync(sc);
+  if(sc.orvaneChallenge&&sc.enc.wave){
+   sc.inter=sc.inter.filter(it=>it!==sc.orvaneChallenge);
+   if(G.prompt===sc.orvaneChallenge)G.prompt=null;
+   delete sc.orvaneChallenge;
+  }
+  if(sc.wardenChallenge&&(sc.enc.wave||isWon(sc))){
+   sc.inter=sc.inter.filter(it=>it!==sc.wardenChallenge);
+   if(G.prompt===sc.wardenChallenge)G.prompt=null;
+   delete sc.wardenChallenge;
+  }
   if(sc.astraGate){
    if(sc.enc.bridgeUntil&&inRect(P,sc.astraGate))sc.enc.bridgeUntil=Math.max(sc.enc.bridgeUntil,G.time+.24);
    syncGate(sc);
@@ -492,19 +543,16 @@ const ASTRA_CAMPAIGN=(()=>{
    banner('Anchor broken','Use the anchor to retry the defense.',2.5);save();return;
   }
   if(enemies.some(e=>!e.dead))return;
+  if(sc.map.orvane&&!wave.orvane){wave.index=0;nextWave(sc);return;}
+  if(sc.map.archive&&!wave.unwritten){wave.index=0;nextWave(sc);return;}
   if(wave.index>=wave.total){afterFight(sc);return}
   wave.nextAt??=G.time+1.25;
   if(G.time>=wave.nextAt)nextWave(sc);
  }
- function resetLensWard(e){
-  const sc=G.scene,at=(e.astraWard??0)===0 ? .69 : (e.astraWard??0)===1 ? .35 : 0;
-  if(!at)return;
-  if(e.hp/e.maxHp>at)return;
-  e.astraWard=(e.astraWard??0)+1;
-  const pair=e.astraWard===1?[1,3]:[0,2];
+ function resetLensWard(sc,phase){
+  const pair=phase===1?[1,3]:[0,2];
+  sc.enc.pylons??=[true,true,true,true];
   for(const index of pair)sc.enc.pylons[index]=false;
-  ASTRA_ART.effect(sc,3,e.x,e.y+20,140);
-  banner('The Warden renews its ward','Relight the two dimmed star lenses.',2.7);
   save();
  }
  function damageAllowed(e){
@@ -557,5 +605,5 @@ const ASTRA_CAMPAIGN=(()=>{
   const more=sub==='Astravale'?[]:storyOptions(name);
   return previousDialog(name,words,more.length?[...more,...(choices??[])]:choices,sub);
  };
- return {menu,brief,build,has,complete,syncGate,tick,damageAllowed,resetLensWard,hitAnchor,bagItems,chapters,repairLens,routeGuide};
+ return {menu,brief,build,has,complete,syncGate,syncOrvaneBridge,tick,damageAllowed,resetLensWard,hitAnchor,bagItems,chapters,repairLens,routeGuide};
 })();

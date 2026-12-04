@@ -43,7 +43,7 @@ const SETTINGS=(()=>{
  const SECTIONS=[
   {title:'Audio',rows:[
    {k:'master',label:'Master volume',desc:'Everything you hear.',type:'vol'},
-   {k:'music',label:'Music',desc:'Thornwick, the Spire, the forest and the fights. M turns it on and off.',type:'vol'},
+   {k:'music',label:'Music',desc:'A theme for every village, its chapters and its bosses. M turns it on and off.',type:'vol'},
    {k:'sfx',label:'Sound effects',desc:'Swords, footsteps, spells and the world around you.',type:'vol'},
    {k:'bgMute',label:'Mute in the background',desc:'Go quiet when you switch to another window or tab.',type:'toggle'}]},
   {title:'Graphics and performance',rows:[

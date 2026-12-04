@@ -226,3 +226,5 @@ body.tavern-ui .reed-round-controls[data-phase="bite"] button { --button-rim: va
 }
 .reed-step { top: auto; bottom: max(116px, env(safe-area-inset-bottom)); left: 12px; min-height: 44px; }
 }
+/* Fishing cup: a quieter leave button under the main action. */
+.reed-round-controls button.ghost { min-width: 0; padding: 2px 12px; font-size: 13px; opacity: .85; }

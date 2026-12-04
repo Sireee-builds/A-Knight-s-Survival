@@ -16,9 +16,10 @@ const ASHENHOLD=(()=>{
  const item=(id)=>!!D().items?.[id];
  const give=id=>{(D().items??={})[id]=true};
  const award=(id,name)=>{(D().trophies??={})[id]??={name,day:SAVE.day||1}};
+ const cleared=(m,p)=>p.complete||(m.boss==='rockmaw'?p.rockmaw:p.won);
  const chapters=story.map(m=>({...m,teaser:m.hint,steps:[
   [m.n===11?'Cross the First Gate':'Set out for '+m.place,m.hint,()=>!!state(m.n).entered||m.n===11&&!!D().discovered],
-  [m.job,m.job,()=>!!state(m.n).won||m.n===11&&!!D().discovered],
+  [m.job,m.job,()=>!!cleared(m,state(m.n))||m.n===11&&!!D().discovered],
   [m.claim,m.claim,()=>!!state(m.n).complete||m.n===11&&!!D().gate]
  ]}));
  const foes={
@@ -31,13 +32,16 @@ const ASHENHOLD=(()=>{
   magma_husk:['Magma Husk',139,15,77,25,79],
   scribe_spirit:['Scribe Spirit',107,14,95,18,68],
   fire_drake:['Fire Drake',148,16,112,25,82],
+  rockmaw:['Rockmaw',400,21,70,36,152,140],
+  kiln_heart:['The Kiln Heart',440,22,0,40,140,150],
+  slag_imp:['Slag Imp',40,9,140,12,52,8],
   cinder_regent:['Cinder Regent',480,23,82,34,152],
   gorvath:['Gorvath, Obsidian Titan',620,25,66,41,164]
  };
  const aliases={ash_wolf_elite:'ash_wolf',cinder_beetle_elite:'cinder_beetle',magma_husk_elite:'magma_husk',
   ember_vault_guard:'forge_revenant'};
- for(const [id,[name,hp,dmg,spd,r]] of Object.entries(foes)){
-  EDEF[id]={name,hp,dmg,spd,r,gold:Math.ceil(hp/10),boss:id==='cinder_regent'||id==='gorvath',moves:[]};
+ for(const [id,[name,hp,dmg,spd,r,,gold=Math.ceil(hp/10)]] of Object.entries(foes)){
+  EDEF[id]={name,hp,dmg,spd,r,gold,boss:['rockmaw','kiln_heart','cinder_regent','gorvath'].includes(id),moves:[]};
  }
  for(const [id,base] of Object.entries(aliases)){
   const def=EDEF[base];EDEF[id]={...def,name:id==='ember_vault_guard'?'Ember Guard':'Elite '+def.name,
@@ -116,7 +120,7 @@ const ASHENHOLD=(()=>{
  }
  function mark(sc,id,name,index){
   const m=sc.map,p=state(key(m));
-  if(p.won||p.complete)return;
+  if(cleared(m,p))return;
   if(id==='bellows'&&!item('pattern'))return say('A missing pattern','Speak to Brannoc at his Thornwick forge.');
   if(id==='turn'&&!m.sequence.slice(0,2).every(s=>(p.marks??[]).includes(s)))
    return say('The wheel is hot','Redirect both heat switches first.');
@@ -179,13 +183,16 @@ const ASHENHOLD=(()=>{
  function begin(sc){
   const m=sc.map,p=state(key(m));
   if(sc.enc.mode)return;
-  if((p.won||p.complete)&&m.id!=='defense')return say('The trial is clear',m.claim??'Collect the reward.');
+  if(cleared(m,p)&&m.id!=='defense')return say('The trial is clear',m.claim??'Collect the reward.');
   if(m.id==='pocket'&&!item('regulator'))return;
   if(m.sequence&&!m.sequence.every(k=>p.marks?.includes(k)))return say('The way is sealed',m.job??'Set all the mechanisms first.');
   if(m.boss){
    const {x,y}=point(m.arena),e=spawnEnemy(m.boss,x,y);
    e.ashenFoe=true;sc.enc={mode:'boss',until:m.boss==='cinder_regent'?G.time+13:0};
-   say(e.name,m.boss==='cinder_regent'?'Reuse the two vents when the core closes.':'Watch the titan’s wind-up.');return save();
+   const line={cinder_regent:'Reuse the two vents when the core closes.',rockmaw:'Stay ready to roll when the stone breaks.',
+    kiln_heart:'Dodge the vent fire, then strike while the core is open.',
+    gorvath:'Move off the path of his ground strikes.'};
+   say(e.name,line[m.boss]??'Watch the titan’s wind-up.');return save();
   }
   sc.enc={mode:m.escort?'escort':'waves',wave:0,wait:.5,start:G.time};
   if(m.defend)sc.enc.core=objective(m.target,m.id==='defense'?390:290);
@@ -224,6 +231,11 @@ const ASHENHOLD=(()=>{
    return note('Hold lost','You can restart at the trial marker.');
   }
   if(enemies.some(o=>!o.dead))return;
+  if(m.boss){
+   sc.enc={};
+   if(m.boss==='rockmaw')return note('Something moves below','Approach the quarry door to challenge Rockmaw.');
+   return note('The foundry stirs','Wake the kiln once the bellows and coolant are ready.');
+  }
   e.wait-=dt;
   if(e.wait>0)return;
   if(m.escort&&e.stop<m.escort.length){
@@ -260,7 +272,7 @@ const ASHENHOLD=(()=>{
    if(sc.enc.mode&&enemies.some(e=>!e.dead))return say('In combat','Clear this wave before withdrawing.');
    sc.enc={};return arrive();
   }
-  if(!p.won)return say('Still contested',m.job??'Finish the trial first.');
+  if(!cleared(m,p))return say('Still contested',m.job??'Finish the trial first.');
   if(p.complete)return say('Already secured','You can return to Ashenhold.');
   if(m.n===11&&!m.id)return arrive(true);
   p.complete=true;
@@ -294,19 +306,21 @@ const ASHENHOLD=(()=>{
   if(safeIds.has(id))return ASHEN_TOWN.build(id==='hub'?hub:id);
   const m=mapOf(id),sc=scene(m,true),p=state(key(m));
   for(const [x,y,frame,width] of m.props??[])prop(sc,m.art+'_props',frame,[x,y],width,Math.round(width*.28));
+  for(const vent of m.kilnVents??[])prop(sc,'foundry_props',7,vent,42,13);
   nodes(sc);meters(sc);
   if(m.hazards?.length)sc.props.push({y:-200,draw:()=>hazards(sc)});
   interact(sc,[m.entry[0],m.entry[1]+.65],'Return',D().discovered?'Ashenhold':'Thornwick',()=>leave(sc),55);
-  const triggers={13:'Defend the smiths',16:'Talla’s convoy',17:'Wake the kiln',20:'Challenge the Regent',
+  const triggers={13:'Defend the smiths',14:'Challenge Rockmaw',16:'Talla’s convoy',17:'Wake the kiln',20:'Challenge the Regent',
    defense:'Start Emberguard',titan:'Summon Gorvath'};
   const ends={11:'Ashenhold south gate',14:'Free the miners',15:'Heat regulator',16:'Convoy delivery',
-   17:'Kiln core',18:'Silverrun ledger',19:'Cathedral marker',20:'Release the Cinder Regent',defense:'Withdraw from Emberguard'};
+   17:'Kiln core',18:'Silverrun ledger',19:'Cathedral marker',20:'Release the Cinder Regent',defense:'Withdraw from Emberguard',
+   titan:'Titan core'};
   interact(sc,m.trigger,'Begin',triggers[key(m)]??'Trial marker',()=>begin(sc),75);
   interact(sc,m.finish,m.id==='defense'?'Leave':'Collect',ends[key(m)]??'Regional report',()=>finish(sc),72);
   if(m.n===11&&!m.id)npc(sc,'talla','Talla',[12.2,19.2],()=>dialogue('talla','Talla',
    'The ore was taken off three wagons. The trail goes north, and the wolves have it now.'));
   if(m.n===14&&!m.id){
-   npc(sc,p.complete?'varric':'varric_captive','Varric',[22,5.4],()=>p.won?finish(sc):
+   npc(sc,p.complete?'varric':'varric_captive','Varric',[22,5.4],()=>cleared(m,p)?finish(sc):
     dialogue('varric_captive','Varric','The miners are down here with me. Clear the gallery so we can get them out.'));
    npc(sc,'ash_miner','Trapped miner',[23,6.5],()=>say('Trapped miner',p.complete?'We’re heading back to Ashenhold.':'Captain Varric kept us alive until help came.'));
   }

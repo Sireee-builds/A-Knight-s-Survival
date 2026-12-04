@@ -1,0 +1,118 @@
+#bossArenaMenu {
+  z-index:47;
+  padding:12px;
+  background:radial-gradient(ellipse at 50% 40%, #34221dc7, #11090bea);
+}
+#bossArenaMenu .arena-menu {
+  --arena-gold:#ebc587;
+  --arena-ink:#221719;
+  --arena-line:#70502f;
+  width:min(740px,100%);
+  max-width:none;
+  max-height:calc(100svh - 24px);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  overflow:auto;
+  box-sizing:border-box;
+  text-align:left;
+  padding:clamp(14px,3vw,24px);
+  background:linear-gradient(#2f2023,var(--arena-ink) 36%);
+}
+.arena-menu header {
+  display:flex;
+  align-items:start;
+  justify-content:space-between;
+  gap:14px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--arena-line);
+}
+.arena-menu h2 {
+  color:var(--arena-gold);
+  font-size:clamp(28px,6vw,43px);
+  line-height:1;
+}
+#arenaProgress,#arenaHint {color:#d6bea1;font-size:.92rem;margin:6px 0 0}
+#arenaRegions {display:flex;gap:5px;overflow:auto;padding:2px 2px 6px;scrollbar-color:#85603d #201617}
+#arenaRegions button {
+  flex:none;
+  min-height:42px;
+  padding:6px 11px;
+  border:1px solid #64462f;
+  background:#322223;
+  color:#dbc2a7;
+}
+#arenaRegions button[aria-pressed="true"] {
+  border-color:#d0a067;
+  background:linear-gradient(#623a32,#3b2825);
+  color:#ffe4b5;
+  box-shadow:inset 0 -2px #c39353;
+}
+.arena-boss-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  gap:6px 8px;
+  overflow:auto;
+  min-height:4rem;
+  max-height:46svh;
+  padding:2px 3px 4px;
+  scrollbar-color:#85603d #201617;
+}
+.arena-boss-grid .arena-nameplate {
+  min-height:clamp(57px,8vw,73px);
+  position:relative;
+  display:grid;
+  place-items:center;
+  padding:8px 20%;
+  border-radius:0;
+  border:0;
+  color:#fff0cb;
+  background-color:#201517;
+  background-image:var(--arena-plate);
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+  box-shadow:none;
+  text-shadow:0 2px 2px #10090a,1px 0 #110a0b;
+  font-family:var(--display);
+  font-weight:700;
+  font-size:clamp(17px,2.7vw,22px);
+  line-height:1.15;
+  overflow-wrap:anywhere;
+}
+.arena-boss-grid .arena-nameplate:hover {filter:brightness(1.2)}
+.arena-nameplate i {
+  position:absolute;
+  top:5px;
+  right:6px;
+  width:17px;
+  border-radius:50%;
+  background:#263323;
+  color:#d7f1b2;
+  font:700 12px/17px sans-serif;
+}
+.arena-menu footer {border-top:1px solid var(--arena-line);padding-top:10px}
+.arena-challenges {display:flex;gap:8px;flex-wrap:wrap}
+.arena-challenges button {padding:6px 12px;min-height:42px}
+#arenaSecret {
+  background:#36272a;
+  color:#eed6ac;
+  border:1px solid #744f35;
+}
+#arenaSecret:disabled {opacity:.56;cursor:default}
+#arenaSecret.arena-secret-ready {
+  min-width:min(250px,100%);
+  min-height:57px;
+  padding-inline:40px;
+  background:#201517 url("../assets/arena/nameplates/arena_veilkeeper.webp?v=20261204e") center/contain no-repeat;
+  border-color:transparent;
+  color:#fff0cb;
+}
+.arena-menu button:focus-visible {outline:2px solid #ffe1a3;outline-offset:-2px}
+@media(min-width:491px) {#arenaRegions {flex-wrap:wrap}}
+@media(min-width:700px) {#arenaRegions {display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:490px) {
+  .arena-boss-grid {grid-template-columns:1fr;max-height:41svh}
+  .arena-boss-grid .arena-nameplate {min-height:60px}
+}

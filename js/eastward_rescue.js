@@ -409,7 +409,7 @@ const EASTWARD_RESCUE=(()=>{
   collideRects(e,G.scene.walls);e.x=clamp(e.x,20,G.scene.w-20);e.y=clamp(e.y,30,G.scene.h-20)}
  // beaten down to a tenth of his health, Rook yields instead of falling, and you choose how it ends
  // (his health is padded while a blow lands, so no crit or bonus can carry him past the floor; the padding comes straight off)
- const he=hurtEnemy;hurtEnemy=function(e){if(e&&e.type==='rook'&&!e.dead&&!e.yielded){if(e.state==='yield')return false;const floor=e.maxHp*.1,pad=1e7;
+ const he=hurtEnemy;hurtEnemy=function(e){if(e&&e.type==='rook'&&!e.arenaFoe&&!e.dead&&!e.yielded){if(e.state==='yield')return false;const floor=e.maxHp*.1,pad=1e7;
    e.hp+=pad;const r=he.apply(this,arguments);e.hp-=pad;if(e.hp<=floor){e.hp=floor;rookYield(e)}return r}
   return he.apply(this,arguments)};
  const de=drawEnemy;drawEnemy=function(e){if(e.type!=='rook')return de.apply(this,arguments);

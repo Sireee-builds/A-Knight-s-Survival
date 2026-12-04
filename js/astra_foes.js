@@ -13,6 +13,9 @@
  };
  for(const [type,[name,hp,dmg,spd,r,gold]] of Object.entries(bestiary))
   EDEF[type]={name,hp,dmg,spd,r,gold,boss:type==='star_warden',moves:[]};
+ EDEF.high_zealot_orvane={name:'High Zealot Orvane',hp:742,dmg:27,spd:105,r:28,gold:113,boss:true,moves:[]};
+ EDEF.comet_lancer={name:'Comet Lancer',hp:94,dmg:17,spd:133,r:16,gold:17,moves:[]};
+ EDEF.unwritten={name:'The Unwritten',hp:540,dmg:23,spd:96,r:32,gold:170,boss:true,moves:[]};
  const beforeTarget=enemyTarget;
  enemyTarget=function(e){
   const anchor=G.scene?.enc?.anchor;
@@ -75,23 +78,6 @@
   e.x+=e.kx*dt;e.y+=e.ky*dt;
   e.kx*=Math.max(0,1-dt*9);e.ky*=Math.max(0,1-dt*9);
   collideRects(e,G.scene.walls);
- };
- const beforeDamage=hurtEnemy;
- hurtEnemy=function(e,damage,angle,kb,quiet){
-  if(e.type!=='star_warden'||e.dead)return beforeDamage.apply(this,arguments);
-  if(!C.damageAllowed(e)){
-   if(!quiet&&G.time>=(e.wardText??0)){
-    e.wardText=G.time+1.1;ftext(e.x,e.y-125,'Ward intact','#a9dae4',15);
-   }
-   return false;
-  }
-  const phase=e.astraWard??0;
-  if(phase<2)e.healthFloor=e.maxHp*(phase===0 ? .687 : .347);
-  try{
-   const r=beforeDamage(e,damage,angle,kb,quiet);
-   if(!e.dead)C.resetLensWard(e);
-   return r;
-  }finally{delete e.healthFloor}
  };
  const beforeDraw=drawEnemy;
  drawEnemy=function(e){

@@ -35,16 +35,23 @@ const REEDHAVEN=(()=>{
  29:[['Turn','West reroute valve',1],['Turn','East reroute valve',1],['Defend','Levee pump',7],['Secure','Levee charter',1,'drownedcourt_props',90]],
  30:[['Stabilize','West sanctuary valve',0],['Stabilize','East sanctuary valve',0],['Unbind','Tidemother’s chain',2],['Recover','Tide seal',1]]
  };
+ const optionalActions={
+  reflection:[['Read','Pearl plinth',0],['Inspect','Drowned mirror',1],['Approach','Drained fountain',2],['Recover','Reflection Pearl',5]],
+  silent:[['Read','Flood marker',4],['Inspect','Low-tide shrine',1],['Approach','Whirlpool',2],['Recover','Basin memory',0]],
+  treasury:[['Read','Tide dial',4],['Inspect','Royal crown',3],['Approach','Pearl hoard',2],['Open','Drowned King’s chest',0]]
+ };
  const foeData={
   river_lurker:['River Lurker',74,12,158,17,72],reed_stalker:['Reed Stalker',76,14,135,17,70],
   drowned_guard:['Drowned Guard',105,15,105,20,78],eel_swarm:['Eel Swarm',58,13,160,14,77],
   shell_sentry:['Shell Sentry',121,16,91,22,93],marsh_brigand:['Marsh Brigand',89,15,145,17,75],
   moon_wraith:['Moon Wraith',85,16,130,17,78],royal_revenant:['Royal Revenant',116,18,115,21,82],
-  flood_beast:['Flood Beast',122,18,119,22,94],tidemother:['The Tidemother',540,24,104,33,163],
+  lantern_angler:['Lantern Angler',73,16,138,17,72],pale_heron:['The Pale Heron',510,24,117,30,150],
+  flood_beast:['Flood Beast',122,18,119,22,94],reed_ferryman:['The Ferryman',470,23,100,28,139],
+  tidemother:['The Tidemother',540,24,104,33,163],
   nythrassa:['Nythrassa',490,23,113,32,156]
  };
  for(const [id,[name,hp,dmg,spd,r]] of Object.entries(foeData)){
-  EDEF[id]={name,hp,dmg,spd,r,gold:Math.ceil(hp/11),boss:['tidemother','nythrassa'].includes(id),moves:[]};
+  EDEF[id]={name,hp,dmg,spd,r,gold:Math.ceil(hp/11),boss:['reed_ferryman','pale_heron','tidemother','nythrassa'].includes(id),moves:[]};
  }
  const eligible=map=>unlocked()&&(map.n?map.n===21||complete(map.n-1):complete(map.after));
  const announce=(title,message)=>banner(title,message,3.3);
@@ -140,6 +147,9 @@ const REEDHAVEN=(()=>{
   sc.walls=[...sc.fixedWalls,...(low?[]:sc.tideWalls),...(open?[]:sc.gateWalls)];
  }
  function present(sc,at,heal=false){
+  // A saved spot that is now a canal (the town was re-cut) falls back to the waygate.
+  const cell=at&&sc.map.grid[Math.round(at[1])]?.[Math.round(at[0])];
+  if(cell==='~'&&!sc.enc?.tournament)at=null;
   const p=point(at??sc.map.entry);G.scene=sc;clearWorld();
   if(!P||P.dead||heal)newPlayer(p.x,p.y);
   else Object.assign(P,{...p,vx:0,vy:0,face:-Math.PI/2,dodgeT:0,atkT:0,skillT:0,moving:false});
@@ -192,15 +202,26 @@ const REEDHAVEN=(()=>{
   21:['The tide marks point along the boards.','Something is moving under the planks.','Keep the Lurkers away from the mooring.'],
   22:['A heron call. Follow the forked reeds next.','A broken note. Look for the reeds above water.','Follow the call to the shortcut.'],
   23:['The west pylon is quiet.','The east pylon is quiet.','The floodgate will close in 18 seconds.'],
-  24:['Olan’s rope is wound around the crate.','The eel nest guards the only dry approach.','Olan is free. The skiff is ready.'],
+  24:['Olan’s rope is wound around the crate.','The eel nest guards the only dry approach.','Olan is free. The drowned Ferryman waits on the barge to the northeast.'],
   25:['The basin drains. The low stone crossing is clear.','The gauge holds at low water.','The plinth stirs. Keep to the dry stone.'],
   26:['Marla’s shipment never reached the market.','A torn sack leads toward the far shelter.','The brigands are still guarding the food.'],
-  27:['The inscription lights the lantern.','The spirit drifts toward the next island.','The water shows what it remembers.'],
+  27:['The inscription lights the lantern.','The spirit drifts toward the next island.','The last spirit points toward the Heron’s pool.'],
   28:['Nerel marked this royal seal in his notes.','The inscription names a witness to the erasure.','The royal guard still watches the decree.'],
   29:['The west valve turns.','The east valve turns. Selka braces the pump.','Protect the pump while the water is rerouted.'],
   30:['The western pressure falls.','The eastern pressure falls.','The chain breaks. The guardian rises.']
  };
- const orderName=(sc,i)=>(marks[sc.map.n]||[])[i]?.[1]??'the previous marker';
+ const orderName=(sc,i)=>(marks[sc.map.n]??optionalActions[sc.id])?.[i]?.[1]??'the previous marker';
+ function treasuryObjective(){
+  const sc=G.scene;
+  if(RUN?.reed!=='treasury'||sc?.id!=='treasury')return null;
+  const q=status('treasury');
+  if(q.complete)return 'Return to Reedhaven.';
+  if(q.won)return 'Open the Drowned King’s chest.';
+  if(sc.enc.active)return 'Defeat Nythrassa.';
+  const next=[0,1,2].find(i=>!q.marks.includes(i))??2;
+  const [verb,name]=optionalActions.treasury[next];
+  return verb+' '+name+'.';
+ }
  function routeHint(n){
   const map=maps.get(String(n)),sc=G.scene;
   if(n===27&&!D().moonInscription)return 'Ask Old Moss in the Mistfen for the moonpetal inscription before lighting the Basin lantern.';
@@ -210,6 +231,9 @@ const REEDHAVEN=(()=>{
   }
   const q=status(map.id);
   if(q.won)return marks[n][3][0]+' '+marks[n][3][1]+'.';
+  if(n===24&&q.marks.includes(2))return sc.enc.active?'Defeat the Ferryman aboard the barge.':'Board the moored barge north of the mangroves.';
+  if(n===27&&q.marks.includes(2))return sc.enc.active?'Face the Pale Heron at the pool.':'Approach the Heron’s pool at dusk.';
+  if(n===30&&sc.enc.active)return 'Defeat the Tidemother.';
   if(sc.enc.active)return n===29?'Protect the levee pump and clear all three waves.':'Finish the encounter at '+marks[n][2][1]+'.';
   const next=[0,1,2].find(i=>!q.marks?.includes(i))??2;
   if(n===25&&!sc.enc.low&&next!==0)return 'Lower the water using the water-level lever before crossing.';
@@ -231,7 +255,7 @@ const REEDHAVEN=(()=>{
   }
   const newMark=!q.marks.includes(i);
   if(newMark){q.marks.push(i);sfx('bless');save()}
-  if(i===2&&!q.won&&!q.complete&&!sc.enc.active)begin(sc);
+  if(i===2&&!sc.map.barge&&!sc.map.heron&&!q.won&&!q.complete&&!sc.enc.active)begin(sc);
   else announce(orderName(sc,i),markText[sc.map.n]?.[i]??'A route marker has been secured.');
  }
  function setTide(sc,low){
@@ -246,14 +270,52 @@ const REEDHAVEN=(()=>{
   const waves=sc.map.n===29?3:(sc.map.n===21||sc.map.n===23?2:1);
   Object.assign(sc.enc,{active:true,wave:0,waves,next:G.time+.35});
   if(sc.map.n===29)sc.enc.pump={...point(sc.map.spots[2]),r:23,hp:260,maxHp:260};
-  announce(sc.map.n===29?'Defend the levee':sc.map.title,'The water stirs.');
+  if(sc.map.tidemother)sc.enc.tidemotherKit={potions:SAVE.potions,ward:SAVE.ward};
+  if(sc.map.nythrassa)sc.enc.nythrassaKit={potions:SAVE.potions,ward:SAVE.ward};
+  const message=sc.map.tidemother?'The chain breaks. The guardian rises.':sc.map.nythrassa?'The hoard stirs. Nythrassa rises.':'The water stirs.';
+  announce(sc.map.n===29?'Defend the levee':sc.map.title,message);
   save();
+ }
+ function boardFerry(sc){
+  if(G.scene!==sc||!RUN?.reed)return;
+  const q=status(sc.id);
+  if(!q.marks.includes(2))return announce('Find Olan','Free Olan before boarding the barge.');
+  if(q.won||q.complete)return announce('The barge is clear','Launch the ferry skiff to finish.');
+  if(sc.enc.active)return;
+  Object.assign(P,point(sc.map.barge.boarding),{vx:0,vy:0,face:-Math.PI/2});
+  sc.enc.ferryman=true;
+  sc.enc.ferrymanKit={potions:SAVE.potions,ward:SAVE.ward};
+  snapCamera();begin(sc);
+ }
+ function approachHeron(sc){
+  if(G.scene!==sc||!RUN?.reed)return;
+  const q=status(sc.id);
+  if(!q.marks.includes(2))return announce('Follow the spirits','Light the Basin lantern and follow both spirits first.');
+  if(q.complete||q.won)return announce('The water is still','Read the Basin memory to finish.');
+  if(sc.enc.active)return;
+  const start=()=>{
+   Object.assign(P,point(sc.map.heron.landing),{vx:0,vy:0,face:0});
+   sc.enc.heron=true;
+   sc.enc.heronKit={potions:SAVE.potions,ward:SAVE.ward};
+   snapCamera();begin(sc);
+  };
+  const phase=VILLAGE_LIFE.phase();
+  if(phase==='dusk'||phase==='night')return start();
+  dialogue('','Heron’s pool','The pale bird comes to the water when the sun goes down.',[
+   {label:'Wait until dusk',fn:()=>{VILLAGE_LIFE.advanceHours((19-VILLAGE_LIFE.hour()+24)%24);start();}}
+  ]);
  }
  function spawnWave(sc){
   const {map,enc}=sc;
   enc.wave++;
-  const boss=map.foe==='tidemother'||sc.id==='treasury';
-  const count=boss?1:enc.wave+2+(map.n>=27?1:0),origin=point(map.spots[2]);
+  const bossSite=map.barge??map.heron??map.tidemother??map.nythrassa;
+  if(bossSite){
+   const {x,y}=point(bossSite.arena);
+   spawnEnemy(map.foe,x,y);
+   if(map.tidemother||map.nythrassa)sc.bossEntranceFocus={x,y:y-68};
+   enc.next=G.time+1;return;
+  }
+  const count=enc.wave+2+(map.n>=27?1:0),origin=point(map.spots[2]);
   const candidates=[];
   for(let y=1;y<map.grid.length-1;y++)for(let x=1;x<map.grid[y].length-1;x++){
    if(!'.+=TD'.includes(map.grid[y][x]))continue;
@@ -265,7 +327,7 @@ const REEDHAVEN=(()=>{
   const picks=candidates.slice(0,Math.max(count*3,4));
   for(let i=0;i<count;i++){
    const p=picks.splice(Math.floor(Math.random()*picks.length),1)[0]??point(map.spots[3]);
-   spawnEnemy(sc.id==='treasury'?'nythrassa':map.foe,p.x,p.y,{});
+   spawnEnemy(map.foe,p.x,p.y,{});
   }
   enc.next=G.time+1;
   if(enc.waves>1)announce('Wave '+enc.wave+' of '+enc.waves,map.n===29?'Keep the pump working':'Defend the dry boards');
@@ -278,6 +340,14 @@ const REEDHAVEN=(()=>{
    announce('The pump gave way','Turn the marked valve again to retry the defense.');save();return;
   }
   if(G.time<enc.next||enemies.some(e=>e.reedFoe&&!e.dead))return;
+  if(sc.map.barge&&!enc.ferryman){
+   enc.active=false;
+   announce('The approach is clear','Board the barge north of the mangroves.');save();return;
+  }
+  if(sc.map.heron&&!enc.heron){
+   enc.active=false;
+   announce('The spirits are quiet','Approach the Heron’s pool at dusk.');save();return;
+  }
   if(enc.wave<enc.waves){spawnWave(sc);return}
   enc.active=false;q.won=true;
   for(const p of picks)p.mag=true;
@@ -305,6 +375,35 @@ const REEDHAVEN=(()=>{
   else announce(map.title,'Return to Reedhaven when ready.');
   sfx('relic');save();
  }
+ // Shallows around each chapter's islands: reeds and lilies at the edge, boats, posts and trees further out.
+ const RUINS=new Set(['drownedcourt','tidevault','sunkentreasury','sanctuary_tide','drownedref','silentbasin','causeway']);
+ function waterScenery(sc,map){
+  const grid=map.grid,h=grid.length,w=grid[0].length;
+  const land=t=>t!==undefined&&t!=='~';
+  const ruins=RUINS.has(map.art);
+  const near=ruins?[['reed2_props',1,60],['reed2_props',1,52],['reed2_props',0,54]]:
+   [['reed2_props',0,66],['reed2_props',1,62],['mangrove_props',5,70],['reed2_props',0,58]];
+  const far=ruins?[['reed_props',2,42],['mangrove_props',7,50],['mangrove_props',1,98],['reed2_props',1,56]]:
+   [['mangrove_props',3,122],['mangrove_props',1,98],['mangrove_props',7,50],['mangrove_props',2,104],['reed_props',2,42]];
+  const keep=[map.entry,...(map.spots??[])].filter(Boolean);
+  const hash=(x,y,k)=>{const v=Math.sin(x*91.7+y*47.3+k*13.1+map.n*7.7)*43758.5453;return v-Math.floor(v)};
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+   if(grid[y][x]!=='~')continue;
+   if(map.barge&&Math.abs(x-map.barge.center[0])<6&&Math.abs(y-map.barge.center[1])<3)continue;
+   if(map.heron&&x>=15&&x<=24&&y>=14&&y<=17)continue;
+   let d=9,special=false;
+   for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
+    const t=grid[y+j]?.[x+i];
+    if(t==='T'||t==='D'){if(Math.abs(i)<=1&&Math.abs(j)<=1)special=true}
+    else if(land(t))d=Math.min(d,Math.max(Math.abs(i),Math.abs(j)));
+   }
+   if(special||d>4||keep.some(([kx,ky])=>Math.hypot(kx-x,ky-y)<2.2))continue;
+   const chance=d===1?.3:d===2?.16:.06;
+   if(hash(x,y,1)>chance)continue;
+   const set=d===1?near:far,[asset,index,width]=set[Math.floor(hash(x,y,2)*set.length)];
+   prop(sc,asset,index,[x-.3+hash(x,y,3)*.6,y-.3+hash(x,y,4)*.6],Math.round(width*(.85+hash(x,y,5)*.3)),{flip:hash(x,y,6)>.5});
+  }
+ }
  function build(id){
   if(id==='hub'||rooms.has(id))return REED_TOWN.build(id);
   const map=maps.get(String(id)),sc=scene(map,true),q=status(id);
@@ -315,11 +414,7 @@ const REEDHAVEN=(()=>{
    if(asset==='reed_props'&&index===5||asset==='levee_props'&&index===3)lantern(sc,[x,y],width,asset);
    else prop(sc,asset,index,[x,y],width,{foot,flip});
   }
-  const optionalActions={
-   reflection:[['Read','Pearl plinth',0],['Inspect','Drowned mirror',1],['Approach','Drained fountain',2],['Recover','Reflection Pearl',5]],
-   silent:[['Read','Flood marker',4],['Inspect','Low-tide shrine',1],['Approach','Whirlpool',2],['Recover','Basin memory',0]],
-   treasury:[['Read','Tide dial',4],['Inspect','Royal crown',3],['Approach','Pearl hoard',2],['Open','Drowned King’s chest',0]]
-  };
+  waterScenery(sc,map);
   const actions=marks[map.n]??optionalActions[id];
   actions.forEach(([verb,name,index,asset=map.art+'_props',width],i)=>{
    const at=map.spots[i];
@@ -336,6 +431,21 @@ const REEDHAVEN=(()=>{
     Object.defineProperty(lever,'label',{get:()=>sc.enc.low?'Raise':'Lower'});
    }
   });
+  if(map.barge){
+   const {x,y}=point(map.barge.center),landing=point(map.barge.trigger);
+   sc.props.push({y:-900,draw(){
+    if(!inView(x,y,480))return;
+    const ambient=sc.enc.canRock?.31:0,start=sc.enc.rockStarted??G.time,stop=sc.enc.rockUntil??0;
+    const pulse=stop>G.time&&stop>start?Math.sin(Math.PI*(G.time-start)/(stop-start)):0;
+    const strength=ambient+(1-ambient)*pulse;
+    cx.save();cx.translate(x,y+Math.sin(G.time*2)*strength*3);
+    cx.rotate(Math.sin(G.time*6)*strength*.018);
+    draw('reed_village_ferry',0,0,0,880,{center:true});cx.restore();
+    draw('reed_ferry_gangway',0,landing.x,landing.y,104);
+   }});
+   interact(sc,map.barge.trigger,'Board','Ferryman’s barge',()=>boardFerry(sc),66);
+  }
+  if(map.heron)interact(sc,map.heron.trigger,'Approach','Heron’s pool',()=>approachHeron(sc),68);
   if(map.n===25){
    const at=[20.2,9.28];
    prop(sc,'tidevault_props',0,at,78);
@@ -371,7 +481,7 @@ const REEDHAVEN=(()=>{
   let closest=point(sc.map.entry),best=Infinity;
   sc.map.grid.forEach((row,y)=>{
    for(let x=0;x<row.length;x++){
-    if(!'.+=TD'.includes(row[x]))continue;
+    if(!'.+=TDB'.includes(row[x]))continue;
     const p=point([x,y]),distance=dist(entity,p);
     if(distance<best&&!pointInWalls(p.x,p.y)){best=distance;closest=p}
    }
@@ -396,7 +506,7 @@ const REEDHAVEN=(()=>{
  }
  const chapters=story.map(map=>({...map,teaser:map.goal,steps:[
   ['Set out for '+map.place,map.goal,()=>!!D().chapters?.[map.id]?.entered],
-  [marks[map.n][2][1],map.goal,()=>!!D().chapters?.[map.id]?.won],
+  [map.barge||map.heron||map.tidemother?'Defeat '+EDEF[map.foe].name.replace(/^The /,'the '):marks[map.n][2][1],map.goal,()=>!!D().chapters?.[map.id]?.won],
   [marks[map.n][3][1],'Finish the route at '+marks[map.n][3][1]+'.',()=>complete(map.id)]
  ]}));
  const oldUpdate=update;
@@ -433,5 +543,5 @@ const REEDHAVEN=(()=>{
   return oldHit.apply(this,arguments);
  };
  return {D,status,complete,unlocked,current,eligible,openRoute,routeMenu,arrive,start,build,present,leaveFor,
-  scene,actor,interact,dialogue,displayArt,drownedMap,checkSave,dryCheckpoint,syncWater,chapters,foeData,bagItems,routeHint};
+  scene,actor,interact,dialogue,displayArt,drownedMap,checkSave,dryCheckpoint,syncWater,chapters,foeData,bagItems,routeHint,treasuryObjective};
 })();

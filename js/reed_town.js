@@ -222,11 +222,43 @@ const REED_TOWN=(()=>{
    },63);
   }
   const landing=[20.57,27.19],boat=[landing[0],28.23],hull=point(boat);
+  // Olan's timetable: once Olan is home, the ferry leaves on the hour every four hours, runs east along the
+  // south water and is back at the landing before the next half hour.
+  const ferryOut=()=>{
+   if(!complete(24)||sc.enc.tournament)return 0;
+   const h=VILLAGE_LIFE.hour(),t=(h%4)/.5;
+   return t<1?Math.sin(t*Math.PI)*CELL*9:0;
+  };
   sc.props.push({y:hull.y,draw(){
-   if(!inView(hull.x,hull.y,250))return;
+   const dx=ferryOut(),x=hull.x+dx;
+   if(!inView(x,hull.y,250))return;
    const rise=reduced.matches?0:Math.round(Math.sin(G.time*1.7)*1.5);
-   if(!draw('reed_village_ferry',0,hull.x,hull.y+rise,244))draw('reed_props',0,hull.x,hull.y,113);
+   if(dx>4&&!reduced.matches){
+    cx.fillStyle='rgba(196,230,220,.22)';
+    for(let k=1;k<5;k++)cx.fillRect(x-122-k*26+Math.sin(G.time*3+k)*4,hull.y-6+k*3,20-k*3,2);
+   }
+   if(!draw('reed_village_ferry',0,x,hull.y+rise,244))draw('reed_props',0,x,hull.y,113);
   }});
+  // Early anglers on their stands off the west docks, rods out to open water.
+  for(const [x,y,sheet] of [[1.05,19.4,'npc_angler_b_fish'],[1.05,22.1,'npc_angler_c_fish']]){
+   const at=point([x,y]);
+   sc.props.push({y:at.y,draw(){
+    const h=VILLAGE_LIFE.hour();
+    if(sc.enc.tournament||h<5||h>=10||!inView(at.x,at.y,120))return;
+    draw(sheet,[0,2,2,3][Math.floor(G.time/2.2+x)%4],at.x,at.y+12,96,{flip:true});
+   }});
+  }
+  // Floating lanterns drift on the canals and the south water after dark, and every evening of the festival.
+  for(const [x,y,k] of [[12,4.6,0],[24.6,15.2,1],[15.8,17.7,2],[7.2,16.1,3],[16.5,28.4,4],[26.5,27.8,5],[3.5,26.5,6]]){
+   const base=point([x,y]);
+   sc.props.push({y:base.y-30,draw(){
+    const festival=complete(29)&&SAVE.day%4===0,lit=VILLAGE_LIFE.dark()>.45||festival&&VILLAGE_LIFE.hour()>=17;
+    if(!lit)return;
+    const sway=reduced.matches?0:Math.sin(G.time*.35+k*1.3),px=base.x+sway*18,py=base.y+Math.cos(G.time*.5+k)*4;
+    if(!inView(px,py,60))return;
+    draw('fest_reed_props',0,px,py,46);
+   }});
+  }
   prop(sc,()=>complete(24)?'reed_ferry_gangway':null,0,[landing[0],27.92],49,
    {sort:hull.y+.01,fallback:['reed2_props',3]});
   for(const at of [[19.08,27.33],[22.02,27.33]])prop(sc,'reed2_props',4,at,83,{foot:48});
@@ -245,7 +277,7 @@ const REED_TOWN=(()=>{
    ['reed_props',1,13,15.65,62],['reed_props',7,19.87,15.48,54],['reed2_props',7,14.54,8.38,62],
    ['reed2_props',7,18.25,9.8,61],['reed2_props',0,19.24,9.15,67],['reed_props',1,13.64,9.84,56],
   ])prop(sc,asset,index,[x,y],w);
-  for(const [x,y] of [[14.7,26.62],[18.5,26.62],[3.15,15.05],[3.15,17.04],[12.47,4.05],[21.85,3.43],
+  for(const [x,y] of [[14.7,26.62],[18.5,26.62],[3.15,15.05],[3.15,17.04],[13.55,4.05],[21.85,3.43],
    [26.1,11],[28.9,3.95],[29.95,23.45],[23.15,21.08],[10.38,17.8],[9.08,23.48]]) {
    prop(sc,'reed2_props',4,[x,y],78);
   }
@@ -253,7 +285,7 @@ const REED_TOWN=(()=>{
    [19.42,21.35],[27.3,12.25],[28.8,8.2],[7.9,13.5],[5.7,8.2],[8.7,19.3],[25.4,20.2],[18.44,24.25]];
   for(const at of [...lamps,[22.93,14.14]])lantern(sc,at,36,'reed_village_lamp');
   for(const [i,x,y,w] of [[1,4.8,11.55,58],[2,8.1,11.5,47],[4,12.28,9.95,51],[6,26.1,12,60],[7,14.96,23.3,57],
-   [3,20.1,23.1,57],[1,22.8,10.2,55],[2,5.05,16.35,52],[4,23.75,16.53,54],[1,23.7,22,51]])
+   [3,20.1,23.1,57],[1,22.8,10.2,55],[2,4.4,15.4,52],[4,23.75,16.53,54],[1,23.7,22,51]])
    prop(sc,'reed_props',i,[x,y],w);
   for(const [i,x,y,w] of [[0,2.2,12.8,93],[1,2.04,10.8,82],[1,8.1,3.4,83],[3,8.38,24.98,117],
    [0,32,10.4,85],[1,26,26,90],[1,10.7,24.8,83],
@@ -288,7 +320,17 @@ const REED_TOWN=(()=>{
     ['reed2_props',1,20.18,17.72,80],['reed2_props',1,10.74,16.77,59],
     ['reed2_props',0,1.92,11.2,100],['reed2_props',1,2.12,12.03,78],
     ['reed2_props',0,31.81,18.25,92],['reed2_props',1,32.55,17.68,69],
-    ['reed_heron_roost',0,8.63,25.74,62],['reed_heron_roost',0,22.95,24.78,56]
+    ['reed_heron_roost',0,8.63,25.74,62],['reed_heron_roost',0,22.95,24.78,56],
+   // Canals: moored boats, lily pads and reeds, with rope posts marking each bridge.
+    ['reed2_props',1,12,4.3,70],['reed_props',0,12.02,5.75,84],['reed2_props',0,12.1,9.35,58],
+    ['mangrove_props',1,24.55,9.45,104],['reed2_props',1,24.2,8.2,62],['reed2_props',1,25.1,15.1,66],
+    ['reed2_props',0,24.25,16.35,66],['mangrove_props',7,25.3,14.3,50],
+    ['reed2_props',1,15.55,17.55,64],['reed_props',0,15.9,18.45,80],['reed2_props',0,19.05,18.35,58],
+    ['reed_props',2,11.62,6.62,40],['reed_props',2,12.4,6.62,40],['reed_props',2,11.62,8.55,40],['reed_props',2,12.4,8.55,40],
+    ['reed_props',2,23.62,10.62,40],['reed_props',2,25.4,10.62,40],['reed_props',2,23.62,13.55,40],['reed_props',2,25.4,13.55,40],
+    ['reed2_props',1,3.2,16.1,60],['reed_props',0,8.1,16.05,82],['reed2_props',0,9.2,16.3,56],['reed2_props',1,12.1,17.6,56],
+    ['reed_props',2,4.62,15.62,40],['reed_props',2,6.4,15.62,40],['reed_props',2,4.62,16.55,40],['reed_props',2,6.4,16.55,40],
+    ['reed_props',2,16.62,16.6,40],['reed_props',2,18.4,16.6,40],['reed_props',2,16.62,18.55,40],['reed_props',2,18.4,18.55,40]
   ])prop(sc,name,index,[x,y],size,{foot});
   for(const at of [[14.97,11.47],[18.16,11.47],[13.46,18.28],[11.64,20.11],[22.57,15.22]]){
    const {x,y}=point(at),width=91;
@@ -388,7 +430,8 @@ const REED_TOWN=(()=>{
    if(!r.path.length){
     const index=r.index++,stop=route[person.trip[index%person.trip.length]];
     const dock=dockShifts[n.id];
-    const target=night?n.home:complete(29)&&dock&&index%3===1?point(dock):index%4===0?n.work:point(stop);
+    const gather=complete(29)&&SAVE.day%4===0&&phase==='dusk'?point([16.65+Math.cos(index*2.1+n.id.length)*1.9,11.85+.9+Math.sin(index*2.1+n.id.length)*1.1]):null;
+    const target=gather??(night?n.home:complete(29)&&dock&&index%3===1?point(dock):index%4===0?n.work:point(stop));
     r.path=VILLAGER_ROUTINES.smoothRoute(sc,n,[target.x,target.y]);
     r.wait=r.path.length?0:2.4;
     if(!r.path.length){n.moving=false;continue}

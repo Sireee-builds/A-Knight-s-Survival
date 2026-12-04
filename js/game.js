@@ -30,10 +30,11 @@ function resize(){DPR=Math.min(GFX.dprCap,window.devicePixelRatio||1);W=innerWid
 addEventListener('resize',resize);resize();
 function viewScale(sc){
   if(typeof COTTAGE_LAYOUT!=='undefined'&&COTTAGE_LAYOUT.active)return;
-  const framed=(sc?.type==='reed'||sc?.type==='astra'||sc?.type==='ashen')&&sc.map?.interior&&W>=900&&W>H;
+  const arena=sc?.type==='arena';
+  const framed=arena||(sc?.type==='reed'||sc?.type==='astra'||sc?.type==='ashen')&&sc.map?.interior&&W>=900&&W>H;
   if(!framed&&!reedInteriorView)return;
   reedInteriorView=framed;
-  S=framed?Math.min(baseViewScale,Math.max(.68,(H-30)/(sc.h-100))):baseViewScale;
+  S=arena?Math.min(baseViewScale,H/sc.h,W>H?W/sc.w:Infinity):framed?Math.min(baseViewScale,Math.max(.68,(H-30)/(sc.h-100))):baseViewScale;
   PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));
 }
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -79,7 +80,11 @@ function sfx(name){const now=performance.now();const gap={coin:45,hit:30,ehit:40
 const DEF_SAVE={gold:40,shards:0,sword:0,armor:0,potions:2,potCap:3,ward:0,stew:false,whet:false,dawn:false,runs:0,wins:0,bestAct:0,curse:0,metMaud:false,kills:0,candles:0};
 let SAVE=loadSave();
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('ravenmoor-save-v1')||'null');return Object.assign({},DEF_SAVE,s||{})}catch(e){return Object.assign({},DEF_SAVE)}}
-function save(){try{localStorage.setItem('ravenmoor-save-v1',JSON.stringify(SAVE))}catch(e){}}
+function save(){try{
+  const arenaOrigin=RUN?.arena?.origin;
+  const progress=arenaOrigin?{...SAVE,potions:arenaOrigin.potions,ward:arenaOrigin.ward}:SAVE;
+  localStorage.setItem('ravenmoor-save-v1',JSON.stringify(progress))
+}catch(e){}}
 
 /* ============================== game data ============================== */
 const SWORDS=['Rusted Blade','Iron Sword','Steel Longsword',"Knight's Edge",'Runed Greatblade','Dawnbreaker'];
@@ -1264,7 +1269,7 @@ function update(dt){
   parts=parts.filter(p=>p.life>0);if(parts.length>600)parts.splice(0,parts.length-600);
   for(const t of texts){t.t-=dt;t.y+=t.vy*dt;t.vy*=Math.max(0,1-dt*3)}texts=texts.filter(t=>t.t>0);
   // camera
-  const target=sc.festivalFirework?.show?ASTRA_FIREWORK.cameraFocus(sc,P.x,P.y-14):{x:P.x,y:P.y-14};
+  const target=sc.bossEntranceFocus??(sc.festivalFirework?.show?ASTRA_FIREWORK.cameraFocus(sc,P.x,P.y-14):{x:P.x,y:P.y-14});
   G.cam.x=lerp(G.cam.x,target.x,Math.min(1,dt*8));G.cam.y=lerp(G.cam.y,target.y,Math.min(1,dt*8));
   Object.assign(G.cam,cameraBounds(sc,G.cam.x,G.cam.y));
   G.shake=Math.max(0,G.shake-dt*30);if(G.hurt>0)G.hurt=Math.max(0,G.hurt-dt);
@@ -1344,12 +1349,13 @@ function render(){
   const list=[];for(const p of sc.props)list.push(p);
   for(const n of sc.npcs)list.push({y:n.y,draw:()=>drawNpc(n)});
   if(sc.combat){for(const e of enemies)list.push({y:e.y,draw:()=>drawEnemy(e)});for(const t of turrets)list.push({y:t.y,draw:()=>drawTurret(t)});if(sc.chest)list.push({y:sc.chest.y+8,draw:()=>drawChest(sc.chest)})}
+  for(const p of projs)if(p.floorOffset!==undefined)list.push({y:p.y+p.floorOffset,draw:()=>drawProj(p)});
   if(!P.dead)list.push({y:P.y,draw:drawPlayer});
   list.sort((a,b)=>a.y-b.y);QUEST_MARKS.length=0;for(const it of list)it.draw();
   // quest marks on top of everything in the room, each with a soft warm glow so it reads against busy art
   for(const[n,mark]of QUEST_MARKS){const o=window.RavenArt?.questMarker,top=n.y-(NPC_ART_NAMES[n.name]==='wren'?o?.childHeadOffset??45:o?.headOffset??64)-12;
     cx.globalCompositeOperation='lighter';glow(n.x,top,18,mark===2?'#ffd060':'#e8a33d',0.28);cx.globalCompositeOperation='source-over';window.RavenArt?.drawQuest(n,mark)}
-  for(const p of projs)drawProj(p);
+  for(const p of projs)if(p.floorOffset===undefined)drawProj(p);
   for(const p of parts){const a=Math.max(0,p.life/p.max);if(p.type==='ring'){cx.strokeStyle=p.col;cx.globalAlpha=a;cx.lineWidth=4;cx.beginPath();cx.ellipse(p.x,p.y,p.r*(1.2-a*0.2),p.r*0.6*(1.2-a*0.2),0,0,TAU);cx.stroke();cx.globalAlpha=1;continue}
     cx.globalAlpha=a;cx.fillStyle=p.col;const z=Math.max(2,Math.round(p.size/2)*2);cx.fillRect(Math.round(p.x/2)*2-z/2,Math.round(p.y/2)*2-z/2,z,z)}cx.globalAlpha=1;
   if(sc.combat){cx.globalCompositeOperation='lighter';for(const[tx,ty]of sc.torches){const f=0.8+Math.sin(G.time*8+tx)*0.1+Math.random()*0.05;glow(tx-7,ty-14,120,'#e8a33d',0.22*f)}cx.globalCompositeOperation='source-over';
@@ -1551,8 +1557,22 @@ function drawHUD(){
     cx.font=`700 13px ${FONT_P}`;cx.fillStyle='#7ee8c6';cx.fillText(`Heartstone · wave ${Math.max(1,sc.wave)} of 3`,W/2,y+14);
     const hf=clamp(HS.hp/HS.maxHp,0,1);HUDG.hs=HUDG.hs==null?hf:hf>HUDG.hs?hf:Math.max(hf,HUDG.hs-0.01);hudBar(W/2-w/2,y+21,w,12,hf,HUDG.hs,hf>0.3?['#8af0d0','#2e9a7e']:['#ff8a6a','#b8322a'])}
   const boss=enemies.find(e=>e.boss&&!e.dead);
-  if(boss){const w=Math.min(440,W-40),y=H-(G.touch?250:56);hudPlate(W/2-w/2-14,y-34,w+28,58);
-    cx.font=`700 20px ${FONT_D}`;cx.lineWidth=4;cx.strokeStyle='rgba(10,6,8,0.8)';cx.strokeText(boss.name,W/2,y-9);cx.fillStyle='#f0dcb4';cx.fillText(boss.name,W/2,y-9);
+  if(boss){const y=H-(G.touch?250:56);
+    const arenaPlate=(boss.arenaFoe||boss.nameplate)&&typeof BOSS_ARENA!=='undefined'&&BOSS_ARENA.paintNameplate(boss.type,W/2,y-4,Math.min(350,W-28),80);
+    const w=arenaPlate?arenaPlate.width*.9:Math.min(440,W-40);
+    if(!arenaPlate)hudPlate(W/2-w/2-14,y-34,w+28,58);
+    const maxName=arenaPlate?arenaPlate.width*.58:w;
+    const nameY=arenaPlate?arenaPlate.centerY:y-9;
+    cx.save();
+    if(arenaPlate)cx.textBaseline='middle';
+    const nameSize=arenaPlate&&W<450?17:20;
+    cx.font=`700 ${nameSize}px ${FONT_D}`;
+    if(arenaPlate){
+      const measured=cx.measureText(boss.name).width;
+      if(measured>maxName)cx.font=`700 ${Math.floor(nameSize*maxName/measured)}px ${FONT_D}`;
+    }
+    cx.lineWidth=4;cx.strokeStyle='rgba(10,6,8,0.8)';cx.strokeText(boss.name,W/2,nameY,maxName);cx.fillStyle='#f0dcb4';cx.fillText(boss.name,W/2,nameY,maxName);
+    cx.restore();
     const bf=clamp(boss.hp/boss.maxHp,0,1);if(HUDG.boss!==boss){HUDG.boss=boss;HUDG.bhp=bf}HUDG.bhp=Math.max(bf,HUDG.bhp-0.006);
     hudBar(W/2-w/2,y,w,14,bf,HUDG.bhp,['#e0584a','#7e1a18']);
     // brass diamonds capping the ends of the bar

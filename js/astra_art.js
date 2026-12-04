@@ -308,8 +308,9 @@ const ASTRA_ART=(()=>{
   return canvas;
  }
  function prepare(sc){
-  if(backgrounds.has(sc.id))return backgrounds.get(sc.id);
   const {map}=sc;
+  const key=map.terrainKey??sc.id;
+  if(backgrounds.has(key))return backgrounds.get(key);
   const required=(map.interior?
    ['astra_floor','astra_cottage_room','astra_residence_walls','astra_terrace_edges','astra_woven_rug','astra_interior_exit']:
    [map.art+'_floor',map.art+'_tiles',
@@ -319,7 +320,7 @@ const ASTRA_ART=(()=>{
   const bake=()=>{
    const canvas=terrain(sc);
    if(required.every(ready)){
-    backgrounds.set(sc.id,canvas);
+    backgrounds.set(key,canvas);
     if(backgrounds.size>4)backgrounds.delete(backgrounds.keys().next().value);
    }
    return canvas;
@@ -327,7 +328,7 @@ const ASTRA_ART=(()=>{
   const pending=required.filter(im=>im&&!im.complete);
   if(pending.length)Promise.all(pending.map(im=>new Promise(resolve=>{
    im.addEventListener('load',resolve,{once:true});im.addEventListener('error',resolve,{once:true});
-  }))).then(()=>{if(G.scene===sc)sc.bg=bake()});
+  }))).then(()=>{if(G.scene===sc&&sc.map===map)sc.bg=bake()});
   return bake();
  }
  function portrait(id){

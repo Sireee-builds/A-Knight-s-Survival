@@ -2,7 +2,7 @@
 (()=>{
  const A=REEDHAVEN,{draw,frame,icon,cell}=REED_ART,foes=A.foeData;
  const ranged=new Set(['moon_wraith','royal_revenant']);
- const quick=new Set(['river_lurker','eel_swarm']);
+ const quick=new Set(['river_lurker','eel_swarm','lantern_angler']);
  const asset=e=>(e.boss?'boss_':'')+e.type;
  function fx(sc,row,x,y,width,duration=.5){
   const started=G.time;
@@ -104,7 +104,7 @@
  };
  const die=killEnemy;
  killEnemy=function(e){
-  if(e.reedFoe&&!e.dead&&G.scene.type==='reed'){
+  if(e.reedFoe&&!e.dead&&!e.ferryman&&!e.heron&&!e.angler&&!e.tidemother&&!e.nythrassa&&G.scene.type==='reed'){
    const sc=G.scene,name=asset(e)+'_death',count=REED_ASSETS[name]?.[2]??4,at=G.time,end=at+count/9;
    const item={y:e.y,draw(){if(G.time<end)draw(name,Math.floor((G.time-at)*9),e.x,e.y,foes[e.type][5],{flip:heroDir(e.face)===1})}};
    sc.props.push(item);(sc.reedEffects??=[]).push({item,end});

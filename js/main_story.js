@@ -227,8 +227,10 @@ const MAIN_STORY=(()=>{
   line.addEventListener('click',e=>{e.stopPropagation();if(typeof auInit==='function')auInit();openPanel()})}
  let lastKey='';
  function tick(){const c=current(),m=ms();
-  if(line){const objective=c?hint(c):'Complete',k=c?c.n+'|'+objective:'done';if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent='Ch. '+(c?.n??CHAPTERS.at(-1).n);line.querySelector('.cc-story-t').textContent=objective;
-   line.setAttribute('aria-label',c?`Main story, chapter ${c.n}, ${c.title}. ${objective} Open the Chronicle.`:'Chapter '+CHAPTERS.at(-1).n+' complete. Open the Chronicle')}}
+  if(line){const treasury=REEDHAVEN.treasuryObjective(),objective=treasury??(c?hint(c):'Complete');
+   const k=(treasury?'treasury':c?.n??'done')+'|'+objective;
+   if(k!==lastKey){lastKey=k;line.querySelector('.cc-story-ch').textContent=treasury?'Treasury':'Ch. '+(c?.n??CHAPTERS.at(-1).n);line.querySelector('.cc-story-t').textContent=objective;
+    line.setAttribute('aria-label',treasury?`Sunken Treasury. ${objective} Open the Chronicle.`:c?`Main story, chapter ${c.n}, ${c.title}. ${objective} Open the Chronicle.`:'Chapter '+CHAPTERS.at(-1).n+' complete. Open the Chronicle')}}
   const n=c?c.n:CHAPTERS.length+1;
   if(m.seenCh===undefined){m.seenCh=n;save()}
   else if(n>m.seenCh&&G.started&&!G.modal&&!G.banner){m.seenCh=n;save();if(c&&c.n>1)banner(`Chapter ${c.n}: ${c.title}`,hint(c),3.2)}

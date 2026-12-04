@@ -89,7 +89,6 @@
    }
    return false;
   }
-  if(e?.ashenFoe&&e.type==='gorvath'&&e.hp>e.maxHp*.58)dmg*=.54;
   if(e?.ashenFoe&&base(e)==='cinder_beetle'&&e.state==='wind')dmg*=.44;
   if(RUN?.ashen&&!args[2]&&GEAR.worn('w')?.pattern==='cinderfang'&&GEAR.worn('a')?.pattern==='emberforged_mail'){
    const set=RUN.ember??={heat:0,at:0};
@@ -143,6 +142,7 @@
    sc.enc={};projs=[];for(const p of picks)p.mag=true;
    A.say(e.name+' falls',sc.map.claim??'Investigate the altar.');
   }
+  if(e.regent||e.titan){save();return result;}
   const boss=type==='cinder_regent'||type==='gorvath',name=(boss?'boss_':'')+type+'_death',count=boss?6:4;
   const x=e.x,y=e.y,at=G.time,width=A.foes[type][5],prop={y,draw(){
    const age=G.time-at;

@@ -11,10 +11,14 @@ const REGIONAL_TROPHIES=(()=>{
  atlas('reedhaven',REED_ASSETS,['trophies_25_32','trophies_73_80','mg_tourney_cups','ui_level_badge_100']);
  atlas('astravale',ASTRA_ASSETS,['trophies_33_40','trophy_arcane_mind','trophy_heart_void']);
  atlas('aurelhaven',AUREL_ASSETS,['trophies_41_48','trophies_49_56']);
+ UPDATE_ART.register('trophy_rockmaw',[128,128],[1,1],'assets/ashenhold/trophy_rockmaw.webp');
+ UPDATE_ART.register('trophy_kiln_heart',[128,128],[1,1],'assets/ashenhold/trophy_kiln_heart.webp');
  const ash=[
+  ['rockmaw','Rockmaw’s Fang','Defeat Rockmaw in the lower quarry.','trophy_rockmaw',0],
   [16,'Miner’s Salvation','Rescue Captain Varric in Chapter 14.','trophies_09_16',7],
   [17,'Ember Vault Guardian','Clear the Ember Vault in Chapter 15.','trophies_17_24',0],
   [18,'Protector of the Convoy','Finish Chapter 16 with both wagons intact.','trophies_17_24',1],
+  ['kiln_heart','Kiln Heart Shard','Defeat the Kiln Heart in the Magma Foundry.','trophy_kiln_heart',0],
   [19,'Heart of the Kiln','Restore the Sleeping Kiln in Chapter 17.','trophies_17_24',2],
   [20,'Lost Flame','Recover the relic in the Ember Pocket.','trophies_17_24',3],
   [21,'Beacon of Three Fires','Light the beacons in Chapter 19.','trophies_17_24',4],

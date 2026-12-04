@@ -346,7 +346,14 @@ const ASTRAVALE=(()=>{
    }
    snapCamera();
   }
-  if(ASTRA_CAMPAIGN.has(sc.id))ASTRA_CAMPAIGN.syncGate(sc);
+  if(ASTRA_CAMPAIGN.has(sc.id)){
+   ASTRA_CAMPAIGN.syncGate(sc);
+   ASTRA_CAMPAIGN.syncOrvaneBridge(sc);
+  }
+  if(sc.map.archive)ASTRA_UNWRITTEN.restore(sc);
+  if(sc.orvaneGaps?.some(gap=>inRect(P,gap))){
+   Object.assign(P,point(sc.map.orvane.safe));snapCamera();
+  }
   if(P.x>=14&&P.y>=14&&P.x<=sc.w-14&&P.y<=sc.h-14&&!pointInWalls(P.x,P.y))return;
   Object.assign(P,point(sc.map.entry));snapCamera();
  }

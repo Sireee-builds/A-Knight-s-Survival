@@ -228,6 +228,23 @@ const REED_ART=(()=>{
   }
   if(map.design){g.fillStyle=map.design.water+'56';g.fillRect(X,Y,CELL,CELL)}
  }
+ // Town bridges: planks laid across the direction of travel, a darker stain and heavy side beams.
+ function bridgeDeck(map,g,x,y){
+  const X=x*CELL,Y=y*CELL,row=map.grid[y],wet=t=>t==='~';
+  // A bridge runs east-west when both ends of its row of '=' land on boards.
+  let l=x,r=x;while(row[l-1]==='=')l--;while(row[r+1]==='=')r++;
+  const eastWest=dry(row[l-1])&&row[l-1]!=='='&&dry(row[r+1])&&row[r+1]!=='=';
+  g.save();
+  if(eastWest){g.translate(X+CELL/2,Y+CELL/2);g.rotate(Math.PI/2);g.translate(-X-CELL/2,-Y-CELL/2)}
+  if(!material('reed_boardwalk_surface',g,x,y)){g.fillStyle='#6b5139';g.fillRect(X,Y,CELL,CELL)}
+  g.restore();
+  g.fillStyle='rgba(38,22,14,.22)';g.fillRect(X,Y,CELL,CELL);
+  const beam=(bx,by,w,h)=>{g.fillStyle='#2a1d17';g.fillRect(bx,by,w,h);g.fillStyle='#8a6648';g.fillRect(bx+1,by+1,w-2,2)};
+  if(wet(map.grid[y-1]?.[x]))beam(X,Y,CELL,9);
+  if(wet(map.grid[y+1]?.[x]))beam(X,Y+CELL-9,CELL,9);
+  if(wet(row[x-1]))beam(X,Y,9,CELL);
+  if(wet(row[x+1]))beam(X+CELL-9,Y,9,CELL);
+ }
  function terrain(sc){
   const canvas=mk(sc.w,sc.h),g=canvas.getContext('2d');
   const map=sc.map,land=map.art+'_tiles',boardwalk=map.art==='reed',marsh=map.art==='reedmaze',softShore=shoreTypes.has(map.art);
@@ -236,7 +253,7 @@ const REED_ART=(()=>{
   g.fillStyle='#163239';g.fillRect(0,0,sc.w,sc.h);
   for(let y=0;y<map.grid.length;y++)for(let x=0;x<map.grid[y].length;x++){
    const t=map.grid[y][x],X=x*CELL,Y=y*CELL;
-   if(t==='~'||t==='T'||t==='D'){
+   if(t==='~'||t==='T'||t==='D'||t==='B'){
     waterMaterial(map,g,x,y);
     continue;
    }
@@ -249,6 +266,7 @@ const REED_ART=(()=>{
     g.fillStyle=boardwalk?'#654e38':'#555d4f';g.fillRect(X,Y,CELL,CELL);
     cell(land,0,g,X,Y,CELL,CELL);
    }
+   if(map.id==='hub'&&t==='=')bridgeDeck(map,g,x,y);
    const plaza=t==='+'&&boardwalk,route=map.design&&(t==='='||t==='+'&&!boardwalk);
    if(plaza||route){
     const edges=edgeBits(map,x,y,neighbor=>neighbor!==t&&dry(neighbor));
@@ -268,6 +286,19 @@ const REED_ART=(()=>{
    if(softShore){
     const edges=edgeBits(map,x,y,tile=>tile==='~');
     if(edges)paintSeam(g,x,y,edges,'shore',target=>waterMaterial(map,target,x,y));
+   }
+  }
+  // Round the outer corners of every island so the land doesn't read as grid squares. Docks stay square.
+  if(!boardwalk)for(let y=0;y<map.grid.length;y++)for(let x=0;x<map.grid[y].length;x++){
+   const t=map.grid[y][x];
+   if(!dry(t)&&t!=='#')continue;
+   const wet=(i,j)=>map.grid[y+j]?.[x+i]==='~',X=x*CELL,Y=y*CELL,R=40;
+   for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+    if(!wet(i,0)||!wet(0,j)||!wet(i,j))continue;
+    const cx0=i<0?X:X+CELL,cy0=j<0?Y:Y+CELL,ox=cx0-i*R,oy=cy0-j*R;
+    g.save();g.beginPath();g.moveTo(cx0,cy0);g.lineTo(ox,cy0);
+    g.arc(ox,oy,R,Math.atan2(cy0-oy,0),Math.atan2(0,cx0-ox),(i<0)===(j<0));
+    g.closePath();g.clip();waterMaterial(map,g,x,y);g.restore();
    }
   }
   if(map.design?.mosaic){
@@ -321,10 +352,23 @@ const REED_ART=(()=>{
   }
   return bake();
  }
+ // Soft mist puff, made once and stamped over open water at dawn and dusk.
+ let mistPuff=null;
+ function mist(){
+  if(mistPuff)return mistPuff;
+  const c=mk(256,128),g=c.getContext('2d'),r=g.createRadialGradient(128,64,6,128,64,128);
+  r.addColorStop(0,'rgba(214,232,226,.55)');r.addColorStop(.55,'rgba(214,232,226,.18)');r.addColorStop(1,'rgba(214,232,226,0)');
+  g.setTransform(1,0,0,.5,0,32);g.fillStyle=r;g.fillRect(0,0,256,256);
+  return mistPuff=c;
+ }
  function water(sc){
   const dx=Math.ceil((W/S/2+CELL)/CELL),dy=Math.ceil((H/S/2+CELL)/CELL);
   const x0=Math.floor(G.camR.x/CELL),y0=Math.floor(G.camR.y/CELL);
   const map=sc.map,ratio=sc.id==='hub'?(VILLAGE_LIFE.hour()%12<6?1:0):0;
+  const town=sc.id==='hub'||!!map.design,hour=VILLAGE_LIFE.hour(),night=VILLAGE_LIFE.dark();
+  // Tide: the waterline on the pilings rises and falls twice a day.
+  const tide=Math.sin((hour/12.4)*Math.PI*2);
+  const haze=town&&!map.barge?(hour>=5&&hour<8?.9-(hour-5)/3*.7:hour>=18&&hour<21?.45:night>.6?.22:0):0;
   for(let y=Math.max(0,y0-dy);y<Math.min(map.grid.length,y0+dy+1);y++){
    for(let x=Math.max(0,x0-dx);x<Math.min(map.grid[y].length,x0+dx+1);x++){
     const t=map.grid[y][x],X=x*CELL,Y=y*CELL;
@@ -349,7 +393,7 @@ const REED_ART=(()=>{
      });
      continue;
     }
-    if(t!=='~'&&t!=='T'&&t!=='D')continue;
+    if(t!=='~'&&t!=='T'&&t!=='D'&&t!=='B')continue;
     if(!reduced.matches){
      const sweep=G.time*1.4,phase=sweep%1,a=(Math.floor(sweep)+(x+y)%2)%4;
      cx.save();
@@ -360,9 +404,18 @@ const REED_ART=(()=>{
     if(sc.id==='hub'&&t==='~'&&dry(map.grid[y-1]?.[x])){
      const piling=X+Math.round(CELL*(.43+.07*(x%3)));
      const pulse=reduced.matches?0:Math.sin(G.time*1.9+x+y*.6);
+     const line=Y+31-Math.round(tide*7);
+     // Wet band along the pier face, higher at high tide.
+     cx.fillStyle='rgba(18,42,44,'+(.16+.08*tide)+')';cx.fillRect(X,Y,CELL,Math.max(2,line-Y-2));
      cx.fillStyle='rgba(142,185,170,'+(.095+.045*pulse)+')';
-     cx.fillRect(piling-12,Y+31,24,2);
-     cx.fillRect(piling-7,Y+35,14,1);
+     cx.fillRect(piling-12,line,24,2);
+     cx.fillRect(piling-7,line+4,14,1);
+     // Lamp light spilling onto the water at night.
+     if(night>.3&&(x*5+y)%3===0){
+      const shimmer=reduced.matches?0:Math.sin(G.time*2.3+x*1.7)*3;
+      cx.fillStyle='rgba(255,196,110,'+(.16*night)+')';
+      cx.fillRect(piling-9+shimmer,line+9,18,2);cx.fillRect(piling-5-shimmer,line+15,11,2);cx.fillRect(piling-3+shimmer,line+22,6,1);
+     }
     }
     const n=(x*317+y*191)%47;
     if(n%4===0){
@@ -370,6 +423,11 @@ const REED_ART=(()=>{
      const sx=X+13+n,sy=Y+31+n/2+(ratio?0:9);
      cx.fillStyle='rgba(96,165,157,'+(.12+phase*.07)+')';
      cx.fillRect(sx,sy,14+n%11,2);cx.fillRect(sx+5,sy+4,10,1);
+    }
+    if(haze>0&&(x*7+y*3)%5===0){
+     const drift=reduced.matches?0:Math.sin(G.time*.11+x*.7+y)*38;
+     cx.save();cx.globalAlpha=haze*(.55+.45*Math.sin(G.time*.2+x+y*.3));
+     cx.drawImage(mist(),X-80+drift,Y-10,256,128);cx.restore();
     }
    }
   }
