@@ -20,8 +20,11 @@ const PILGRIMAGE_ART=(()=>{
    name.startsWith('flame_')?'?v=20261202j':/_(tiles|gate|props)$/.test(name)?'?v=20261202f':'';
   images[name]=im;im.src='assets/pilgrimage/'+name+'.webp'+version;
  }
- for(const name of [...names,...specials])load(name);
+ // only the current chapter's art loads, when its map is prepared (not all five chapters on the title screen)
+ let shared=false;
  function prepare(map){
+  if(!shared){shared=true;for(const name of specials)if(!images[name])load(name)}
+  for(const name of [map.art+'_tiles',map.art+'_props',...['walk','attack','death'].map(a=>'boss_'+map.boss[0]+'_'+a)])if(!images[name])load(name);
   const name=map.art+'_materials';
   if(name===residentMaterial)return;
   if(residentMaterial)delete images[residentMaterial];

@@ -28,19 +28,34 @@ const BOSS_PHASES=(()=>{
 })();
 
 const BOSS_ANIMATION=(()=>{
+ /* Boss sheets download when their boss is near, not on the title screen: on entering a fight area of the boss's
+    village, when the boss appears, or on the first frame that draws them. */
+ const pending=new Map();
  function load(path){
   const sheet=new Image();
   sheet.fetchPriority='high';
-  sheet.src=path;
+  pending.set(sheet,path);
   return sheet;
  }
+ function start(sheet){const path=pending.get(sheet);if(path){pending.delete(sheet);sheet.src=path}}
+ function warm(test){for(const [sheet,path] of pending)if(test(path))start(sheet)}
+ const folderOf=sc=>sc.type==='ashen'?'ashenhold':sc.type==='reed'?'reedhaven':sc.type==='astra'?(sc.map?.region==='aurel'?'aurelhaven':'astravale'):null;
+ let seen=null;
+ setInterval(()=>{
+  if(!pending.size||typeof G==='undefined'||!G.scene)return;
+  const sc=G.scene;
+  if(sc!==seen){seen=sc;const f=sc.combat&&folderOf(sc);if(f)warm(p=>p.includes('assets/'+f+'/'))}
+  if(typeof enemies!=='undefined')for(const e of enemies)if(e.boss&&!e.dead){
+   const words=String(e.type).replace(/^arena_/,'').split('_').filter(w=>w.length>=4);
+   if(words.length)warm(p=>words.some(w=>p.includes(w)))}
+ },300);
  function draw(sheet,{column,row,cellWidth,cellHeight,anchorX,anchorY,scale},x,y){
-  if(!sheet.naturalWidth)return false;
+  if(!sheet.naturalWidth){start(sheet);return false}
   cx.save();cx.imageSmoothingEnabled=true;
   cx.drawImage(sheet,column*cellWidth,row*cellHeight,cellWidth,cellHeight,
    x-anchorX*scale,y-anchorY*scale,cellWidth*scale,cellHeight*scale);
   cx.restore();
   return true;
  }
- return {load,draw};
+ return {load,draw,warm,start};
 })();

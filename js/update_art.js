@@ -2,11 +2,23 @@
 const UPDATE_ART=(()=>{
 const sizes={"tw_floor":[128,128,3,1],"tw_path":[128,128,1,1],"tw_path_edge":[128,128,4,1],"tw_clearing":[128,128,1,1],"tw_thicket":[128,128,1,1],"tw_decals":[32,32,8,1],"tw_stream":[128,128,4,1],"tw_pines":[150,210,3,1],"tw_oaks":[190,210,2,1],"tw_deadtree":[150,200,1,1],"tw_hearttree":[256,320,1,1],"tw_brambles":[96,64,3,1],"tw_logs":[128,48,2,1],"tw_stumps":[64,48,2,1],"tw_lodge":[192,192,1,1],"tw_pelt_rack":[64,64,1,1],"tw_tents":[96,96,3,1],"tw_barricade":[128,64,1,1],"tw_stones":[64,96,2,1],"tw_altar":[96,64,2,1],"tw_thornwall":[144,96,4,2],"tw_westgate":[96,128,2,1],"tw_signs":[64,64,2,1],"thorn_wolf":[64,64,3,5],"wolf_alpha":[96,96,3,5],"bramble_crawler":[64,64,3,5],"bandit_cutthroat":[64,96,3,5],"bandit_bowman":[64,96,3,5],"hollow_bandit":[64,96,3,8],"cursed_root":[64,96,5,1],"rotwood_treant":[128,160,3,6],"teo_thorned":[64,96,3,5],"boss_briar":[128,160,3,8],"wenna":[64,96,3,4],"aldous":[64,96,3,4],"teo_cursed":[64,96,3,4],"teo":[64,96,3,4],"portraits_tw":[96,96,4,1],"tw_projectiles":[32,32,4,2],"tw_spikes":[64,64,4,1],"tw_rooted":[64,64,4,1],"tw_howl":[128,64,4,1],"tw_rootring":[128,64,4,1],"tw_wolfbane":[32,32,4,1],"relic_fang":[32,32,1,1],"tw_items":[32,32,6,1],"gear_icons":[32,32,5,2],"hero_attack_spear":[224,192,3,4],"hero_attack_daggers":[224,192,3,4],"hero_attack_hammer":[224,192,3,4],"hero_attack_axe":[224,192,3,4],"trophy_shield":[32,32,2,1],"trophy_icons":[32,32,8,3],"bed_quilts":[64,32,3,1],"herb_planter":[64,32,2,1],"training_dummy":[48,64,2,1],"hearthstone_runes":[64,64,4,1],"wolf_rug":[96,96,1,1],"home_ledger":[48,48,1,1],"home_upgrades":[32,32,6,1],"stat_icons":[32,32,4,1],"levelup":[64,64,4,1]};
 /* available */const available=["tw_floor", "tw_path", "tw_clearing", "tw_thicket", "tw_lodge", "tw_pines", "tw_oaks", "tw_deadtree", "tw_hearttree", "tw_brambles", "tw_logs", "tw_stumps", "tw_pelt_rack", "tw_tents", "tw_barricade", "tw_stones", "tw_altar", "tw_thornwall", "tw_westgate", "tw_signs", "tw_path_edge", "tw_decals", "thorn_wolf", "wolf_alpha", "bramble_crawler", "bandit_cutthroat", "bandit_bowman", "hollow_bandit", "cursed_root", "rotwood_treant", "teo_thorned", "boss_briar", "wenna", "aldous", "teo_cursed", "teo", "portraits_tw", "tw_projectiles", "tw_spikes", "tw_rooted", "tw_howl", "tw_rootring", "tw_wolfbane", "relic_fang", "tw_items", "gear_icons", "trophy_shield", "trophy_icons", "bed_quilts", "herb_planter", "training_dummy", "hearthstone_runes", "wolf_rug", "home_ledger", "home_upgrades", "stat_icons", "levelup", "tw_stream", "hero_attack_spear", "hero_attack_daggers", "hero_attack_hammer", "hero_attack_axe"];
-const images={},white={},failed=[];
+const store={},white={},failed=[];
+/* Art for the other villages, bosses and side areas loads when it's first needed or when you enter its area,
+   not on the title screen. Reading UPDATE_ART.images.name starts the download. */
+const LAZY=/^assets\/(ashenhold|reedhaven|astravale|aurelhaven|pilgrimage|village_contracts|fishing|seed_of_sorrow|kindling_road|equipped_knight|hero_spin|arena)\//;
+const pending={};
+const images=new Proxy(store,{get(t,k){if(typeof k==='string'&&!(k in t)&&pending[k]){const src=pending[k];delete pending[k];loadImage(k,src)}return t[k]}});
+// the folders each kind of place uses; entering one starts its art downloading
+function areaFolders(sc){if(!sc)return[];const t=sc.type;
+  if(t==='ashen')return['ashenhold'];if(t==='reed')return['reedhaven'];if(t==='astra')return sc.map?.region==='aurel'?['aurelhaven']:['astravale'];
+  if(t==='pilgrimage')return['pilgrimage'];if(t==='wild')return['seed_of_sorrow'];if(t==='rescue')return['kindling_road'];if(t==='landing')return['fishing'];if(t==='arena')return['arena'];return[]}
+function warm(test){for(const k of Object.keys(pending))if(test(pending[k]))void images[k]}
+let warmScene=null;setInterval(()=>{const sc=typeof G!=='undefined'&&G.scene;if(!sc||sc===warmScene)return;warmScene=sc;
+  const f=areaFolders(sc);if(f.length)warm(src=>f.some(d=>src.startsWith('assets/'+d+'/')))},300);
 Object.assign(NPC_ART_NAMES,{'Wenna the Trapper':'wenna','Wenna':'wenna','Brother Aldous':'aldous','Teo':'teo'});
-function loadImage(name,src){const im=new Image();im.onload=()=>{const c=mk(im.width,im.height),g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);white[name]=c;if(['wenna','aldous','teo_cursed','teo'].includes(name))NPC_ART[name]=im;dispatchEvent(new CustomEvent('updateartload',{detail:name}))};im.onerror=()=>failed.push(name);im.src=src;images[name]=im}
+function loadImage(name,src){const im=new Image();im.onload=()=>{const c=mk(im.width,im.height),g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);white[name]=c;if(['wenna','aldous','teo_cursed','teo'].includes(name))NPC_ART[name]=im;dispatchEvent(new CustomEvent('updateartload',{detail:name}))};im.onerror=()=>failed.push(name);im.src=src;store[name]=im}
 for(const name of available)loadImage(name,'assets/updates/'+name+'.png');
-function register(name,cell,grid,src){if(images[name])return;sizes[name]=[...cell,...grid];available.push(name);loadImage(name,src)}
+function register(name,cell,grid,src){if(store[name]||pending[name])return;sizes[name]=[...cell,...grid];available.push(name);if(LAZY.test(src))pending[name]=src;else loadImage(name,src)}
 const has=name=>!!images[name]?.naturalWidth;
 function draw(name,col,row,x,y,width,g=cx,flip=false,center=false,flash=false){const im=flash?white[name]:images[name],d=sizes[name];if(!im||!(im.naturalWidth||im.width)||!d)return false;const[cw,ch]=d,height=width*ch/cw;
  // skip art far off screen; art drawn at 0,0 is placed by the caller's translate, so its x,y say nothing about where it is
@@ -17,5 +29,5 @@ function icon(name,index,extra=''){const d=sizes[name];if(!has(name)||!d)return'
 const effects=[];
 function effect(name,x,y,duration=.65,width=80,follow=false,startFrame=0,endFrame=null){effects.push({name,x,y,start:G.time,duration,width,follow,startFrame,endFrame})}
 function drawEffects(){for(let i=effects.length-1;i>=0;i--){const e=effects[i],t=(G.time-e.start)/e.duration;if(t>=1){effects.splice(i,1);continue}if(t<0)continue;const end=e.endFrame??sizes[e.name][2]-1,frame=Math.min(end,e.startFrame+Math.floor(t*(end-e.startFrame+1))),grounded=e.name==='levelup';draw(e.name,frame,0,e.follow?P.x:e.x,e.follow?(grounded?P.y+2:P.y-20):e.y,e.width,cx,false,!grounded)}}
-return{sizes,images,white,has,draw,tile,icon,failed,available,effect,drawEffects,register};
+return{sizes,images,white,has,draw,tile,icon,failed,available,effect,drawEffects,register,warm};
 })();

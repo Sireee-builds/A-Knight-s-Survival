@@ -33,7 +33,7 @@ const VILLAGE_CONTRACTS=(()=>{
  };
  for(const [region,village] of Object.entries(villages)){
   const sprite='trophy_contract_'+region;
-  UPDATE_ART.register(sprite,[1254,1254],[1,1],'assets/village_contracts/'+region+'_seal.png');
+  UPDATE_ART.register(sprite,[512,512],[1,1],'assets/village_contracts/'+region+'_seal.webp');
   village.art=sprite;
  }
  const enabled=()=>!MAIN_STORY.current();
