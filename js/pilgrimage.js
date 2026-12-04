@@ -255,13 +255,14 @@ const PILGRIMAGE=(()=>{
   if(!p.ready||sc.enc.mode)return;
   const a=spot(m.arena),boss=spawnEnemy(m.boss[0],a.x,a.y);
   boss.pilgrimage=m.n;boss.exposed=m.n!==9;
+  if(m.n===10)boss.sealedOnce=boss.shield=true;
   sc.enc={mode:'boss'};
-  status(sc,boss.name,m.n===9?'Lead it onto the pressure plate.':'');
+  status(sc,boss.name,m.n===9?'Lead it onto the pressure plate.':m.n===10?'Break the rune seal on the west side of the chamber.':'');
   sfx('boss');
  }
  function breakSeal(sc){
   const e=enemies.find(o=>o.pilgrimage===10&&o.shield);
-  if(!e)return say('The seal is quiet','It answers when Avarok raises his shield.');
+  if(!e)return say('The seal is quiet','It answers when Avarok enters the chamber.');
   e.shield=false;e.state='pRecover';e.t=1.0;
   status(sc,'The shield breaks','Strike while Avarok recovers.');
  }

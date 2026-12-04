@@ -31,7 +31,7 @@
   }
  }
  function updatePilgrim(e,d,ang,dt){
-  const sc=G.scene,map=sc.map,phase=e.hp<e.maxHp*.48;
+  const sc=G.scene,map=sc.map;
   if(e.pilgrimage===9&&!e.exposed){
    const [x,y]=map.event;
    if(Math.hypot(e.x-(x+.5)*PILGRIMAGE_ART.CELL,e.y-(y+.5)*PILGRIMAGE_ART.CELL)<53){
@@ -39,22 +39,21 @@
     banner('The core is exposed','Strike the Colossus while it recovers.',2);
    }
   }
-  if(e.pilgrimage===10&&phase&&!e.sealedOnce){
+  if(e.pilgrimage===10&&!e.sealedOnce){
    e.sealedOnce=e.shield=true;
    banner('Avarok binds his shield','Break the rune seal on the west side of the chamber.',2.5);
    sfx('bless');
   }
-  const speed=phase?1.2:1;
   if(e.state==='move'){
-   e.face=ang;e.cd-=dt*speed;
-   if(d>e.r+30)step(e,Math.cos(ang),Math.sin(ang),e.spd*speed,dt);
+   e.face=ang;e.cd-=dt;
+   if(d>e.r+30)step(e,Math.cos(ang),Math.sin(ang),e.spd,dt);
    if(e.cd<=0&&d<310){
     const pattern=map.boss[7];
     const move=pattern[e.mi%pattern.length];
     e.move=d>148&&moves[move].reach?pattern.find(k=>!moves[k].reach)||move:move;
     if(!moves[e.move].reach||d<moves[e.move].reach+42){
      e.mi++;e.state='pWind';e.ca=ang;
-     e.t=e.windTotal=moves[e.move].wind/speed;
+     e.t=e.windTotal=moves[e.move].wind;
      sfx(e.move==='slam'?'wave':'blip');
     }
    }
@@ -69,9 +68,9 @@
      e.pHit=true;hitTarget(e,P,e.dmg*1.2);
     }
    }
-   if(e.t<=0){e.state='pRecover';e.t=.65/speed}
+   if(e.t<=0){e.state='pRecover';e.t=.65}
   }else{
-   e.t-=dt;if(e.t<=0){e.state='move';e.cd=phase?.65:1.05}
+   e.t-=dt;if(e.t<=0){e.state='move';e.cd=1.05}
   }
   collideRects(e,sc.walls);
   e.y=Math.min(e.y,sc.pilgrimGate.wall.y-e.r-5);
@@ -82,16 +81,11 @@
  };
  const harm=hurtEnemy;hurtEnemy=function(e,dmg,...args){
   if(e?.pilgrimage&&!e.dead){
-   if(e.shield||e.pilgrimage===9&&!e.exposed){
+   if(e.pilgrimage===10&&(e.shield||!e.sealedOnce)||e.pilgrimage===9&&!e.exposed){
     if(!e.armorAt||G.time>=e.armorAt){
      e.armorAt=G.time+.85;ftext(e.x,e.y-e.r-35,'Guarded',G.scene.map.color,15);sfx('blip');
     }
     return false;
-   }
-   // Avarok must cross the seal phase even when a high-level knight lands a large hit.
-   if(e.pilgrimage===10&&!e.sealedOnce){
-    const cap=Math.max(1,Math.ceil(e.hp-e.maxHp*.44)/2);
-    dmg=Math.min(dmg,cap);
    }
   }
   return harm.call(this,e,dmg,...args);

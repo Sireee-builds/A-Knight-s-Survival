@@ -423,20 +423,19 @@ function think(e,T_,d,dx,dy,ang,reach,dt){
       if(Math.hypot(P.x-e.x,P.y-e.y)<R+P.r&&P.inv<=0){hitTarget(e,T_,e.dmg*1.3);rootP(0.8)}e.state='rec';e.t=0.85;e.cd=1.9}}
     else if(e.state==='spikes'){e.t-=dt;if(e.t<=0){spike(P.x,P.y,e.dmg,true);for(let i=0;i<2;i++)spike(P.x+rnd(-70,70),P.y+rnd(-50,50),e.dmg,false);e.state='rec';e.t=0.55;e.cd=2.1}}
     else{e.t-=dt;if(e.t<=0)e.state='move'}break;
-  case'briar':{const f=e.hp/e.maxHp,ph=f>0.66?1:f>0.33?2:3;
-    if(ph!==e.ph){const first=e.ph===undefined;e.ph=ph;if(!first){banner(ph===2?'The Briar stirs':'The Briar takes root',ph===2?'Thorns close in. Find the gap.':'She roots the glade. Roll as the ring flashes, or strike the vines to break free.',2.4);shake(8)}}
+  case'briar':{
     if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>240)step(e,dx/d,dy/d,e.spd,dt);
-      if(e.cd<=0){const opts=ph===1?['volley','spikes']:ph===2?['volley','ring','spikes','summon']:['rootall','volley','ring','spikes'];let mv=opts[(e.mi=(e.mi||0)+1)%opts.length];
+      if(e.cd<=0){const opts=['spikes','volley','ring','summon','rootall','volley'];let mv=opts[(e.mi=(e.mi||0)+1)%opts.length];
         if(mv==='summon'&&enemies.filter(o=>!o.dead&&o.type==='wolf').length>=4)mv='spikes';
-        e.mv=mv;e.state='wind';e.t={volley:0.7,spikes:0.8,ring:0.9,summon:0.8,rootall:1.1}[mv];e.windTotal=e.t;e.shots=ph===3?3:2}}
+        e.mv=mv;e.state='wind';e.t={volley:0.7,spikes:0.8,ring:0.9,summon:0.8,rootall:1.1}[mv];e.windTotal=e.t;e.shots=2}}
     else if(e.state==='wind'){e.t-=dt;e.face=ang;if(e.t<=0){
-      if(e.mv==='volley'){fan(e,ang,ph===1?5:7,0.2,250);e.shots--;if(e.shots>0){e.t=0.45;return}}
-      else if(e.mv==='spikes'){const n=ph===3?5:3;for(let i=0;i<n;i++)spike(P.x+(i?rnd(-80,80):0),P.y+(i?rnd(-60,60):0),e.dmg,ph>=2)}
+      if(e.mv==='volley'){fan(e,ang,5,0.2,250);e.shots--;if(e.shots>0){e.t=0.45;return}}
+      else if(e.mv==='spikes'){for(let i=0;i<3;i++)spike(P.x+(i?rnd(-80,80):0),P.y+(i?rnd(-60,60):0),e.dmg,true)}
       else if(e.mv==='ring')thornRing(e,20,230,125);
       else if(e.mv==='summon'){for(let i=0;i<2;i++){const p=spotNear(e.x,e.y+40,150);const w=spawnEnemy('wolf',p.x,p.y);w.enc=e.enc}burst(e.x,e.y-20,'#9ad05a',20,220);sfx('wave')}
       else if(e.mv==='rootall'){shake(6);parts.push({x:P.x,y:P.y,type:'ring',r:70,life:0.4,max:0.4,col:'#9ad05a'});if(P.dodgeT<=0)rootP(2.0)}
-      e.state='rec';e.t=ph===3?0.6:0.8}}
-    else{e.t-=dt;if(e.t<=0){e.state='move';e.cd=ph===3?0.8:ph===2?1.1:1.5}}
+      e.state='rec';e.t=.8}}
+    else{e.t-=dt;if(e.t<=0){e.state='move';e.cd=1.25}}
     return 'boss'}
   }}
 
@@ -494,7 +493,7 @@ function generatedEnemy(e,fl,moving,wind){const data=GENERATED_SKIN[e.type];if(!
     else if(['cutthroat','teo'].includes(e.type)&&e.state==='throw'){row=4;col=phase(e.type==='teo'?.5:.45)}
     else if(e.type==='bowman'&&e.state==='wind'){row=4;col=phase(.6)}
     else if(e.type==='treant'&&['slam','spikes'].includes(e.state)){row=e.state==='slam'?4:5;col=phase(e.state==='slam'?.9:.8)}
-    else if(e.type==='briar'){if(e.state==='wind'){row=4;col={volley:0,ring:1,summon:2}[e.mv]??0;if(e.mv==='rootall'){row=5;col=phase(1.1)}}else if(e.hp/e.maxHp<=.66){row=e.hp/e.maxHp<=.33?7:6;col=Math.floor(G.time*3)%3}}
+    else if(e.type==='briar'&&e.state==='wind'){row=4;col={volley:0,ring:1,summon:2}[e.mv]??0;if(e.mv==='rootall'){row=5;col=phase(1.1)}}
   }
   UPDATE_ART.draw(name,col,row,e.x,e.y,cw*scale,cx,false,false,fl);return true}
 function drawRoot(e,fl){const x=e.x,y=e.y,p=Math.sin(G.time*3+e.id)*0.5+0.5;shadow(x,y+2,24,8,0.4);
