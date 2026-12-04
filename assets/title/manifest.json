@@ -26,15 +26,14 @@
     "generator": "image_gen",
     "normalization": "hard alpha and nearest-neighbour packing"
   },
-  "title-motion-base": {
-    "file": "title-motion-base.png",
-    "source": "title-motion-base-source.png",
+  "title-motion-sky": {
+    "file": "title-motion-sky.webp",
     "generator": "image_gen",
     "size": [
       1672,
       941
     ],
-    "purpose": "cloudless and capeless animation plate"
+    "purpose": "cloudless, capeless and bat-free animation plate"
   },
   "title-cape": {
     "file": "title-cape.png",
@@ -76,5 +75,19 @@
       1
     ],
     "alpha": "binary; renderer applies atmospheric opacity"
+  },
+  "title-bats": {
+    "file": "title-bats.png",
+    "generator": "image_gen",
+    "cell": [64, 52],
+    "grid": [5, 1],
+    "anchor": [32, 26],
+    "purpose": "five transparent wing poses for title-screen flight"
+  },
+  "title-heraldry": {
+    "file": "title-heraldry.webp",
+    "generator": "image_gen",
+    "size": [1012, 440],
+    "purpose": "transparent bronze and garnet flourishes around the title logo"
   }
 }

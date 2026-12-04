@@ -86,6 +86,7 @@ Walk up to a door or press E to enter. The private homes and village services ha
 - **Thornwick:** villagers with their own routines, gossip, friendships, gifts and quests. A noticeboard by your shed suggests quests for your level. The village has a day and night cycle.
 - **Your cottage:** decorate and rearrange it, sleep in your bed, and collect trophies on the wall and the chimney.
 - **The farm:** grow crops, collect eggs from the chicken yard, ship produce in the crate, and have Tobin cook your harvest at the Drowsy Wyvern.
+- **Scatter:** play the cabinet at the Drowsy Wyvern or open Scatter from the dice table. Wager in-game crowns and open **How to win** for the payouts, free spins, and jackpot rules.
 - **The tavern:** drinks and dice games against the regulars.
 
 Progress is saved in your browser automatically, and **Continue** returns you to where you left off. Clearing browser data removes the save.

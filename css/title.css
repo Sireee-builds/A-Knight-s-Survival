@@ -18,9 +18,24 @@
 
 /* The signature: lantern light pooled behind the crest, breathing slowly like a flame. */
 #title .title-glow{position:absolute;z-index:-1;left:-14%;top:-12%;width:128%;aspect-ratio:1.5;pointer-events:none;
-  background:radial-gradient(closest-side,#e8a33d38,#c9702a1c 45%,transparent 72%);animation:title-breathe 5.5s ease-in-out infinite}
-#title h1{position:relative}
+  background:radial-gradient(closest-side,#e8a33d4d,#c9702a24 45%,transparent 72%);animation:title-breathe 5.5s ease-in-out infinite}
+#title[data-motion="paused"] .title-glow{animation-play-state:paused}
+#title h1{position:relative;isolation:isolate}
+#title h1::before{content:"";position:absolute;z-index:-1;inset:-12% -7% -8%;pointer-events:none;
+  background:url(../assets/title/title-heraldry.webp) center / 100% 100% no-repeat;
+  filter:drop-shadow(0 4px 2px #08070dcc);opacity:.86}
 #title .title-logo{filter:drop-shadow(0 6px 0 #0d0b12) drop-shadow(0 0 26px #e8a33d26)}
+
+#title .title-motion-toggle{position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:1;
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border:1px solid #a7834b91;border-radius:3px;
+  background:#15121ee6;color:var(--title-bone);font-size:14px;line-height:1.1;touch-action:manipulation}
+#title .title-motion-toggle[hidden]{display:none}
+#title .title-motion-toggle::before{content:"";width:8px;height:10px;box-sizing:border-box;flex:none;
+  border-inline:2px solid #d1a66a}
+#title[data-motion="paused"] .title-motion-toggle::before{width:0;height:0;border:5px solid transparent;
+  border-left:8px solid #d1a66a;border-right:0}
+#title .title-motion-toggle:hover{border-color:#edba64;background:#251d2a}
+#title .title-motion-toggle:focus-visible{outline:2px solid #edba64;outline-offset:3px}
 
 /* Brass rule with a lantern-diamond: separates the promise from the instructions. */
 #title .title-rule{display:flex;align-items:center;gap:10px;width:min(330px,80%);margin:0 0 18px}
@@ -71,8 +86,11 @@
   #title .title-shade{position:absolute;background:linear-gradient(180deg,transparent 0%,transparent 30%,#15121e18 42%,#15121ed9 61%,#15121e 72%)}
   #title .title-layout{align-items:flex-end;justify-content:center;padding:max(185px,calc(100svh - 490px)) 24px max(22px,env(safe-area-inset-bottom));min-height:100svh}
   #title .title-copy{box-sizing:border-box;width:100%;max-width:430px;text-align:center;padding:0}
+  #title .title-glow{left:-12px;width:calc(100% + 24px)}
   #title .title-logo{width:100%;max-height:none;margin:auto}
   #title h1{margin-bottom:18px}
+  #title h1::before{inset:-8% -4%;opacity:.78}
+  #title .title-motion-toggle{position:absolute;inset:max(12px,env(safe-area-inset-top)) auto auto 14px}
   #title .title-tag{font-size:26px;line-height:1.08;margin-bottom:13px}
   #title .title-intro{display:none}
   #title .title-rule{margin:0 auto 16px}
@@ -87,6 +105,8 @@
   #title .title-copy{width:52vw;max-width:500px;text-align:center}
   #title .title-logo{width:auto;max-width:100%;max-height:136px;margin:0 auto}
   #title h1{margin-bottom:10px}
+  #title h1::before{inset:-10% 0;opacity:.74}
+  #title .title-motion-toggle{inset:max(12px,env(safe-area-inset-top)) 14px auto auto}
   #title .title-tag{font-size:20px;margin-bottom:14px}
   #title .title-intro{display:none}
   #title .title-rule{display:none}
