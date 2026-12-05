@@ -318,5 +318,5 @@ let lastKey='';setInterval(()=>{const S=C(),k=S.level+'|'+S.xp+'|'+S.pts;if(k!==
 // How to play lists the key
 {const dl=document.getElementById('helpKeys');if(dl){const d=document.createElement('div');d.innerHTML='<dt><kbd>I</kbd></dt><dd>Equipment and level</dd>';dl.appendChild(d)}}
 
-window.EQUIPMENT={open,close,render,gainXp,need};
+window.EQUIPMENT={open,close,render,gainXp,need,maxLevel:MAX_LEVEL,pointsPerLevel:PTS_PER_LEVEL};
 })();

@@ -61,7 +61,7 @@ const ASTRA_SIDE=(()=>{
  }
  function returnPortal(sc,at,name='Astravale'){
   ASTRA_ART.portal(sc,[at[0],at[1]-.3],106);
-  A.interact(sc,at,'Return',name,()=>A.backFromMeteor(ASTRA_MAPS.hub.sites.festivalReturn),80);
+  RETURN_SIGNS.add(sc,point(at),'Astravale',()=>A.backFromMeteor(ASTRA_MAPS.hub.sites.festivalReturn),80,name);
  }
  function landmark(sc,at,name,action,fn){
   A.interact(sc,[at[0],at[1]+.36],action,name,fn,73);

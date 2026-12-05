@@ -158,6 +158,7 @@ function buildWild(){if(!WALLS)buildWalls();const tw=T();
   prop(2260,()=>vdraw('bench',1290,2262,58,'#140e0a',0.3),1290);solid(1264,2250,52,12);
   sc.inter.push({x:1120,y:2190,label:'Rest',name:'Campfire',fn:()=>fireMenu('trail'),range:70});
   sc.zones.push({x:1130,y:2370,w:140,h:40,kind:'twexit'});
+  RETURN_SIGNS.add(sc,{x:1200,y:2348},'Thornwick',()=>leaveForay('You walked back to Thornwick with what you carried.'));
   // Old Road: a broken cart and stumps
   prop(1780,()=>vdraw('cart',1290,1780,70,'#140e0a',0.35,true),1290);solid(1262,1768,56,14);
   prop(1560,()=>vdraw('stump',1110,1560,40,'#140e0a',0.3),1110);solid(1096,1552,28,10);

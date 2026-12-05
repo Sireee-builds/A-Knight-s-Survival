@@ -166,7 +166,8 @@ const FISHING=(()=>{
   for(const[x,y]of LAMPS){prop(y,()=>{if(!artCell(GAME_ART.lamppost,1,0,48,112,x,y,.65))vspr('lamp_post',x,y,34)});solid(x,y,10,6)}
   // the way back
   prop(-985,()=>{cx.save();cx.fillStyle='rgba(60,44,26,0.28)';cx.beginPath();cx.ellipse(1000,112,128,16,0,0,TAU);cx.fill();cx.restore()});
-  prop(120,()=>{gate(1,1000,122,72);if(P&&Math.hypot(P.x-1000,P.y-100)<220)label('Thornwick',1000,-30)});
+  prop(120,()=>gate(1,1000,122,72));
+  RETURN_SIGNS.mount(sc,{x:1000,y:144},'Thornwick',true);
   // the fishing spots
   for(const s of SPOTS)sc.inter.push({x:s.x,y:s.y,range:s.id==='dock'?44:36,get label(){return FS?'Reel in':'Fish'},name:s.name,fn:()=>startFishing(s)});
   // the bobber, a leaping fish, splashes (sorted with everything else by their y)

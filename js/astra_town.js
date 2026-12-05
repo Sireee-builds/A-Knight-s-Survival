@@ -141,7 +141,7 @@ const ASTRA_TOWN=(()=>{
   const leave=()=>A.visit('hub',doorstep(b));
   const exit=[mid,high-1.53],p=point(exit);
   sc.zones.push({x:p.x-30,y:p.y-18,w:60,h:26,onEnter:leave});
-  A.interact(sc,[mid,high-1.87],'Exit',b.name,leave,57);
+  RETURN_SIGNS.add(sc,point([mid,high-1.87]),'Astravale',leave,57);
   const furniture=(slot,pos,width,foot)=>prop(sc,'astra_cottage_furniture',slot,fit(pos),width,foot);
   if(def.bed)furniture(0,def.bed,95,54);
   if(def.chest)furniture(2,def.chest,68,42);

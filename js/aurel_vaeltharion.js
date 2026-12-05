@@ -21,8 +21,8 @@ const VAELTHARION=(()=>{
   if(art)return art;
   art={};
   const refreshed=new Set(['base_walk','dawn_fx','dawn_beam','life']);
-  for(const n of [...walks,...Object.values(poses),'effects','broken_fx','dawn_fx','dawn_beam','life']){
-   const v=refreshed.has(n)?'20261204dawnpolish':'20261204lastdawn';
+  for(const n of [...walks,...Object.values(poses),'effects','broken_fx','dawn_fx','dawn_beam','dawnline','life']){
+   const v=n==='dawnline'?'20261205dawnline':refreshed.has(n)?'20261204dawnpolish':'20261204lastdawn';
    const sheet=BOSS_ANIMATION.load('assets/aurelhaven/vaeltharion_'+n+'.webp?v='+v);
    BOSS_ANIMATION.start?.(sheet);art[n]=sheet;
   }
@@ -85,9 +85,15 @@ const VAELTHARION=(()=>{
  }
  const emitters=[[[51,-109],[-58,-107],[60,-107],[-87,-117]],
   [[33,-144],[-92,-126],[57,-131],[38,-168]],[[24,-138],[-60,-133],[65,-136],[62,-170]]];
+ const openPalms=[[334,296],[180,300],[337,299],[134,287]];
  const edictOrigins=[[-50,-165],[-53,-165],[-4,-165],[31,-194]];
  function emitter(e,r){
-  const [x,y]=emitters[phase(e)][heroDir(r.face)];return {x:e.x+x,y:e.y+y};
+  const dir=heroDir(r.face);
+  if(r.action==='dawnline'){
+   const [x,y]=openPalms[dir];
+   return {x:e.x+(x-body.anchorX)*body.scale,y:e.y+(y-body.anchorY)*body.scale};
+  }
+  const [x,y]=emitters[phase(e)][dir];return {x:e.x+x,y:e.y+y};
  }
  function cleave(sc,e,r){
   arc(sc,e,r.face,151,.98,1.07);
@@ -103,12 +109,13 @@ const VAELTHARION=(()=>{
   const q=stepTo(e,r.face,Math.min(97,length*.66));cue(sc,art.broken_fx,0,q.x,q.y-40,1.07,.49,r.face);sfx('slam');
  }
  const beamTimes=[.57,.57,.75],beamWidths=[19,21,27];
+ const beamReach=[.42,.78,1,.96];
  const lanceReach=[0,.12,.50,.95,1,1,1,1,.95,.81,.59,.29];
  const lanceFrame=t=>Math.min(lanceReach.length-1,Math.floor(clamp(t,0,1)*lanceReach.length));
  function beam(sc,e,r,second=false){
   const form=phase(e),a=r.face+(r.action==='rifts'?(second?.22:-.22):0);
   const length=ray(sc,e,a,r.action==='lance'?452:411,8),p=stepTo(e,a,length);
-  (r.beams??=[]).push({a,length,form,origin:emitter(e,r),end:{x:p.x,y:p.y-13},born:r.time,hits:0});sfx('orb');
+  (r.beams??=[]).push({a,length,form,origin:emitter(e,r),end:{x:p.x,y:p.y-(form===0?31:13)},born:r.time,hits:0});sfx('orb');
  }
  function tickBeams(sc,e,r){
   if(!r.beams?.length)return;
@@ -116,7 +123,7 @@ const VAELTHARION=(()=>{
   for(const b of r.beams){
    const t=(r.time-b.born)/beamTimes[b.form];
    if(t<.16||t>.80)continue;
-   const reach=b.form===2?lanceReach[lanceFrame(t)]:[.42,.78,1,.96][slot(t)];
+   const reach=b.form===2?lanceReach[lanceFrame(t)]:beamReach[slot(t)];
    const length=b.length*reach;
    for(const [i,p] of targets(sc).entries()){
     const hit=1<<i;
@@ -126,9 +133,28 @@ const VAELTHARION=(()=>{
   }
  }
  const fxFor=form=>form===2?art.dawn_fx:form===1?art.broken_fx:art.effects;
+ function paintDawnline(b,t,dx,dy){
+  const sheet=art.dawnline;
+  if(!sheet.naturalWidth)return false;
+  const stage=slot(t),blend=clamp((t*4-stage)*3.8,0,1);
+  const reach=lerp(beamReach[stage-1]??0,beamReach[stage],blend*blend*(3-2*blend));
+  const tail=clamp((1-t)/.24,0,1),length=Math.max(1,(b.length<30?b.length:Math.hypot(dx,dy))*reach*lerp(.68,1,tail));
+  const emission=clamp(t/.065,0,1),height=(36+Math.sin(t*TAU*1.8)*2.6)*lerp(.57,1,Math.min(emission,tail));
+  const size=Math.min(1,length/62),back=12*size,root=22*size,tip=36*size;
+  const row=Math.floor(t*10)%3*80,top=-height/2;
+  cx.save();cx.translate(b.origin.x,b.origin.y);
+  cx.rotate(b.length<30?b.a:Math.atan2(dy,dx));
+  cx.globalAlpha*=emission*tail;cx.imageSmoothingEnabled=true;
+  // Stretch the flowing middle while keeping the casting flash and tip in proportion.
+  cx.drawImage(sheet,0,row,104,80,-back,top,back+root,height);
+  cx.drawImage(sheet,104,row,816,80,root,top,length-root-tip,height);
+  cx.drawImage(sheet,920,row,104,80,length-tip,top,tip,height);
+  cx.restore();return true;
+ }
  function paintBeam(b,time){
   const t=(time-b.born)/beamTimes[b.form],dx=b.end.x-b.origin.x,dy=b.end.y-b.origin.y;
   if(t<0||t>=1)return;
+  if(b.form===0&&paintDawnline(b,t,dx,dy))return;
   const dawn=b.form===2,index=lanceFrame(t),col=dawn?index%4:slot(t),row=dawn?Math.floor(index/4):1;
   const origin=dawn?18:[[63,63,62,55],[34,34,32,32]][b.form][col];
   cx.save();cx.translate(b.origin.x,b.origin.y);cx.rotate(Math.atan2(dy,dx));
@@ -271,7 +297,7 @@ const VAELTHARION=(()=>{
  };
  function pose(r,t){
   if(r.mode==='wind')return t<.45?0:1;
-  if(r.mode==='recover')return 3;
+  if(r.mode==='recover')return r.action==='dawnline'&&r.beams?.some(b=>r.time-b.born<beamTimes[0]*.94)?2:3;
   if(r.action==='descent')return r.released?3:t<.24?1:2;
   return r.released?2:1;
  }

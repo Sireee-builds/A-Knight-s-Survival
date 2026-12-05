@@ -145,7 +145,7 @@ const ASTRA_CAMPAIGN=(()=>{
  }
  function start(id){
   const map=byId.get(id);
-  if(!map||!A.unlocked()||!complete(map.n-1)||RUN||G.fadeDir)return;
+  if(!map||!A.unlocked()||!DEV_MODE_ACTIVE&&!complete(map.n-1)||RUN||G.fadeDir)return;
   const s=state(map.n);
   if(prerequisite(map.n))return;
   transition(()=>{
@@ -466,8 +466,7 @@ const ASTRA_CAMPAIGN=(()=>{
   mountPortals(sc);
   mountFixtures(sc);
   const startAt=[map.entry[0]-1,map.entry[1]+.68];
-  prop(sc,'astra_props',5,startAt,66);
-  place(sc,startAt,'Astravale',returnHome,'Return',85);
+  RETURN_SIGNS.add(sc,point([startAt[0],startAt[1]+.28]),'Astravale',returnHome,85);
   if(map.n===34)prop(sc,'crystalcave_entrance',0,[map.entry[0]+1.94,map.entry[1]+.38],157);
   if(id==='38-rift')for(const [i,x,y,w] of [[0,9.41,16.37,123],[1,10.39,12.43,105],[2,24.9,10.39,114]])
    prop(sc,'riftroad_edge_kit',i,[x,y],w);
@@ -605,5 +604,5 @@ const ASTRA_CAMPAIGN=(()=>{
   const more=sub==='Astravale'?[]:storyOptions(name);
   return previousDialog(name,words,more.length?[...more,...(choices??[])]:choices,sub);
  };
- return {menu,brief,build,has,complete,syncGate,syncOrvaneBridge,tick,damageAllowed,resetLensWard,hitAnchor,bagItems,chapters,repairLens,routeGuide};
+ return {menu,brief,start,build,has,complete,syncGate,syncOrvaneBridge,tick,damageAllowed,resetLensWard,hitAnchor,bagItems,chapters,repairLens,routeGuide};
 })();

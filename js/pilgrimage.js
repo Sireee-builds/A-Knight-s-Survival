@@ -15,7 +15,7 @@ const PILGRIMAGE=(()=>{
  const data=n=>((SAVE.pilgrimage??={})[n]??={});
  const cleared=n=>!!get(n).complete;
  const current=()=>PILGRIMAGE_MAPS.find(m=>!cleared(m.n));
- const ready=n=>!!SAVE.story?.epilogue&&(n===6||cleared(n-1));
+ const ready=n=>DEV_MODE_ACTIVE||!!SAVE.story?.epilogue&&(n===6||cleared(n-1));
  const chapters=PILGRIMAGE_MAPS.map(m=>({...m,teaser:m.tale,steps:[
   [`Set out for ${m.place}`,`Ask Captain Hale at Thornwick’s north gate about ${m.place}`,()=>!!get(m.n).visited],
   [m.goal,m.goal,()=>!!get(m.n).ready],
@@ -87,7 +87,7 @@ const PILGRIMAGE=(()=>{
   for(const [x,y,frame,width,foot,light,flip] of map.scenery)groundProp(sc,[x,y],frame,width,foot,!!light,undefined,!!flip);
   map.accents.forEach(([x,y,width,foot],i)=>groundProp(sc,[x,y],2*(n-6)+i%2,width,foot,false,'route_props',x%2<1));
   if(map.groves)PILGRIMAGE_ART.woodland(sc);
-  at(sc,map.exit,'Return','Thornwick',()=>leave(sc),54);
+  RETURN_SIGNS.add(sc,spot(map.exit),'Thornwick',()=>leave(sc),54);
   at(sc,map.trial,n===7?'Ring':'Challenge',n===7?'the Great Bell':map.boss[1],()=>fight(sc),75);
   at(sc,map.relic,n===10?'Activate':'Recover',map.reward,()=>claim(sc),72);
   if(n===6){

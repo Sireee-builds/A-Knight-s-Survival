@@ -218,7 +218,7 @@ const EASTWARD_RESCUE=(()=>{
   for(const t of EDGE){const{x,y,r}=t;prop(y,()=>{shadow(x+3,y-2,22,7,0.3);if(r<0.72)TW.vdraw('pine',x,y+4,58+r*24,'#0e2414',0.38,r<0.35);else TW.vdraw('tree',x,y+4,72+r*20,'#0e2414',0.38,r<0.88)},x)}
   // the East Lane: the way home, and a signpost
   prop(LANE.y-10,()=>{UPDATE_ART.draw('tw_signs',1,0,LANE.x+60,LANE.y-10,40);if(P&&Math.hypot(P.x-LANE.x,P.y-LANE.y)<140)label(D().childFreed?'Eastward: bring Milo home':'Eastward',LANE.x,LANE.y-70,'#eadfc6',true)},LANE.x);
-  sc.inter.push({x:LANE.x,y:LANE.y-20,label:'Leave',name:'Road to Eastward',range:70,fn:()=>leaveRoad(sc)});
+  RETURN_SIGNS.add(sc,{x:LANE.x,y:LANE.y-20},'Thornwick',()=>leaveRoad(sc),70,'Thornwick · Eastward');
   // the Kindling Wood, where it began
   for(const[x,y,f]of[[600,2250,0],[830,2470,1],[560,2470,2]])prop(y,()=>{shadow(x+2,y-2,18,5,.3);UPDATE_ART.draw('tw_stumps',f%2,0,x,y,40)},x);
   prop(2420,()=>{shadow(782,2418,40,7,.3);UPDATE_ART.draw('tw_logs',0,0,780,2420,82)},780);solid(746,2412,68,8);

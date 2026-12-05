@@ -79,11 +79,11 @@ function sfx(name){const now=performance.now();const gap={coin:45,hit:30,ehit:40
 /* ============================== save ============================== */
 const DEF_SAVE={gold:40,shards:0,sword:0,armor:0,potions:2,potCap:3,ward:0,stew:false,whet:false,dawn:false,runs:0,wins:0,bestAct:0,curse:0,metMaud:false,kills:0,candles:0};
 let SAVE=loadSave();
-function loadSave(){try{const s=JSON.parse(localStorage.getItem('ravenmoor-save-v1')||'null');return Object.assign({},DEF_SAVE,s||{})}catch(e){return Object.assign({},DEF_SAVE)}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(GAME_SAVE_KEY)||'null');return Object.assign({},DEF_SAVE,s||{})}catch(e){return Object.assign({},DEF_SAVE)}}
 function save(){try{
   const arenaOrigin=RUN?.arena?.origin;
   const progress=arenaOrigin?{...SAVE,potions:arenaOrigin.potions,ward:arenaOrigin.ward}:SAVE;
-  localStorage.setItem('ravenmoor-save-v1',JSON.stringify(progress))
+  localStorage.setItem(GAME_SAVE_KEY,JSON.stringify(progress))
 }catch(e){}}
 
 /* ============================== game data ============================== */
@@ -1222,7 +1222,7 @@ function doSwingHit(){const st=P.st,big=P.combo===2;const range=st.reach*(big?1.
   if(hit){G.hitstop=Math.max(G.hitstop,big?0.07:0.035);shake(big?5:2.5)}}
 function drinkPotion(){if(SAVE.potions<=0){ftext(P.x,P.y-44,'No draughts left','#a99c86',14);sfx('no');return}if(P.hp>=P.maxHp){ftext(P.x,P.y-44,'Already at full health','#a99c86',14);return}
   SAVE.potions--;save();healP(P.maxHp*0.4);sfx('drink');for(let i=0;i<14;i++)part(P.x+rnd(-14,14),P.y-rnd(0,30),{vy:-rnd(40,100),col:'#8ae07a',size:3,life:0.7})}
-function hurtPlayer(dmg,src){if(P.inv>0||P.dead||!RUN)return;
+function hurtPlayer(dmg,src){if(DEV_MODE_ACTIVE||P.inv>0||P.dead||!RUN)return;
   if(typeof SUPPLIES!=='undefined')dmg=SUPPLIES.incoming(dmg,src);
   dmg=Math.max(1,Math.round(dmg*(1-P.st.def)));P.hp-=dmg;P.inv=0.65;P.flash=0.15;G.hurt=0.3;shake(7);sfx('hurt');ftext(P.x,P.y-44,'-'+dmg,'#ff6a5a',18);burst(P.x,P.y-16,'#d84a4a',8,160);
   if(src&&src.hp!==undefined&&!src.dead&&P.st.thorns){hurtEnemy(src,P.st.thorns,Math.atan2(src.y-P.y,src.x-P.x),80,true)}
@@ -1362,7 +1362,11 @@ function render(){
     for(const[tx,ty]of sc.torches)drawTorch(tx,ty,sc.act.glow)}
   if(sc.type==='village'){cx.globalCompositeOperation='lighter';for(const[lx,ly]of sc.lamps)glow(lx,ly,70,'#ffb050',0.35);cx.globalCompositeOperation='source-over'}
   if(sc.map?.region==='aurel')AUREL_ART.shade();
-  if(G.prompt&&!G.modal){const it=G.prompt,x=it.npc?it.npc.x:it.x,y=it.npc?it.npc.y-62:it.y-50;label((G.touch?'':'E  ')+it.label+': '+it.name,x,y,'#e8a33d')}
+  if(G.prompt&&!G.modal){
+   const it=G.prompt,point=it.promptAnchor??it.npc??it;
+   const offset=it.promptAnchor?18/S:it.npc?62:50;
+   label((G.touch?'':'E  ')+it.label+': '+it.name,point.x,point.y-offset,'#e8a33d');
+  }
   // upscale to the screen
   cx=mainCx;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;
   const ps=PXU*S*DPR;cx.drawImage(lc,0,0,lw,lh,Math.round(W/2*DPR-hw*ps),Math.round(H/2*DPR-hh*ps),lw*ps,lh*ps);

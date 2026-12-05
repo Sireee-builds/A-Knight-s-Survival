@@ -23,7 +23,7 @@ const BOSS=Object.fromEntries(LIST.filter(r=>r.from).map(r=>[r.from,r.id]));
 
 function data(){if(!Array.isArray(SAVE.relics))SAVE.relics=[];if(!Array.isArray(SAVE.equipped))SAVE.equipped=[];
   SAVE.equipped=SAVE.equipped.filter(id=>SAVE.relics.includes(id)&&BY[id]).slice(0,slots());return SAVE}
-function slots(){return (SAVE.wins||0)>=1?3:2}
+function slots(){return DEV_MODE_ACTIVE||(SAVE.wins||0)>=1?3:2}
 function owned(id){return data().relics.includes(id)}
 function worn(id){return data().equipped.includes(id)}
 

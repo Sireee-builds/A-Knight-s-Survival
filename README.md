@@ -25,6 +25,12 @@ A 2D medieval hack and slash for desktop and mobile browsers. Name your knight, 
 
 On touch screens, drag the left side of the screen to move. Tap anywhere to strike, and hold to keep swinging. Use the buttons on the right to roll, spin and drink.
 
+Look for the gold U-turn signs on expeditions. Interact with a sign to return to the village named above it.
+
+## Dev Mode
+
+Choose **Dev Mode** beside **Credits** to start a separate playtest save with a level 100 knight, unlimited health, 900,999 crowns, max-tier gear, and a stocked bag. Open the **Chronicle** to jump to any of the 50 chapters or travel to one of the five villages. Choose **Story Mode** from the title screen to return to your regular campaign.
+
 ## The story
 Press **C** to open the Chronicle. The chapters are played in order, and each one has a recommended level:
 

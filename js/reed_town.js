@@ -384,7 +384,7 @@ const REED_TOWN=(()=>{
   sc.walls.push({x:CELL,y:CELL,w:sc.w-2*CELL,h:CELL*.78});
   const leave=()=>{if(!G.fadeDir)transition(()=>A.present(hubScene(),[b.door[0],b.door[1]+.46]))};
   const exit=[mid,high-1.71],p=point(exit);
-  A.interact(sc,exit,'Exit',b.name,leave,63);
+  RETURN_SIGNS.add(sc,p,'Reedhaven',leave,63);
   sc.zones.push({x:p.x-34,y:p.y-5,w:68,h:25,onEnter:leave});
   const fit=([x,y])=>[1+(x-1)*(wide-3)/8,1+(y-1)*(high-3)/6];
   const hook=indoorChimes[b.id];

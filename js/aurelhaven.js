@@ -3,7 +3,7 @@ const AURELHAVEN=(()=>{
  const A=ASTRAVALE,{CELL,point,town,stair,spans,travel:sites}=AUREL_MAPS;
  const art=AUREL_ART,{reduced}=art;
  const D=()=>SAVE.aurelhaven??={};
- const unlocked=()=>ASTRA_CAMPAIGN.complete(40)&&A.unlocked();
+ const unlocked=()=>DEV_MODE_ACTIVE||ASTRA_CAMPAIGN.complete(40)&&A.unlocked();
  const discovered=()=>D().arrived===true;
  const campaigns=[{n:41,title:'The White Stair',teaser:'The Star Fragment lights a road above the clouds.',steps:[
   ['Find the White Stair','Take the eastern stair in Astravale after recovering the Star Fragment.',()=>!!D().entered],
@@ -32,7 +32,7 @@ const AURELHAVEN=(()=>{
   ]);
  }
  function visit(id=town.id,at){
-  if(unlocked()&&discovered()&&!RUN&&!G.fadeDir)transition(()=>A.present(AUREL_TOWN.build(id===town.id?id:'aurel-'+id),at));
+  if(unlocked()&&(DEV_MODE_ACTIVE||discovered())&&!RUN&&!G.fadeDir)transition(()=>A.present(AUREL_TOWN.build(id===town.id?id:'aurel-'+id),at));
  }
  function start(){
   if(!unlocked()||RUN||G.fadeDir)return;
@@ -89,7 +89,7 @@ const AURELHAVEN=(()=>{
  }
  function checkSave(id,run){
   return unlocked()&&(id==='41'?run?.astra==='41':AUREL_CAMPAIGN.has(id)?AUREL_CAMPAIGN.checkSave(id,run):
-   discovered()&&!run&&AUREL_TOWN.has(id));
+   (DEV_MODE_ACTIVE||discovered())&&!run&&AUREL_TOWN.has(id));
  }
  function gustPhase(g){return ((G.time+g.offset)%5.2)/5.2}
  function drawGust(g){
@@ -118,7 +118,7 @@ const AURELHAVEN=(()=>{
   }
   actor(sc,'iriel','Iriel',sites.startTalk,briefing);
   art.prop(sc,'whitestair_props',4,[4.16,20.62],75,40);
-  A.interact(sc,sites.retreat,'Return','Astravale stair',retreat,62);
+  RETURN_SIGNS.add(sc,point(sites.retreat),'Astravale',retreat,62,'Astravale stair');
   art.prop(sc,'whitestair_props',2,[5.07,18.37],116,62);
   art.prop(sc,'aurel_props',4,[7.93,18.35],78,38);
   art.prop(sc,'whitestair_props',7,[14.18,15.12],85,43);
@@ -218,7 +218,7 @@ const AURELHAVEN=(()=>{
   }
   Object.assign(P,nearest);snapCamera();
  }
- return {D,unlocked,discovered,campaigns,entrance,travel,visit,retreat,has,checkSave,actor,speak,build,tick,effects,validate};
+ return {D,unlocked,discovered,campaigns,entrance,start,travel,visit,retreat,has,checkSave,actor,speak,build,tick,effects,validate};
 })();
 
 (()=>{

@@ -1,8 +1,8 @@
 /* Sky terraces, tiled rooms and anchored animation from the packed P5 artwork. */
 const AUREL_ART=(()=>{
- const {point,CELL,spans,roads,structures,door,plaza}=AUREL_MAPS,{reduced}=ASTRA_ART;
+ const {point,CELL,spans,roads,structures,door,landings,plaza}=AUREL_MAPS,{reduced}=ASTRA_ART;
  const images=new Map(),backgrounds=new Map();
- const path=name=>'assets/aurelhaven/'+name+'.webp?v=20261203ze';
+ const path=name=>'assets/aurelhaven/'+name+'.webp?v='+(name==='aurel_waterfall'?'20261205terraces':'20261203ze');
  const ready=im=>im?.complete&&im.naturalWidth>0;
  function image(name){
   if(!AUREL_ASSETS[name])return null;
@@ -160,27 +160,29 @@ const AUREL_ART=(()=>{
   const im=image(AUREL_ASSETS.aurel_path_ashlar_gold?'aurel_path_ashlar_gold':'aurel_walkway_blue');
   if(!ready(im))return;
   const paving=g.createPattern(im,'repeat');
-  paving.setTransform(new DOMMatrix().scale(.6));
+  paving.setTransform(new DOMMatrix().scale(.43));
   g.save();g.beginPath();
   for(const [y,row] of map.grid.entries())for(let x=0;x<row.length;x++)if(on(x,y))g.rect(x*CELL,y*CELL,CELL,CELL);
   g.clip();
-  const walks=structures.map(b=>{const start=door(b,.04);return [[start,[start[0],b.lane]],b.id==='gate'?92:62]});
+  const walks=structures.map(b=>[[door(b,.03),landings[b.id]],b.id==='gate'?72:52]);
   const connected=[...roads,...walks].map(([nodes,width])=>[nodes.map(point),width]);
   // Fill the union of all walks so junctions stay the same color as the rest of the paving.
-  for(const [extra,opacity] of [[5,.19],[2,.48],[0,1]]){
+  for(const [extra,material,opacity] of [[4,'#85736b',.28],[0,paving,.99]]){
    const mask=new Path2D(),center=point(plaza);
-   mask.ellipse(center.x,center.y,136+extra,108+extra,0,0,Math.PI*2);
+   mask.ellipse(center.x,center.y,126+extra,100+extra,0,0,Math.PI*2);
    for(const [nodes,width] of connected){
-    const r=width*.46+extra;
+    const r=width/2+extra;
     for(const [i,{x,y}] of nodes.entries()){
      mask.moveTo(x+r,y);mask.arc(x,y,r,0,Math.PI*2);mask.closePath();
      if(!i)continue;
-     const a=nodes[i-1],dx=x-a.x,dy=y-a.y,m=r/Math.hypot(dx,dy),nx=dy*m,ny=-dx*m;
+     const a=nodes[i-1],dx=x-a.x,dy=y-a.y,length=Math.hypot(dx,dy);
+     if(!length)continue;
+     const nx=dy*r/length,ny=-dx*r/length;
      mask.moveTo(a.x+nx,a.y+ny);mask.lineTo(x+nx,y+ny);
      mask.lineTo(x-nx,y-ny);mask.lineTo(a.x-nx,a.y-ny);mask.closePath();
     }
    }
-   g.globalAlpha=opacity;g.fillStyle=paving;g.fill(mask);
+   g.globalAlpha=opacity;g.fillStyle=material;g.fill(mask);
   }
   g.restore();
  }
@@ -284,23 +286,6 @@ const AUREL_ART=(()=>{
    if(!on(i,j))continue;
    const x=i*CELL,y=j*CELL,t=row[i];
    if(t!=='-')drawPattern(g,base,x,y);
-   if(map.art==='aurel'&&!map.interior&&(t==='g'||t==='=')){
-    // Lay connected detail courses over the base flagstone with a dithered join on exposed edges.
-    const overlay='aurel_floor_2';
-    const same=(a,b)=>map.grid[b]?.[a]===t;
-    const north=!same(i,j-1),south=!same(i,j+1),west=!same(i-1,j),east=!same(i+1,j);
-    g.save();g.beginPath();
-    for(let y0=0;y0<CELL;y0+=6){
-     const noise=(i*17+j*23+y0*29)%13;
-     if((north&&y0<6+(noise%3)*6)||(south&&y0>90-(noise%3)*6))continue;
-     const a=west?6+noise:0,b=east?CELL-6-(noise*5)%13:CELL;
-     g.rect(x+a,y+y0,b-a,6);
-    }
-    g.clip();
-    if(t==='g')drawPattern(g,overlay,x,y);
-    else{g.fillStyle='#e9c48c29';g.fillRect(x,y,CELL,CELL)}
-    g.restore();
-   }
    if(t==='-'||map.interior)continue;
    // Join the parapet and stone rim before drawing buildings, so no seams run across the player.
    g.fillStyle='#a38776';
@@ -360,7 +345,7 @@ const AUREL_ART=(()=>{
    ...(AUREL_ASSETS[map.art+'_floor_base']?[map.art+'_floor_base']:[]),...(map.sky?['aurel_cliff_face',side]:[])];
   if(map.interior)return ['aurel_cottage_floor_0','aurel_cottage_room','aurel_interior_wall','aurel_interior_threshold'];
   if(map.id==='41')return ['aurel_floor_0','aurel_cliff_face',side,...new Set(spans.map(span=>span.art))];
-  return ['aurel_floor_0','aurel_island_foundation','aurel_floor_2',AUREL_ASSETS.aurel_plaza_dais?'aurel_plaza_dais':'aurel_plaza_inlay',
+  return ['aurel_floor_0','aurel_island_foundation',AUREL_ASSETS.aurel_plaza_dais?'aurel_plaza_dais':'aurel_plaza_inlay',
    AUREL_ASSETS.aurel_path_ashlar_gold?'aurel_path_ashlar_gold':'aurel_walkway_blue'];
  }
  function preload(map){return terrainAssets(map).map(image)}
@@ -381,26 +366,58 @@ const AUREL_ART=(()=>{
   }))).then(()=>{if(G.scene===sc)sc.bg=bake()});
   return bake();
  }
- function waterfall(sc,{x,row,width}){
-  const name='aurel_waterfall',[cw,ch]=AUREL_ASSETS[name],scale=width/cw;
-  image(name);
-  const edge=row*CELL,left=(x+.5)*CELL-64*scale,top=edge-210*scale;
-  sc.walls.push({x:left+29*scale,y:edge-14,w:71*scale,h:14});
-  sc.props.push({y:edge+1,draw(){
-   if(!inView(left+width/2,edge,width*1.65))return;
-   cx.save();cx.translate(Math.round(left),Math.round(top));cx.scale(scale,scale);
-   if(!cell(name,0,cx,0,0,cw,ch)||reduced.matches){cx.restore();return}
-   // The lip stays on the terrace. Change only the cascade and mist below it.
-   cx.beginPath();cx.moveTo(46,211);cx.lineTo(78,207);cx.lineTo(91,218);cx.lineTo(88,274);
-   cx.lineTo(112,289);cx.lineTo(111,320);cx.lineTo(27,320);cx.lineTo(29,291);cx.lineTo(54,275);
-   cx.closePath();cx.clip();
-   cell(name,motion(7,x*.18)%4,cx,0,0,cw,ch);
-   for(let i=0;i<7;i++){
-    const p=(G.time*.86+i*.143)%1;
-    cx.globalAlpha=Math.sin(p*Math.PI)*.67;cx.fillStyle=i%2?'#c1e8ff':'#f2fbff';
-    cx.fillRect(57+(i%5)*5,Math.floor(219+p*77),1+(i%2),4);
-   }
-   cx.restore();
+ const waterfallAsset='aurel_waterfall',waterFrames=18,waterLip=39,foamTop=219;
+ let waterAnimation;
+ function waterTile(im){
+  const tile=mk(47,72),g=tile.getContext('2d');
+  const left=41,top=102,blend=20;
+  g.drawImage(im,left,top,tile.width,tile.height,0,0,tile.width,tile.height);
+  // Join the end of the painted current to the rows just above its starting point.
+  for(let row=0;row<blend;row++){
+   g.globalAlpha=(row+1)/blend;
+   g.drawImage(im,left,top-blend+row,tile.width,1,0,tile.height-blend+row,tile.width,1);
+  }
+  return tile;
+ }
+ function waterMask(im,w,h){
+  const mask=mk(w,h),g=mask.getContext('2d');
+  g.beginPath();g.moveTo(31,waterLip);g.lineTo(97,waterLip);g.lineTo(92,73);
+  g.lineTo(89,foamTop);g.lineTo(38,foamTop);g.lineTo(35,73);g.closePath();g.clip();
+  g.drawImage(im,0,0);
+  const fade=g.createLinearGradient(0,waterLip,0,foamTop);
+  for(const [stop,alpha] of [[0,0],[.09,1],[.9,1],[1,0]])fade.addColorStop(stop,'rgba(0,0,0,'+alpha+')');
+  g.globalCompositeOperation='destination-in';g.fillStyle=fade;g.fillRect(0,waterLip,w,foamTop-waterLip);
+  return mask;
+ }
+ function bakeWaterfall(im){
+  const w=im.naturalWidth,h=im.naturalHeight,frames=mk(w*waterFrames,h+4),g=frames.getContext('2d');
+  const current=mk(w,h),flow=current.getContext('2d');
+  const tile=waterTile(im),pattern=flow.createPattern(tile,'repeat'),mask=waterMask(im,w,h);
+  for(let frame=0;frame<waterFrames;frame++){
+   const x=frame*w,t=frame/waterFrames;
+   g.drawImage(im,0,0,w,foamTop,x,0,w,foamTop);
+   const foamHeight=h-foamTop;
+   const swell=1+.095*Math.sin(t*TAU);
+   g.drawImage(im,0,foamTop,w,foamHeight,x,foamTop,w,foamHeight*swell);
+   flow.globalCompositeOperation='source-over';flow.clearRect(0,0,w,h);
+   pattern.setTransform(new DOMMatrix().translate(32,Math.floor(t*tile.height)).scale(64/tile.width,1));
+   flow.fillStyle=pattern;flow.fillRect(0,waterLip,w,foamTop-waterLip);
+   flow.globalCompositeOperation='destination-in';flow.drawImage(mask,0,0);
+   g.globalAlpha=.87;g.drawImage(current,x,0);g.globalAlpha=1;
+  }
+  return frames;
+ }
+ function waterfall(sc,{x,row,width,height}){
+  const im=image(waterfallAsset),center=point([x,0]).x,edge=row*CELL;
+  const [w,h]=AUREL_ASSETS[waterfallAsset];
+  const left=Math.round(center-width/2),top=Math.round(edge-height*waterLip/h);
+  sc.walls.push({x:center-width*.43,y:edge-13,w:width*.86,h:13});
+  sc.props.push({x:center,y:edge,draw(){
+   if(!inView(center,edge,height)||!ready(im))return;
+   if(reduced.matches){cell(waterfallAsset,0,cx,left,top,width,height);return}
+   waterAnimation??=bakeWaterfall(im);
+   const frame=motion(18,x*5)%waterFrames,frameHeight=waterAnimation.height;
+   cx.drawImage(waterAnimation,frame*w,0,w,frameHeight,left,top,width,height*frameHeight/h);
   }});
  }
  function portrait(id){

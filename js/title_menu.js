@@ -11,8 +11,8 @@ const TITLE_MENU=(()=>{
   if(typeof MAIN_STORY!=='undefined'){const c=MAIN_STORY.current();bits.push(c?`Chapter ${c.n}: ${c.title}`:'Main story complete')}
   bits.push(`${SAVE.gold||0} crowns`);return bits.join(' · ')}
  function refresh(){const has=hasProgress();
-  start.textContent=has?'Continue':'New Game';start.setAttribute('aria-label',has?'Continue your game':'Start a new game');
-  newBtn.hidden=!has;info.hidden=!has;if(has)info.textContent=saveLine()}
+  start.textContent=DEV_MODE_ACTIVE?'Continue Dev Mode':has?'Continue':'New Game';start.setAttribute('aria-label',DEV_MODE_ACTIVE?'Continue Dev Mode':has?'Continue your game':'Start a new game');
+  newBtn.hidden=DEV_MODE_ACTIVE||!has;info.hidden=!has;if(has)info.textContent=saveLine()}
 
  /* ---------- small panels on the title: confirm a new game, and the credits ---------- */
  function panel(id,label,html){const ov=document.createElement('div');ov.id=id;ov.className='overlay title-panel';ov.hidden=true;
@@ -45,7 +45,7 @@ const TITLE_MENU=(()=>{
  $('newGameErase').addEventListener('click',()=>{
   // a fresh save in place first (so the checkpoint written on page exit can only write the fresh one), then reload
   SAVE=Object.assign({},DEF_SAVE);
-  try{localStorage.setItem('ravenmoor-save-v1',JSON.stringify(SAVE))}catch(e){}
+  try{localStorage.setItem(GAME_SAVE_KEY,JSON.stringify(SAVE))}catch(e){}
   try{sessionStorage.setItem(NEW_FLAG,'1')}catch(e){}
   hide();location.reload()});
  $('titleHelpBtn').addEventListener('click',()=>{if(typeof HOWTO!=='undefined')HOWTO.open()});

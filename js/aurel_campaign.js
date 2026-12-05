@@ -25,7 +25,7 @@ const AUREL_CAMPAIGN=(()=>{
  };
  const complete=n=>n===41?U.discovered():n===46?trials.every(m=>record(m.id).complete):!!record(n).complete;
  const next=()=>story.find(m=>!complete(m.n));
- const unlocked=n=>U.discovered()&&(n===42||complete(n-1));
+ const unlocked=n=>DEV_MODE_ACTIVE||U.discovered()&&(n===42||complete(n-1));
  const notify=(head,body)=>{sfx('relic');banner(head,body,2.8);save()};
  const speak=(who,head,message,options=[])=>U.speak(who,head,message,options);
  const note=(sc,head,message)=>speak(sc.map.speaker,head,message);
@@ -354,7 +354,7 @@ const AUREL_CAMPAIGN=(()=>{
   }});
   feather(sc,sc.map.feather,2);
   node(sc,'reliquary_props',()=>record(49).dawn?1:0,sc.map.exit,{width:129,foot:63,label:'Open',name:'Dawn Fragment chest',action:()=>{
-   if(!complete(46)||!record(49).seal||!record(49).sentries)return wait(sc,'Present the dossier, align the fragments and clear the Dawn Sentries.');
+   if(!DEV_MODE_ACTIVE&&!complete(46)||!record(49).seal||!record(49).sentries)return wait(sc,'Present the dossier, align the fragments and clear the Dawn Sentries.');
    record(49).dawn=true;finish(sc);
   }});
  }
@@ -371,7 +371,7 @@ const AUREL_CAMPAIGN=(()=>{
   initialGuide(sc,[20.6,26.85],'Watch his sword and wings. When the second bar fills, open the West and East seals. In the last phase, protect the Dawn Anchor and ground his shield at the Crown seal.');
   node(sc,'throne_dawn_props',()=>record(50).boss?5:4,[18,21.7],{width:116,lit:true,label:'Challenge',name:'Vaeltharion’s seal',action:()=>{
    if(record(50).boss)return note(sc,'Vaeltharion','Approach the throne to decide what becomes of the Decree.');
-   if(!complete(49)||!complete(46))return wait(sc,'Bring Dawn IV and the witness dossier.');
+   if(!DEV_MODE_ACTIVE&&(!complete(49)||!complete(46)))return wait(sc,'Bring Dawn IV and the witness dossier.');
    if(spawn(sc,'last-seraph',[['vaeltharion',18,12.1]])){
     sc.enc.phase=1;notify('Divine Sovereign','Step out of the sword arcs and holy rays.');
    }
@@ -432,9 +432,10 @@ const AUREL_CAMPAIGN=(()=>{
   const props=map.art+'_props';
   for(const [i,x,y,width,foot] of map.decor)F.prop(sc,props,i,[x,y],width,foot);
   for(const [x,y] of [[map.entry[0]-1.67,map.entry[1]+.44],[map.exit[0]+1.54,map.exit[1]+1.07]])F.lamp(sc,[x,y],61);
-  const at=[map.entry[0],map.entry[1]+.78];
-  node(sc,'whitestair_props',4,at,{width:76,label:'Return',name:map.n===46?'Return to witness':'Return to Aurelhaven',
-   action:()=>exitRoute(sc),approach:.05,range:70});
+  const at=point([map.entry[0],map.entry[1]+.83]);
+  const witnessVillage={village:'Thornwick',interior:'Thornwick',ashen:'Ashenhold',reed:'Reedhaven'};
+  const destination=(map.n===46&&witnessVillage[RUN?.origin?.type])||'Aurelhaven';
+  RETURN_SIGNS.add(sc,at,destination,()=>exitRoute(sc),70,map.n===46?destination+' · Witness':destination);
   builders[id](sc);sync(sc);
   return sc;
  }
@@ -539,7 +540,7 @@ const AUREL_CAMPAIGN=(()=>{
   if(count('aurel-unwritten','feathers'))items.push({...q('forgotten-feathers','Forgotten feathers',3,'Take the three feathers to the restored altar.'),qty:count('aurel-unwritten','feathers')});
   return items;
  }
- return {has,build,checkSave:(id,run)=>has(id)&&unlocked(byId.get(id).n)&&run?.astra===id,
+ return {has,build,enter,checkSave:(id,run)=>has(id)&&unlocked(byId.get(id).n)&&run?.astra===id,
   complete,record,routes,witnessOption,witnessTravel,endingLine,endingNews,exitRoute,
   tick,effects,sync,changePhase,chapters,bagItems};
 })();

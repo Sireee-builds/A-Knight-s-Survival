@@ -4,7 +4,7 @@ const ASTRAVALE=(()=>{
  const {prop,sprite}=ASTRA_ART;
  const rooms=new Set(buildings.map(b=>b.id));
  const D=()=>SAVE.astravale??={};
- const unlocked=()=>REEDHAVEN.complete(30)&&!!REEDHAVEN.D().chartRead;
+ const unlocked=()=>DEV_MODE_ACTIVE||REEDHAVEN.complete(30)&&!!REEDHAVEN.D().chartRead;
  const lensCount=()=>D().lenses?.length??0;
  const here=()=>G.scene?.type==='astra';
  function speak(id,name,words,choices=[]){
@@ -164,12 +164,11 @@ const ASTRAVALE=(()=>{
    interact(sc,[at[0],at[1]+.27],'Search','Lens case',()=>takeLens(i),64);
   }
   ASTRA_ART.portal(sc,[exit[0],exit[1]-.43],102,{foot:56});
-  interact(sc,exit,'Return','Atlas Hall',()=>{
+  RETURN_SIGNS.add(sc,point(exit),'Astravale',()=>{
    if(!D().escorted)return speak('','Atlas waygate','Take the refugees to the waygate before returning.');
    backFromMeteor(hub.sites.atlasReturn);
-  },65);
-  prop(sc,'astra_props',5,[meteor.entry[0]-1.06,meteor.entry[1]+.45],65);
-  interact(sc,[meteor.entry[0]-.49,meteor.entry[1]+.54],'Return','Astravale',()=>{
+  },65,'Astravale · Atlas Hall');
+  RETURN_SIGNS.add(sc,point([meteor.entry[0]-.49,meteor.entry[1]+.54]),'Astravale',()=>{
    if(sc.enc.escort&&!D().escorted)return speak('','Meteor Plain','Finish the escort, or retreat from the pause menu.');
    backFromMeteor();
   });

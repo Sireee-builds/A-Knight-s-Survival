@@ -7,9 +7,9 @@ const ASHENHOLD=(()=>{
  const D=()=>SAVE.ashenhold??={};
  const state=id=>((D().quests??={})[id]??={});
  const key=map=>map.id??map.n;
- const unlocked=()=>PILGRIMAGE.cleared(10);
+ const unlocked=()=>DEV_MODE_ACTIVE||PILGRIMAGE.cleared(10);
  const current=()=>story.find(m=>!state(m.n).complete&&!(m.n===11&&D().gate));
- const canPlay=m=>unlocked()&&(m.n===11||m.n===12&&!!D().gate||state(m.n-1).complete);
+ const canPlay=m=>DEV_MODE_ACTIVE||unlocked()&&(m.n===11||m.n===12&&!!D().gate||state(m.n-1).complete);
  const say=(title,line)=>{banner(title,line,3);sfx('blip')};
  const note=(title,line)=>{save();say(title,line)};
  const ore=(amount=0)=>{const d=D();d.ore=(d.ore??0)+amount;return d.ore};
@@ -309,7 +309,7 @@ const ASHENHOLD=(()=>{
   for(const vent of m.kilnVents??[])prop(sc,'foundry_props',7,vent,42,13);
   nodes(sc);meters(sc);
   if(m.hazards?.length)sc.props.push({y:-200,draw:()=>hazards(sc)});
-  interact(sc,[m.entry[0],m.entry[1]+.65],'Return',D().discovered?'Ashenhold':'Thornwick',()=>leave(sc),55);
+  RETURN_SIGNS.add(sc,point([m.entry[0],m.entry[1]+.65]),D().discovered?'Ashenhold':'Thornwick',()=>leave(sc),55);
   const triggers={13:'Defend the smiths',14:'Challenge Rockmaw',16:'Talla’s convoy',17:'Wake the kiln',20:'Challenge the Regent',
    defense:'Start Emberguard',titan:'Summon Gorvath'};
   const ends={11:'Ashenhold south gate',14:'Free the miners',15:'Heat regulator',16:'Convoy delivery',

@@ -74,7 +74,7 @@ const MAIN_STORY=(()=>{
  const allDone=()=>!current();
  // a chapter is open when the one before it is complete, or when an older save already started it
  const STARTED={1:()=>true,2:()=>tw().q1>0,3:()=>!!quest('nessa_milo'),4:()=>(sos().seed||0)>=1,5:()=>!!ms().council};
- const open=n=>n<=1||!!STARTED[n]?.()||CHAPTERS.slice(0,n-1).every(complete);
+ const open=n=>DEV_MODE_ACTIVE||n<=1||!!STARTED[n]?.()||CHAPTERS.slice(0,n-1).every(complete);
  const westOpen=()=>open(2);
  const kindlingOpen=()=>!!ms().eastWarn||!!quest('nessa_milo');
  // the seed only appears once Chapter 3 is done and Brother Aldous has told you about it
@@ -196,7 +196,8 @@ const MAIN_STORY=(()=>{
  </div>`;
  document.body.appendChild(ov);
  function render(){const c=current(),objective=c?hint(c):'',done=CHAPTERS.filter(complete).length;
-  $('chronProgress').innerHTML=`<span class="chron-count">${done} of ${CHAPTERS.length} chapters complete</span><span class="chron-bar"><i style="width:${done/CHAPTERS.length*100}%"></i></span>`;
+  const tally=DEV_MODE_ACTIVE?`${CHAPTERS.length} chapters unlocked · ${done} complete`:`${done} of ${CHAPTERS.length} chapters complete`;
+  $('chronProgress').innerHTML=`<span class="chron-count">${tally}</span><span class="chron-bar"><i style="width:${done/CHAPTERS.length*100}%"></i></span>`;
   if(c){
    const step=nextStep(c),where=QUEST_DIRECTIONS.chapter(c,c.steps.indexOf(step));
    $('chronDirections').innerHTML=`<h3 id="chronDirectionsHeading">Recommended next step</h3>
@@ -209,7 +210,8 @@ const MAIN_STORY=(()=>{
   $('chronList').innerHTML=CHAPTERS.map(ch=>{const isDone=complete(ch),isCur=ch===c,locked=!isDone&&!open(ch.n),
     state=isDone?'Complete':isCur||!locked?`${doneSteps(ch)} of ${ch.steps.length}`:'<span class="chron-lock-ico" aria-hidden="true"></span>Locked';
     const steps=locked?`<p class="chron-lock">Finish Chapter ${ch.n-1} to begin.</p>`:`<ol class="chron-steps">${ch.steps.map(s=>{const d=s[2](),now=!d&&isCur&&s===nextStep(ch);return`<li class="${d?'is-done':now?'is-now':''}"><span class="chron-tick" aria-hidden="true"></span><span>${esc(now?objective:L(s,1))}</span>${d?'<span class="sr">(done)</span>':now?'<span class="sr">(current)</span>':''}</li>`}).join('')}</ol>`;
-    return`<section class="chron-ch${isDone?' is-done':''}${isCur?' is-cur':''}${locked?' is-locked':''}"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state">${state}</span></header><p class="chron-teaser">${esc(ch.teaser)}${typeof CHAPTER_SCALING!=='undefined'&&CHAPTER_SCALING.recommended(ch.n)?`<span class="chron-rec${(SAVE.level||1)<CHAPTER_SCALING.recommended(ch.n)?' is-under':''}">Recommended level ${CHAPTER_SCALING.recommended(ch.n)}</span>`:''}</p>${steps}</section>`}).join('')
+    const jump=DEV_MODE_ACTIVE?`<button type="button" class="ghost chron-jump" data-dev-chapter="${ch.n}" aria-label="Play chapter ${ch.n}, ${esc(ch.title)}">Play</button>`:'';
+    return`<section class="chron-ch${isDone?' is-done':''}${isCur?' is-cur':''}${locked?' is-locked':''}"><header><span class="chron-n">Chapter ${ch.n}</span><h3>${esc(ch.title)}</h3><span class="chron-state">${state}</span>${jump}</header><p class="chron-teaser">${esc(ch.teaser)}${typeof CHAPTER_SCALING!=='undefined'&&CHAPTER_SCALING.recommended(ch.n)?`<span class="chron-rec${(SAVE.level||1)<CHAPTER_SCALING.recommended(ch.n)?' is-under':''}">Recommended level ${CHAPTER_SCALING.recommended(ch.n)}</span>`:''}</p>${steps}</section>`}).join('')
    ;
   const cur=$('chronList').querySelector('.is-cur');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest'})}
  let active=false;

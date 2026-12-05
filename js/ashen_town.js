@@ -340,7 +340,7 @@ const ASHEN_TOWN=(()=>{
  function roomExit(sc,name,leave){
   const x=sc.w/2,y=sc.h-96-26;
   sc.zones.push({x:x-36,y,w:72,h:26,onEnter:leave});
-  interact(sc,[sc.map.entry[0],y/96-.5],'Return',name,leave,64);
+  RETURN_SIGNS.add(sc,point([sc.map.entry[0],y/96-.5]),name,leave);
   sc.hint='Use the south door to leave';
  }
  function classicFurniture(sc,asset,at,width,foot=0){

@@ -35,17 +35,21 @@ const AUREL_MAPS=(()=>{
  }));
  function door(b,down=.52){return [b.at[0]+b.offset,b.at[1]+down]}
  const plaza=[19.5,16.05];
+ const refugeDoor=[4.61,16.83];
+ const landings=Object.fromEntries(structures.map(b=>[b.id,[door(b,0)[0],b.lane]]));
+ const west=[12.18,16.24],east=[26.82,16.05],gateFork=[34.95,17.74];
+ const north=[19.5,9.45],south=[18.48,25.1],forgeFork=[34.95,21.58],barracksFork=[30.18,25.1];
  const roads=[
-  [[[4.61,16.29],[4.61,16.58],[5.45,16.4],[6.46,16.4]],70],
-  [[[6.46,16.4],[10.03,16.4],[12.18,16.05],[19.5,16.05],[26.82,16.05],[33.04,17.72],[36.81,17.72]],154],
-  [[[13.23,9.45],[25.16,9.45],[26.54,10.04],[30.46,10.04]],106],
-  [[[19.5,9.45],[19.5,16.05],[19.55,21.63],[19.55,25.1],[17.85,26.36],[17.85,27.73],[20.25,27.73]],122],
-  [[[9.78,13.44],[11.64,13.44],[12.18,14.68],[12.18,16.05],[12.57,22],[6.89,22]],103],
-  [[[26.82,16.05],[28.18,14.18],[34.4,14.18]],115],
-  [[[12.57,22],[12.57,22.83],[13.7,25.1],[30.18,25.1],[30.36,27],[32.58,27]],112],
-  [[[11.44,26.36],[17.85,26.36]],92],
-  [[[33.04,17.72],[34.95,17.72],[34.95,21.58],[36.37,22.96]],105],
-  [[[30.18,25.1],[30.18,21.58],[34.95,21.58]],103]
+  [[refugeDoor,[5.48,16.4],landings.apothecary,[10.86,16.4],west,plaza,east,[30.75,16.05],[33.24,17.74],gateFork,landings.gate],98],
+  [[landings.home_iriel,north,landings.archive,[26.77,10.04],landings.home_nema],75],
+  [[north,[19.5,11.05],[18.16,12.1],[18.16,14.54],plaza],78],
+  [[plaza,[19.5,19.58],[18.48,20.95],south,[18.48,27.1],[19.02,27.73],landings.bell],82],
+  [[landings.home_elarin,[11.12,13.44],[12.18,14.5],west,[12.18,20.96],[11.55,22],landings.home_serelle,landings.inn],72],
+  [[east,[28.38,14.18],landings.supplies,landings.wayfarer],72],
+  [[landings.cottage,[14.69,26.36],landings.hall,south],68],
+  [[gateFork,forgeFork,[35.42,22.4],landings.home_solren],76],
+  [[forgeFork,landings.forge,[30.18,21.58],barracksFork,landings.barracks,landings.range],72],
+  [[barracksFork,[30.18,26.53],[30.78,27],landings.home_aris],68]
  ];
  const people={
   iriel:{name:'Iriel',work:'cathedral',home:'home_iriel',stroll:[16.24,11.62],lines:['The terrace is safer than it looks. Keep to the inner rail.','I’ll put a light in the east window for the next travelers.']},
@@ -67,7 +71,8 @@ const AUREL_MAPS=(()=>{
   {x:19,y:12,w:1,h:2,art:'whitestair_span_north'},
   {x:25,y:9,w:2,h:1,art:'whitestair_span_east'}
  ];
- const waterfalls=[{x:7.02,row:24,width:151},{x:34.62,row:24,width:159},{x:16.09,row:29,width:163}];
+ const waterfalls=[{x:7.42,row:24,width:122,height:181},{x:35.34,row:24,width:128,height:196},
+  {x:15.48,row:29,width:134,height:201}];
  const travel={startTalk:[6.48,19.12],retreat:[4.16,21.02],camp:[13.96,15.65],refuge:[31.25,5.84]};
- return {CELL,point,grid,town,stair,structures,people,travel,spans,waterfalls,door,plaza,roads};
+ return {CELL,point,grid,town,stair,structures,people,travel,spans,waterfalls,door,landings,plaza,refugeDoor,roads};
 })();

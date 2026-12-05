@@ -7,7 +7,7 @@ const REEDHAVEN=(()=>{
  const D=()=>SAVE.reedhaven??={};
  const status=id=>((D().chapters??={})[id]??={marks:[]});
  const complete=id=>!!D().chapters?.[id]?.complete;
- const unlocked=()=>!!SAVE.ashenhold?.quests?.[20]?.complete;
+ const unlocked=()=>DEV_MODE_ACTIVE||!!SAVE.ashenhold?.quests?.[20]?.complete;
  const current=()=>story.find(map=>!complete(map.id));
  const namedItems={
   manifest:['Dock ledger',6],reeds:['Reed signal',4],sluice:['Sluice key',1],ferry:['Ferry token',6],chart:['Tide chart',0],
@@ -53,7 +53,7 @@ const REEDHAVEN=(()=>{
  for(const [id,[name,hp,dmg,spd,r]] of Object.entries(foeData)){
   EDEF[id]={name,hp,dmg,spd,r,gold:Math.ceil(hp/11),boss:['reed_ferryman','pale_heron','tidemother','nythrassa'].includes(id),moves:[]};
  }
- const eligible=map=>unlocked()&&(map.n?map.n===21||complete(map.n-1):complete(map.after));
+ const eligible=map=>unlocked()&&(map.n?DEV_MODE_ACTIVE||map.n===21||complete(map.n-1):complete(map.after));
  const announce=(title,message)=>banner(title,message,3.3);
  function dialogue(id,name,message,choices=[]){
   const speaker=REED_MAPS.people[id]?.name;
@@ -165,7 +165,7 @@ const REEDHAVEN=(()=>{
   SAVE.gold+=Math.floor(RUN.gold||0);SAVE.shards+=RUN.shards||0;SAVE.kills+=RUN.kills||0;RUN=null;
  }
  function arrive(at,heal=false){
-  if(!unlocked()||!complete(21))return;
+  if(!unlocked()||!DEV_MODE_ACTIVE&&!complete(21))return;
   transition(()=>{bank();present(REED_TOWN.build('hub'),at,heal)});
  }
  function leaveFor(region){
@@ -460,7 +460,7 @@ const REEDHAVEN=(()=>{
   const exit=map.entry.map((v,i)=>i===1?v+.55:v);
   if(id==='reflection')prop(sc,'drownedref_props',3,[exit[0]+.76,exit[1]],89);
   else lantern(sc,[exit[0]+.56,exit[1]],49);
-  interact(sc,exit,'Return',complete(21)?'Reedhaven':'Ashenhold',()=>{
+  RETURN_SIGNS.add(sc,point(exit),complete(21)?'Reedhaven':'Ashenhold',()=>{
    if(sc.enc.active)return announce('Still under attack','Finish the encounter or retreat from the pause menu.');
    if(complete(21))arrive();else leaveFor('ashen');
   },55);
@@ -489,7 +489,7 @@ const REEDHAVEN=(()=>{
   return closest;
  }
  function checkSave(id,run){
-  return unlocked()&&((id==='hub'||rooms.has(id))?complete(21)&&!run:maps.has(id)&&String(run?.reed)===id);
+  return unlocked()&&((id==='hub'||rooms.has(id))?(DEV_MODE_ACTIVE||complete(21))&&!run:maps.has(id)&&String(run?.reed)===id);
  }
  function bagItems(){
   const out=Object.entries(namedItems).flatMap(([id,[name,i]])=>D().items?.[id]?[{id:'reed-'+id,group:'quest',name,

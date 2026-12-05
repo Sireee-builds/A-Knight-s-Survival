@@ -84,7 +84,7 @@
 @media(max-width:900px){
   #title .title-scene{position:absolute;inset:0;width:100%;height:calc(100svh - 290px);min-height:300px;max-height:65svh;object-fit:cover;object-position:84% center}
   #title .title-shade{position:absolute;background:linear-gradient(180deg,transparent 0%,transparent 30%,#15121e18 42%,#15121ed9 61%,#15121e 72%)}
-  #title .title-layout{align-items:flex-end;justify-content:center;padding:max(185px,calc(100svh - 490px)) 24px max(22px,env(safe-area-inset-bottom));min-height:100svh}
+  #title .title-layout{align-items:flex-end;justify-content:center;padding:max(144px,calc(100svh - 620px)) 24px max(22px,env(safe-area-inset-bottom));min-height:100svh}
   #title .title-copy{box-sizing:border-box;width:100%;max-width:430px;text-align:center;padding:0}
   #title .title-glow{left:-12px;width:calc(100% + 24px)}
   #title .title-logo{width:100%;max-height:none;margin:auto}
@@ -130,12 +130,14 @@
 /* all the menu buttons sit in one row under the main button, sharing its width */
 #title .title-menu{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;margin-top:14px;width:min(520px,100%)}
 #title .title-menu-btn{flex:1 1 0;justify-content:center;min-width:0;padding-inline:8px;font-size:15.5px;white-space:nowrap}
+body.tavern-ui #title .title-menu .title-menu-btn{padding-inline:6px}
 #title .title-menu-btn[hidden]{display:none}
 #title .title-menu-btn::before{content:none}
 @media(max-width:900px){
   #title .title-actions{align-items:stretch}
   #title .title-start{min-width:0}
   #title .title-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:none;margin-top:14px}
+  #title .title-menu #titleNewBtn{grid-column:1/-1}
   #title .title-menu-btn{width:100%;min-width:0;margin:0;font-size:15px}
 }
 @media(max-height:480px) and (orientation:landscape){
@@ -143,7 +145,7 @@
   #title .title-start{min-width:240px}
   #title .title-save{margin-top:6px;font-size:13px}
   #title .title-menu{margin-top:10px;gap:8px}
-  #title .title-menu-btn{min-width:104px;min-height:40px;font-size:14px}
+  #title .title-menu-btn{min-width:0;min-height:40px;font-size:14px}
 }
 @media(max-height:680px) and (min-width:901px){#title .title-menu{margin-top:12px}}
 @media(min-width:901px) and (max-width:1180px){#title .title-menu{gap:6px}#title .title-menu-btn{padding-inline:4px;font-size:14px}}

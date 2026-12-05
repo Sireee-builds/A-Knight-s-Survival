@@ -1,6 +1,6 @@
 /* Aurelhaven services, furnished interiors, and obstacle-aware resident walks. */
 const AUREL_TOWN=(()=>{
- const A=ASTRAVALE,U=AURELHAVEN,{CELL,point,grid,town,structures,people,waterfalls,door}=AUREL_MAPS,F=AUREL_ART;
+ const A=ASTRAVALE,U=AURELHAVEN,{CELL,point,grid,town,structures,people,waterfalls,door,refugeDoor}=AUREL_MAPS,F=AUREL_ART;
  const places=new Map(structures.map(b=>[b.id,b]));
  const owner=Object.fromEntries(Object.entries(people).map(([id,person])=>[person.work,id]));
  const food='food_aurel';
@@ -64,6 +64,7 @@ const AUREL_TOWN=(()=>{
  function putBuilding(sc,b){
   const {x,y}=point(b.at),d=point(door(b,0)),depth=Math.min(86,b.width*.3);
   const name=AUREL_ASSETS[b.asset]?b.asset:b.fallback;
+  F.image(name);
   const draw=()=>F.sprite(name,0,x,y,b.width);
   sc.props.push({y,draw(){if(inView(x,y,b.width*1.4))draw()}});
   sc.walls.push({x:x-b.width*.39,y:y-depth,w:b.width*.78,h:depth-8});
@@ -108,7 +109,7 @@ const AUREL_TOWN=(()=>{
   F.prop(sc,'aurel_garden_states',0,[8.67,14.94],109,64);
   F.prop(sc,'aurel_garden_states',0,[32.04,18.05],110,64);
   F.prop(sc,'aurel_refuge_states',()=>U.D().refugeRepaired?1:0,[4.61,16.29],123,81);
-  A.interact(sc,[4.61,16.83],'Enter','Refuge entrance',()=>U.visit('apothecary'),65);
+  A.interact(sc,refugeDoor,'Enter','Refuge entrance',()=>U.visit('apothecary'),65);
   for(const [i,at] of [[0,[15.69,14.05]],[1,[26.75,18.51]]]){
    F.prop(sc,'aurel_boards',i,at,98,57);
    A.interact(sc,[at[0],at[1]+.38],'Read',i?'Celestial watch board':'Dawn Plaza noticeboard',()=>board(!!i),64);
@@ -165,7 +166,7 @@ const AUREL_TOWN=(()=>{
    hint:'Leave through the doorway on the south wall.',grid:grid(w,h,[[1,1,w-2,h-2]])});
   sc.walls.push({x:CELL,y:CELL,w:sc.w-2*CELL,h:64});
   const leave=()=>U.visit(town.id,door(b)),exit=point([mid,h-1.5]);
-  A.interact(sc,[mid,h-1.82],'Exit',b.name,leave,59);
+  RETURN_SIGNS.add(sc,point([mid,h-1.82]),'Aurelhaven',leave,59);
   sc.zones.push({x:exit.x-29,y:exit.y-19,w:58,h:26,onEnter:leave});
   const fit=([x,y])=>[1+(x-1)*(w-3)/8,1+(y-1)*(h-3)/6];
   const decor=(slot,at,w,foot,kind)=>{
