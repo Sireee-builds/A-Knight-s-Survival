@@ -47,6 +47,22 @@
   ['Astravale',()=>ASTRAVALE.arrive()],
   ['Aurelhaven',()=>AURELHAVEN.visit()]
  ];
+ // Every village is open in Dev Mode: Captain Hale and each waygate offer the full list.
+ const regionOf=['thornwick','ashen','reed','astra','aurel'];
+ window.DEV_TRAVEL={options(here,existing=[]){
+  const taken=existing.map(option=>String(option?.label??''));
+  return villages.flatMap(([name,go],index)=>regionOf[index]===here||taken.some(label=>label.includes(name))?[]:
+   [{label:'Travel to '+name,fn:()=>{if(!G.fadeDir){RUN=null;go()}}}]);
+ }};
+ const storyHale=talkHale;
+ talkHale=function(){
+  if(RUN)return storyHale.apply(this,arguments);
+  dialog('Captain Hale','Dev Mode: every village road is open. Where are you headed?',[
+   ...DEV_TRAVEL.options('thornwick'),
+   {label:'Story roads and the Spire',fn:()=>storyHale()},
+   {label:'Leave',cancel:true}
+  ],'Dev Mode travel');
+ };
  const prepAstravale={32:{lore:[true,true]},36:{repaired:true},37:{correspondents:[true,true,true]},38:{signal:true}};
  function playChapter(n){
   if(n===1){startRun();return}

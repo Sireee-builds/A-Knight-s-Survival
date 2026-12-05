@@ -113,6 +113,11 @@ const BOSS_ARENA=(()=>{
  const platePath=id=>'assets/arena/nameplates/'+id+'.webp?v='+(id==='star_warden'?'20261204starwarden':id==='xytherion'?'20261204xytherion':'20261204e');
  const plates=new Map();
  const plateTitleCenter={kiln_heart:.62,pale_heron:.65,unwritten:.58,xytherion:.57};
+ // Width of each plate's dark label band, as a share of the image (measured from the art).
+ const plateBand={arena_mutated_alpha:.62,arena_veilkeeper:.48,avarok:.59,bellbound:.56,briar:.61,choir_commander:.49,cinder_regent:.55,
+  ember_vault_guard:.59,forsaken_pilgrim:.61,gorvath:.59,hexmother:.63,high_zealot_orvane:.78,hollow_remnant:.49,hunter:.6,ironbound:.56,
+  kiln_heart:.64,king:.62,nythrassa:.57,pale_heron:.69,reed_ferryman:.83,rockmaw:.69,rook:.63,rotheart:.63,seraphax:.55,star_warden:.72,
+  tidemother:.53,unwritten:.78,vaeltharion:.44,warden:.62,xytherion:.72};
  function loadNameplate(id){
   if(!plates.has(id))plates.set(id,image(platePath(id)));
   return plates.get(id);
@@ -130,7 +135,7 @@ const BOSS_ARENA=(()=>{
  dialogBox.id='bossArenaMenu';dialogBox.className='overlay';dialogBox.hidden=true;
  dialogBox.setAttribute('role','dialog');dialogBox.setAttribute('aria-modal','true');dialogBox.setAttribute('aria-labelledby','arenaTitle');
  dialogBox.innerHTML=`<section class="box plaque arena-menu">
-  <header><div><h2 id="arenaTitle">The Grand Arena</h2><p id="arenaProgress"></p></div>
+  <header><div><p class="arena-kicker">Aldric, Arena Herald</p><h2 id="arenaTitle">The Grand Arena</h2><p id="arenaProgress"></p></div>
    <button type="button" class="ghost" id="arenaClose">Back</button></header>
   <nav id="arenaRegions" aria-label="Boss regions"></nav>
   <div id="arenaBosses" class="arena-boss-grid" aria-live="polite"></div>
@@ -145,19 +150,40 @@ const BOSS_ARENA=(()=>{
   list.replaceChildren();
   const ids=byRegion.find(([name])=>name===region)[1];
   for(const id of ids.filter(id=>roster.includes(id))){
-   const button=document.createElement('button'),name=document.createElement('span');
+   // The plate carries the short name; an epithet after the comma sits underneath it.
+   const full=EDEF[id].name,[main,...rest]=full.split(/,\s*/),epithet=rest.join(', ');
+   const button=document.createElement('button'),plate=document.createElement('span'),name=document.createElement('span');
    button.type='button';button.className='arena-nameplate';button.dataset.uiCustom='';
-   button.style.setProperty('--arena-plate','url("'+new URL(platePath(id),document.baseURI)+'")');
-   if(id==='kiln_heart')name.style.marginTop='14px';
-   if(id==='unwritten'||id==='xytherion')name.style.transform='translateY(5px)';
-   name.textContent=EDEF[id].name;button.append(name);
+   plate.className='arena-plate';
+   plate.style.setProperty('--arena-plate','url("'+new URL(platePath(id),document.baseURI)+'")');
+   plate.style.setProperty('--title-y',((plateTitleCenter[id]??.5)-.5)*100+'%');
+   name.className='arena-plate-name';name.textContent=main;name.dataset.plate=id;
+   plate.append(name);button.append(plate);
+   const caption=document.createElement('small');
+   caption.className='arena-plate-caption';caption.textContent=epithet||(beaten(id)?'Defeated':'Undefeated');
+   button.append(caption);
+   button.setAttribute('aria-label',full+(beaten(id)?', defeated':''));
    if(beaten(id)){
+    button.classList.add('arena-beaten');
     const mark=document.createElement('i');
-    mark.textContent='✓';mark.setAttribute('aria-hidden','true');button.append(mark);
-    button.setAttribute('aria-label',EDEF[id].name+', defeated');
+    mark.textContent='✓';mark.setAttribute('aria-hidden','true');plate.append(mark);
    }
    button.addEventListener('click',()=>enter([id]));
    list.append(button);
+  }
+  requestAnimationFrame(fitNames);
+ }
+ // Shrink any name that would spill past its plate's label band.
+ function fitNames(){
+  for(const name of $('arenaBosses').querySelectorAll('.arena-plate-name')){
+   name.style.fontSize='';
+   const id=name.dataset.plate,art=loadNameplate(id),box=name.parentElement;
+   if(art?.naturalWidth){
+    const drawn=Math.min(box.clientWidth,box.clientHeight*art.naturalWidth/art.naturalHeight);
+    name.style.maxWidth=Math.floor(drawn*(plateBand[id]??.55)*.84)+'px';
+   }else art?.addEventListener('load',()=>requestAnimationFrame(fitNames),{once:true});
+   let size=parseFloat(getComputedStyle(name).fontSize);
+   while(size>11&&name.scrollWidth>name.clientWidth+1){size-=1;name.style.fontSize=size+'px'}
   }
  }
  function open(){
@@ -167,7 +193,11 @@ const BOSS_ARENA=(()=>{
   for(const [region,ids] of byRegion){
    if(!ids.some(id=>roster.includes(id)))continue;
    const tab=document.createElement('button');
-   tab.type='button';tab.dataset.region=region;tab.textContent=region;
+   const inRoster=ids.filter(id=>roster.includes(id)),won=inRoster.filter(beaten).length;
+   tab.type='button';tab.dataset.region=region;
+   tab.innerHTML='<span></span><small></small>';
+   tab.firstChild.textContent=region;tab.lastChild.textContent=won+' / '+inRoster.length;
+   if(won===inRoster.length)tab.classList.add('arena-region-clear');
    tab.setAttribute('aria-controls','arenaBosses');
    tab.addEventListener('click',()=>showRegion(region));tabs.append(tab);
   }
@@ -180,6 +210,7 @@ const BOSS_ARENA=(()=>{
   secretButton.textContent=secretReady?EDEF[WARDEN].name:'Mysterious challenger';
   $('arenaHint').textContent=secretReady?'The champion awaits.':'Defeat every listed boss in the arena to unlock the mysterious challenger.';
   dialogBox.hidden=false;G.modal=true;clearKeys();$('arenaClose').focus({preventScroll:true});
+  requestAnimationFrame(fitNames);
  }
  function close(){preparing=null;dialogBox.hidden=true;G.modal=false;clearKeys();}
  $('arenaClose').addEventListener('click',close);

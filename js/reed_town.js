@@ -115,6 +115,7 @@ const REED_TOWN=(()=>{
   A.dialogue('','Vaeron’s waygate','The waygate connects Reedhaven to both open routes.',[
    {label:'Return to Ashenhold',fn:()=>A.leaveFor('ashen')},
    {label:'Return to Thornwick',fn:()=>A.leaveFor('thornwick')},
+   ...(window.DEV_TRAVEL?.options('reed',[{label:'Ashenhold'},{label:'Thornwick'}])??[]),
    {label:'Read the local routes',fn:A.routeMenu}
   ]);
  }

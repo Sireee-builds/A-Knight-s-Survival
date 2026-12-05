@@ -115,7 +115,8 @@ const ASHEN_TOWN=(()=>{
   if(RUN)return;
   dialogue('vaeron','Vaeron','The waygate is free. A Wayfarer projection takes you directly across the regional boundary for 500 crowns.',[
    {label:'Travel to Thornwick · 500 crowns',disabled:!canPay(500),fn:()=>{if(canPay(500)&&!G.fadeDir){pay(500);A.goHome()}}},
-   {label:'Walk to the free gate',fn:()=>say('Ashenhold waygate','The portal is south of the forge.')}
+   {label:'Walk to the free gate',fn:()=>say('Ashenhold waygate','The portal is south of the forge.')},
+   ...(window.DEV_TRAVEL?.options('ashen',[{label:'Thornwick'}])??[])
   ],'Wayfarer Station');
  }
  function treasure(){
@@ -259,7 +260,8 @@ const ASHEN_TOWN=(()=>{
   const setInteraction=(at,label,name,fn,range)=>interact(sc,hubAt(at),label,name,fn,range);
   const check=()=>D().gate?dialogue('vaeron','Ashenhold waygate','The return passage to Thornwick is free.',[
    {label:'Return to Thornwick',fn:A.goHome},
-   ...(REEDHAVEN.unlocked()?[{label:REEDHAVEN.complete(21)?'Travel to Reedhaven':'Follow the Silverrun route',fn:REEDHAVEN.openRoute}]:[])
+   ...(REEDHAVEN.unlocked()?[{label:REEDHAVEN.complete(21)?'Travel to Reedhaven':'Follow the Silverrun route',fn:REEDHAVEN.openRoute}]:[]),
+   ...(window.DEV_TRAVEL?.options('ashen',[{label:'Thornwick'},{label:'Reedhaven'}])??[])
   ]):A.activate();
   setProp('pilgrim_gate_ash',0,[13,20.6],232,0,{glow:'#e19258',foundation:true,landing:true});
   setInteraction([13,21.1],D().gate?'Use':'Activate','Ashenhold waygate',check);

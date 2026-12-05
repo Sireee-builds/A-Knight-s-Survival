@@ -70,7 +70,8 @@ const ASTRAVALE=(()=>{
   speak('','Astravale waygate','Choose a stop on the pilgrim route.',[
    {label:'Return to Reedhaven · Steward Hall',fn:()=>REEDHAVEN.arrive([16.2,9.04])},
    {label:'Ashenhold',fn:()=>ASHENHOLD.arrive()},
-   {label:'Thornwick',fn:()=>transition(()=>enterVillage('gate'))}
+   {label:'Thornwick',fn:()=>transition(()=>enterVillage('gate'))},
+   ...(window.DEV_TRAVEL?.options('astra',[{label:'Reedhaven'},{label:'Ashenhold'},{label:'Thornwick'}])??[])
   ]);
  }
  function cael(){
