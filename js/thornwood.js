@@ -271,15 +271,15 @@ function gateZone(sc){for(const z of sc.zones){if(z.kind!=='twgate'||!inRect(P,z
 /* ============================== encounters ============================== */
 const W_=(t,n)=>Array(n).fill(t);
 const ENC=[
-  {id:'road1',x:1200,y:1820,trig:230,spread:170,waves:()=>[['wolf','wolf','crawler'].concat(night()?['wolf']:[])]},
+  {id:'road1',x:1200,y:1820,trig:230,spread:170,waves:()=>[['wolf','crawler','cutthroat'].concat(night()?['wolf']:[])]},
   {id:'road2',x:1200,y:1640,trig:250,spread:170,waves:()=>[['cutthroat','bowman','cutthroat']]},
-  {id:'hollowPath',x:880,y:1150,trig:210,spread:130,waves:()=>[W_('wolf',3)]},
+  {id:'hollowPath',x:880,y:1150,trig:210,spread:130,waves:()=>[['wolf','wolf','crawler']]},
   // the bandits only gather at their camp (and on its path) once Brother Aldous has sent you there, and leave once it is broken
   {id:'campPath',x:1530,y:1150,trig:210,spread:130,waves:()=>[['cutthroat','bowman']],cond:()=>T().q2===1&&!T().camp},
   {id:'shrinePath',x:640,y:770,trig:210,spread:120,waves:()=>[['crawler','crawler','wolf']]},
   {id:'hollow',x:600,y:1000,trig:240,spread:180,waves:()=>[W_('wolf',night()?6:4),['alpha','wolf','wolf']]},
   {id:'camp',x:1850,y:1000,trig:280,spread:200,cond:()=>T().q2===1&&!T().camp,
-    waves:()=>[['cutthroat','cutthroat','bowman'],['hbandit','cutthroat','bowman','bowman'],['hbandit','hbandit',{type:'cutthroat',elite:true}]]},
+    waves:()=>[['cutthroat','cutthroat','bowman'],['hbandit','cutthroat','bowman','bowman'],['hbandit','bowman','crawler',{type:'cutthroat',elite:true}]]},
   {id:'shrine',x:700,y:520,trig:240,special:'shrine',cond:()=>!T().shrine},
   {id:'glade',x:1300,y:230,trig:210,special:'glade',cond:()=>T().q4===1&&!T().briar},
 ];

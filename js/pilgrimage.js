@@ -225,15 +225,30 @@ const PILGRIMAGE=(()=>{
  }
  function beginTrial(sc,mode){
   sc.enc={mode,wave:0,wait:.5};
-  if(sc.map.n===10)sc.enc.anchor={...spot(sc.map.event),r:24,hp:250,maxHp:250};
+  if(sc.map.n===10)sc.enc.anchor={...spot(sc.map.event),r:24,hp:280,maxHp:280};
   status(sc,mode==='ambush'?'An ambush':sc.map.n===10?'Defend the Dawn Anchor':'Defend the last ward','Hold until the passage clears.');
+ }
+ function tickPatrols(sc){
+  if(sc.enc.mode||sc.timedGate?.open||!sc.map.patrols)return;
+  const visited=RUN.roadPatrols??={};
+  for(const [i,patrol] of sc.map.patrols.entries()){
+   if(visited[i]||dist(P,spot(patrol.at))>190)continue;
+   visited[i]=true;
+   for(const [type,x,y] of patrol.foes){
+    const p=spot([x,y]);
+    const e=spawnEnemy(type,p.x,p.y);
+    e.roadPatrol=true;
+   }
+   save();
+   break;
+  }
  }
  function tickTrial(sc,dt){
   const enc=sc.enc,script=sc.map.waves;
   if(enc.anchor?.hp===0){
    enemies=[];projs=[];sc.enc={};status(sc,'The Anchor went dark','Awaken it when you’re ready to try again.');return;
   }
-  if(enemies.length)return;
+  if(enemies.some(e=>!e.dead&&!e.roadPatrol))return;
   enc.wait-=dt;if(enc.wait>0)return;
   if(enc.wave<script.length){
    for(const [type,x,y] of script[enc.wave]){
@@ -328,6 +343,7 @@ const PILGRIMAGE=(()=>{
   const r=upd.apply(this,arguments),sc=G.scene;
   if(!RUN?.pilgrimage||!sc?.map||G.modal||P.dead||G.fadeDir>0)return r;
   syncGates(sc);
+  tickPatrols(sc);
   if(['defend','ambush'].includes(sc.enc.mode))tickTrial(sc,dt);
   if(!G.banner&&!sc.enc.mode){
    const known=sc.seen??=[];

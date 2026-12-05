@@ -29,9 +29,18 @@ const ASHENHOLD=(()=>{
   rock_crawler:['Rock Crawler',86,13,92,19,61],
   forge_revenant:['Forge Revenant',106,13,102,17,65],
   ash_raider:['Ash Raider',95,14,119,17,61],
+  ash_trail_hunter:['Ash Trail Hunter',59,10,109,14,64],
+  vent_skitter:['Vent Skitter',62,11,125,14,68],
+  basalt_mauler:['Basalt Mauler',107,15,94,19,76],
   magma_husk:['Magma Husk',139,15,77,25,79],
   scribe_spirit:['Scribe Spirit',107,14,95,18,68],
   fire_drake:['Fire Drake',148,16,112,25,82],
+  kiln_moth:['Kiln Moth',48,10,132,14,53],
+  glassblade_duelist:['Glassblade Duelist',78,12,107,15,56],
+  bellows_golem:['Bellows Golem',105,13,65,23,77],
+  obsidian_sentinel:['Obsidian Sentinel',113,14,48,22,72],
+  pyre_cultist:['Pyre Cultist',86,12,84,17,62],
+  captain_scorra:['Captain Scorra',218,18,104,23,83,27],
   rockmaw:['Rockmaw',400,21,70,36,152,140],
   kiln_heart:['The Kiln Heart',440,22,0,40,140,150],
   slag_imp:['Slag Imp',40,9,140,12,52,8],
@@ -43,6 +52,9 @@ const ASHENHOLD=(()=>{
  for(const [id,[name,hp,dmg,spd,r,,gold=Math.ceil(hp/10)]] of Object.entries(foes)){
   EDEF[id]={name,hp,dmg,spd,r,gold,boss:['rockmaw','kiln_heart','cinder_regent','gorvath'].includes(id),moves:[]};
  }
+ const fallbackArt={kiln_moth:'cinder_beetle',glassblade_duelist:'soot_bandit',bellows_golem:'magma_husk',
+  obsidian_sentinel:'forge_revenant',pyre_cultist:'scribe_spirit',captain_scorra:'ash_raider',
+  ash_trail_hunter:'soot_bandit',vent_skitter:'cinder_beetle',basalt_mauler:'rock_crawler'};
  for(const [id,base] of Object.entries(aliases)){
   const def=EDEF[base];EDEF[id]={...def,name:id==='ember_vault_guard'?'Ember Guard':'Elite '+def.name,
    hp:def.hp*1.9,dmg:def.dmg*1.17,r:def.r+3,gold:def.gold*2,boss:id==='ember_vault_guard'};
@@ -118,7 +130,7 @@ const ASHENHOLD=(()=>{
   if(sc.enc.mode)return say('Still under attack','Finish the encounter or retreat from the pause menu.');
   if(D().discovered)arrive();else goHome();
  }
- function mark(sc,id,name,index){
+ function mark(sc,id,name,index,ambushCleared=false){
   const m=sc.map,p=state(key(m));
   if(cleared(m,p))return;
   if(id==='bellows'&&!item('pattern'))return say('A missing pattern','Speak to Brannoc at his Thornwick forge.');
@@ -134,6 +146,13 @@ const ASHENHOLD=(()=>{
   if(marks.includes(id))return say(name,'This mechanism is already set.');
   if(m.ordered&&m.sequence[marks.length]!==id)
    return say('Check the order',m.nodes.map(n=>n[2]).join(' → '));
+  const ambush=m.markAmbush;
+  if(id===ambush?.mark&&!ambushCleared){
+   if(sc.enc.mode)return;
+   sc.enc={mode:'patrol',pendingMark:{id,name,index}};
+   waveAt(sc,ambush.at,ambush.foes);
+   return note(ambush.title,ambush.hint);
+  }
   marks.push(id);if(m.turn)syncSpan(sc);
   const line=m.n===18?['Ore was taken from the mines.','The forge drew power from the stolen Heartstone.','The coolant and orders came from the Silverrun seal.'][index]:
    marks.length===m.sequence.length?'The route is ready. Approach the trial marker.':marks.length+' of '+m.sequence.length+' mechanisms set';
@@ -168,16 +187,23 @@ const ASHENHOLD=(()=>{
  function waveAt(sc,pos,types){
   const {x,y}=point(pos);
   const pass=(x0,y0,r)=>!sc.walls.some(w=>Math.hypot(x0-clamp(x0,w.x,w.x+w.w),y0-clamp(y0,w.y,w.y+w.h))<r);
+  const placed=[];
   types.forEach((type,i)=>{
    const radius=EDEF[type].r+6;
+   let sx=x,sy=y;
    for(let j=0;j<40;j++){
     const a=i*TAU/types.length+(j%8)*TAU/8,dist=83+Math.floor(j/8)*36;
-    const sx=x+Math.cos(a)*dist,sy=y+Math.sin(a)*dist;
-    if(sx<radius||sy<radius||sx>sc.w-radius||sy>sc.h-radius||!pass(sx,sy,radius)||Math.hypot(P.x-sx,P.y-sy)<54)continue;
-    const e=spawnEnemy(type,sx,sy);
-    e.ashenFoe=true;return;
+    const nx=x+Math.cos(a)*dist,ny=y+Math.sin(a)*dist;
+    if(nx<radius||ny<radius||nx>sc.w-radius||ny>sc.h-radius||!pass(nx,ny,radius)||Math.hypot(P.x-nx,P.y-ny)<54)continue;
+    if(placed.some(e=>Math.hypot(e.x-nx,e.y-ny)<e.r+radius))continue;
+    sx=nx;sy=ny;break;
    }
-   const e=spawnEnemy(type,x,y);e.ashenFoe=true;
+   const e=spawnEnemy(type,sx,sy);
+   e.ashenFoe=true;
+   if(type==='captain_scorra'){
+    e.elite=true;e.name=EDEF[type].name;e.nameplate=true;
+   }
+   placed.push(e);
   });
  }
  function begin(sc){
@@ -220,9 +246,13 @@ const ASHENHOLD=(()=>{
    }
   }});
  }
- const defensePool=['ash_wolf','cinder_beetle','forge_revenant','magma_husk'];
- const defenseWave=n=>n%5===0?['ember_vault_guard','magma_husk','forge_revenant']:
-  Array.from({length:Math.min(2+Math.floor(n/2),7)},(_,i)=>defensePool[(i+n-1)%4]);
+ const defensePool=['ash_wolf','cinder_beetle','bellows_golem','forge_revenant',
+  'obsidian_sentinel','magma_husk','kiln_moth','pyre_cultist'];
+ function defenseWave(n){
+  const types=Array.from({length:Math.min(2+Math.floor(n/2),7)},(_,i)=>defensePool[(i+n-1)%defensePool.length]);
+  if(n%5===0)types[0]='ember_vault_guard';
+  return types;
+ }
  function trial(sc,dt){
   const e=sc.enc,m=sc.map;
   if(!e.mode||e.mode==='boss')return;
@@ -231,6 +261,17 @@ const ASHENHOLD=(()=>{
    return note('Hold lost','You can restart at the trial marker.');
   }
   if(enemies.some(o=>!o.dead))return;
+  if(e.mode==='patrol'){
+   sc.enc={};
+   if(e.pendingMark){
+    const {id,name,index}=e.pendingMark;
+    if(m.n===11)state(key(m)).patrolCleared=true;
+    mark(sc,id,name,index,true);return;
+   }
+   state(key(m)).patrolCleared=true;
+   sc.inter=sc.inter.filter(it=>it.name!==m.patrol?.[0]);
+   return note('Patrol defeated','The route is clear.');
+  }
   if(m.boss){
    sc.enc={};
    if(m.boss==='rockmaw')return note('Something moves below','Approach the quarry door to challenge Rockmaw.');
@@ -260,7 +301,9 @@ const ASHENHOLD=(()=>{
    e.wave++;waveAt(sc,m.arena,defenseWave(e.wave));e.wait=1.15;return say('Emberguard · Wave '+e.wave,'Protect the Heartstone.');
   }
   if(!m.escort&&e.wave<m.waves.length){
-   waveAt(sc,m.arena,m.waves[e.wave++]);e.wait=.8;return say('Attack · '+e.wave+' of '+m.waves.length,m.job??'Hold the clearing.');
+   const wave=e.wave++;
+   waveAt(sc,m.waveSites?.[wave]??m.arena,m.waves[wave]);e.wait=.8;
+   return say('Attack · '+e.wave+' of '+m.waves.length,m.job??'Hold the clearing.');
   }
   const p=state(key(m));p.won=true;
   if(e.carts?.every(c=>c.hp>0))p.both=true;
@@ -317,6 +360,14 @@ const ASHENHOLD=(()=>{
    titan:'Titan core'};
   interact(sc,m.trigger,'Begin',triggers[key(m)]??'Trial marker',()=>begin(sc),75);
   interact(sc,m.finish,m.id==='defense'?'Leave':'Collect',ends[key(m)]??'Regional report',()=>finish(sc),72);
+  if(m.patrol&&!p.patrolCleared&&!cleared(m,p)){
+   const [name,at,types]=m.patrol;
+   interact(sc,at,'Search',name,()=>{
+    if(sc.enc.mode||cleared(m,p))return;
+    sc.enc={mode:'patrol'};
+    waveAt(sc,at,types);note(name,'Defeat the enemies holding this route.');
+   },68);
+  }
   if(m.n===11&&!m.id)npc(sc,'talla','Talla',[12.2,19.2],()=>dialogue('talla','Talla',
    'The ore was taken off three wagons. The trail goes north, and the wolves have it now.'));
   if(m.n===14&&!m.id){
@@ -420,6 +471,6 @@ const ASHENHOLD=(()=>{
    html:ASHEN_ART.icon('emberpocket_props',2),qty:1});
   return cards;
  }
- return {D,state,key,story,chapters,foes,aliases,item,give,ore,award,say,note,scene,interact,npc,dialogue,
+ return {D,state,key,story,chapters,foes,aliases,fallbackArt,item,give,ore,award,say,note,scene,interact,npc,dialogue,
   build,depart,start,arrive,goHome,present,activate,unlocked,current,canPlay,checkSave,bagItems};
 })();

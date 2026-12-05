@@ -956,8 +956,8 @@ function enterRoom(){
   sc.torches=[[150,40],[w/2-110,40],[w/2+110,40],[w-150,40]];
   sc.bg=renderDungeonBg(w,h,a,true);
   // spawns
-  const elite=RUN.room===2;const count=5+RUN.act*2+RUN.room*2+SAVE.curse;
-  sc.queue=[];for(let i=0;i<count;i++)sc.queue.push({type:choice(a.pool)});
+  const elite=RUN.room===2;const count=5+RUN.act*3+RUN.room*2+SAVE.curse;
+  sc.queue=encounterMix(a.pool,count).map(type=>({type}));
   if(elite){sc.queue.push({type:a.elite,elite:true});if(RUN.act>1)sc.queue.push({type:choice(a.pool),elite:true})}
   sc.spawnT=0.6;sc.cleared=false;sc.clearT=0;
   G.scene=sc;clearWorld();P.x=w/2;P.y=h-90;P.face=-Math.PI/2;G.cam.x=P.x;G.cam.y=P.y;
@@ -982,9 +982,18 @@ function enterSiege(){
   G.scene=sc;clearWorld();HS=sc.hs;P.x=w/2;P.y=600;P.face=-Math.PI/2;G.cam.x=P.x;G.cam.y=P.y;
   banner('The Bastion','Guard the Heartstone through three waves',2.6);sfx('wave');
 }
+function encounterMix(pool,count){
+  const available=[...new Set(pool)],pack=[];
+  while(available.length&&pack.length<Math.min(3,count)){
+    const i=Math.floor(Math.random()*available.length);
+    pack.push(available.splice(i,1)[0]);
+  }
+  while(pack.length<count)pack.push(choice(pool));
+  return pack;
+}
 function startWave(){const sc=G.scene,a=sc.act;sc.wave++;sc.waveActive=true;
-  const n=7+RUN.act*4+sc.wave*3+SAVE.curse*2;sc.queue=[];
-  for(let i=0;i<n;i++)sc.queue.push({type:choice(a.pool),elite:Math.random()<0.04*RUN.act});
+  const n=7+RUN.act*5+sc.wave*3+SAVE.curse*2;
+  sc.queue=encounterMix(a.pool,n).map(type=>({type,elite:Math.random()<0.04*RUN.act}));
   if(sc.wave===3){sc.queue.splice(Math.floor(n/3),0,{type:a.boss});}
   sc.spawnT=0.5;
   banner(`Wave ${sc.wave} of 3`,sc.wave===3?`${EDEF[a.boss].name} comes for the Heartstone`:'They’re coming',2);sfx('wave');
@@ -1100,12 +1109,12 @@ function updateEnemy(e,dt){
   case'wisp':
     if(e.state==='move'){const a=ang+Math.sin(e.anim*5)*0.8;e.face=a;step(e,Math.cos(a),Math.sin(a),e.spd,dt);if(d<reach+3){hitTarget(e,T,e.dmg);if(T===HS){killEnemy(e,true);return}e.state='rec';e.t=0.8;e.kx=-dx/d*320;e.ky=-dy/d*320}}
     else{e.t-=dt;step(e,-Math.cos(e.face)*0.3,-Math.sin(e.face)*0.3,e.spd,dt);if(e.t<=0)e.state='move'}break;
-  case'archer':
+  case'ossuary_archer':case'archer':
     if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>300)step(e,dx/d,dy/d,e.spd,dt);else if(d<170)step(e,-dx/d,-dy/d,e.spd,dt);else step(e,-dy/d*e.side,dx/d*e.side,e.spd*0.6,dt);
       if(e.hw)e.side*=-1;if(e.cd<=0&&d<460)WARN.startWind(e,'wind',0.6)}
     else if(e.state==='wind'){e.face=ang;e.t-=dt;if(e.t<=0){e.state='move';e.cd=rnd(1.8,2.6);projs.push({x:e.x+Math.cos(ang)*14,y:e.y-14+Math.sin(ang)*14,vx:Math.cos(ang)*340,vy:Math.sin(ang)*340,r:5,dmg:e.dmg,from:'e',life:2,kind:'arrow'});sfx('shoot')}}
     break;
-  case'brute':
+  case'underroad_watcher':case'brute':
     if(e.state==='move'){e.face=ang;e.cd-=dt;step(e,dx/d,dy/d,e.spd,dt);if(e.hw)step(e,-dy/d*e.side,dx/d*e.side,e.spd,dt);if(d<270&&e.cd<=0){WARN.startWind(e,'wind',0.75);e.ca=ang}}
     else if(e.state==='wind'){e.t-=dt;if(e.t>0.22)e.ca=ang;e.face=e.ca;if(e.t<=0){e.state='charge';e.t=0.55;e.done=false}}
     else if(e.state==='charge'){e.t-=dt;step(e,Math.cos(e.ca),Math.sin(e.ca),430,dt);if(Math.random()<0.5)part(e.x,e.y,{vx:rnd(-30,30),vy:rnd(-30,30),col:'rgba(160,150,140,0.6)',size:5,life:0.4});
@@ -1301,9 +1310,9 @@ function updateCombat(dt){
   enemies=enemies.filter(e=>!e.dead);
   // projectiles
   for(const p of projs){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
-    if(p.kind!=='moon'&&pointInWalls(p.x,p.y)){p.life=0;burst(p.x,p.y,p.col||'#ccc',4,90);continue}
-    if(p.from==='e'){if(!P.dead&&Math.hypot(p.x-P.x,p.y-(P.y-14))<p.r+P.r){if(P.inv<=0){hurtPlayer(p.dmg,p.sourceType?{type:p.sourceType}:null);p.life=0}}
-      else if(HS&&HS.hp>0&&Math.hypot(p.x-HS.x,p.y-(HS.y-20))<p.r+HS.r){hurtHS(p.dmg);p.life=0}}
+    if(p.kind!=='moon'&&pointInWalls(p.x,p.y)){p.life=0;if(!ENEMY_FX.projectileImpact(p))burst(p.x,p.y,p.col||'#ccc',4,90);continue}
+    if(p.from==='e'){if(!P.dead&&Math.hypot(p.x-P.x,p.y-(P.y-14))<p.r+P.r){if(P.inv<=0){hurtPlayer(p.dmg,p.sourceType?{type:p.sourceType}:null);ENEMY_FX.projectileImpact(p);p.life=0}}
+      else if(HS&&HS.hp>0&&Math.hypot(p.x-HS.x,p.y-(HS.y-20))<p.r+HS.r){hurtHS(p.dmg);ENEMY_FX.projectileImpact(p);p.life=0}}
     else{for(const e of enemies){if(e.dead||p.hit&&p.hit.has(e.id))continue;if(Math.hypot(p.x-e.x,p.y-(e.y-e.r*0.6))<p.r+e.r){hurtEnemy(e,p.dmg,Math.atan2(p.vy,p.vx),p.kind==='bolt'?60:120);if(p.hit)p.hit.add(e.id);if(!p.pierce&&p.kind!=='moon'){p.life=0;break}}}}}
   projs=projs.filter(p=>p.life>0&&p.x>-50&&p.y>-50&&p.x<sc.w+50&&p.y<sc.h+50);
   // hazards

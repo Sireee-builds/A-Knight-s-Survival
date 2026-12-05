@@ -197,6 +197,13 @@ const SERAPHAX=(()=>{
    banner('Seraphax · '+forms[next],next===1?'His armor opens and his wings unfurl.':'The crown shatters into dawnfire.',2.4);sfx('slam');save();
   }else if(shift==='ready')enter(r,'approach',.30);
   if(shift)return;
+  if(form===2&&sc.id===sanctuary&&!r.summonedSwarm){
+   r.summonedSwarm=true;
+   for(const x of [12.65,17.35]){
+    const p=AUREL_MAPS.point([x,10.2]);
+    spawnEnemy('feather_swarm',p.x,p.y);
+   }
+  }
   if(e.burn>0){
    e.burn-=dt;e.burnT-=dt;
    if(e.burnT<=0){e.burnT=.45;hurtEnemy(e,2+P.st.dmg*.12*P.st.burn,0,0,true);if(e.dead||e.hp<=e.healthFloor)return;}

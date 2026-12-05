@@ -229,7 +229,7 @@ const SOS=(()=>{
   if(s.seed<1){dialog('The Moonwell','A dry old well choked with black roots. Pilgrims’ moons are carved around its rim.',[{label:'Move on.'}]);return}
   if(!s.lantern){dialog('The Moonwell','Black roots choke the well. The seed in your pack pulls toward it, hungry. Old Moss would know what to do.',[{label:'Find Old Moss.'}]);return}
   dialog('The Moonwell','The roots in the well stir as you come near. The Black Seed is beating like a second heart. Plant it here, in the Moonwell, and the wood will fight to stop it taking root.',[{label:'Plant the Black Seed.',fn:()=>startWell(sc)},{label:'Not yet.'}])}
- const WAVES=[[['crawler','crawler','crawler','boglight','boglight']],[['drowned','drowned','mire','mire','boglight','boglight']],[['rotheart','crawler','crawler']]];
+ const WAVES=[[['crawler','crawler','boglight','boglight','mire']],[['drowned','mire','mire','boglight','crawler','hbandit']],[['rotheart','crawler','drowned','boglight']]];
  function startWell(sc){R().well={wave:0,t:1.5,phase:'break'};sfx('wave');banner('The Moonwell','Hold the well while the seed takes root',2.8)}
  function spawnWave(w){const list=WAVES[w][0];for(const t of list){const q=TW.spotNear(WELL.x,WELL.y+40,260),e=spawnEnemy(t,q.x,q.y);e.wellFoe=true;e.enc='moonwell'}
   banner(w===2?'The Rotheart':`Wave ${w+1} of 3`,w===2?'The curse’s last root wakes':'The wood fights the seed',2);sfx(w===2?'boss':'wave')}
@@ -267,8 +267,8 @@ const SOS=(()=>{
    if(e.wave<waves.length){spawnEnc(enc,e.wave);banner(`Wave ${e.wave+1} of ${waves.length}`,'',1.4)}else{e.done=true;enc.done?.();banner(enc.clear||'The way is clear','',1.4);sfx('win')}}
   return r};
  const SOS_ENC=[
-  {id:'fenroad',x:2350,y:1060,trig:220,waves:()=>[Q().cleansed?['boglight']:['boglight','boglight','mire']]},
-  {id:'fen',x:2930,y:1060,trig:240,waves:()=>[Q().cleansed?['mire']:['drowned','mire','boglight'].concat(night()?['boglight','boglight']:[])]},
+  {id:'fenroad',x:2350,y:1060,trig:220,waves:()=>[Q().cleansed?['boglight']:['boglight','drowned','mire','crawler']]},
+  {id:'fen',x:2930,y:1060,trig:240,waves:()=>[Q().cleansed?['mire']:['drowned','mire','boglight','crawler'].concat(night()?['boglight']:[])]},
   {id:'towerroad',x:2920,y:700,trig:200,waves:()=>[['wolf','crawler']]},
   {id:'ridgeroad',x:2250,y:2250,trig:220,waves:()=>[Q().cleansed?['wolf']:['wolf','wolf','cutthroat']]},
   {id:'tower',x:2900,y:390,trig:230,cond:()=>!Q().tower,clear:'The tower is yours',

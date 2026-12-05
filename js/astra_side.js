@@ -8,7 +8,12 @@ const ASTRA_SIDE=(()=>{
  const unlocked=()=>anchors().every(Boolean);
  const campNames=['Southern Overlook','Broken Causeway','Fractured Watch'];
  const campPositions=[[8.7,16.2],[18.5,12.2],[22.1,7.46]];
- const quotas=[4,3,3];
+ const campFoes=[
+  ['rift_binder','rift_beast','void_hound','rift_beast'],
+  ['rift_binder','rift_beast','astral_sentry'],
+  ['rift_binder','rift_beast','echo_thief']
+ ];
+ const quotas=campFoes.map(foes=>foes.length);
  const atlasNames=['First fragment','Middle fragment','Final fragment'];
  const atlasChapters=[33,36,37];
  const room=(id,place,art,entry,size,areas,combat=true)=>({id,n:40,place,art,entry,grid:grid(...size,areas),sky:true,combat});
@@ -40,9 +45,9 @@ const ASTRA_SIDE=(()=>{
  function riftMenu(){
   if(!ASTRA_CAMPAIGN.complete(38))return A.speak('elian','Riftwatch patrol','Secure both anchors in The Shattered Gate first.');
   const progress=kills().reduce((sum,n)=>sum+n,0),ready=unlocked();
-  A.speak('elian','Riftwatch patrol',progress+' of 10 elite Rift Beasts defeated · '+anchors().filter(Boolean).length+
+  A.speak('elian','Riftwatch patrol',progress+' of 10 rift enemies defeated · '+anchors().filter(Boolean).length+
    ' of 3 hidden anchors lit. '+(ready?'The Fractured Dimension is stable enough to enter.':
-    'Follow the watchfires to each hunting ground, then light the marker when the beasts fall.'),[
+    'Follow the watchfires to each hunting ground, then light the marker when the enemies fall.'),[
    {label:'Set out for Riftwatch Outskirts',fn:()=>start('rift-hunt')},
    {label:state().xyDefeated?'Replay Xytherion':'Enter Fractured Dimension',disabled:!ready,fn:()=>start('xytherion')}
   ]);
@@ -78,7 +83,7 @@ const ASTRA_SIDE=(()=>{
   return candidates[0]??point(sc.map.entry);
  }
  function hunt(sc){
-  sc.hint='Find the three watchfires, defeat their Rift Beasts, and light each anchor.';
+  sc.hint='Find the three watchfires, defeat their defenders, and light each anchor.';
   returnPortal(sc,[6.17,20.18]);
   for(const [i,x,y,w] of [[5,5.84,17.86,110],[2,11.21,17.12,93],[3,12.64,14.14,107],
    [6,15.88,12.64,98],[1,20.97,13.37,104],[4,23.84,8.49,105],[5,25.08,10.86,99]])
@@ -102,7 +107,7 @@ const ASTRA_SIDE=(()=>{
  function prepareCamp(sc,i){
   const p=point(campPositions[i]),defeated=kills()[i];
   if(anchors()[i])return A.speak('elian',campNames[i],'The anchor is stable.');
-  if(sc.enc.hunt!==undefined&&enemies.some(e=>!e.dead))return A.speak('','Riftwatch','Clear the beasts already on the field.');
+  if(sc.enc.hunt!==undefined&&enemies.some(e=>!e.dead))return A.speak('','Riftwatch','Clear the enemies already on the field.');
   if(defeated>=quotas[i]){
    anchors()[i]=true;effect(sc,0,p.x,p.y+9,104);save();sfx('relic');
    banner('Anchor lit',unlocked()?'The Fractured Dimension is open.':anchors().filter(Boolean).length+' of 3 anchors restored.',2.8);
@@ -111,11 +116,13 @@ const ASTRA_SIDE=(()=>{
   sc.enc.hunt=i;
   for(let n=defeated;n<quotas[i];n++){
    const angle=n*TAU/quotas[i]-.66,at=safe(sc,p.x+Math.cos(angle)*144,p.y+Math.sin(angle)*120);
-   const enemy=spawnEnemy('rift_beast',at.x,at.y,{elite:true});
-   enemy.riftCamp=i;enemy.hp*=.72;enemy.maxHp=enemy.hp;enemy.dmg*=.75;
+   const type=campFoes[i][n],elite=type==='rift_beast';
+   const enemy=spawnEnemy(type,at.x,at.y,{elite});
+   enemy.riftCamp=i;
+   if(elite){enemy.hp*=.72;enemy.maxHp=enemy.hp;enemy.dmg*=.75}
    effect(sc,2,at.x,at.y+12,68,.57);
   }
-  save();banner(campNames[i],(quotas[i]-defeated)+' elite Rift Beasts are approaching.',2.3);
+  save();banner(campNames[i],(quotas[i]-defeated)+' rift enemies are approaching.',2.3);
  }
  const dais=[14.5,8.9],seal=[14.5,11.4],fractures=[[10.7,10.15],[18.31,10.15],[11.05,13.54],[18.07,13.54]];
  function den(sc){
@@ -303,5 +310,5 @@ const ASTRA_SIDE=(()=>{
    description:'Collected in the Forgotten Astral Chamber for Lysa’s Starwoven commission.',html:ASTRA_ART.icon('astra2_props',7,'bag-item-icon')});
   return cards;
  }
- return {has,build,tick,riftMenu,atlasMenu,state,bagItems,seal};
+ return {has,start,build,tick,riftMenu,atlasMenu,state,bagItems,seal};
 })();

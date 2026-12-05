@@ -32,9 +32,13 @@ const AUREL_CAMPAIGN=(()=>{
  const wait=(sc,text='Clear the patrol nearby before using this.')=>note(sc,'The way is sealed',text);
  const steps=(id,k)=>(record(id)[k]??=[]);
  const wardPatrols={
-  43:{puzzle:'hymn',flag:'scribes',at:[17.5,12.2],foes:[['seraph_scribe',15.7,9.6],['seraph_scribe',19.3,9.6],['seraph_scribe',17.6,10.7]]},
-  44:{puzzle:'mirrors',flag:'lancers',at:[26.8,10.68],foes:[['winged_lancer',27.8,10.25],['winged_lancer',31.7,11.65]]},
-  49:{puzzle:'seal',flag:'sentries',at:[17,10.3],foes:[['dawn_sentry',15.43,8.65],['dawn_sentry',18.7,8.65],['dawn_sentry',17.03,11]]}
+  43:{puzzle:'hymn',flag:'scribes',at:[17.5,12.2],foes:[
+   ['seraph_scribe',15.7,9.6],['seraph_scribe',19.3,9.6],['censer_bearer',17.6,10.7],['judicator',21.2,11.5]]},
+  44:{puzzle:'mirrors',flag:'lancers',at:[26.8,10.68],foes:[
+   ['winged_lancer',27.8,10.25],['winged_lancer',31.7,11.65],['choir_scout',28.4,12.5]]},
+  49:{puzzle:'seal',flag:'sentries',at:[17,10.3],foes:[
+   ['dawn_sentry',15.43,8.65],['dawn_sentry',18.7,8.65],['mirror_herald',17.03,11],
+   ['halo_sentinel',17,9.6],['winged_lancer',20.85,11.2]]}
  };
  const remember=(id,k,i)=>{const a=steps(id,k);if(!a.includes(i))a.push(i);save()};
  const count=(id,k)=>steps(id,k).length;
@@ -192,15 +196,20 @@ const AUREL_CAMPAIGN=(()=>{
   '42':sc=>{
    initialGuide(sc,[8.05,23.9]);
    const sites=sc.map.sites,waves=[
-    [['judicator',9,18.22],['judicator',11.4,18.1]],
-    [['judicator',25.7,17.98],['choir_scout',24.52,18.54]],
-    [['judicator',30.5,7.56],['judicator',33,8.55]]
+    [['judicator',9,18.22],['gilded_hound',11.4,18.1],['choir_scout',12.65,19.25]],
+    [['judicator',25.7,17.98],['choir_scout',24.52,18.54],['gilded_hound',21.22,19.7]],
+    [['judicator',30.5,7.56],['gilded_hound',33,8.55],['gilded_hound',29.4,10.9],['choir_scout',32.7,10.95]]
    ];
+   sc.enc.refugees={};
    for(const [i,at] of sites.entries()){
+    const id='mercy-'+i;
     const freed=()=>steps(sc.id,'freed').includes(i);
+    const refugee={...point(at),r:17,hp:90,max:90};
     node(sc,'terraces_props',()=>freed()?3:0,at,{width:91,lit:true,label:'Rescue',name:'Marked refugee '+(i+1),action:()=>{
      if(freed())return note(sc,'Refugee trail','The cart has already taken this refugee to safety.');
-     if(encounter(sc,'mercy-'+i,waves[i])){
+     (sc.enc.refugees??={})[id]??=refugee;
+     if(encounter(sc,id,waves[i])){
+      delete sc.enc.refugees[id];
       remember(sc.id,'freed',i);notify('Refugee rescued',count(sc.id,'freed')+' of 3 are with Elarin.');
      }
     }});
@@ -251,8 +260,9 @@ const AUREL_CAMPAIGN=(()=>{
    initialGuide(sc,[19.6,23.4]);
    const at=sc.map.sites[0];
    defense(sc,'garden','fallengardens_props',0,at,'Garden altar',[
-    [['judicator',13.38,13],['choir_scout',19.5,13.1],['winged_lancer',22.8,15]],
-    [['winged_lancer',13.1,14.6],['judicator',21.7,11.5],['seraph_scribe',23.51,15.1]],
+    [['judicator',13.38,13],['choir_scout',19.5,13.1],['winged_lancer',22.8,15],['gilded_hound',11.7,16.2]],
+    [['winged_lancer',13.1,14.6],['judicator',21.7,11.5],['seraph_scribe',23.51,15.1],
+     ['censer_bearer',22.15,13.25],['choir_scout',12.05,12.1]],
     [['choir_commander',17.55,11.5]]
    ]);
    feather(sc,sc.map.feather,1);
@@ -280,9 +290,12 @@ const AUREL_CAMPAIGN=(()=>{
   const p=record(sc.id),at=sc.map.exit,who=Object.values(witnesses).find(w=>w.id===sc.id);
   const mercy=sc.id==='46-mercy',valor=sc.id==='46-valor',need=valor?1:2;
   for(const [i,o] of sc.map.sites.entries()){
-   const id='trial-'+i,types=mercy?['judicator','winged_lancer']:valor?['archon_captain','winged_lancer','judicator']:['seraph_scribe','choir_scout'];
-   const marks=mercy?[[[5.96,10.64],[6.65,11.5]],[[22.7,10.25],[22.3,13.8]]]:
-    valor?[[[13.5,9.2],[10.3,11.55],[16.68,11.55]]]:[[[7.1,9],[9.5,12.85]],[[20.2,9],[18.7,12.85]]];
+   const id='trial-'+i,types=mercy?['judicator','winged_lancer','halo_sentinel']:
+    valor?['archon_captain','winged_lancer','judicator','halo_sentinel','choir_scout']:
+    ['seraph_scribe','choir_scout','halo_sentinel'];
+   const marks=mercy?[[[5.96,10.64],[6.05,12.22],[4.62,11.21]],[[22.7,10.25],[22.3,13.8],[23.5,11.9]]]:
+    valor?[[[13.5,9.2],[10.3,11.55],[16.68,11.55],[14.65,9.85],[12,8.55]]]:
+    [[[7.1,9],[9.5,12.85],[8.1,10.1]],[[20.2,9],[18.7,12.85],[19.38,10.12]]];
    const foes=types.map((type,j)=>[type,...marks[i][j]]);
    node(sc,mercy?'terraces_props':'celestialtrial_props',mercy?0:0,o,{width:89,lit:true,label:mercy?'Protect':'Activate',
     name:mercy?'Witness refugee '+(i+1):valor?'Courage trial stone':i?'East witness seal':'West witness seal',action:()=>{
@@ -309,8 +322,9 @@ const AUREL_CAMPAIGN=(()=>{
   node(sc,art,()=>record(47).defended?7:1,[15.5,5.8],{width:184,foot:89});
   const allowed=()=>!!record(47).rhythm;
   defense(sc,'bell',art,0,at,'Bell control lever',[
-   [['bell_angel',9.5,11.15],['bell_angel',21.43,11.55],['bell_angel',15.5,13.6]],
-   [['bell_angel',7.36,11.09],['judicator',24.05,11.09],['bell_angel',15.5,14.7]]
+   [['bell_angel',9.5,11.15],['bell_angel',21.43,11.55],['halo_sentinel',22,12.45],['choir_scout',15.5,13.6]],
+   [['bell_angel',7.36,11.09],['judicator',24.05,11.09],['bell_angel',15.5,14.7],
+    ['halo_sentinel',17,12.8],['censer_bearer',8.62,12.24]]
   ]);
   const lever=sc.inter.at(-1),action=lever.fn;
   lever.fn=()=>allowed()?action():wait(sc,'Read Brannoc’s rhythm at the foot of the tower and strike the three plates.');
@@ -331,7 +345,8 @@ const AUREL_CAMPAIGN=(()=>{
    node(sc,'citadel_props',()=>recovered()?0:3,at,{width:110,lit:true,label:'Challenge',name:['West captain','East captain','Upper captain'][i],action:()=>{
     if(recovered())return note(sc,'Captain defeated','The passage is ready.');
     if(encounter(sc,'captain-'+i,[['archon_captain',at[0]+(i===1?-1.24:1.22),at[1]-.51],
-     ['winged_lancer',at[0]-.73,at[1]-1.16]])){
+     ['winged_lancer',at[0]-.73,at[1]-1.16],['penitent',at[0]+.35,at[1]+1.06],
+     ['penitent',at[0]+1.4,at[1]+.35],['judicator',at[0]-1.62,at[1]-.45]])){
      remember(48,'captains',i);notify('Citadel pennant lowered',count(48,'captains')+' of 3 captains defeated.');
     }
    }});
@@ -403,7 +418,7 @@ const AUREL_CAMPAIGN=(()=>{
   if(phase===3){
    const q=point([18,17.9]);
    e.anchor={...q,hp:300,max:300,r:29};
-   spawn(sc,'anchor-guard',[['dawn_sentry',14.65,15.9],['dawn_sentry',21.35,15.9]]);
+   spawn(sc,'anchor-guard',[['dawn_sentry',14.65,15.9],['dawn_sentry',21.35,15.9],['halo_sentinel',20.65,15.15]]);
    notify('Last Dawn','Protect the Dawn Anchor and activate the Crown seal.');
   }
  }
@@ -504,6 +519,9 @@ const AUREL_CAMPAIGN=(()=>{
  function effects(sc){
   drawBar(sc.enc.defense,sc.defensePlan?.key==='bell'?'Bell controls':'Garden altar');
   drawBar(sc.enc.anchor,'Dawn Anchor');
+  for(const refugee of Object.values(sc.enc.refugees??{})){
+   if(refugee.flashUntil>G.time)drawBar(refugee,'Marked refugee');
+  }
   if(sc.id==='44')for(const at of sc.map.traps){
    const p=point(at),t=(sc.enc.blades??0)%3.4;
    if(t>1.19&&t<2.48){

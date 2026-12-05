@@ -313,8 +313,8 @@ const EASTWARD_RESCUE=(()=>{
  const QWAVES=[
   {name:'Rook’s lookouts',foes:['cutthroat','cutthroat','bowman','bowman']},
   {name:'The camp wakes',foes:['hbandit','cutthroat','cutthroat','bowman','bowman']},
-  {name:'Rook’s hounds',foes:['wolf','wolf','wolf','wolf',{type:'alpha'}]},
-  {name:'The heavy men',foes:['hbandit','hbandit','bowman','bowman','cutthroat','cutthroat']},
+  {name:'Rook’s hounds',foes:['wolf','wolf','bowman','cutthroat',{type:'alpha'}]},
+  {name:'The heavy men',foes:['hbandit','hbandit','bowman','cutthroat','wolf','crawler']},
   {name:'Rook’s sworn men',foes:[{type:'hbandit',elite:true,name:'Brask, Rook’s Second'},{type:'cutthroat',elite:true,name:'Quick Jory'},'bowman','bowman','cutthroat']}];
  function startQuarry(sc,st){st.phase='waves';st.wave=-1;st.t=1.6;
   dialog('Quarry Camp','Lookouts shout from the quarry rim. Torches flare, one after another, all round the camp. In the middle of it all, a small figure grips the bars of a cage.\n\n“The knight!” Milo shouts. “I told you she’d send one!”\n\nFrom a tent, a hard voice: “Hold them off, lads. All of you.”',[{label:'Hold on, Milo.'}],'The Kindling Road');sfx('boss')}
@@ -344,7 +344,7 @@ const EASTWARD_RESCUE=(()=>{
  /* ---------- encounters along the road ---------- */
  const W_=(t,n)=>Array(n).fill(t);
  const ENC=[
-  {id:'wood',x:700,y:2380,trig:230,spread:170,cond:()=>PATH().stage<3,waves:()=>[['wolf','wolf','wolf']]},
+  {id:'wood',x:700,y:2380,trig:230,spread:170,cond:()=>PATH().stage<3,waves:()=>[['wolf','wolf','crawler']]},
   {id:'cross',x:1500,y:2200,trig:200,spread:150,cond:()=>PATH().stage<3,waves:()=>[['cutthroat','bowman','wolf']]},
   {id:'camp1',x:420,y:1780,trig:260,spread:200,camp:true,cond:()=>!PATH().camps.includes('camp1'),
    waves:()=>[['cutthroat','cutthroat','bowman'],['hbandit','cutthroat','bowman','bowman'],[{type:'hbandit',elite:true,name:'Gask the Woodcutter'},'cutthroat','bowman']]},

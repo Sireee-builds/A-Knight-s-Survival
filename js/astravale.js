@@ -42,7 +42,10 @@ const ASTRAVALE=(()=>{
   }
   const aurel=map.region==='aurel';
   sc.bg=aurel?AUREL_ART.prepare(sc):ASTRA_ART.prepare(sc);
-  sc.props.push({y:Infinity,draw:()=>aurel?AURELHAVEN.effects(sc):ASTRA_ART.drawFx(sc)});
+  sc.props.push({y:Infinity,draw(){
+   if(aurel)AURELHAVEN.effects(sc);
+   else{ASTRA_ART.drawFx(sc);if(sc.combat)ASTRA_CAMPAIGN.foeEffects?.();}
+  }});
   return sc;
  }
  function present(sc,at,heal=false){
@@ -129,6 +132,16 @@ const ASTRAVALE=(()=>{
   lenses.push(i);sfx('relic');save();
   banner('Lens recovered',lenses.length+' of 3. '+(lenses.length===3?'Return to the shelter.':'Follow the crater road.'),2.3);
  }
+ function searchLens(sc,i){
+  if(D().lenses?.includes(i))return;
+  if(sc.enc.craterAmbush)return speak('','Crater patrol','Clear the patrol to recover the lens.');
+  if(i!==1){takeLens(i);return}
+  sc.enc.craterAmbush=true;
+  for(const [type,x,y] of meteor.craterGuards){
+   const p=point([x,y]);spawnEnemy(type,p.x,p.y);
+  }
+  banner('Crater patrol','Clear the patrol guarding the lens case.',2.5);save();
+ }
  function briefing(sc){
   if(D().escorted)return speak('','Meteor Plain shelter','The crew returned to the Atlas Hall.');
   if(lensCount()<3)return speak('','Stranded Scholar','We gathered up what we could. The last cases are still out there. There are '+(3-lensCount())+' to find.');
@@ -161,7 +174,7 @@ const ASTRAVALE=(()=>{
     if(D().lenses?.includes(i)){sprite('meteor_props',7,p.x,p.y,45);return}
     sprite('meteor_lens_case',0,p.x,p.y,62);
    }});
-   interact(sc,[at[0],at[1]+.27],'Search','Lens case',()=>takeLens(i),64);
+   interact(sc,[at[0],at[1]+.27],'Search','Lens case',()=>searchLens(sc,i),64);
   }
   ASTRA_ART.portal(sc,[exit[0],exit[1]-.43],102,{foot:56});
   RETURN_SIGNS.add(sc,point(exit),'Astravale',()=>{
@@ -169,6 +182,7 @@ const ASTRAVALE=(()=>{
    backFromMeteor(hub.sites.atlasReturn);
   },65,'Astravale · Atlas Hall');
   RETURN_SIGNS.add(sc,point([meteor.entry[0]-.49,meteor.entry[1]+.54]),'Astravale',()=>{
+   if(sc.enc.craterAmbush)return speak('','Meteor Plain','Clear the crater patrol, or retreat from the pause menu.');
    if(sc.enc.escort&&!D().escorted)return speak('','Meteor Plain','Finish the escort, or retreat from the pause menu.');
    backFromMeteor();
   });
@@ -205,10 +219,10 @@ const ASTRAVALE=(()=>{
   for(const [i,n] of team.entries())there=walk(n,target,dt,i*30)&&there;
   if(!there)return;
   if(e.stop===1||e.stop===2){
-   for(const at of meteor.waves[e.stop-1]){
-    const p=point(at);spawnEnemy('star_scavenger',p.x,p.y);
+   for(const [i,at] of meteor.waves[e.stop-1].entries()){
+    const p=point(at);spawnEnemy(i%2?'star_scavenger':'meteor_mite',p.x,p.y);
    }
-   e.defend=true;banner('Star Scavengers','Protect the refugees.',2);
+   e.defend=true;banner('Meteor Plain ambush','Protect the refugees from Scavengers and Meteor Mites.',2);
   }
   e.stop++;
   if(e.stop===meteor.stops.length){
@@ -243,7 +257,12 @@ const ASTRAVALE=(()=>{
   const result=oldUpdate.apply(this,arguments),sc=G.scene;
   if(!G.started||!here()||G.fadeDir||G.modal||!P||P.dead)return result;
   if(sc.map.region==='aurel')AURELHAVEN.tick(sc,dt);
-  else if(sc.id==='31'){escort(sc,dt);meteorShower(sc)}
+  else if(sc.id==='31'){
+   if(sc.enc.craterAmbush&&!enemies.some(e=>!e.dead)){
+    delete sc.enc.craterAmbush;takeLens(1);
+   }
+   escort(sc,dt);meteorShower(sc);
+  }
   else if(ASTRA_SIDE.has(sc.id))ASTRA_SIDE.tick(sc);
   else if(sc.combat)ASTRA_CAMPAIGN.tick(sc,dt);
   else ASTRA_TOWN.tick(sc,dt);

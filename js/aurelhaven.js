@@ -66,9 +66,9 @@ const AURELHAVEN=(()=>{
  }
  const gates=[
   {wall:{x:18*CELL,y:14.22*CELL,w:3*CELL,h:23},posts:[[17.82,14.02],[20.14,14.02]],trigger:[16,17.88],
-   foes:[[14.68,16.94],[18.7,16.2],[18.78,18.46]],title:'The first landing'},
+   foes:[['choir_scout',14.68,16.94],['judicator',18.7,16.2],['choir_scout',18.78,18.46]],title:'The first landing'},
   {wall:{x:26*CELL,y:9*CELL,w:23,h:CELL},posts:[[25.55,7.62],[25.55,9.66]],trigger:[21.38,8.92],
-   foes:[[19.5,8.1],[23.65,7.76],[24.05,9.75]],title:'The upper bridge'}
+   foes:[['choir_scout',19.5,8.1],['winged_lancer',23.12,8.15],['judicator',24.05,9.75],['choir_scout',21.1,10.41]],title:'The upper bridge'}
  ];
  const gusts=[
   {at:[11.56,20.0],horizontal:true,offset:0},
@@ -155,6 +155,7 @@ const AURELHAVEN=(()=>{
  function tick(sc,dt){
   if(sc.map.chapter){AUREL_FOES.tick(sc,dt);return AUREL_CAMPAIGN.tick(sc,dt)}
   if(sc.id!=='41')return AUREL_TOWN.tick(sc,dt);
+  AUREL_FOES.tick(sc,dt);
   const e=sc.enc;
   if(e.wave>=0&&!enemies.some(enemy=>!enemy.dead)){
    const gate=sc.aurelGates[e.wave];
@@ -169,8 +170,8 @@ const AURELHAVEN=(()=>{
    if(Math.hypot(P.x-p.x,P.y-p.y)<197){
     if(!D().briefed){D().briefed=true;save()}
     e.wave=e.passed;
-    for(const at of section.foes){const m=point(at);spawnEnemy('choir_scout',m.x,m.y)}
-    banner(section.title,'Defeat the Choir Scouts to lift the ward.',2.4);save();
+    for(const [type,x,y] of section.foes){const m=point([x,y]);spawnEnemy(type,m.x,m.y)}
+    banner(section.title,'Defeat the Choir patrol to lift the ward.',2.4);save();
    }
   }
   for(const g of gusts){
@@ -184,6 +185,7 @@ const AURELHAVEN=(()=>{
  }
  function effects(sc){
   if(sc.map.chapter){AUREL_CAMPAIGN.effects(sc);AUREL_FOES.effects(sc);return}
+  if(sc.id==='41')AUREL_FOES.effects(sc);
   if(sc.wardBurst){
    const {x,y,start}=sc.wardBurst,age=G.time-start;
    if(age<.55)art.sprite('fx_aurel',reduced.matches?14:12+Math.floor(age/.55*4),x,y,105);

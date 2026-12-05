@@ -67,17 +67,31 @@ const ASTRA_CAMPAIGN=(()=>{
    hint:'Lysa marked the moon at Midnight, the sun at Dawn, and the horizon at Dusk.'}
  };
  const trials={
-  '32':['lens_guardian','lens_guardian','lens_guardian'],
+  '32':['lens_guardian','astral_sentry','lens_guardian','star_scavenger'],
   '33-anchor':['high_zealot_orvane'],
-  '34':['astral_sentry','astral_sentry'],
-  '35':['gate_zealot','gate_zealot','gate_zealot','gate_zealot'],
-  '36':['clockwork_knight','clockwork_knight','clockwork_knight'],
-  '37':['archive_phantom','archive_phantom','archive_phantom','archive_phantom'],
+  '34':['astral_sentry','prism_golem','crystal_matron','prism_golem'],
+  '35':['gate_zealot','gravity_wisp','gate_zealot','gravity_wisp','astral_sentry'],
+  '36':['constellation_spirit','constellation_spirit','clockwork_knight','clockwork_knight','meteor_mite'],
+  '37':['archive_phantom','archive_phantom','lens_guardian','astral_sentry','archive_phantom'],
   '37-history':['unwritten'],
-  '38':['rift_beast','rift_beast','rift_beast'],
-  '38-rift':['rift_beast','rift_beast','rift_beast','rift_beast'],
-  '39':['archive_phantom','astral_sentry','void_hound'],
+  '39':['echo_thief','void_hound','archive_phantom','astral_sentry','echo_thief','void_hound'],
   '40':['star_warden']
+ };
+ const defenses={
+  '38':[
+   ['rift_beast','astral_sentry','rift_beast','void_hound'],
+   ['rift_beast','void_hound','gravity_wisp','rift_beast','gate_zealot']
+  ],
+  '38-rift':[
+   ['rift_beast','gravity_wisp','rift_beast','void_hound','astral_sentry'],
+   ['orvane_rift_touched','rift_beast','gate_zealot','void_hound','rift_beast','gravity_wisp']
+  ]
+ };
+ const elites=new Set(['crystal_matron','orvane_rift_touched']);
+ const sidePatrols={
+  '33':{at:[4.7,13.85],foes:[['astral_sentry',4.55,13.5],['star_scavenger',6.4,13.55]]},
+  '33-span':{at:[13,10.36],foes:[['gate_zealot',12.65,10.52],['void_hound',14.2,10.65],['lens_guardian',13.6,11.65]]},
+  '40':{at:[9.3,14.2],foes:[['astral_sentry',10,13.45],['clockwork_knight',11.3,14.7],['void_hound',10.6,15.4]]}
  };
  const returnHome=()=>A.backFromMeteor(ASTRA_MAPS.hub.sites.observatoryReturn);
  function menu(){
@@ -184,6 +198,9 @@ const ASTRA_CAMPAIGN=(()=>{
   return candidates.sort((a,b)=>a.d-b.d).find(p=>!pointInWalls(p.x,p.y))??point(sc.map.entry);
  }
  function warp(sc,at){
+  if(sc.enc.echoFight!==undefined){
+   note('The mirror holds','Defeat the guardians before crossing.');return;
+  }
   const target=floorPosition(sc,[at[0],at[1]+.41]);
   Object.assign(P,{x:target.x,y:target.y,vx:0,vy:0,dodgeT:0,atkT:0});
   ASTRA_ART.effect(sc,2,P.x,P.y+16,86);snapCamera();sfx('door');save();
@@ -204,12 +221,14 @@ const ASTRA_CAMPAIGN=(()=>{
  function attack(sc,waves=1){
   if(sc.enc.wave||isWon(sc))return;
   const map=sc.map;
+  if(map.wardenChallenge)for(const foe of enemies)if(foe.astraPatrol&&!foe.dead)killEnemy(foe,true);
   sc.enc.wave={index:0,total:waves};
   if(waves>1)sc.enc.anchor={...point(map.fixtures[0].slice(1,3)),hp:150,max:150,r:21};
   nextWave(sc);
  }
  function nextWave(sc){
-  const {map,enc}=sc,types=trials[sc.id],wave=enc.wave;
+  const {map,enc}=sc,wave=enc.wave;
+  const types=defenses[sc.id]?.[wave.index]??trials[sc.id];
   wave.index++;delete wave.nextAt;
   if(map.orvane){
    wave.orvane=true;
@@ -221,12 +240,15 @@ const ASTRA_CAMPAIGN=(()=>{
   const pattern=map.spawn??[[-1.11,-.55],[1.11,-.5],[-.9,1.12],[.92,1.07]];
   const positions=map.spawn?pattern:pattern.map(([x,y])=>[origin[0]+x,origin[1]+y]);
   for(const [i,type] of types.entries()){
-   const at=type==='star_warden'||map.orvane||map.archive?origin:positions[(i+wave.index-1)%positions.length];
+   const at=type==='star_warden'||map.orvane||map.archive?origin:positions[i];
    const p=floorPosition(sc,at);
-   spawnEnemy(type,p.x,p.y);
+   const foe=spawnEnemy(type,p.x,p.y);
+   if(elites.has(type))Object.assign(foe,{elite:true,nameplate:true,name:EDEF[type].name});
    if(type==='archive_phantom')ASTRA_ART.effect(sc,4,p.x,p.y+12,95,.71);
   }
-  const objective=map.archive?'“No one wrote you down.”':map.orvane?'Defeat High Zealot Orvane.':'Defeat the guardians to open the route.';
+  const objective=map.archive?'“No one wrote you down.”':map.orvane?'Defeat High Zealot Orvane.':
+   enc.matronCrystals?.some(crystal=>!crystal.broken)?'Shatter the feeding crystals to stop the Matron’s healing.':
+   'Defeat the guardians to open the route.';
   banner(enc.anchor?'Anchor defense':map.place,enc.anchor?'Wave '+wave.index+' of '+wave.total:objective,2.1);
   save();
  }
@@ -262,6 +284,14 @@ const ASTRA_CAMPAIGN=(()=>{
    }});
    place(sc,at,names[i],()=>{
     if(aligned())return coreClue(sc,names[i]+' holds at '+settings[read()]+'.');
+    if(i===1&&map.dialAmbush&&!s.dialAmbushCleared){
+     if(sc.enc.dialAmbush)return;
+     sc.enc.dialAmbush=true;
+     for(const [type,x,y] of map.dialAmbush){
+      const p=floorPosition(sc,[x,y]);spawnEnemy(type,p.x,p.y);
+     }
+     return note('Sun Dial ambush','Drive off the glass vipers to turn the dial.');
+    }
     A.speak(map.n===36?'lysa':'cael',names[i],'Currently facing '+settings[value()]+'. '+hint,
      settings.map((name,k)=>({label:'Set to '+name,disabled:k===value(),fn:()=>{
       (s.dials??=Array(names.length).fill(0))[i]=k;
@@ -296,6 +326,21 @@ const ASTRA_CAMPAIGN=(()=>{
    }
   }});
  }
+ function mountMatronCrystals(sc){
+  const crystals=()=>sc.enc.matronCrystals??=sc.map.matronCrystals.map(()=>({broken:false}));
+  crystals();
+  sc.matronPrompts=sc.map.matronCrystals.map((at,i)=>{
+   const p=point(at);
+   prop(sc,()=>crystals()[i].broken?null:'crystalcave_props',3,at,69);
+   place(sc,at,'Feeding crystal',()=>{
+    const crystal=crystals()[i];
+    if(crystal.broken)return;
+    crystal.broken=true;ASTRA_ART.effect(sc,3,p.x,p.y+8,82);sfx('slam');
+    sc.inter=sc.inter.filter(it=>it!==sc.matronPrompts[i]);save();
+   },'Shatter');
+   return sc.inter.at(-1);
+  });
+ }
  function fitMirrorBeams(sc){
   const s=state(34),{expected}=alignments[34];
   const fixtures=sc.map.fixtures.map(([,x,y])=>point([x,y]));
@@ -320,11 +365,19 @@ const ASTRA_CAMPAIGN=(()=>{
   if(opened&&sc.walls.includes(wall))sc.walls=sc.walls.filter(w=>w!==wall);
   if(!opened&&!sc.walls.includes(wall))sc.walls.push(wall);
  }
- function pickEcho(i){
+ function grantEcho(i){
   const s=state(39),keys=s.keys??=[false,false,false];
-  if(keys[i])return A.speak('vey',echoes[i],'You already recovered this key.');
   keys[i]=true;
   note(echoes[i],keys.every(Boolean)?'The central mirror opens.':'Return to the first terrace and follow another mirror.');
+ }
+ function pickEcho(sc,i){
+  if(state(39).keys?.[i])return A.speak('vey',echoes[i],'You already recovered this key.');
+  if(sc.enc.echoFight!==undefined)return;
+  sc.enc.echoFight=i;
+  for(const [type,x,y] of sc.map.echoGuards[i]){
+   const p=floorPosition(sc,[x,y]);spawnEnemy(type,p.x,p.y);
+  }
+  note(echoes[i],'Defeat the guardians to recover this key.');
  }
  function negotiate(sc){
   const s=state(35);
@@ -360,6 +413,7 @@ const ASTRA_CAMPAIGN=(()=>{
  }
  function endRoute(sc){
   const {map,id}=sc,s=state(map.n);
+  if(sc.enc.dialAmbush)return A.speak('','Sun dial','Clear the glass vipers before continuing.');
   if(id==='33'||id==='33-span'){
    if(!s.anchors?.[id])return A.speak('vey','Pilgrim waygate','Set the nearby anchor pin to reconnect the next terrace.');
    return stepTo(id==='33'?'33-span':'33-anchor');
@@ -400,7 +454,7 @@ const ASTRA_CAMPAIGN=(()=>{
  function mountFixtures(sc){
   const {map,id}=sc,s=state(map.n);
   if(alignments[map.n])mountAlignment(sc);
-  if(map.n===34)bridge(sc);
+  if(map.n===34){bridge(sc);if(!isWon(sc))mountMatronCrystals(sc);}
   if(map.n===35){
    const [index,x,y,w]=map.fixtures[0];
    prop(sc,'astra_armillary_states',index,[x,y],w);
@@ -445,7 +499,7 @@ const ASTRA_CAMPAIGN=(()=>{
     const obtained=()=>!!s.keys?.[i];
     const p=point([x,y-.32]);
     sc.props.push({y:p.y,draw(){if(!obtained()&&inView(p.x,p.y,70))sprite('items_keys_astra',4+i,p.x,p.y,45,true)}});
-    place(sc,at,echoes[i],()=>pickEcho(i),'Recover');
+    place(sc,at,echoes[i],()=>pickEcho(sc,i),'Recover');
     fx(sc,at,()=>!obtained(),58);
    }
   }
@@ -514,6 +568,22 @@ const ASTRA_CAMPAIGN=(()=>{
  }
  function tick(sc,dt){
   if(!has(sc.id))return;
+  if(sc.enc.echoFight!==undefined&&!enemies.some(e=>!e.dead)){
+   const i=sc.enc.echoFight;
+   delete sc.enc.echoFight;grantEcho(i);
+  }
+  if(sc.enc.dialAmbush&&!enemies.some(e=>!e.dead)){
+   delete sc.enc.dialAmbush;state(sc.map.n).dialAmbushCleared=true;
+   note('Sun Dial secured','Turn the dial to continue the Starclock alignment.');
+  }
+  const patrol=sidePatrols[sc.id];
+  if(patrol&&!sc.enc.patrol&&!sc.enc.wave&&!isWon(sc)&&dist(P,point(patrol.at))<123){
+   sc.enc.patrol=true;
+   for(const [type,x,y] of patrol.foes){
+    const loc=floorPosition(sc,[x,y]);
+    spawnEnemy(type,loc.x,loc.y).astraPatrol=true;
+   }
+  }
   if(sc.map.archive)ASTRA_UNWRITTEN.sync(sc);
   if(sc.orvaneChallenge&&sc.enc.wave){
    sc.inter=sc.inter.filter(it=>it!==sc.orvaneChallenge);
@@ -526,6 +596,10 @@ const ASTRA_CAMPAIGN=(()=>{
    delete sc.wardenChallenge;
   }
   if(sc.astraGate){
+   if(sc.matronPrompts&&sc.enc.matronCrystals){
+    const used=sc.matronPrompts.filter((prompt,i)=>sc.enc.matronCrystals[i].broken&&sc.inter.includes(prompt));
+    if(used.length)sc.inter=sc.inter.filter(prompt=>!used.includes(prompt));
+   }
    if(sc.enc.bridgeUntil&&inRect(P,sc.astraGate))sc.enc.bridgeUntil=Math.max(sc.enc.bridgeUntil,G.time+.24);
    syncGate(sc);
   }

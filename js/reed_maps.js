@@ -60,6 +60,24 @@ const REED_MAPS=(()=>{
   bounds:[16,10,23,13],waterline:14.21,ambush:[[17,13.25],[22,13.25]]};
  const sanctuaryFight={arena:[14,9.15],bounds:[8,6,20,12]};
  const treasuryFight={arena:[13.35,8.25],bounds:[8,5,19,12]};
+ const waves={
+  21:[['river_lurker','river_lurker','bog_toad','bog_toad'],['river_lurker','river_lurker','bog_toad','eel_swarm','eel_swarm']],
+  22:[['reed_stalker','reed_stalker','silt_crab','silt_crab','reed_effigy'],['reed_stalker','silt_crab','reed_effigy','reed_effigy','bog_toad']],
+  23:[['drowned_guard','drowned_guard','leech_cluster','leech_cluster','eel_swarm'],['causeway_warden','drowned_guard','drowned_guard','leech_cluster','eel_swarm','reed_stalker']],
+  25:[['shell_sentry','shell_sentry','silt_crab','silt_crab','eel_swarm','drowned_guard']],
+  26:[['marsh_brigand','marsh_brigand','pearl_thief','pearl_thief','reed_stalker'],['marsh_brigand','marsh_brigand','pearl_thief','pearl_thief','silt_crab','reed_effigy']],
+  28:[['royal_revenant','royal_revenant','drowned_guard','drowned_guard','moon_wraith','shell_sentry'],['drowned_prince','royal_revenant','drowned_guard','drowned_guard','moon_wraith','leech_cluster','leech_cluster']],
+  29:[['flood_beast','river_lurker','bog_toad','leech_cluster','leech_cluster'],['flood_beast','flood_beast','shell_sentry','drowned_guard','eel_swarm','reed_stalker'],['flood_beast','flood_beast','drowned_guard','royal_revenant','silt_crab','silt_crab','river_lurker']],
+  reflection:[['shell_sentry','shell_sentry','silt_crab','drowned_guard','eel_swarm']],
+  silent:[['moon_wraith','moon_wraith','reed_effigy','eel_swarm','leech_cluster','reed_stalker']]
+ };
+ const approaches={
+  22:{mark:1,foes:['reed_darter','reed_darter','reed_stalker'],title:'Forked reed ambush',start:'Drive the darters out of the fork in the maze.',cleared:'The forked reed sign is clear.'},
+  24:{mark:1,foes:['eel_swarm','eel_swarm','river_lurker','bog_toad','reed_stalker'],title:'Eel nest',start:'Clear the dry approach to Olan.',cleared:'The eel nest is clear.'},
+  25:{mark:1,foes:['tidecoil_guard','tidecoil_guard','silt_crab'],title:'Low-tide watch',start:'Clear the guards on the exposed crossing.',cleared:'The tide gauge is safe to read.'},
+  27:{mark:1,foes:['moon_wraith','moon_wraith','reed_effigy','reed_stalker','reed_stalker','eel_swarm'],title:'Moonlit ambush',start:'Clear the path before following the spirit.',cleared:'The first spirit drifts toward the next island.'},
+  30:{mark:1,foes:['sanctuary_bell_guard','sanctuary_bell_guard','drowned_guard'],title:'East valve watch',start:'Silence the bell guards to stabilize the eastern valve.',cleared:'The eastern pressure falls.'}
+ };
  // Each regional layout keeps the existing quest anchors and grows around their route.
  const chapters={
   21:{size:[39,29],chart:['#204a50','#8a644b','#c0966b'],water:'#1a525b',surface:'reed_boardwalk_surface',surfaceWash:'#9a755438',
@@ -163,7 +181,7 @@ const REED_MAPS=(()=>{
    decor:[...decor,...(design?.decor??[])],grid:grid(width,height,[...areas,...(design?.areas??[])])};
  };
  const story=[
-  m(21,'Downriver','Reedhaven Docks','reed',45,[13,20],'Follow Olan’s tide marks and clear the dock of River Lurkers.','river_lurker',
+  m(21,'Downriver','Reedhaven Docks','reed',45,[13,20],'Follow Olan’s tide marks and clear the flooded docks.','river_lurker',
    [[10,16,17,21],[11,12,16,16],[6,9,21,12],[5,6,12,10],[16,5,22,10],[12,6,16,8,'+']],
    [[13,18],[9,11],[18,10],[15,7]],[[0,4.2,11.85],[6,20,8],[5,10,16],[2,16,7]]),
   m(22,'The Reed Maze','Silverrun Reed Maze','reedmaze',46,[3,19],'Follow Anwen’s three reed signs in order.','reed_stalker',
@@ -195,7 +213,7 @@ const REED_MAPS=(()=>{
   {...m(30,'The Tidemother','Tidal Sanctuary','sanctuary_tide',59,[13,20],'Stabilize the valves, free the Tidemother and recover the seal.','tidemother',
    [[10,16,17,21],[12,13,15,16],[7,9,21,13],[6,5,11,9],[17,5,22,9],[11,6,17,11],[12,3,16,7]],
    [[9,7],[19,7],[14,12],[14,4]],[[3,12,14],[2,13,6],[4,20,9],[7,8,9],[6,8,12],[5,15.8,8.35,91],[4,15.9,4.65,109]]),
-   tidemother:sanctuaryFight}
+   tidemother:sanctuaryFight,patrol:{at:[7.5,11.5],foes:[['moon_wraith',[6,10]],['drowned_guard',[6,12]],['leech_cluster',[7,13]],['reed_effigy',[7,9]]]}}
  ];
  const optional=[
   {...m(0,'Drowned Reflection','Drowned Reflection','drownedref',52,[13,20],'Recover the reflection pearl.','shell_sentry',
@@ -206,5 +224,9 @@ const REED_MAPS=(()=>{
    [[10,15,17,21],[12,12,15,15],[8,7,19,13],[10,3,17,8],[18,10,22,13],[21,12,24,14]],[[13,15],[10,11],[17,9],[14,5]],[[5,11.7,5.2,111],[6,16.3,5.34,76],[7,18,8.5,102],[5,10.68,9.9,119],[6,17.15,11.6,83],[2,13.12,9.28,73],[2,15.55,9.15,75],[5,22.51,11.72,104],[6,23.37,13.76,82]]),
    id:'treasury',after:28,nythrassa:treasuryFight,design:{floorWash:'#282f35',floorTint:.44,water:'#193e48',glow:'#98c4bb'}}
  ];
+ for(const map of [...story,...optional]){
+  map.waves=waves[map.id];
+  map.approach=approaches[map.id];
+ }
  return {CELL,point,grid,hub,buildings,route,people,story,optional};
 })();

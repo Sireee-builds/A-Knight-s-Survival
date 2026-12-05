@@ -7,6 +7,7 @@ const NEW={
   shieldbearer:{hp:62,spd:60,r:15,dmg:12,gold:5},
   bloater:     {hp:52,spd:46,r:18,dmg:24,gold:4},
   shade:       {hp:34,spd:105,r:12,dmg:11,gold:5},
+  echo_shade:  {name:'Echo Shade',hp:28,spd:112,r:11,dmg:9,gold:5},
   gargoyle:    {hp:70,spd:150,r:16,dmg:14,gold:6},
 };
 Object.assign(EDEF,NEW);
@@ -50,7 +51,7 @@ function think(e,T,d,dx,dy,ang,reach,dt){
     if(e.state==='move'){e.face=ang;step(e,dx/d,dy/d,e.spd,dt);if(d<reach+48){e.state='swell';e.t=0.9;sfx('swell')}}
     else if(e.state==='swell'){e.t-=dt;if(e.t<=0){e.popped=true;killEnemy(e,true);explode(e.x,e.y,e.dmg,92,e);return true}}
     break;
-  case'shade':          // drifts, fades out, reappears behind you and slashes
+  case'echo_shade':case'shade': // drifts, fades out, reappears behind you and slashes
     if(e.state==='move'){e.face=ang;e.cd-=dt;const a=ang+Math.sin(e.anim*2)*0.6;if(d>160)step(e,Math.cos(a),Math.sin(a),e.spd,dt);else step(e,-dy/d*e.side,dx/d*e.side,e.spd*0.7,dt);
       if(e.hw)e.side*=-1;if(e.cd<=0&&d<420){e.state='fade';e.t=0.45;sfx('blink');fx(1,e.x,e.y-28,72,0.45);burst(e.x,e.y-20,'#8a5ac8',10,120,4,0.4)}}
     else if(e.state==='fade'){e.t-=dt;if(e.t<=0){const back=T.face!==undefined?T.face+Math.PI:ang+Math.PI;let nx=T.x+Math.cos(back)*60,ny=T.y+Math.sin(back)*60;
