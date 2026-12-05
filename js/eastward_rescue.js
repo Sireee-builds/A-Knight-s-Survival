@@ -408,8 +408,8 @@ const EASTWARD_RESCUE=(()=>{
   else if(e.state==='wind'){e.t-=dt;if(e.t>.14)e.ca=ang;e.face=e.ca;if(e.t<=0){
     if(e.mv==='combo'){e.state='slash';e.t=.12}
     else if(e.mv==='fan'){TW.fan(e,ang,3,.2,410);for(const q of projs.slice(-3))q.kind='knife';e.state='rec';e.t=.45;if(!e.second){e.second=true;e.state='wind';e.t=.35;e.mv='fan'}else e.second=false}
-    else{e.state='charge';e.t=.34;e.done=false;sfx('dash')}}}
-  else if(e.state==='slash'){e.face=ang;e.t-=dt;if(e.t<=0){step(e,Math.cos(ang),Math.sin(ang),900,1/60);if(d<reach+38)hitTarget(e,P,e.dmg);sfx('swing');e.hits++;if(e.hits<3){e.t=.22}else{e.state='rec';e.t=.6}}}
+    else{e.state='charge';e.t=.34;e.done=false;BOSS_SPRITES.impact(e,'charge');sfx('dash')}}}
+  else if(e.state==='slash'){e.face=ang;e.t-=dt;if(e.t<=0){step(e,Math.cos(ang),Math.sin(ang),900,1/60);if(d<reach+38)hitTarget(e,P,e.dmg);BOSS_SPRITES.impact(e,'slash');sfx('swing');e.hits++;if(e.hits<3){e.t=.22}else{e.state='rec';e.t=.6}}}
   else if(e.state==='charge'){e.t-=dt;step(e,Math.cos(e.ca),Math.sin(e.ca),560,dt);if(!e.done&&d<reach+12){e.done=true;hitTarget(e,P,e.dmg*1.4);P.vx+=Math.cos(e.ca)*420;P.vy+=Math.sin(e.ca)*420}if(e.t<=0||e.hw){e.state='rec';e.t=.75}}
   else{e.t-=dt;if(e.t<=0){e.state='move';e.cd=1.05}}
   collideRects(e,G.scene.walls);e.x=clamp(e.x,20,G.scene.w-20);e.y=clamp(e.y,30,G.scene.h-20)}

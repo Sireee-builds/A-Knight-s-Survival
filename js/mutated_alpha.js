@@ -45,7 +45,8 @@ const MUTATED_ALPHA=(()=>{
   // a second lunge straight after the first
   if(was==='lunge'&&e.state==='rec'){if(!e.twice){e.twice=true;e.state='wind';e.t=0.22;e.ca=Math.atan2(P.y-e.y,P.x-e.x)}else e.twice=false}
   // its howl scorches the ground around it and calls one more wolf
-  if(was==='howl'&&e.state==='move'){e.howl=6.5;
+  if(was==='wind'&&e.state==='lunge')BOSS_SPRITES.impact(e,'charge');
+  if(was==='howl'&&e.state==='move'){e.howl=6.5;e.bossCastAt=G.time;BOSS_SPRITES.impact(e,'howl');
    for(let i=0;i<14;i++){const a=TAU*i/14;part(e.x+Math.cos(a)*30,e.y-10+Math.sin(a)*20,{vx:Math.cos(a)*260,vy:Math.sin(a)*190,col:'#ff7a2a',size:4,life:.5})}
    if(d<130)hitTarget(e,P,e.dmg*0.8);
    if(enemies.filter(o=>!o.dead&&o.type==='wolf').length<6){const p=TW.spotNear(e.x,e.y,140);const w=spawnEnemy('wolf',p.x,p.y);w.enc=e.enc}}

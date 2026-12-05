@@ -11,7 +11,7 @@
  function projectile(e,angle,speed){
   const col=G.scene.map.color;
   projs.push({x:e.x+Math.cos(angle)*24,y:e.y-17+Math.sin(angle)*24,
-   vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:7,dmg:e.dmg*.73,life:3.2,from:'e',kind:'orb',col});
+   vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:7,dmg:e.dmg*.73,life:3.2,from:'e',kind:'orb',bossFx:e.type,col});
  }
  function strike(e,d,ang){
   const move=moves[e.move];

@@ -19,7 +19,7 @@
  };
  function orb(e,angle,damage,{speed=235,life=3,col='#eb8b50',kind='orb'}={}){
   projs.push({x:e.x+Math.cos(angle)*20,y:e.y-17+Math.sin(angle)*20,
-   vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:7,dmg:damage,from:'e',life,kind,col});
+   vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:7,dmg:damage,from:'e',life,kind,col,bossFx:e.type==='ember_vault_guard'?e.type:undefined});
  }
  function updateAsh(e,dt){
   const sc=G.scene,type=base(e),boss=e.boss,fast=e.hp<e.maxHp*.5?1.15:1;
@@ -46,6 +46,7 @@
   }else if(e.state==='wind'){
    e.t-=dt;
    if(e.t<=0){
+    if(e.type==='ember_vault_guard')BOSS_SPRITES.impact(e,['charge','sweep','volley'][e.mi%3]);
     e.state='ashStrike';e.t=.20;
     if((boss&&e.mi%3===0)||charge){
      e.dash=true;e.t=charge?.duration??.38;e.done=false;sfx('dash');

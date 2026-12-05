@@ -310,8 +310,8 @@ const SOS=(()=>{
   case'rotheart':
    if(e.state==='move'){e.face=ang;e.cd-=dt;if(d>reach+20)step(e,dx/d,dy/d,e.spd,dt);if(e.cd<=0){e.mv=d<170?'slam':(e.mi=(e.mi||0)+1)%2?'spores':'summon';e.state='wind';e.t={slam:.9,spores:.8,summon:.8}[e.mv]}}
    else if(e.state==='wind'){e.t-=dt;if(e.t<=0){
-     if(e.mv==='slam'){const R0=130;sfx('slam');shake(9);parts.push({x:e.x,y:e.y,type:'ring',r:R0,life:.35,max:.35,col:'#b06ad0'});if(Math.hypot(P.x-e.x,P.y-e.y)<R0+P.r&&P.inv<=0){hitTarget(e,P,e.dmg*1.3);TW.rootP(.8)}}
-     else if(e.mv==='spores'){for(let i=0;i<14;i++){const a=i/14*TAU;projs.push({x:e.x,y:e.y-30,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:9,dmg:e.dmg*.7,from:'e',life:2.6,kind:'spore'})}sfx('orb')}
+     if(e.mv==='slam'){const R0=130;sfx('slam');shake(9);if(!BOSS_SPRITES.impact(e,e.mv))parts.push({x:e.x,y:e.y,type:'ring',r:R0,life:.35,max:.35,col:'#b06ad0'});if(Math.hypot(P.x-e.x,P.y-e.y)<R0+P.r&&P.inv<=0){hitTarget(e,P,e.dmg*1.3);TW.rootP(.8)}}
+     else if(e.mv==='spores'){for(let i=0;i<14;i++){const a=i/14*TAU;projs.push({x:e.x,y:e.y-30,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:9,dmg:e.dmg*.7,from:'e',life:2.6,kind:'spore',bossFx:'rotheart'})}BOSS_SPRITES.impact(e,e.mv);sfx('orb')}
      else{for(let i=0;i<2;i++){const q=TW.spotNear(e.x,e.y,150),c=spawnEnemy('crawler',q.x,q.y);c.wellFoe=e.wellFoe;c.enc=e.enc}burst(e.x,e.y-20,'#b06ad0',18,200)}
      e.state='rec';e.t=.8}}
    else{e.t-=dt;if(e.t<=0){e.state='move';e.cd=1.3}}break}}

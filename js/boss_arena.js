@@ -65,9 +65,9 @@ const BOSS_ARENA=(()=>{
  }));
  const bossArt={};
  const attackPatterns={
-  briar:['slam','volley','volley'],rook:['charge','charge','slam'],
-  rotheart:['slam','volley'],[ALPHA]:['charge','slam','charge'],
-  ember_vault_guard:['charge','slam'],
+  briar:['slam','volley','volley'],rook:['charge','knife','slam'],
+  rotheart:['slam','spores'],[ALPHA]:['charge','howl','charge'],
+  ember_vault_guard:['charge','slam','volley'],
   tidemother:['volley','slam','volley'],nythrassa:['charge','volley','charge'],
   star_warden:['slam','volley','charge'],xytherion:['charge','volley','volley'],
   choir_commander:['volley','charge','slam'],vaeltharion:['volley','slam','charge','volley'],
@@ -101,6 +101,15 @@ const BOSS_ARENA=(()=>{
  bossArt.ember_vault_guard={walk:sheet('ashenhold/forge_revenant_walk.webp',3,4,121),
   attack:emberActions,skill:emberActions,layout:'regional',skillMove:'slam',skillColor:'#ffb26c'};
  for(const art of Object.values(bossArt))art.attack??=art.walk;
+ function primeBoss(id){
+  const refreshed=BOSS_SPRITES.warm(id);
+  if(refreshed)return refreshed;
+  if(id==='hunter')return HUNTER_BOSS.warm().life;
+  if(id===WARDEN)return VEILED_CHAMPION.warm().life_one;
+  const art=bossArt[id];
+  if(art)for(const spec of [art.walk,art.attack,art.skill])if(spec)spec.image??=image(spec.path);
+  return art?.walk?.image??art?.attack?.image;
+ }
  const platePath=id=>'assets/arena/nameplates/'+id+'.webp?v='+(id==='star_warden'?'20261204starwarden':id==='xytherion'?'20261204xytherion':'20261204e');
  const plates=new Map();
  const plateTitleCenter={kiln_heart:.62,pale_heron:.65,unwritten:.58,xytherion:.57};
@@ -172,7 +181,7 @@ const BOSS_ARENA=(()=>{
   $('arenaHint').textContent=secretReady?'The champion awaits.':'Defeat every listed boss in the arena to unlock the mysterious challenger.';
   dialogBox.hidden=false;G.modal=true;clearKeys();$('arenaClose').focus({preventScroll:true});
  }
- function close(){dialogBox.hidden=true;G.modal=false;clearKeys();}
+ function close(){preparing=null;dialogBox.hidden=true;G.modal=false;clearKeys();}
  $('arenaClose').addEventListener('click',close);
  $('arenaGauntlet').addEventListener('click',()=>enter(roster));
  $('arenaSecret').addEventListener('click',()=>{if(unlocked())enter([WARDEN]);});
@@ -269,8 +278,19 @@ const BOSS_ARENA=(()=>{
    human(n.x,n.y,{body:'#725137',trim:'#d9ac65',face:n.face,moving:n.moving,walk:n.walk,scale:1});
   if(dist(n,P)<180&&G.prompt?.npc!==n)label(n.name,n.x,n.y-60,'#efcf92',true);
  };
- function enter(ids){
-  if(!ids.length||RUN||G.fadeDir||!G.scene||!regionOf(G.scene)||ids.some(id=>id===WARDEN?!unlocked():!roster.includes(id)))return;
+ let preparing=null;
+ async function enter(ids){
+  if(preparing||!ids.length||RUN||G.fadeDir||!G.scene||!regionOf(G.scene)||ids.some(id=>id===WARDEN?!unlocked():!roster.includes(id)))return;
+  const first=primeBoss(ids[0]);
+  if(first&&!first.naturalWidth){
+   const request={};preparing=request;
+   const hint=$('arenaHint'),message=hint.textContent;
+   hint.textContent='Preparing the challenger…';
+   try{await first.decode()}catch{}
+   if(preparing!==request)return;
+   preparing=null;hint.textContent=message;
+   if(dialogBox.hidden||RUN||G.fadeDir||!regionOf(G.scene))return;
+  }
   SESSION_SAVE.flush();close();
   const origin={scene:G.scene,player:P,potions:SAVE.potions,ward:SAVE.ward};
   transition(()=>{
@@ -287,6 +307,7 @@ const BOSS_ARENA=(()=>{
  }
  function spawn(){
   const round=RUN.arena,id=round.ids[round.index];
+  primeBoss(round.ids[round.index+1]);
   if(id===WARDEN)VEILED_CHAMPION.warm();
   if(id==='hunter')HUNTER_BOSS.warm();
   round.cheerUntil=G.time+2.25;
@@ -334,6 +355,8 @@ const BOSS_ARENA=(()=>{
   const round=RUN?.arena;
   if(round&&!G.modal)animateCrowd(sc,round);
   if(!round||G.modal||P.dead||!round.nextAt||G.fadeDir>0||G.time<round.nextAt)return r;
+  const ready=primeBoss(round.ids[round.index+1]);
+  if(ready&&!ready.complete)return r;
   round.nextAt=null;round.index++;
   if(round.index===round.ids.length){
    if(round.ids.length>1){data().gauntlet=true;save();}
@@ -358,18 +381,26 @@ const BOSS_ARENA=(()=>{
    const move=e.strike,px=P.x-e.x,py=P.y-e.y,reach=Math.hypot(px,py);
    const art=bossArt[e.type],skill=move===art?.skillMove;
    const color=skill?art.skillColor:secret?'#c991f7':SAND;
-   if(move==='volley'){
-    for(let i=-2;i<=2;i++){
-     const direction=e.ca+i*.28;
-     projs.push({x:e.x,y:e.y-7,vx:Math.cos(direction)*260,vy:Math.sin(direction)*260,
-      r:8,dmg:e.dmg*.8,from:'e',life:3,kind:'orb',col:color});
+   if(move==='volley'||move==='knife'||move==='spores'){
+    const count=move==='spores'?14:5,speed=move==='knife'?410:move==='spores'?150:260;
+    const kind=move==='volley'?'orb':move==='spores'?'spore':'knife';
+    for(let i=0;i<count;i++){
+     const direction=move==='spores'?i*TAU/count:e.ca+(i-2)*.28;
+     projs.push({x:e.x,y:e.y-(move==='spores'?30:18),vx:Math.cos(direction)*speed,vy:Math.sin(direction)*speed,
+      r:8,dmg:e.dmg*.8,from:'e',life:3,kind,col:color,briar:e.type==='briar',bossFx:e.type});
     }
-   }else if(reach<e.radius&&(move==='slam'||Math.abs(angDiff(e.ca,Math.atan2(py,px)))<.44)){
+   }else if(reach<e.radius&&(move==='slam'||move==='howl'||Math.abs(angDiff(e.ca,Math.atan2(py,px)))<.44)){
+    const before=P.hp;
     hurtPlayer(e.dmg,e);
+    if(e.type==='rotheart'&&move==='slam'&&P.hp<before)TW.rootP(.8);
    }
-   burst(e.x,e.y-10,color,15,150,4,.42);
+   if(move==='howl'&&enemies.filter(wolf=>wolf.type==='wolf'&&!wolf.dead).length<2){
+    const x=clamp(e.x+(Math.random()<.5?-86:86),132,G.scene.w-132);
+    spawnEnemy('wolf',x,clamp(e.y+56,245,G.scene.h-115));
+   }
+   if(!BOSS_SPRITES.impact(e,move))burst(e.x,e.y-10,color,15,150,4,.42);
    if(skill)burst(e.x+Math.cos(e.ca)*35,e.y+Math.sin(e.ca)*18-20,color,22,215,5,.52);
-   sfx(move==='volley'?'orb':'slam');e.t=e.recoverTotal=secret ? .57 : .82;e.state='recover';return;
+   sfx(move==='knife'?'shoot':move==='howl'?'wave':move==='volley'||move==='spores'?'orb':'slam');e.t=e.recoverTotal=secret ? .57 : .82;e.state='recover';return;
   }
   e.face=angle;e.cd-=dt;
   if(e.cd<=0&&d<345){
@@ -377,7 +408,7 @@ const BOSS_ARENA=(()=>{
    const moves=attackPatterns[e.type]||(sets?.length?sets:['slam','volley','charge']);
    const next=moves[e.strikeIndex++%moves.length];
    e.strike=next==='ring'?'slam':next;e.ca=angle;
-   e.radius=e.strike==='charge'?255:150;e.state='arena-wind';e.t=e.windTotal=secret ? .8 : 1;e.cd=secret?1.2:1.6;
+   e.radius=e.strike==='charge'?255:e.strike==='howl'?130:150;e.state='arena-wind';e.t=e.windTotal=secret ? .8 : 1;e.cd=secret?1.2:1.6;
   }else if(d>100){step(e,dx/d,dy/d,Math.min(e.spd,135),dt);e.moving=true;}
   collideRects(e,G.scene.walls);
  };
@@ -415,6 +446,7 @@ const BOSS_ARENA=(()=>{
  }
  drawEnemy=function(e){
   if(!e.arenaFoe)return previousDraw.apply(this,arguments);
+  if(BOSS_SPRITES.draw(e))return;
   const spec=bossArt[e.type];
   if(spec&&drawBossSheet(e,spec))return;
   if(e.type===ALPHA||e.type===WARDEN){

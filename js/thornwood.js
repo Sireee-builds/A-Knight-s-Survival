@@ -367,10 +367,11 @@ const NAMES={alpha:'Wolf Alpha',treant:'Rotwood Treant',teo:'Teo, half-thorned'}
 // rooted: you cannot walk or roll for a moment; striking breaks free faster. Rootwalker gear makes you immune
 function hasTrait(t){if(typeof GEAR==='undefined')return false;return GEAR.worn('w').t.includes(t)||GEAR.worn('a').t.includes(t)}
 function rootP(t){if(!P||P.dead||hasTrait('rootwalk')||typeof SUPPLIES!=='undefined'&&SUPPLIES.has('thornproof'))return;if(!(P.rooted>0))ftext(P.x,P.y-56,'Rooted!','#9ad05a',16);P.rooted=Math.max(P.rooted||0,t);P.rootMax=Math.max(P.rooted,P.rootMax||0)}
-function spike(x,y,dmg,root){G.scene.spikes.push({x,y,t:0.75,max:0.75,r:30,dmg,root,hit:false,life:1.1})}
-function fan(e,ang,n,spread,spd){for(let i=0;i<n;i++){const a=ang+(i-(n-1)/2)*spread;projs.push({x:e.x,y:e.y-20,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:7,dmg:e.dmg*0.8,from:'e',life:3,kind:'thorn'})}sfx('shoot')}
+function spike(x,y,dmg,root,briar=false){G.scene.spikes.push({x,y,t:0.75,max:0.75,r:30,dmg,root,hit:false,life:1.1,briar})}
+function fan(e,ang,n,spread,spd){if(e.type==='briar'||e.type==='rook')e.bossCastAt=G.time;
+  for(let i=0;i<n;i++){const a=ang+(i-(n-1)/2)*spread;projs.push({x:e.x,y:e.y-20,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:7,dmg:e.dmg*0.8,from:'e',life:3,kind:'thorn',briar:e.type==='briar',bossFx:e.type==='rook'?'rook':undefined})}sfx('shoot')}
 function thornRing(e,n,R,spd){const gap=rnd(TAU);for(let i=0;i<n;i++){const a=TAU*i/n;if(Math.abs(angDiff(a,gap))<0.5)continue;
-  projs.push({x:e.x+Math.cos(a)*R,y:e.y-10+Math.sin(a)*R*0.8,vx:-Math.cos(a)*spd,vy:-Math.sin(a)*spd*0.8,r:7,dmg:e.dmg*0.8,from:'e',life:R/spd*1.05,kind:'thorn'})}sfx('orb')}
+  projs.push({x:e.x+Math.cos(a)*R,y:e.y-10+Math.sin(a)*R*0.8,vx:-Math.cos(a)*spd,vy:-Math.sin(a)*spd*0.8,r:7,dmg:e.dmg*0.8,from:'e',life:R/spd*1.05,kind:'thorn',briar:e.type==='briar'})}sfx('orb')}
 
 function think(e,T_,d,dx,dy,ang,reach,dt){
   switch(e.type){
@@ -431,10 +432,10 @@ function think(e,T_,d,dx,dy,ang,reach,dt){
         e.mv=mv;e.state='wind';e.t={volley:0.7,spikes:0.8,ring:0.9,summon:0.8,rootall:1.1}[mv];e.windTotal=e.t;e.shots=2}}
     else if(e.state==='wind'){e.t-=dt;e.face=ang;if(e.t<=0){
       if(e.mv==='volley'){fan(e,ang,5,0.2,250);e.shots--;if(e.shots>0){e.t=0.45;return}}
-      else if(e.mv==='spikes'){for(let i=0;i<3;i++)spike(P.x+(i?rnd(-80,80):0),P.y+(i?rnd(-60,60):0),e.dmg,true)}
+      else if(e.mv==='spikes'){for(let i=0;i<3;i++)spike(P.x+(i?rnd(-80,80):0),P.y+(i?rnd(-60,60):0),e.dmg,true,true)}
       else if(e.mv==='ring')thornRing(e,20,230,125);
       else if(e.mv==='summon'){for(let i=0;i<2;i++){const p=spotNear(e.x,e.y+40,150);const w=spawnEnemy('wolf',p.x,p.y);w.enc=e.enc}burst(e.x,e.y-20,'#9ad05a',20,220);sfx('wave')}
-      else if(e.mv==='rootall'){shake(6);parts.push({x:P.x,y:P.y,type:'ring',r:70,life:0.4,max:0.4,col:'#9ad05a'});if(P.dodgeT<=0)rootP(2.0)}
+      else if(e.mv==='rootall'){shake(6);parts.push({x:P.x,y:P.y,type:'ring',r:70,life:0.4,max:0.4,col:'#9ad05a'});if(P.dodgeT<=0){rootP(2.0);if(P.rooted>0)P.briarRoot=true}}
       e.state='rec';e.t=.8}}
     else{e.t-=dt;if(e.t<=0){e.state='move';e.cd=1.25}}
     return 'boss'}
@@ -534,7 +535,10 @@ drawProj=function(p){
   return _dpj.apply(this,arguments)};
 function drawSpikes(){const sc=G.scene;if(!sc.spikes)return;for(const s of sc.spikes){
   if(s.t>0)continue;
-  cx.save();cx.globalAlpha=Math.min(1,s.life*4);UPDATE_ART.draw('tw_spikes',s.life>.65?2:3,0,s.x,s.y+2,64);cx.restore()}}
+  cx.save();cx.globalAlpha=Math.min(1,s.life*4);
+  const refreshed=s.briar&&BOSS_SPRITES.briarEffect(1,clamp(Math.floor((1.1-s.life)*7),0,3),s.x,s.y+2,73);
+  if(!refreshed)UPDATE_ART.draw('tw_spikes',s.life>.65?2:3,0,s.x,s.y+2,64);
+  cx.restore()}}
 
 /* ---------- rooted: you can still swing; each swing loosens the roots ---------- */
 const _up=updatePlayer;
@@ -544,11 +548,12 @@ updatePlayer=function(dt){if(!(P&&P.rooted>0))return _up.apply(this,arguments);
   const r=_up.apply(this,arguments);
   K.forEach((k,i)=>keys[k]=saved[i]);IN.jx=jx;IN.jy=jy;IN.press.dodge=dodge;
   if(P.atkT>before+0.01){P.rooted-=0.45;burst(P.x,P.y,'#7ab05a',4,90)}
-  P.vx=P.vy=0;if(P.rooted<=0){P.rooted=0;UPDATE_ART.effect('tw_rooted',P.x,P.y-10,.25,52,false,3)}return r};
+  P.vx=P.vy=0;if(P.rooted<=0){P.rooted=0;delete P.briarRoot;UPDATE_ART.effect('tw_rooted',P.x,P.y-10,.25,52,false,3)}return r};
 const _dpl=drawPlayer;
 drawPlayer=function(){_dpl.apply(this,arguments);UPDATE_ART.drawEffects();
   if(P&&RUN?.wolfbane&&P.atkT>0){const a=P.swingAng;cx.save();cx.translate(P.x+Math.cos(a)*28,P.y-22+Math.sin(a)*18);cx.rotate(a+Math.PI/4);UPDATE_ART.draw('tw_wolfbane',Math.floor(G.time*12)%4,0,0,0,22,cx,false,true);cx.restore()}
   if(!(P&&P.rooted>0))return;
+  if(P.briarRoot&&BOSS_SPRITES.briarEffect(2,P.rooted<.25?3:clamp(Math.floor((2-P.rooted)*7),0,2),P.x,P.y,68))return;
   if(UPDATE_ART.draw('tw_rooted',Math.min(2,Math.floor(G.time*6)%3),0,P.x,P.y-10,52,cx,false,true))return;const k=Math.min(1,P.rooted/(P.rootMax||1));
   cx.strokeStyle='#3a6a2a';cx.lineWidth=3;for(let i=0;i<5;i++){const a=i/5*TAU+G.time;cx.beginPath();cx.moveTo(P.x+Math.cos(a)*14,P.y+Math.sin(a)*5);cx.quadraticCurveTo(P.x+Math.cos(a)*6,P.y-10*k,P.x+Math.cos(a+0.6)*4,P.y-18*k);cx.stroke()}};
 

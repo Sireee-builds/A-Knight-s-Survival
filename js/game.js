@@ -1147,7 +1147,7 @@ function updateBoss(e,T,d,ang,dt){
       if(a>=3)fireRing(e,10,190,0);
       e.state='rec';e.t=0.9}break;
   case'ringWind':e.t-=dt;if(e.t<=0){fireRing(e,12+a*3,170+a*10,e.anim);if(a>=3)setTimeout(()=>{if(!e.dead)fireRing(e,12+a*3,150,e.anim+0.2)},350);e.state='rec';e.t=0.8}break;
-  case'volleyWind':e.t-=dt;e.face=ang;if(e.t<=0){for(let i=-2;i<=2;i++)projs.push({x:e.x,y:e.y-20,vx:Math.cos(ang+i*0.18)*230,vy:Math.sin(ang+i*0.18)*230,r:9,dmg:e.dmg*0.8,from:'e',life:4,kind:'orb',col:e.type==='hexmother'?'#c07ae0':'#ff6a5a'});sfx('orb');
+  case'volleyWind':e.t-=dt;e.face=ang;if(e.t<=0){for(let i=-2;i<=2;i++)projs.push({x:e.x,y:e.y-20,vx:Math.cos(ang+i*0.18)*230,vy:Math.sin(ang+i*0.18)*230,r:9,dmg:e.dmg*0.8,from:'e',life:4,kind:'orb',bossFx:e.type,col:e.type==='hexmother'?'#c07ae0':'#ff6a5a'});sfx('orb');
       e.shots--;if(e.shots>0)WARN.startWind(e,'volleyWind',0.45);else{e.state='rec';e.t=0.6}}break;
   case'summonWind':e.t-=dt;if(e.t<=0){for(const {x,y} of WARN.summonPoints(e,G.scene,a))spawnEnemy(e.type==='hexmother'?choice(['wisp','hexer','wisp']):choice(['ghoul','ghoul','wisp']),x,y);
       burst(e.x,e.y,ACTS[a].glow,24,220);e.state='rec';e.t=0.7}break;
@@ -1159,7 +1159,7 @@ function updateBoss(e,T,d,ang,dt){
   }
   collideRects(e,G.scene.walls);e.x=clamp(e.x,30,G.scene.w-30);e.y=clamp(e.y,30,G.scene.h-30);
 }
-function fireRing(e,n,spd,off){for(let i=0;i<n;i++){const a=off+TAU*i/n;projs.push({x:e.x,y:e.y-20,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:8,dmg:e.dmg*0.7,from:'e',life:5,kind:'orb',col:ACTS[RUN.act].glow})}sfx('orb')}
+function fireRing(e,n,spd,off){for(let i=0;i<n;i++){const a=off+TAU*i/n;projs.push({x:e.x,y:e.y-20,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:8,dmg:e.dmg*0.7,from:'e',life:5,kind:'orb',bossFx:e.type,col:ACTS[RUN.act].glow})}sfx('orb')}
 function hurtEnemy(e,dmg,ang,kb,quiet){if(e.dead)return false;
   if(typeof SUPPLIES!=='undefined')dmg=SUPPLIES.damage(e,dmg);
   let crit=false;if(!quiet&&Math.random()<P.st.crit){crit=true;dmg*=2}
