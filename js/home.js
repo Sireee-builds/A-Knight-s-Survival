@@ -201,7 +201,8 @@ const _bi=buildInterior;
 const _furn=furn;
 furn=function(k,x,y){if(k==='hearth'&&G.scene?.id==='home'&&COTTAGE_ART.hearth(x,y))return;return _furn.apply(this,arguments)};
 buildInterior=function(id){const sc=_bi.apply(this,arguments);if(id!=='home')return sc;H();
-  for(const i of sc.inter)if(i.name==='Trophy chest'){i.name='Trophy hall';i.label='View';i.fn=openHall}
+  // Trophies live in each village's Trophy Hall now, so the cottage keeps no chest prompt or trophy wall.
+  sc.inter=sc.inter.filter(i=>i.name!=='Trophy chest');
   sc.inter.push({x:150,y:390,label:'Improve',name:'Home ledger',fn:ledger,range:70});
   sc.props.push({y:390,draw:()=>drawLedger(150,390)});
   sc.walls.push({x:133,y:374,w:34,h:16});
@@ -210,10 +211,6 @@ buildInterior=function(id){const sc=_bi.apply(this,arguments);if(id!=='home')ret
   sc.walls.push({x:94,y:286,w:52,h:14});
   sc.props.push({y:143,draw:()=>UPDATE_ART.draw('home_firewood',0,0,640,143,44)});
   sc.walls.push({x:623,y:133,w:34,h:10});
-  sc.inter.push({x:300,y:115,label:'View',name:'Trophy display',fn:openHall,range:92});
-  // trophy shields on the back wall, two rows of eight
-  sc.props.push({y:-998,draw:drawWall});
-  sc.props.push({y:125,draw:drawChimney});   // after the fireplace (and the walls), before anyone standing in the room
   if(lvl('rack'))addFurn(sc,['rack',640,220]);
   if(lvl('herbs')){for(let i=0;i<lvl('herbs');i++){const x=200+i*60,y=440;sc.walls.push({x:x-24,y:y-12,w:48,h:14});sc.props.push({y,draw:()=>planter(x,y)})}}
   if(lvl('dummy')){const x=640,y=420;sc.walls.push({x:x-10,y:y-8,w:20,h:10});sc.props.push({y,draw:()=>dummy(x,y,lvl('dummy'))})}

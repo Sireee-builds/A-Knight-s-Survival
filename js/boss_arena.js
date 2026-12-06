@@ -34,6 +34,15 @@ const BOSS_ARENA=(()=>{
   return record;
  }
  const beaten=id=>!!data().wins?.[id];
+ // A boss joins Aldric's lists once the knight has faced it outside the arena (Dev Mode opens every bout).
+ const metLog=()=>SAVE.bossesMet??={};
+ function met(id){
+  if(DEV_MODE_ACTIVE||metLog()[id]||SAVE.bosses?.[id]>0||beaten(id))return true;
+  return id===ALPHA&&!!(SAVE.tw?.malpha||SAVE.tw?.alphaSpent>0);
+ }
+ const meet=id=>{if(id&&EDEF[id]?.boss&&id!==WARDEN&&!metLog()[id]){metLog()[id]=true;save()}};
+ const storySpawn=spawnEnemy;
+ spawnEnemy=function(type){const e=storySpawn.apply(this,arguments);if(!RUN?.arena)meet(type);return e};
  const count=()=>roster.filter(beaten).length;
  function unlocked(){
   const record=data();
@@ -163,12 +172,16 @@ const BOSS_ARENA=(()=>{
    caption.className='arena-plate-caption';caption.textContent=epithet||(beaten(id)?'Defeated':'Undefeated');
    button.append(caption);
    button.setAttribute('aria-label',full+(beaten(id)?', defeated':''));
-   if(beaten(id)){
+   if(!met(id)){
+    button.disabled=true;button.classList.add('arena-locked');
+    name.textContent='???';caption.textContent='Not yet encountered';
+    button.setAttribute('aria-label','Locked: face this boss on your journey first');
+   }else if(beaten(id)){
     button.classList.add('arena-beaten');
     const mark=document.createElement('i');
     mark.textContent='✓';mark.setAttribute('aria-hidden','true');plate.append(mark);
    }
-   button.addEventListener('click',()=>enter([id]));
+   button.addEventListener('click',()=>{if(met(id))enter([id])});
    list.append(button);
   }
   requestAnimationFrame(fitNames);
@@ -196,7 +209,7 @@ const BOSS_ARENA=(()=>{
    const inRoster=ids.filter(id=>roster.includes(id)),won=inRoster.filter(beaten).length;
    tab.type='button';tab.dataset.region=region;
    tab.innerHTML='<span></span><small></small>';
-   tab.firstChild.textContent=region;tab.lastChild.textContent=won+' / '+inRoster.length;
+   tab.firstChild.textContent=region;tab.lastChild.textContent=inRoster.some(met)?won+' / '+inRoster.length:'Locked';
    if(won===inRoster.length)tab.classList.add('arena-region-clear');
    tab.setAttribute('aria-controls','arenaBosses');
    tab.addEventListener('click',()=>showRegion(region));tabs.append(tab);
@@ -208,13 +221,18 @@ const BOSS_ARENA=(()=>{
   secretButton.disabled=!secretReady;
   secretButton.classList.toggle('arena-secret-ready',secretReady);
   secretButton.textContent=secretReady?EDEF[WARDEN].name:'Mysterious challenger';
-  $('arenaHint').textContent=secretReady?'The champion awaits.':'Defeat every listed boss in the arena to unlock the mysterious challenger.';
+  const ready=roster.filter(met),gauntlet=$('arenaGauntlet');
+  gauntlet.disabled=ready.length<2;
+  gauntlet.textContent=ready.length===roster.length?'Full gauntlet':'Gauntlet ('+ready.length+(ready.length===1?' boss)':' bosses)');
+  $('arenaHint').textContent=secretReady?'The champion awaits.':
+   ready.length<roster.length?'Bosses you have not faced on your journey stay locked. Defeat every listed boss to unlock the mysterious challenger.':
+   'Defeat every listed boss in the arena to unlock the mysterious challenger.';
   dialogBox.hidden=false;G.modal=true;clearKeys();$('arenaClose').focus({preventScroll:true});
   requestAnimationFrame(fitNames);
  }
  function close(){preparing=null;dialogBox.hidden=true;G.modal=false;clearKeys();}
  $('arenaClose').addEventListener('click',close);
- $('arenaGauntlet').addEventListener('click',()=>enter(roster));
+ $('arenaGauntlet').addEventListener('click',()=>{const ready=roster.filter(met);if(ready.length)enter(ready)});
  $('arenaSecret').addEventListener('click',()=>{if(unlocked())enter([WARDEN]);});
  addEventListener('keydown',e=>{
   if(dialogBox.hidden||e.code!=='Escape')return;
@@ -311,7 +329,7 @@ const BOSS_ARENA=(()=>{
  };
  let preparing=null;
  async function enter(ids){
-  if(preparing||!ids.length||RUN||G.fadeDir||!G.scene||!regionOf(G.scene)||ids.some(id=>id===WARDEN?!unlocked():!roster.includes(id)))return;
+  if(preparing||!ids.length||RUN||G.fadeDir||!G.scene||!regionOf(G.scene)||ids.some(id=>id===WARDEN?!unlocked():!roster.includes(id)||!met(id)))return;
   const first=primeBoss(ids[0]);
   if(first&&!first.naturalWidth){
    const request={};preparing=request;
@@ -485,5 +503,5 @@ const BOSS_ARENA=(()=>{
   }
   return previousDraw.apply(this,arguments);
  };
- return{roster,unlocked,paintNameplate};
+ return{roster,unlocked,met,paintNameplate};
 })();

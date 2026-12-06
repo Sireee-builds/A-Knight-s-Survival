@@ -449,6 +449,7 @@ const ASHEN_TOWN=(()=>{
  }
  function hall(region){
   const sc=room('hall','hall_interior','Hall of Legends');
+  sc.followCamera=true;   // the hall is too big to frame whole; the camera follows the knight at the usual distance
   sc.hallRegion=sc.enc.hallRegion=region;
   const trophies=REGIONAL_TROPHIES.collection(region);
   for(const [i,at] of gallerySlots(trophies.length).entries()){

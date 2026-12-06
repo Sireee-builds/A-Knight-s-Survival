@@ -154,3 +154,8 @@
   .arena-boss-grid {grid-template-columns:1fr;max-height:41svh}
   .arena-plate {height:58px}
 }
+.arena-boss-grid .arena-nameplate.arena-locked {cursor:not-allowed}
+.arena-boss-grid .arena-nameplate.arena-locked .arena-plate {filter:grayscale(.9) brightness(.55)}
+.arena-boss-grid .arena-nameplate.arena-locked:hover {transform:none;filter:none}
+.arena-locked .arena-plate-caption {color:#8f7d68;font-style:italic}
+#arenaGauntlet:disabled {opacity:.5;cursor:not-allowed}

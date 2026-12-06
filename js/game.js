@@ -35,7 +35,7 @@ addEventListener('resize',resize);resize();
 function viewScale(sc){
   if(typeof COTTAGE_LAYOUT!=='undefined'&&COTTAGE_LAYOUT.active)return;
   const arena=sc?.type==='arena';
-  const framed=arena||(sc?.type==='reed'||sc?.type==='astra'||sc?.type==='ashen')&&sc.map?.interior&&W>=900&&W>H;
+  const framed=arena||(sc?.type==='reed'||sc?.type==='astra'||sc?.type==='ashen')&&sc.map?.interior&&!sc.followCamera&&W>=900&&W>H;
   if(!framed&&!reedInteriorView)return;
   reedInteriorView=framed;
   S=arena?Math.min(baseViewScale,H/sc.h,W>H?W/sc.w:Infinity):framed?Math.min(baseViewScale,Math.max(.68,(H-30)/(sc.h-100))):baseViewScale;
