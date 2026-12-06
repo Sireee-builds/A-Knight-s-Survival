@@ -23,7 +23,7 @@ A 2D medieval hack and slash for desktop and mobile browsers. Name your knight, 
 | Toggle music | M |
 | Pause | Esc or P |
 
-On touch screens, drag the left side of the screen to move. Tap anywhere to strike, and hold to keep swinging. Use the buttons on the right to roll, spin and drink.
+On touch screens, drag from anywhere on the left to move with the floating stick. Tap or hold Strike in combat. Use the Roll, Spin and draught icons on the right, or the contextual Interact button near characters and objects.
 
 Look for the gold U-turn signs on expeditions. Interact with a sign to return to the village named above it.
 

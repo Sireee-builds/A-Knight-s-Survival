@@ -17,8 +17,5 @@ const GAME_UI=(()=>{
   for(let row=0;row<3;row++)for(let col=0;col<3;col++){if(row===1&&col===1)continue;g.drawImage(rim,sx[col],sy[row],sx[col+1]-sx[col],sy[row+1]-sy[row],dx[col],dy[row],dx[col+1]-dx[col],dy[row+1]-dy[row])}g.restore();return true;
  }
  hudPlate=function(x,y,w,h){if(!plate(cx,x,y,w,h))oldPlate.apply(this,arguments)};
- for(const[id,name,frame]of [['bSkill','ui_spin',0],['bDodge','ui_blessings',9],['bPot','ui_draught',0]]){
-  const button=$(id),d=UPDATE_ART.sizes[name],el=document.createElement('span');el.className='ui-touch-icon';el.setAttribute('aria-hidden','true');el.style.backgroundImage=`url(assets/ui/${name}.png)`;el.style.backgroundSize=`${d[2]*100}% ${d[3]*100}%`;el.style.backgroundPosition=`${d[2]===1?0:frame%d[2]*100/(d[2]-1)}% ${d[3]===1?0:Math.floor(frame/d[2])*100/(d[3]-1)}%`;button.prepend(el);
- }
  return{plate,decorate};
 })();

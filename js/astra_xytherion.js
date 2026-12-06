@@ -468,7 +468,9 @@ const XYTHERION=(()=>{
   if(!boss)return;
   const r=state(boss),mini=liveMemory(boss);
   if(!mini&&!r.pendingSummon)return;
-  const y=H-(G.touch?372:177),width=Math.min(279,W-34),x=(W-width)/2;
+  if(G.touch&&G.modal)return;
+  const y=G.touch?(W>H?H-HUD_SAFE.bottom-(W<710?136:99):mobileHudTop()+110):H-177;
+  const width=Math.min(G.touch?210:279,W-34),x=(W-width)/2;
   const text=mini?'Riftbound · '+mini.name:'Next rift summon in '+Math.max(1,Math.ceil(r.summonAt-r.clock))+'s';
   cx.save();hudPlate(x,y,width,mini?34:25);
   cx.textAlign='center';cx.textBaseline='middle';cx.font=`700 13px ${FONT_P}`;cx.fillStyle='#e6c5ef';

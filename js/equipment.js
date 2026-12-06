@@ -81,7 +81,7 @@ ov.innerHTML=`<div class="box plaque">
       <div id="equipRunWrap" hidden><h3>Blessings this expedition</h3><div class="equip-list" id="equipRun"></div></div>
     </section>
     <section class="eq-col eq-col-stats" aria-labelledby="equipStatsTitle">
-      <h3 id="equipStatsTitle">Attributes</h3>
+      <h3 id="equipStatsTitle">Character</h3>
       <div id="equipChar"></div>
     </section>
     <section class="eq-col eq-col-avail" aria-labelledby="equipAvailTitle">
@@ -110,7 +110,8 @@ let sel='sword';   // chosen slot: 'sword', 'armor', or relic slot 0, 1, 2
 
 /* ---------- the knight and his slots ---------- */
 const heroImg=(typeof HERO_IMG!=='undefined'&&HERO_IMG)||(()=>{const i=new Image();i.src='assets/hero_atlas.png';return i})();
-function drawHero(){const c=$('equipHero');if(typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.drawPreview(c))return;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+function drawHero(){const c=$('equipHero');if(typeof HERO_APPEARANCE!=='undefined'&&HERO_APPEARANCE.preview(c,undefined,true))return;
+  if(typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.drawPreview(c))return;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
   if(!heroImg.complete||!heroImg.naturalWidth){heroImg.addEventListener('load',drawHero,{once:true});return}
   // front-facing idle frame (row 0, column 1); the knight fills x 66-166, y 50-180 of the 224x192 cell
   g.imageSmoothingEnabled=false;g.drawImage(heroImg,224+62,46,100,130,0,0,200,260)}
@@ -137,6 +138,7 @@ function renderChar(){const S=C(),st=P&&P.st?P.st:computeStats(),max=S.level>=MA
     <div class="eq-xpbar" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="${nx}" aria-valuenow="${max?nx:S.xp}"><i style="width:${max?100:Math.min(100,S.xp/nx*100)}%"></i></div>
     <div class="eq-points${S.pts?' has':''}">${S.pts?`${S.pts} stat point${S.pts>1?'s':''} to spend`:'Defeat foes in the Spire to earn XP.'}</div>`;
   $('equipChar').innerHTML=`
+    <div class="eq-appearance"><button type="button" class="ghost" data-act="avatar">Avatar</button><button type="button" class="ghost" data-act="cosmetics">Cosmetics</button></div>
     <div class="eq-ptsline${S.pts?' has':''}"><span class="eq-ptsnum">${S.pts}</span> point${S.pts===1?'':'s'} to spend</div>
     <div class="eq-attrs">${rows}</div>
     <p class="eq-pick-msg">Past ${SOFT_CAP} points, a stat gives half as much per point.</p>
@@ -249,6 +251,10 @@ ov.addEventListener('click',e=>{
   const p=e.target.closest('.eq-plus');if(p&&!p.disabled){forgeArm=null;spend(p.dataset.attr);refocus(`.eq-plus[data-attr="${p.dataset.attr}"]`);return}
   const c=e.target.closest('.eq-choice');if(c&&typeof sel==='number'){setRelic(sel,c.dataset.relic);return}
   const a=e.target.closest('[data-act]');if(!a||a.disabled)return;
+  if((a.dataset.act==='avatar'||a.dataset.act==='cosmetics')&&typeof PLAYER_AVATAR!=='undefined'){
+    PLAYER_AVATAR.open(a.dataset.act,a);
+    return;
+  }
   if(a.dataset.act!=='forge')forgeArm=null;
   if(a.dataset.act==='off'&&typeof sel==='number')setRelic(sel,null);
   else if(a.dataset.act==='forge'&&(sel==='sword'||sel==='armor')){
@@ -282,10 +288,12 @@ btn.addEventListener('pointerdown',e=>e.stopPropagation());
 $('equipCloseBtn').addEventListener('click',close);
 // keys: I opens and closes; Esc closes. Runs before game.js's own handler.
 addEventListener('keydown',e=>{
+  if(typeof PLAYER_AVATAR!=='undefined'&&PLAYER_AVATAR.active)return;
   if(e.target&&e.target.tagName==='INPUT')return;
   if(!ov.hidden){if(e.code==='Escape'||e.code==='KeyI'){e.preventDefault();e.stopImmediatePropagation();close()}return}
   if(e.code==='KeyI'&&G.started&&$('title').hidden&&(!G.modal||!$('pause').hidden||!$('dlg').hidden||!$('pick').hidden)){e.preventDefault();e.stopImmediatePropagation();open()}
 },true);
+addEventListener('heroappearanceload',()=>{if(!ov.hidden)drawHero()});
 
 // The icon stays clear; available points remain on the character card and attributes screen.
 function syncBadge(){const n=C().pts;
@@ -318,5 +326,5 @@ let lastKey='';setInterval(()=>{const S=C(),k=S.level+'|'+S.xp+'|'+S.pts;if(k!==
 // How to play lists the key
 {const dl=document.getElementById('helpKeys');if(dl){const d=document.createElement('div');d.innerHTML='<dt><kbd>I</kbd></dt><dd>Equipment and level</dd>';dl.appendChild(d)}}
 
-window.EQUIPMENT={open,close,render,gainXp,need,maxLevel:MAX_LEVEL,pointsPerLevel:PTS_PER_LEVEL};
+window.EQUIPMENT={open,close,render,drawHero,gainXp,need,maxLevel:MAX_LEVEL,pointsPerLevel:PTS_PER_LEVEL};
 })();

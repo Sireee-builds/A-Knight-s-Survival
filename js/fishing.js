@@ -334,7 +334,7 @@ const FISHING=(()=>{
    if(Math.random()<dt*3)RINGS.push({x:FS.bob.x+rnd(-6,6),y:FS.bob.y,t:G.time,d:0.7,r:14});
    if(R.p>=1)land();else if(R.p<=0){cancel();ftext(P.x,P.y-60,'The line went slack. It got away.','#ffb080',14);sfx('escape')}}}
  const held=()=>!!(keys.KeyE||keys.KeyF||keys.Enter||keys.Space||IN.mouseDown||IN.touchAtk);
- for(const id of['bAct','bAtk']){const b=$(id);if(!b)continue;b.addEventListener('pointerdown',()=>{HOLD=true});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{HOLD=false})}
+ for(const id of['bAct','bAtk']){const b=$(id);if(!b)continue;b.addEventListener('pointerdown',()=>{HOLD=true});for(const ev of['pointerup','pointercancel','pointerleave','lostpointercapture'])b.addEventListener(ev,()=>{HOLD=false})}
  cv.addEventListener('pointerdown',()=>{if(FS&&FS.phase==='reel')HOLD=true});addEventListener('pointerup',()=>{HOLD=false});
 
  /* ---------- drawing the rod, line and bobber ---------- */

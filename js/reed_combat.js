@@ -176,8 +176,8 @@
    if(stepBtn.dataset.state!==text){stepBtn.dataset.state=text;stepBtn.innerHTML=icon('fx_reed',17,'reed-step-icon')+text;stepBtn.disabled=left>0}
   }
   const pump=sc?.type==='reed'?sc.enc.pump:null;
-  if(pump&&sc.enc.active){
-   const w=158,x=(W-w)/2,y=19;hudPlate(x-8,y-6,w+16,44);
+  if(pump&&sc.enc.active&&!(G.touch&&G.modal)){
+   const w=G.touch?122:158,x=(W-w)/2,y=G.touch?mobileHudTop()+55:19;hudPlate(x-8,y-6,w+16,44);
    cx.textAlign='center';cx.fillStyle='#f1d8a1';cx.font='600 13px '+FONT_P;cx.fillText('Levee pump',W/2,y+10);
    cx.fillStyle='#342926';cx.fillRect(x,y+17,w,6);cx.fillStyle='#74af99';cx.fillRect(x,y+17,w*Math.max(0,pump.hp/pump.maxHp),6);
   }

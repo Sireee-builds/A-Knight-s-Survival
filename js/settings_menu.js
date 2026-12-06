@@ -23,7 +23,7 @@ const SETTINGS=(()=>{
   fps.hidden=!st.showFps;
   // Always shows the touch buttons now; going back to Auto hides them again (a real touch shows them once more)
   if(st.touch==='always'){if(!G.touch&&typeof enableTouch==='function'){enableTouch();forcedTouch=true}}
-  else if(forcedTouch){forcedTouch=false;G.touch=false;$('touch').hidden=true}}
+  else if(forcedTouch){forcedTouch=false;if(!matchMedia('(pointer:coarse)').matches)disableTouch()}}
  let forcedTouch=false;
  // screen shake, hit pause and damage numbers wrap the engine's own functions
  const sh=shake;shake=function(a){return sh.call(this,a*(SHAKE[st.shake]??1))};

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/title/favicon.png">
 <link rel="apple-touch-icon" href="assets/title/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=20261205village">
+<link rel="stylesheet" href="css/style.css?v=mobile-controls">
 <link rel="stylesheet" href="css/title.css?v=20261205village">
 <link rel="stylesheet" href="css/settings.css?v=20261205village">
 <link rel="stylesheet" href="css/equipment.css?v=20261205village">
@@ -19,10 +19,10 @@
 <link rel="stylesheet" href="css/tavern_scatter.css?v=20261205village">
 <link rel="stylesheet" href="css/boss_arena.css?v=20261205arenaui">
 <link rel="stylesheet" href="css/summary.css?v=20261205village">
-<link rel="stylesheet" href="css/ui_theme.css?v=20261205village">
+<link rel="stylesheet" href="css/ui_theme.css?v=mobile-controls">
 
 <link rel="stylesheet" href="css/cottage_layout.css?v=20261205village">
-<link rel="stylesheet" href="css/player_avatar.css?v=20261205village">
+<link rel="stylesheet" href="css/player_avatar.css?v=wardrobe-portraits">
 <link rel="stylesheet" href="css/quest_board.css?v=20261205village">
 <link rel="stylesheet" href="css/main_story.css?v=20261205village">
 <link rel="stylesheet" href="css/hero_create.css?v=20261205village">
@@ -32,17 +32,29 @@
 <link rel="stylesheet" href="css/reedhaven.css?v=20261205village">
 <link rel="stylesheet" href="css/ashenhold.css?v=20261205village">
 <link rel="stylesheet" href="css/astra_runes.css?v=20261205village">
+<link rel="stylesheet" href="css/mobile.css?v=touch-hud">
 </head>
 <body class="tavern-ui">
 <canvas id="c"></canvas>
 
 <div id="touch" hidden>
-  <button class="tb" id="bAct" hidden><span>Talk</span></button>
-  <button class="tb" id="bAtk"><span>Strike</span></button>
-  <button class="tb" id="bDodge"><div class="cd"></div><span>Roll</span></button>
-  <button class="tb" id="bSkill"><div class="cd"></div><span>Spin</span></button>
-  <button class="tb" id="bPot"><span id="potN">2</span></button>
+  <div id="touchStick" aria-hidden="true" hidden>
+    <img src="assets/ui_theme/touch/stick-base.webp" alt="" draggable="false">
+    <img id="touchKnob" src="assets/ui_theme/touch/stick-knob.webp" alt="" draggable="false">
+  </div>
+  <div id="touchActions" role="group" aria-label="Touch actions">
+    <button class="tb" id="bAct" type="button" data-ui-custom hidden aria-label="Interact"><i aria-hidden="true"></i><span class="touch-label">Use</span></button>
+    <button class="tb" id="bSkill" type="button" data-ui-custom aria-label="Spin"><i aria-hidden="true"></i><span class="cd" aria-hidden="true"></span><span class="touch-label">Spin</span></button>
+    <button class="tb" id="bPot" type="button" data-ui-custom aria-label="Drink a healing draught"><i aria-hidden="true"></i><span class="touch-label">Heal</span><span id="potN" aria-hidden="true"></span></button>
+    <button class="tb" id="bDodge" type="button" data-ui-custom aria-label="Roll"><i aria-hidden="true"></i><span class="cd" aria-hidden="true"></span><span class="touch-label">Roll</span></button>
+    <button class="tb" id="bAtk" type="button" data-ui-custom aria-label="Strike"><i aria-hidden="true"></i><span class="touch-label">Strike</span></button>
+  </div>
 </div>
+<div id="mobileWallet" class="mobile-readout" hidden>
+  <span><i class="mobile-coin" aria-hidden="true"></i><span id="mobileCrowns"></span><span class="mobile-sr"> crowns</span></span>
+  <span><i class="mobile-shard" aria-hidden="true"></i><span id="mobileShards"></span><span class="mobile-sr"> iron shards</span></span>
+</div>
+<div id="mobileClock" class="mobile-readout" hidden></div>
 <button id="pauseBtn" aria-label="Pause" hidden>II</button>
 
 <div id="title" class="overlay title-screen" role="region" aria-labelledby="gameTitle">
@@ -126,12 +138,12 @@
 </div>
 
 <script src="js/combat_geometry.js?v=20261205village"></script>
-<script src="js/game.js?v=20261205enemy"></script>
+<script src="js/game.js?v=mobile-controls"></script>
 <script src="js/update_art.js?v=20261205village"></script>
 <script src="js/return_signs.js?v=20261205village"></script>
 <script src="js/cottage_art.js?v=20261205village"></script>
 <script src="js/ui_art.js?v=20261205village"></script>
-<script src="js/hud_art.js?v=20261205village"></script>
+<script src="js/hud_art.js?v=mobile-controls"></script>
 <script src="js/dungeon_art.js?v=20261205village"></script>
 <script src="js/feature_art.js?v=20261205village"></script>
 <script src="js/npc_data.js?v=20261205village"></script>
@@ -139,25 +151,25 @@
 <script src="js/eastward_data.js?v=20261205village"></script>
 <script src="js/npc.js?v=20261205village"></script>
 <script src="js/relics.js?v=20261205village"></script>
-<script src="js/gear.js?v=20261205village"></script>
+<script src="js/gear.js?v=20261206equipped"></script>
 <script src="js/weapon_art.js?v=20261205village"></script>
 <script src="js/expansion_art.js?v=20261205village"></script>
 <script src="js/title.js?v=20261205village"></script>
 <script src="js/title_motion.js?v=20261205village"></script>
 <script src="js/enemies.js?v=20261205enemy"></script>
 <script src="js/sound.js?v=20261205village"></script>
-<script src="js/settings_menu.js?v=20261205village"></script>
-<script src="js/village.js?v=20261205village"></script>
+<script src="js/settings_menu.js?v=mobile-controls"></script>
+<script src="js/village.js?v=mobile-controls"></script>
 <script src="js/home.js?v=20261205village"></script>
 <script src="js/thornwood.js?v=20261205enemy"></script>
 <script src="js/thornwood_seed.js?v=20261205enemy"></script>
-<script src="js/touch_tap.js?v=20261205village"></script>
-<script src="js/equipment.js?v=20261205village"></script>
+<script src="js/touch_tap.js?v=mobile-controls"></script>
+<script src="js/equipment.js?v=20261206appearance"></script>
 <script src="js/update_art_ui.js?v=20261205village"></script>
 <script src="js/tavern.js?v=20261205village"></script>
 <script src="js/tavern_scatter.js?v=20261205village"></script>
 <script src="js/summary_ui.js?v=20261205village"></script>
-<script src="js/ui_theme.js?v=20261205village"></script>
+<script src="js/ui_theme.js?v=mobile-controls"></script>
 <script src="js/eastward.js?v=20261205village"></script>
 <script src="js/villager_routines.js?v=20261205village"></script>
 <script src="js/cottage_layout.js?v=20261205village"></script>
@@ -167,7 +179,6 @@
 <script src="js/resident_homes.js?v=20261205village"></script>
 <script src="js/equipped_knight.js?v=20261205village"></script>
 <script src="js/hero_spin.js?v=20261205village"></script>
-<script src="js/player_avatar.js?v=20261205village"></script>
 <script src="js/teo_sprite.js?v=20261205village"></script>
 <script src="js/quest_board.js?v=20261205village"></script>
 <script src="js/portrait_catalog.js?v=20261205village"></script>
@@ -180,7 +191,7 @@
 <script src="js/enemy_deaths.js?v=20261205village"></script>
 <script src="js/levelup_fx.js?v=20261205village"></script>
 <script src="js/farm.js?v=20261205village"></script>
-<script src="js/fishing.js?v=20261205village"></script>
+<script src="js/fishing.js?v=mobile-controls"></script>
 <script src="js/supplies.js?v=20261205village"></script>
 <script src="js/shop.js?v=20261205village"></script>
 <script src="js/pilgrimage_maps.js?v=20261205enemy"></script>
@@ -200,7 +211,7 @@
 <script src="js/reed_art.js?v=20261205village"></script>
 <script src="js/reedhaven.js?v=20261205motion"></script>
 <script src="js/reed_town.js?v=20261205devtravel"></script>
-<script src="js/reed_combat.js?v=20261205motion"></script>
+<script src="js/reed_combat.js?v=mobile-controls"></script>
 <script src="js/reed_fishing.js?v=20261205village"></script>
 <script src="js/astra_assets.js?v=20261205village"></script>
 <script src="js/astra_maps.js?v=20261205priority"></script>
@@ -230,7 +241,7 @@
 <script src="js/village_contracts.js?v=20261205village"></script>
 <script src="js/regional_trophies.js?v=20261205village"></script>
 <script src="js/session_save.js?v=20261205village"></script>
-<script src="js/howto.js?v=20261205village"></script>
+<script src="js/howto.js?v=mobile-controls"></script>
 <script src="js/hero_create.js?v=20261205village"></script>
 <script src="js/title_menu.js?v=20261205village"></script>
 <script src="js/pause_menu.js?v=20261205village"></script>
@@ -249,12 +260,15 @@
 <script src="js/astra_orvane.js?v=20261205village"></script>
 <script src="js/astra_unwritten.js?v=20261205village"></script>
 <script src="js/astra_star_warden.js?v=20261205village"></script>
-<script src="js/astra_xytherion.js?v=20261205village"></script>
+<script src="js/astra_xytherion.js?v=mobile-controls"></script>
 <script src="js/aurel_seraphax.js?v=20261205enemy"></script>
 <script src="js/aurel_choir_commander.js?v=20261205village"></script>
 <script src="js/aurel_vaeltharion.js?v=20261205village"></script>
 <script src="js/arena_veiled_champion.js?v=20261205village"></script>
 <script src="js/dev_mode.js?v=20261205devtravel"></script>
+<script src="js/hero_frame_alignment.js?v=1"></script>
+<script src="js/hero_appearance.js?v=elemental-armor"></script>
+<script src="js/player_avatar.js?v=wardrobe-portraits"></script>
 <script src="js/enemy_refresh.js?v=20261205packed"></script>
 <script src="js/early_enemy_refresh.js?v=20261205enemy"></script>
 <script src="js/ashen_enemy_refresh.js?v=20261205motion"></script>

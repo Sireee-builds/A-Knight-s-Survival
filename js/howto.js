@@ -18,7 +18,7 @@ const HOWTO=(()=>{
   [['M'],'','Music on or off'],
   [['1','–','9'],'in a conversation','Choose an answer'],
   [['Esc'],'or P','Pause, or step back out of a menu']];
- const TOUCH=['Drag on the left side of the screen to move.','Tap anywhere to strike. Hold to keep swinging.','Use the buttons on the right to roll, spin and drink.','Tap the character card for Equipment, and the story line under it for the Chronicle.'];
+ const TOUCH=['Start dragging anywhere on the left side to move. The stick disappears when you lift your finger.','Tap or hold Strike to swing. Tapping the right side of the field also strikes during combat.','Use Roll, Spin and the draught icon on the right to dodge, use your skill or heal. Interact appears when you are near something usable.','Tap the character card for Equipment, and the story line under it for the Chronicle.'];
  const GUIDE=[
   {t:'Your goal',p:['The Spire of Mournhold woke the night you did, and its curse creeps toward Thornwick. Go down, grow stronger, and break it.','Press C for the Chronicle to see the main story chapter by chapter. When Captain Hale has news, a mark floats over his head.']},
   {t:'Expeditions into the Spire',p:['Captain Hale sees you off at the north gate. The Spire has three acts: the Gloomhalls, the Drowned Crypts and the Hollow Throne. Each act has three halls, then a bastion.','At a bastion, guard the Heartstone through three waves. If it shatters, the expedition ends.','If you fall, or retreat from the pause menu, you wake in Thornwick and keep the crowns and iron shards you carried.']},

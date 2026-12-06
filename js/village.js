@@ -172,6 +172,7 @@ let lastClockBadge=null;
 const _hud=drawHUD;
 drawHUD=function(){nightLayer();_hud.apply(this,arguments);
   const sc=G.scene;if(!G.started||!sc||sc.combat){lastClockBadge=null;return}const h=hour(),p=phase(),time=hhmm(h),title=`${p==='night'?'☾':'☀'} Day ${SAVE.day}  ${time}`;
+  if(G.touch&&typeof MOBILE_INPUT!=='undefined'){MOBILE_INPUT.showClock(title,p==='night');lastClockBadge=null;return}
   cx.save();cx.font=`500 14px ${FONT_P}`;const w=Math.min(W-24,Math.ceil(cx.measureText(title).width)+16),height=28;
   const card=$('charCard'),box=card&&!card.hidden?card.getBoundingClientRect():{right:0,bottom:12};cx.font=`700 15px ${FONT_P}`;const purseWidth=Math.max(cx.measureText(String(SAVE.gold)).width,cx.measureText(String(SAVE.shards)).width)+48,left=box.right+12,right=W-162-purseWidth-12,stack=W<640||right-left<w;
   const x=stack?12:Math.round(Math.max(left,Math.min(W/2-w/2,right-w))),y=stack?Math.round(box.bottom+74):8;hudPlate(x,y,w,height);

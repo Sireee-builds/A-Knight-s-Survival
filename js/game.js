@@ -18,12 +18,16 @@ const ROMAN=['','I','II','III','IV','V'];
 /* ============================== canvas ============================== */
 const cv=$('c'), mainCx=cv.getContext('2d'); let cx=mainCx; const lc=document.createElement('canvas'), lcx=lc.getContext('2d'); let PXU=1;
 let W=0,H=0,DPR=1,S=1,baseViewScale=1,reedInteriorView=false;
+let HUD_SAFE={left:0,right:0,top:0,bottom:0};
 const CAM_ZOOM=0.88;   // camera distance on larger screens: lower shows more of the world and smaller characters
 // player settings that the engine reads (settings_menu.js fills these from the Settings screen)
 //   dprCap: highest pixel density drawn (lower = smoother on slow machines), parts: share of particles kept,
 //   zoom: camera distance multiplier, fpsCap: 0 for no limit
 const GFX={dprCap:2,parts:1,zoom:1,fpsCap:0};
 function resize(){DPR=Math.min(GFX.dprCap,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  const edge=getComputedStyle($('touch'));
+  HUD_SAFE={left:parseFloat(edge.paddingLeft)||0,right:parseFloat(edge.paddingRight)||0,
+    top:parseFloat(edge.paddingTop)||0,bottom:parseFloat(edge.paddingBottom)||0};
   S=Math.max(Math.min(W,H)/(W<H?440:520),Math.max(W,H)/1440);
   // on larger screens the camera sits a little further back (12%), so the knight and the world read smaller; phones keep their zoom
   if(S>1.2)S=Math.max(1.2,S*CAM_ZOOM);baseViewScale=S*GFX.zoom;S=baseViewScale;PXU=1/Math.max(1,Math.min(2,Math.round(S*DPR)));}
@@ -152,34 +156,31 @@ addEventListener('keydown',e=>{auInit();
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c))e.preventDefault();
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;IN.mouseDown=false});
+addEventListener('blur',()=>clearKeys());
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{auInit();
-  if(e.pointerType==='touch'||e.pointerType==='pen'){enableTouch();
-    if(IN.jid===null&&e.clientX<W*0.6){IN.jid=e.pointerId;IN.jox=e.clientX;IN.joy=e.clientY;IN.jActive=true;IN.jx=0;IN.jy=0}
-    return}
+  if(e.pointerType!=='mouse')return;
   IN.mouse=true;IN.mx=e.clientX;IN.my=e.clientY;
   if(e.button===0)IN.mouseDown=true;else if(e.button===2)press('skill');
 });
 addEventListener('pointermove',e=>{
-  if(e.pointerId===IN.jid){const dx=e.clientX-IN.jox,dy=e.clientY-IN.joy,l=Math.hypot(dx,dy),R=56;
-    if(l>R){IN.jox=e.clientX-dx/l*R;IN.joy=e.clientY-dy/l*R}
-    const m=Math.min(l,R)/R;IN.jx=l?dx/l*m:0;IN.jy=l?dy/l*m:0;return}
   if(e.pointerType==='mouse'){IN.mouse=true;IN.mx=e.clientX;IN.my=e.clientY}
 });
-const endPtr=e=>{if(e.pointerId===IN.jid){IN.jid=null;IN.jActive=false;IN.jx=IN.jy=0}if(e.pointerType==='mouse'&&e.button===0)IN.mouseDown=false};
+const endPtr=e=>{if(e.pointerType==='mouse'&&e.button===0)IN.mouseDown=false};
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
-function enableTouch(){if(G.touch)return;G.touch=true;IN.mouse=false;$('touch').hidden=false;const hk=$('helpKeys');if(hk)hk.hidden=true}
-function bindBtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();auInit();b.classList.add('on');down()});
-  const u=e=>{b.classList.remove('on');up&&up()};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('pointerleave',u);
-  b.addEventListener('contextmenu',e=>e.preventDefault())}
-bindBtn('bAtk',()=>IN.touchAtk=true,()=>IN.touchAtk=false);
-bindBtn('bDodge',()=>press('dodge'));
-bindBtn('bSkill',()=>press('skill'));
-bindBtn('bPot',()=>press('pot'));
-bindBtn('bAct',()=>press('act'));
+function enableTouch(){
+  G.touch=true;IN.mouse=false;document.body.classList.add('touch-ui');
+  const hk=$('helpKeys');if(hk)hk.hidden=true;
+}
+function disableTouch(){
+  G.touch=false;document.body.classList.remove('touch-ui');
+  $('touch').hidden=true;
+  $('mobileWallet').hidden=true;$('mobileClock').hidden=true;
+  const hk=$('helpKeys');if(hk)hk.hidden=false;
+  if(typeof MOBILE_INPUT!=='undefined')MOBILE_INPUT.reset();
+}
 if(matchMedia('(pointer:coarse)').matches)enableTouch();
-function atkHeld(){return keys.KeyJ||IN.mouseDown||IN.touchAtk}
+function atkHeld(){return keys.KeyJ||IN.mouseDown||IN.touchAtk||typeof MOBILE_INPUT!=='undefined'&&MOBILE_INPUT.strikeQueued()}
 function screenToWorld(sx,sy){return{x:(sx-W/2)/S+G.cam.x,y:(sy-H/2)/S+G.cam.y}}
 G.cam={x:0,y:0};
 
@@ -209,7 +210,7 @@ function nudge(el){el.classList.remove('is-nudged');void el.offsetWidth;el.class
   const b=el.querySelector('button:not(:disabled)');if(b)b.focus({preventScroll:true})}
 // Elder Maud calls you over only on a fresh start: not once you've met her, had Captain Hale's briefing or been out at all
 function freshStart(){return !SAVE.metMaud&&!(SAVE.story&&SAVE.story.brief)&&!(SAVE.runs>0)&&!((SAVE.level||1)>1)}
-function clearKeys(){for(const k in keys)keys[k]=false;IN.mouseDown=false;IN.touchAtk=false;IN.press={}}
+function clearKeys(){for(const k in keys)keys[k]=false;IN.mouseDown=false;IN.touchAtk=false;IN.press={};if(typeof MOBILE_INPUT!=='undefined')MOBILE_INPUT.reset()}
 let pickOpts=[];
 function pickScreen(title,sub,opts){G.modal=true;pickOpts=opts;$('pick').hidden=false;$('pickTitle').textContent=title;$('pickSub').textContent=sub||'';
   const box=$('pickCards');box.innerHTML='';
@@ -1185,6 +1186,7 @@ function killEnemy(e,silent){if(e.dead)return;e.dead=true;
 function nearestEnemy(x,y,maxD){let best=null,bd=maxD;for(const e of enemies){if(e.dead||e.state==='spawn')continue;const d=Math.hypot(e.x-x,e.y-y)-e.r;if(d<bd){bd=d;best=e}}return best}
 function updatePlayer(dt){
   const st=P.st,sc=G.scene,combat=sc.combat,startX=P.x,startY=P.y;
+  const wasActing=P.dodgeT>0||P.atkT>0||P.skillT>0;
   let mx=0,my=0;
   if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyW||keys.ArrowUp)my-=1;if(keys.KeyS||keys.ArrowDown)my+=1;
   if(IN.jActive){mx+=IN.jx;my+=IN.jy}
@@ -1202,12 +1204,16 @@ function updatePlayer(dt){
     if(IN.press.dodge&&P.dodgeCD<=0&&combat){let dx=mx,dy=my;if(ml<0.1){dx=Math.cos(P.face);dy=Math.sin(P.face)}const l=Math.hypot(dx,dy)||1;
       P.dodgeT=0.24;P.dvx=dx/l*520;P.dvy=dy/l*520;P.inv=Math.max(P.inv,0.3);P.dodgeCD=st.dodgeCD;P.atkT=0;sfx('roll')}
   }
-  P.moving=ml>0.1||P.dodgeT>0;{const stp=Math.floor(P.walk/Math.PI);if(stp!==P.lastStep&&P.moving&&P.dodgeT<=0){for(let i=0;i<3;i++)part(P.x+rnd(-6,6),P.y,{vx:rnd(-30,30),vy:rnd(-25,-5),col:'rgba(190,175,150,0.45)',size:4,life:0.35})}P.lastStep=stp}if(P.wasRolling&&P.dodgeT<=0){for(let i=0;i<8;i++){const a=rnd(TAU);part(P.x,P.y,{vx:Math.cos(a)*90,vy:Math.sin(a)*40,col:'rgba(200,185,160,0.5)',size:5,life:0.4})}}P.wasRolling=P.dodgeT>0;
-  if(combat&&atkHeld()&&P.atkCD<=0&&P.dodgeT<=0&&P.skillT<=0){
+  if(P.wasRolling&&P.dodgeT<=0){for(let i=0;i<8;i++){const a=rnd(TAU);part(P.x,P.y,{vx:Math.cos(a)*90,vy:Math.sin(a)*40,col:'rgba(200,185,160,0.5)',size:5,life:0.4})}}P.wasRolling=P.dodgeT>0;
+  // Advance the previous swing first so a newly started attack shows its windup even in a slow frame.
+  if(P.atkT>0){
+    P.atkT-=dt;
+    if(!P.swingDone&&1-P.atkT/P.atkDur>=.2){P.swingDone=true;doSwingHit()}
+  }
+  if(combat&&atkHeld()&&P.atkCD<=0&&P.atkT<=0&&P.dodgeT<=0&&P.skillT<=0){
     {const t=nearestEnemy(P.x,P.y,190);if(t)aim=Math.atan2(t.y-P.y,t.x-P.x)}   // strikes lock onto the nearest foe
     startSwing(aim)}
-  if(P.atkT>0){P.atkT-=dt;const prog=1-P.atkT/P.atkDur;if(prog>0.2&&!P.swingDone){P.swingDone=true;doSwingHit()}}
-  else if(P.skillT<=0)P.face=aim;
+  else if(P.atkT<=0&&P.skillT<=0)P.face=aim;
   if(IN.press.skill&&combat&&P.skillCD<=0&&P.dodgeT<=0){P.skillT=0.55;P.skillDur=P.skillT;P.spinFacing=P.face;P.skillTick=0;P.skillCD=st.skillCD;P.atkT=0;sfx('spin')}
   if(P.skillT>0){P.skillT-=dt;P.skillTick-=dt;P.spin+=dt*26;if(P.skillTick<=0){P.skillTick=0.14;const R=st.reach*1.45;let hit=false;
       for(const e of enemies){if(e.dead||e.state==='spawn')continue;if(Math.hypot(e.x-P.x,e.y-P.y)<R+e.r){hurtEnemy(e,st.dmg*0.75,Math.atan2(e.y-P.y,e.x-P.x),150);hit=true}}
@@ -1216,11 +1222,16 @@ function updatePlayer(dt){
   if(IN.press.pot&&combat)drinkPotion();
   collideRects(P,sc.walls);P.x=clamp(P.x,14,sc.w-14);P.y=clamp(P.y,14,sc.h-14);
   const travelled=Math.hypot(P.x-startX,P.y-startY);P.moving=travelled>dt*4||P.dodgeT>0;
-  // Advance the gait by actual distance, including collision resolution.
-  // one walk frame per 24 units (was 28), so the feet keep pace with the knight's speed instead of sliding
-  if(P.moving)P.walk+=travelled*Math.PI/24;
+  P.walking=(ml>0.1||P.walking)&&travelled>dt*18&&!wasActing&&P.dodgeT<=0&&P.atkT<=0&&P.skillT<=0;
+  if(P.walking){
+    const step=Math.floor(P.walk/Math.PI/2);
+    P.walk+=travelled*Math.PI/24;
+    if(Math.floor(P.walk/Math.PI/2)!==step){
+      for(let i=0;i<3;i++)part(P.x+rnd(-6,6),P.y,{vx:rnd(-30,30),vy:rnd(-25,-5),col:'rgba(190,175,150,0.45)',size:4,life:0.35});
+    }
+  }
 }
-function startSwing(aim){const st=P.st;P.combo=P.comboT>0?(P.combo+1)%3:0;P.comboT=0.65;
+function startSwing(aim){if(typeof MOBILE_INPUT!=='undefined')MOBILE_INPUT.consumeStrike();const st=P.st;P.combo=P.comboT>0?(P.combo+1)%3:0;P.comboT=0.65;
   P.atkDur=(P.combo===2?0.34:0.24)/st.atkSpd;P.atkT=P.atkDur;P.atkCD=P.atkDur+0.03/st.atkSpd;P.swingAng=aim;P.face=aim;P.swingDone=false;P.swingDir=P.combo===1?-1:1;
   P.vx+=Math.cos(aim)*(P.combo===2?220:120);P.vy+=Math.sin(aim)*(P.combo===2?220:120);sfx(P.combo===2?'big':'swing')}
 function doSwingHit(){const st=P.st,big=P.combo===2;const range=st.reach*(big?1.25:1),arc=(big?2.6:2.0)*(st.arc||1),kb=st.kb||1;let hit=false;   // arc and knockback come from the weapon (gear.js)
@@ -1374,7 +1385,7 @@ function render(){
   if(G.prompt&&!G.modal){
    const it=G.prompt,point=it.promptAnchor??it.npc??it;
    const offset=it.promptAnchor?18/S:it.npc?62:50;
-   label((G.touch?'':'E  ')+it.label+': '+it.name,point.x,point.y-offset,'#e8a33d');
+   if(!G.touch)label('E  '+it.label+': '+it.name,point.x,point.y-offset,'#e8a33d');
   }
   // upscale to the screen
   cx=mainCx;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;
@@ -1382,6 +1393,16 @@ function render(){
   cx.setTransform(DPR,0,0,DPR,0,0);
   // crisp text on top of the pixel world
   for(const l of G.labels){const q=w2s(l[1],l[2]);label(l[0],q.x,q.y,l[3],l[4])}
+  if(G.touch&&G.prompt&&!G.modal){
+    const it=G.prompt,anchor=it.promptAnchor??it.npc??it;
+    const q=w2s(anchor.x,anchor.y-(it.promptAnchor?18/S:it.npc?62:50));
+    const text=it.name||it.label,left=8+HUD_SAFE.left,right=8+HUD_SAFE.right;
+    cx.font=`500 ${W<420?12:13}px ${FONT_P}`;
+    const width=Math.min(W-left-right,cx.measureText(text).width+14);
+    const x=clamp(q.x-width/2,left,W-right-width),y=clamp(q.y,mobileHudTop()+6,H-HUD_SAFE.bottom-80);
+    cx.fillStyle='#19121de8';cx.fillRect(x,y-12,width,21);
+    cx.textAlign='center';cx.fillStyle='#f2c578';cx.fillText(text,x+width/2,y+3,width-10);
+  }
   for(const t of texts){const q=w2s(t.x,t.y);cx.globalAlpha=Math.min(1,t.t*2.5);cx.font=`700 ${t.size}px ${FONT_P}`;cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(10,6,12,0.85)';cx.strokeText(t.txt,q.x,q.y);cx.fillStyle=t.col;cx.fillText(t.txt,q.x,q.y)}cx.globalAlpha=1;
   if(sc.combat){const q=w2s(P.x,P.y);const g=cx.createRadialGradient(q.x,q.y,Math.min(W,H)*0.25,q.x,q.y,Math.max(W,H)*0.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(5,3,8,0.6)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
   else if(sc.type==='village'){cx.fillStyle='rgba(60,40,90,0.12)';cx.fillRect(0,0,W,H)}
@@ -1439,18 +1460,27 @@ function drawPlayer(){
   // Pixel art is drawn at a fixed scale on whole pixels: no squash and stretch, which made the pixels wobble.
   let sheet=0,d=heroView(),col=0,bob=0;const sx=1,sy=1;
   if(P.dodgeT>0){sheet=2;d=heroDir(Math.atan2(P.dvy,P.dvx));const k=1-P.dodgeT/0.24;col=k<0.25?0:k<0.75?1:2}
-  else if(P.atkT>0){sheet=1;const k=1-P.atkT/P.atkDur;col=k<0.3?0:k<0.72?1:2}
-  else if(P.skillT>0){if(typeof HERO_SPIN==='undefined'||!HERO_SPIN.ready())d=[0,2,3,1][Math.floor(P.spin/1.3)%4]}
-  else if(P.moving){col=[1,0,2,0][Math.floor(P.walk/Math.PI)%4];bob=col===0?-1:0}   // a one-pixel rise on the passing step
+  else if(P.atkT>0){sheet=1;const k=1-P.atkT/P.atkDur;col=!P.swingDone?0:k<0.55?1:2}
+  else if(P.skillT<=0&&P.moving){col=[1,0,2,0][Math.floor(P.walk/Math.PI)%4];bob=col===0?-1:0}   // a one-pixel rise on the passing step
   // roll afterimages
-  P.trail=P.trail||[];if(P.dodgeT>0&&(!P.trailT||t-P.trailT>0.035)){P.trailT=t;P.trail.push({x:P.x,y:P.y,sheet,d,col,t,weapon:typeof EQUIPPED_KNIGHT!=='undefined'?EQUIPPED_KNIGHT.weaponKey():'sword'})}
+  const appearance=typeof HERO_APPEARANCE==='undefined'?null:HERO_APPEARANCE;
+  P.trail=P.trail||[];if(P.dodgeT>0&&(!P.trailT||t-P.trailT>0.035)){P.trailT=t;P.trail.push({x:P.x,y:P.y,sheet,d,col,t,weapon:typeof EQUIPPED_KNIGHT!=='undefined'?EQUIPPED_KNIGHT.weaponKey():'sword',cosmetic:appearance?.selected(),family:appearance?.family()})}
   P.trail=P.trail.filter(g=>t-g.t<0.25);
   if(HERO_W)for(const g of P.trail){cx.save();cx.globalAlpha=0.28*(1-(t-g.t)/0.25);cx.globalCompositeOperation='lighter';
-    const equippedTrail=typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.frame(g.sheet,g.d,g.col,true,g.weapon||'sword');if(equippedTrail){cx.translate(snapPx(g.x),snapPx(g.y+2));EQUIPPED_KNIGHT.draw(equippedTrail,cx,HSC)}else cx.drawImage(HERO_W,g.col*HCW,(g.sheet*4+g.d)*HCH,HCW,HCH,snapPx(g.x)-HAX*HSC,snapPx(g.y+2)-HAY*HSC,HCW*HSC,HCH*HSC);cx.restore()}
+    cx.translate(snapPx(g.x),snapPx(g.y+2));
+    if(!appearance?.trail(cx,g)){
+      const equippedTrail=typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.frame(g.sheet,g.d,g.col,true,g.weapon||'sword');
+      if(equippedTrail)EQUIPPED_KNIGHT.draw(equippedTrail,cx,HSC);
+      else cx.drawImage(HERO_W,g.col*HCW,(g.sheet*4+g.d)*HCH,HCW,HCH,-HAX*HSC,-HAY*HSC,HCW*HSC,HCH*HSC);
+    }
+    cx.restore()}
   if(G.scene.combat){cx.globalCompositeOperation='lighter';glow(P.x,P.y-22,90,'#ffd8a0',0.1);cx.globalCompositeOperation='source-over'}
   shadow(P.x,P.y+1,13*sx,5);
-  cx.save();if(blink)cx.globalAlpha*=0.45;cx.translate(snapPx(P.x),snapPx(P.y+2)+bob);
+  cx.save();if(blink)cx.globalAlpha*=0.45;cx.translate(snapPx(P.x),snapPx(P.y+2));
   cx.imageSmoothingEnabled=false;
+  if(appearance?.draw(cx,P,d,col,sheet)){cx.restore();cx.imageSmoothingEnabled=false;return}
+  if(bob)cx.translate(0,bob);
+  if(P.skillT>0&&(typeof HERO_SPIN==='undefined'||!HERO_SPIN.ready()))d=[0,2,3,1][Math.floor(P.spin/1.3)%4];
   const weaponArt=sheet===1&&typeof GEAR!=='undefined'?'hero_attack_'+GEAR.worn('w').b:null;
   const alt=weaponArt&&UPDATE_ART.has(weaponArt),im=alt?(P.flash>0?UPDATE_ART.white[weaponArt]:UPDATE_ART.images[weaponArt]):(P.flash>0&&HERO_W?HERO_W:HERO_IMG);
   const equippedFrame=typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.frame(sheet,d,col,P.flash>0);
@@ -1549,36 +1579,43 @@ function hudBar(x,y,w,h,f,trail,cols){x=Math.round(x);y=Math.round(y);
   // faint segment ticks every tenth
   cx.fillStyle='rgba(0,0,0,0.28)';for(let i=1;i<10;i++)cx.fillRect(x+2+Math.round(iw*i/10),y+2,1,ih);
   cx.strokeStyle='#a7834b';cx.lineWidth=1;rr(x+0.5,y+0.5,w-1,h-1,3);cx.stroke()}
+function mobileHudTop(){
+  const card=$('charCard');
+  return card&&!card.hidden?card.offsetTop+card.offsetHeight+5:HUD_SAFE.top+12;
+}
 function drawHUD(){
-  const sc=G.scene;const L=12+(window.visualViewport?0:0);const top=12;
+  if(G.touch&&G.modal)return;
+  const sc=G.scene,L=G.touch?Math.max(8,HUD_SAFE.left+3):12,top=12;
   cx.textAlign='left';
   // the character card (level, XP, points) is a button at the top left, from equipment.js;
   // everything else on the left starts below it
-  const card=document.getElementById('charCard'),topL=card&&!card.hidden?top+card.offsetHeight+10:top;
+  const card=document.getElementById('charCard'),topL=G.touch?mobileHudTop():card&&!card.hidden?top+card.offsetHeight+10:top;
   const pk=GAME_ART.pickups&&GAME_ART.pickups.naturalWidth?GAME_ART.pickups:null;
   // ---- expedition plaque: health, draughts, spin, ward, blessings ----
   const statusHeight=(sc.combat||RUN)?HUD_ART.drawStatus(sc,L,topL):0;
   // ---- purse plaque, top right, left of the equipment and pause buttons ----
-  {const gold=RUN?Math.floor(RUN.gold):SAVE.gold,sh=RUN?RUN.shards:SAVE.shards;cx.font=`700 15px ${FONT_P}`;
+  if(!G.touch){const gold=RUN?Math.floor(RUN.gold):SAVE.gold,sh=RUN?RUN.shards:SAVE.shards;cx.font=`700 15px ${FONT_P}`;
     const t1=`${gold}`,t2=`${sh}`,tw=Math.max(cx.measureText(t1).width,cx.measureText(t2).width),pw=tw+(RUN&&W>=640?92:48),px=W-(W<560?12:162)-pw,ph=54,pt=W<560?(sc.combat||RUN?topL+statusHeight+10:topL+66):top;hudPlate(px,pt-2,pw,ph);
     [[0,t1,pt+5,'#f6c84a'],[1,t2,pt+27,'#b0d0ff']].forEach(([i,t,y,col])=>{if(UPDATE_ART.has(i?'shard_shimmer':'coin_spin'))UPDATE_ART.draw(i?'shard_shimmer':'coin_spin',0,0,px+18,y+9,20,cx,false,true);else if(pk){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(pk,i*16,0,16,16,px+9,y,18,18);cx.restore()}
       cx.textAlign='left';cx.fillStyle=col;cx.fillText(t,px+32,y+14)});
     if(RUN&&W>=640){cx.textAlign='right';cx.font=`500 11px ${FONT_P}`;cx.fillStyle='#a99c86';cx.fillText('this run',px+pw-9,pt+19);cx.fillText('carried',px+pw-9,pt+41)}}
   // ---- objective bars: Heartstone (top centre) and boss (bottom) ----
   cx.textAlign='center';
-  if(sc.type==='siege'&&HS){const w=Math.min(320,W*0.5),y=W<560?topL+statusHeight+8:top;hudPlate(W/2-w/2-10,y-2,w+20,44);
+  if(sc.type==='siege'&&HS){const w=Math.min(G.touch?230:320,W*0.5),y=G.touch?topL+statusHeight+8:W<560?topL+statusHeight+8:top;hudPlate(W/2-w/2-10,y-2,w+20,44);
     cx.font=`700 13px ${FONT_P}`;cx.fillStyle='#7ee8c6';cx.fillText(`Heartstone · wave ${Math.max(1,sc.wave)} of 3`,W/2,y+14);
     const hf=clamp(HS.hp/HS.maxHp,0,1);HUDG.hs=HUDG.hs==null?hf:hf>HUDG.hs?hf:Math.max(hf,HUDG.hs-0.01);hudBar(W/2-w/2,y+21,w,12,hf,HUDG.hs,hf>0.3?['#8af0d0','#2e9a7e']:['#ff8a6a','#b8322a'])}
   const boss=enemies.find(e=>e.boss&&!e.dead);
-  if(boss){const y=H-(G.touch?250:56);
-    const arenaPlate=(boss.arenaFoe||boss.nameplate)&&typeof BOSS_ARENA!=='undefined'&&BOSS_ARENA.paintNameplate(boss.type,W/2,y-4,Math.min(350,W-28),80);
-    const w=arenaPlate?arenaPlate.width*.9:Math.min(440,W-40);
-    if(!arenaPlate)hudPlate(W/2-w/2-14,y-34,w+28,58);
+  if(boss){const landscape=G.touch&&W>H;
+    const y=G.touch?(landscape?H-HUD_SAFE.bottom-(W<710?67:22):topL+statusHeight+50):H-56;
+    const bw=G.touch?Math.min(landscape?216:260,W*.67):Math.min(350,W-28);
+    const arenaPlate=(boss.arenaFoe||boss.nameplate)&&typeof BOSS_ARENA!=='undefined'&&BOSS_ARENA.paintNameplate(boss.type,W/2,y-4,bw,G.touch?38:80);
+    const w=arenaPlate?arenaPlate.width*.9:G.touch?bw:Math.min(440,W-40);
+    if(!arenaPlate){const rim=G.touch?9:14;hudPlate(W/2-w/2-rim,y-(G.touch?20:34),w+rim*2,G.touch?34:58)}
     const maxName=arenaPlate?arenaPlate.width*.58:w;
     const nameY=arenaPlate?arenaPlate.centerY:y-9;
     cx.save();
     if(arenaPlate)cx.textBaseline='middle';
-    const nameSize=arenaPlate&&W<450?17:20;
+    const nameSize=G.touch?15:arenaPlate&&W<450?17:20;
     cx.font=`700 ${nameSize}px ${FONT_D}`;
     if(arenaPlate){
       const measured=cx.measureText(boss.name).width;
@@ -1587,31 +1624,25 @@ function drawHUD(){
     cx.lineWidth=4;cx.strokeStyle='rgba(10,6,8,0.8)';cx.strokeText(boss.name,W/2,nameY,maxName);cx.fillStyle='#f0dcb4';cx.fillText(boss.name,W/2,nameY,maxName);
     cx.restore();
     const bf=clamp(boss.hp/boss.maxHp,0,1);if(HUDG.boss!==boss){HUDG.boss=boss;HUDG.bhp=bf}HUDG.bhp=Math.max(bf,HUDG.bhp-0.006);
-    hudBar(W/2-w/2,y,w,14,bf,HUDG.bhp,['#e0584a','#7e1a18']);
+    hudBar(W/2-w/2,y,w,G.touch?9:14,bf,HUDG.bhp,['#e0584a','#7e1a18']);
     // brass diamonds capping the ends of the bar
     for(const ex of[W/2-w/2-6,W/2+w/2+6]){cx.save();cx.translate(ex,y+7);cx.rotate(Math.PI/4);cx.fillStyle='#140f16';cx.fillRect(-6,-6,12,12);cx.fillStyle='#d8a050';cx.fillRect(-4,-4,8,8);cx.restore()}}
   // banner
-  if(G.banner){const b=G.banner,a=Math.min(1,b.t*2,(b.max-b.t)*4);cx.globalAlpha=a;cx.font=`700 ${Math.min(64,W*0.12)}px ${FONT_D}`;cx.fillStyle='#e8a33d';cx.strokeStyle='rgba(0,0,0,0.6)';cx.lineWidth=6;const y=H*0.3;cx.strokeText(b.txt,W/2,y,W-24);cx.fillText(b.txt,W/2,y,W-24);
-    if(b.sub){cx.font=`500 ${Math.min(20,W*0.045)}px ${FONT_P}`;cx.lineWidth=4;cx.strokeText(b.sub,W/2,y+32,W-28);cx.fillStyle='#eadfc6';cx.fillText(b.sub,W/2,y+32,W-28)}cx.globalAlpha=1}
+  if(G.banner){const b=G.banner,a=Math.min(1,b.t*2,(b.max-b.t)*4);cx.globalAlpha=a;cx.font=`700 ${Math.min(G.touch?31:64,W*(G.touch ? .085 : .12))}px ${FONT_D}`;cx.fillStyle='#e8a33d';cx.strokeStyle='rgba(0,0,0,0.6)';cx.lineWidth=G.touch?4:6;const y=G.touch?Math.max(H*.28,topL+statusHeight+(boss&&W<=H?69:24)):H*.3;cx.strokeText(b.txt,W/2,y,W-24);cx.fillText(b.txt,W/2,y,W-24);
+    if(b.sub){const subY=y+(G.touch?19:32);cx.font=`500 ${Math.min(G.touch?14:20,W*.045)}px ${FONT_P}`;cx.lineWidth=4;cx.strokeText(b.sub,W/2,subY,W-28);cx.fillStyle='#eadfc6';cx.fillText(b.sub,W/2,subY,W-28)}cx.globalAlpha=1}
   // location name in village
   if(!sc.combat){const top=topL+4;cx.textAlign='left';cx.lineJoin='round';
     // place name in the display face with a dark outline, a short brass rule, then the hint
-    cx.font=`700 24px ${FONT_D}`;cx.lineWidth=5;cx.strokeStyle='rgba(10,6,12,0.75)';cx.strokeText(sc.label,L,top+20);cx.fillStyle='#f0dcb4';cx.fillText(sc.label,L,top+20);
+    cx.font=`700 ${G.touch?18:24}px ${FONT_D}`;cx.lineWidth=5;cx.strokeStyle='rgba(10,6,12,0.75)';cx.strokeText(sc.label,L,top+20);cx.fillStyle='#f0dcb4';cx.fillText(sc.label,L,top+20);
     const lw=Math.min(cx.measureText(sc.label).width+24,260),gr=cx.createLinearGradient(L,0,L+lw,0);gr.addColorStop(0,'rgba(200,150,80,0.9)');gr.addColorStop(1,'rgba(200,150,80,0)');
     cx.fillStyle=gr;cx.fillRect(L,top+27,lw,2);cx.save();cx.translate(L+3,top+28);cx.rotate(Math.PI/4);cx.fillStyle='#e8a33d';cx.fillRect(-3,-3,6,6);cx.restore();
-    const hint=sc.hint||(sc.type==='village'?(W<640?(G.touch?'Enter doors. Tap Talk nearby.':'Enter doors. E: talk nearby.'):(G.touch?'Walk into doors to enter. Find Captain Hale at the north gate.':'Walk into doors to enter. Captain Hale waits at the north gate.')):'Walk onto the mat to leave');
-    cx.font=`500 13px ${FONT_P}`;cx.lineWidth=3;cx.strokeStyle='rgba(10,6,12,0.7)';cx.strokeText(hint,L,top+46);cx.fillStyle='#cfc4b2';cx.fillText(hint,L,top+46)}
-  // joystick
-  if(IN.jActive){cx.strokeStyle='rgba(234,223,198,0.35)';cx.lineWidth=2;cx.beginPath();cx.arc(IN.jox,IN.joy,56,0,TAU);cx.stroke();cx.fillStyle='rgba(234,223,198,0.35)';cx.beginPath();cx.arc(IN.jox+IN.jx*56,IN.joy+IN.jy*56,24,0,TAU);cx.fill()}
+    const hint=sc.hint||(sc.type==='village'?(W<640?'Enter doors. E: talk nearby.':'Walk into doors to enter. Captain Hale waits at the north gate.'):'Walk onto the mat to leave');
+    if(!G.touch||sc.hint){const width=W-L-(G.touch?HUD_SAFE.right+12:12);cx.font=`500 ${G.touch?11:13}px ${FONT_P}`;cx.lineWidth=3;cx.strokeStyle='rgba(10,6,12,0.7)';cx.strokeText(hint,L,top+46,width);cx.fillStyle='#cfc4b2';cx.fillText(hint,L,top+46,width)}}
 }
 function drawFlask(x,y){if(GAME_ART.pickups?.naturalWidth){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(GAME_ART.pickups,48,0,16,16,x-8,y-9,16,16);cx.restore();return}cx.fillStyle='#8ae07a';cx.beginPath();cx.arc(x,y+2,5,0,TAU);cx.fill();cx.fillRect(x-2,y-6,4,5);cx.fillStyle='#d8c098';cx.fillRect(x-2.5,y-8,5,2)}
 
 /* ============================== touch UI sync ============================== */
-function syncTouch(){if(!G.touch)return;const sc=G.scene,combat=sc&&sc.combat&&!G.modal;
-  for(const id of['bAtk','bDodge','bSkill','bPot'])$(id).hidden=!combat;
-  const showAct=!!G.prompt&&!G.modal;$('bAct').hidden=!showAct;$('bAct').classList.toggle('solo',!combat);if(showAct)$('bAct').firstElementChild.textContent=G.prompt.label;
-  if(combat){$('potN').textContent='Drink '+SAVE.potions;$('bSkill').querySelector('.cd').style.transform=`scaleY(${clamp(P.skillCD/P.st.skillCD,0,1)})`;$('bDodge').querySelector('.cd').style.transform=`scaleY(${clamp(P.dodgeCD/P.st.dodgeCD,0,1)})`}
-  $('touch').hidden=!!G.modal&&!$('dlg').hidden&&false;}
+function syncTouch(){if(G.touch&&typeof MOBILE_INPUT!=='undefined')MOBILE_INPUT.sync()}
 
 /* ============================== loop ============================== */
 let last=performance.now();

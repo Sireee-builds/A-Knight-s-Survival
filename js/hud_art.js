@@ -2,7 +2,33 @@
 const HUD_ART=(()=>{
  function slot(x,y,w,h){cx.fillStyle='#100e15';cx.fillRect(x,y,w,h);cx.strokeStyle='#59442d';cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,w-1,h-1)}
  function icon(name,frame,x,y,w){return UPDATE_ART.draw(name,frame,0,x,y,w,cx,false,true)}
+ function compactStatus(x,y){
+  const width=clamp(W*.44,132,188),barWidth=width-12;
+  const ids=Object.keys(RUN?.bc||{}).filter(id=>BL[id]&&RUN.bc[id]>0);
+  const height=ids.length?49:31;
+  cx.save();
+  hudPlate(x,y,width,height);
+  cx.textAlign='left';cx.font=`700 10px ${FONT_P}`;cx.fillStyle='#e0cfa7';
+  cx.fillText('VITALITY',x+6,y+12);
+  const f=clamp(P.hp/P.maxHp,0,1);
+  HUDG.hp=HUDG.hp==null||f>=HUDG.hp?f:Math.max(f,HUDG.hp-.012);
+  hudBar(x+6,y+16,barWidth,10,f,HUDG.hp,f<.3?['#ff7a5a','#c02a22']:['#d75a46','#801e24']);
+  cx.textAlign='right';cx.fillStyle='#fff3e6';
+  cx.fillText(Math.ceil(P.hp)+' / '+Math.round(P.maxHp),x+width-6,y+12,barWidth*.54);
+  if(SAVE.ward)icon('ui_items',0,x+62,y+8,12);
+  for(const [i,id] of ids.slice(0,5).entries()){
+   const n=BLESS.findIndex(b=>b.id===id),bx=x+14+i*17;
+   if(n<15)UPDATE_ART.draw('ui_blessings',n%5,Math.floor(n/5),bx,y+38,14,cx,false,true);
+   else icon('ui_abilities',n-15,bx,y+38,14);
+   const count=RUN.bc[id];
+   if(count>1){cx.fillStyle='#fff2cf';cx.fillText(count,bx+6,y+45)}
+  }
+  if(ids.length>5){cx.fillStyle='#e0cfa7';cx.fillText('+'+(ids.length-5),x+width-7,y+42)}
+  cx.restore();
+  return height;
+ }
  function drawStatus(sc,L,top){
+  if(G.touch)return compactStatus(L,top);
   const pw=Math.min(248,W-24),bx=L+8,bw=pw-20,ids=RUN?Object.keys(RUN.bc).filter(id=>BL[id]&&RUN.bc[id]>0):[],perRow=Math.floor((pw-20)/32),rows=Math.ceil(ids.length/perRow),ph=82+(rows?rows*34+8:0);
   cx.save();cx.imageSmoothingEnabled=false;hudPlate(L-2,top,pw,ph);
   cx.textAlign='left';cx.font=`600 10px ${FONT_P}`;cx.fillStyle='#c6b795';cx.fillText('VITALITY',bx,top+13);

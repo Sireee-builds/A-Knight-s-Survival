@@ -93,7 +93,9 @@ function add(it,quiet){window.RavenAvatar?.obtain(it);const g=D();
   g.items.push(it);save();
   if(!quiet){banner(`${RAR[it.r].name} ${it.k==='w'?'weapon':'armor'}`,`${name(it)}. Open Equipment to wear it.`,3);sfx('relic')}
   return true}
-function equip(k,uid){const g=D();g[k]=uid;save();if(P)computeStats();window.RavenAvatar?.refresh()}
+function equip(k,uid){const g=D();g[k]=uid;save();if(P)computeStats();
+  if(k==='w'&&typeof HERO_APPEARANCE!=='undefined')HERO_APPEARANCE.warm();
+  window.RavenAvatar?.refresh()}
 function salvage(uid){const g=D(),it=g.items.find(i=>i.uid===uid);if(!it||g.w===uid||g.a===uid)return null;
   g.items=g.items.filter(i=>i!==it);const v=SALVAGE[it.r];SAVE.gold+=v.gold;SAVE.shards+=v.shards;save();sfx('buy');return v}
 
@@ -161,6 +163,7 @@ openChest=function(){const sc=G.scene,c=sc&&sc.chest,was=c&&c.open;const res=_ch
 /* ---------- the swing shows the weapon: a slash arc in its reach and colour ---------- */
 const _dp=drawPlayer;
 drawPlayer=function(){_dp.apply(this,arguments);if(!P||P.atkT<=0||!P.st)return;
+  if(typeof HERO_APPEARANCE!=='undefined'&&HERO_APPEARANCE.renderedAttack)return;
   const it=worn('w'),big=P.combo===2,arc=(big?2.6:2.0)*(P.st.arc||1),prog=1-P.atkT/P.atkDur,e=1-Math.pow(1-prog,3);
   if(typeof EQUIPPED_KNIGHT!=='undefined'&&EQUIPPED_KNIGHT.ready())return;
   if(UPDATE_ART.has('hero_attack_'+it.b))return; // the generated strike frames already contain their own motion streak
